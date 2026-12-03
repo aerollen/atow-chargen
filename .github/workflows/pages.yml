@@ -1,0 +1,35 @@
+name: Publish GitHub Pages
+
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Build the site
+        run: |
+          npm run ng -- build --configuration production --base-href /atow-chargen/
+          cp dist/atow-chargen/browser/index.html dist/atow-chargen/browser/404.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist/atow-chargen/browser
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4
