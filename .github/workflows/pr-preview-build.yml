@@ -26,7 +26,8 @@ jobs:
         with:
           node-version: '22'
           package-manager-cache: false
-      - run: npm ci
+      - name: Install dependencies with npm 11
+        run: npm exec --yes --package=npm@11.21.3 -- npm ci
       - name: Build Angular for the preview URL
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
