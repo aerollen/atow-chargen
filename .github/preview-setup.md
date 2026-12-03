@@ -1,11 +1,11 @@
 # Pull request previews
 
-The preview builder compiles the PR head on a GitHub-hosted runner. The publisher runs from trusted upstream code and sends static output to `rdgbeatty/atow-chargen-previews`. Preview links use `https://aerollen-previews.ryanbeatty.net/pr-<number>/`.
+The preview builder compiles the PR head on a GitHub-hosted runner. The publisher runs from trusted upstream code and sends static output to `rdgbeatty/atow-chargen-previews`. Preview links use `https://atow-chargen-previews.ryanbeatty.net/pr-<number>/`.
 
 ## Hosting setup
 
 1. In `rdgbeatty/atow-chargen-previews`, create a `gh-pages` branch with an empty `.nojekyll` file at its root. In **Settings → Pages**, select **Deploy from a branch**, then `gh-pages` and `/ (root)`.
-2. Verify `ryanbeatty.net` for GitHub Pages in the `rdgbeatty` account using GitHub's TXT record. Add a DNS-only CNAME for `aerollen-previews.ryanbeatty.net` pointing to `rdgbeatty.github.io`. Set the custom domain on the preview repository's Pages settings and enable **Enforce HTTPS** once the certificate is ready.
+2. Verify `ryanbeatty.net` for GitHub Pages in the `rdgbeatty` account using GitHub's TXT record. Add a DNS-only CNAME for `atow-chargen-previews.ryanbeatty.net` pointing to `rdgbeatty.github.io`. Set the custom domain on the preview repository's Pages settings and enable **Enforce HTTPS** once the certificate is ready.
 3. Create an expiring fine-grained GitHub token for `rdgbeatty/atow-chargen-previews` with **Contents: Read and write**. Share it securely with the upstream maintainer who will configure the environment secret. Rotate it before expiration.
 
 ## Upstream setup

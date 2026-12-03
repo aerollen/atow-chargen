@@ -13,7 +13,7 @@ from zipfile import ZipFile
 
 SOURCE = "aerollen/atow-chargen"
 DESTINATION = "rdgbeatty/atow-chargen-previews"
-PAGES_URL = "https://aerollen-previews.ryanbeatty.net"
+PAGES_URL = "https://atow-chargen-previews.ryanbeatty.net"
 LIVE_URL = "https://aerollen.github.io/atow-chargen/"
 BUILD_WORKFLOW = ".github/workflows/pr-preview-build.yml"
 PUBLISH_BRANCH = "gh-pages"
