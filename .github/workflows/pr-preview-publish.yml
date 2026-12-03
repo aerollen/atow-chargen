@@ -31,8 +31,15 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install publisher dependencies
+        working-directory: .github/scripts
+        run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
       - name: Update the preview site and pull request
         env:
           GH_TOKEN: ${{ github.token }}
           PREVIEW_PUBLISH_TOKEN: ${{ secrets.PREVIEW_PUBLISH_TOKEN }}
-        run: python3 .github/scripts/publish-pr-preview.py
+        run: node .github/scripts/publish-pr-preview.ts
