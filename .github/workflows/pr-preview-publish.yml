@@ -13,7 +13,7 @@ permissions: {}
 jobs:
   publish:
     if: >-
-      github.repository == 'aerollen/atow-chargen' && vars.PR_PREVIEWS_ENABLED == 'true' &&
+      github.repository == 'aerollen/atow-chargen' &&
       (github.event_name == 'pull_request_target' ||
       (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-latest

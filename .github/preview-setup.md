@@ -10,9 +10,8 @@ The preview builder compiles the PR head on a GitHub-hosted runner. The publishe
 
 ## Upstream setup
 
-1. Merge the workflow and publisher files into `aerollen/atow-chargen`'s default branch.
-2. Create the `pr-previews` Actions environment in `aerollen/atow-chargen`. Restrict deployments to the `master` branch and add the token as the `PREVIEW_PUBLISH_TOKEN` environment secret.
-3. After HTTPS is working, set the upstream repository Actions variable `PR_PREVIEWS_ENABLED` to `true`.
-4. Open or update a fork PR. Approve the build if GitHub requires it. Confirm the comment appears after Pages serves the preview, an update refreshes the same link, and closing the PR removes its directory. Try two open PRs to check that publishing one preserves the other.
+1. Create the `pr-previews` Actions environment in `aerollen/atow-chargen`. Restrict deployments to the `master` branch and add the token as the `PREVIEW_PUBLISH_TOKEN` environment secret.
+2. Once HTTPS is working, merge the workflow and publisher files into `aerollen/atow-chargen`'s default branch. Previews are enabled automatically.
+3. Open or update a fork PR. Approve the build if GitHub requires it. Confirm the comment appears after Pages serves the preview, an update refreshes the same link, and closing the PR removes its directory. Try two open PRs to check that publishing one preserves the other.
 
 The publisher treats the build archive as untrusted data, validates its paths and size, and derives the PR number and revision from GitHub. It posts with the upstream `GITHUB_TOKEN`. The publishing token can modify the preview repository, and the upstream maintainers with control over the publishing workflow are trusted with that access.

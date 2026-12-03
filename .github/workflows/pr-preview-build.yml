@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.repository == 'aerollen/atow-chargen' && vars.PR_PREVIEWS_ENABLED == 'true'
+    if: github.repository == 'aerollen/atow-chargen'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
