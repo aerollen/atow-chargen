@@ -284,4 +284,21 @@ export class CharacterComponent implements AfterViewInit {
   private toggleItemizedList(input: ElementRef<HTMLInputElement>): void {
     input.nativeElement.value = input.nativeElement.value === 'on' ? 'off' : 'on';
   }
+
+  get readyForWrapupStep(): boolean {
+    if (!this.vitals || !this.stageZero) return false;
+    if (!this.stageZero.isComplete) return false;
+    if (!this.stageOne?.isComplete) return false;
+    if (!this.stageTwo?.isComplete) return false;
+    // The character could still take another real-life stage before its starting year.
+    if (this.canAddRealLifeStage) return false; 
+    if (this.latestRealLifeIncomplete && this.RealLife.length > 0) return false;
+    // In Theory a character could be ready to start at the end of stage 2
+    //  For example, a capellan could take civilian job stage 2 and start at age 18.
+    return true;
+  }
+
+  wrapup(): void {
+    //TODO: Implement wrap-up step, how should it actually work?
+  }
 }
