@@ -100,6 +100,13 @@ export class WrapUpStepComponent {
     return this.Exps.filter((exp): exp is Award => ciEquals(exp.Stat.split(':')[0], 'Attribute'));
   }
 
+  get SkillExps(): Award[] {
+    return this.Exps.filter((exp): exp is Award => ciEquals(exp.Stat.split(':')[0], 'Skill'));
+  }
+
+  get TraitExps(): Award[] {
+    return this.Exps.filter((exp): exp is Award => ciEquals(exp.Stat.split(':')[0], 'Trait'));
+  }
 }
 
 function ciEquals(a: string, b: string): boolean {
