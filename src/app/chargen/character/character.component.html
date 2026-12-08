@@ -88,5 +88,11 @@
         </div>
       }
     }
+    @if (readyForWrapupStep) {
+      <!-- TODO: Implement wrap-up step -->
+        <span class="wrapup-controls">
+            <input type="button" title="Wrapup" value="Wrapup" (click)="wrapup()"/>
+        </span>
+    }
   </div>
 </div>
