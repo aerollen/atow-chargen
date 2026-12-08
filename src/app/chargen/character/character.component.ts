@@ -16,6 +16,7 @@ import { StageComponent } from '../stages/stage';
 import { Stage0Component } from '../stages/stage0/stage0.component';
 import { VitalsComponent } from './vitals/vitals.component';
 import { SAVED_FORMAT, SAVED_VERSION, SavedCharacter, within } from '../../character/saved';
+import { WrapUpStepComponent } from '../stages/wrap-up-step/wrap-up-step.component';
 
 /** A stage added after childhood, education (3) or a life module (4), following the stage before it. */
 export type RealLifeStage = { id: number, stage: 3 | 4, previous: StageComponent };
@@ -42,15 +43,30 @@ export class CharacterComponent implements AfterViewInit {
   @ViewChildren('realLife') realLife?: QueryList<StageComponent>;
   @ViewChild('itemizedExp') itemizedExp!: ElementRef<HTMLInputElement>;
   @ViewChild('itemizedReqs') itemizedReqs!: ElementRef<HTMLInputElement>;
+  @ViewChild('wrapUpStep') wrapUpStep?: WrapUpStepComponent;
 
   /** Stages 3 and 4, oldest first. */
   RealLife: RealLifeStage[] = [];
+  private wrapupOpened = false;
+  private selectedRiverTab: 'stages' | 'wrapup' = 'stages';
   private nextId = 0;
   private ledgerCache?: { key: string, ledger: XpLedger };
   private experienceCache?: { ledger: XpLedger, experience: Award[] };
 
   private readonly ref = inject(ChangeDetectorRef);
   private readonly rules = inject(RulesService);
+
+  get hasWrapupTab(): boolean {
+    if (!this.readyForWrapupStep) {
+      this.wrapupOpened = false;
+      this.selectedRiverTab = 'stages';
+    }
+    return this.wrapupOpened;
+  }
+
+  get activeRiverTab(): 'stages' | 'wrapup' {
+    return this.hasWrapupTab ? this.selectedRiverTab : 'stages';
+  }
 
   ngAfterViewInit(): void {
     // The summary reads the stages, which exist only once the view does.
@@ -210,18 +226,24 @@ export class CharacterComponent implements AfterViewInit {
     const previous = this.latestStage;
     if (!previous || !this.canAddRealLifeStage) return;
     this.RealLife = [...this.RealLife, { id: this.nextId++, stage, previous }];
+    this.wrapupOpened = false;
+    this.selectedRiverTab = 'stages';
     this.ref.detectChanges();
   }
 
   removeRealLife(): void {
     this.RealLife = this.RealLife.slice(0, -1);
+    this.wrapupOpened = false;
+    this.selectedRiverTab = 'stages';
     this.ref.detectChanges();
   }
 
   /** Drops the real-life stages, which may no longer fit after stage 2. */
   resetRealLife(): void {
-    if (this.RealLife.length === 0) return;
+    if (this.RealLife.length === 0 && !this.wrapupOpened) return;
     this.RealLife = [];
+    this.wrapupOpened = false;
+    this.selectedRiverTab = 'stages';
     this.ref.detectChanges();
   }
 
@@ -292,14 +314,22 @@ export class CharacterComponent implements AfterViewInit {
     if (!this.stageOne?.isComplete) return false;
     if (!this.stageTwo?.isComplete) return false;
     // The character could still take another real-life stage before its starting year.
-    if (this.canAddRealLifeStage) return false; 
+    if (this.canAddRealLifeStage) return false;
     if (this.latestRealLifeIncomplete && this.RealLife.length > 0) return false;
     // In Theory a character could be ready to start at the end of stage 2
     //  For example, a capellan could take civilian job stage 2 and start at age 18.
     return true;
   }
-
+  
   wrapup(): void {
-    //TODO: Implement wrap-up step, how should it actually work?
+    if (!this.readyForWrapupStep) return;
+    this.wrapupOpened = true;
+    this.selectedRiverTab = 'wrapup';
+    this.ref.detectChanges();
+  }
+
+  selectRiverTab(tab: 'stages' | 'wrapup'): void {
+    this.selectedRiverTab = tab;
+    this.ref.detectChanges();
   }
 }

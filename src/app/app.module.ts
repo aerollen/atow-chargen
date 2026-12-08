@@ -28,6 +28,7 @@ import { SetExpComponent } from './utils/set-exp/set-exp.component';
 import { VitalsComponent } from './chargen/character/vitals/vitals.component';
 import { ReqDisplayComponent } from './utils/reqs/requirement-display.component';
 import { RiverExpColumnAlignDirective } from './utils/river-exp-column-align.directive';
+import { WrapUpStepComponent } from './chargen/stages/wrap-up-step/wrap-up-step.component';
 
 @NgModule({
     declarations: [
@@ -55,14 +56,15 @@ import { RiverExpColumnAlignDirective } from './utils/river-exp-column-align.dir
         VitalsComponent,
         ReqDisplayComponent,
         RiverExpColumnAlignDirective,
+        WrapUpStepComponent
     ],
     providers: [],
     bootstrap: [AppComponent],
     imports: [
-        BrowserModule,
-        CommonModule,
-        FormsModule,
-        AppRoutingModule,
-    ]
+    BrowserModule,
+    CommonModule,
+    FormsModule,
+    AppRoutingModule
+    ],
 })
 export class AppModule { }

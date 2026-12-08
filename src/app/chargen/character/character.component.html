@@ -1,98 +1,97 @@
 <div class="row">
   <div class="leftside column">
     <div class="character-summary">
-      <app-vitals #vitals
-        [character]="character"/>
+      <app-vitals #vitals [character]="character" />
       <h4 class="river-exp-total"><span>Total Exp </span><span class="river-exp-value">{{ TotalExp }}</span></h4>
       <div class="summary-toggle experience-toggle">
         <label for="showExp">show exp?</label>
-        <input type="checkbox" id="showExp" name="showExp" checked #itemizedExp (change)="showHideItemizedExp($event)"/>
+        <input type="checkbox" id="showExp" name="showExp" checked #itemizedExp
+          (change)="showHideItemizedExp($event)" />
       </div>
       @if (itemizedExp.value === 'on') {
-        @for (exp of Experience; track $index) {
-          <span class="wrapper itemized experience-item">
-            <span class="experience-label">{{ exp | exp:'label' }}</span>
-            <span class="experience-amount">{{ exp | exp:'amount' }}</span>
-          </span>
-        }
+      @for (exp of Experience; track $index) {
+      <span class="wrapper itemized experience-item">
+        <span class="experience-label">{{ exp | exp:'label' }}</span>
+        <span class="experience-amount">{{ exp | exp:'amount' }}</span>
+      </span>
+      }
       }
     </div>
     <div class="reqs">
       <div class="summary-toggle req-toggle">
         <label for="showReqs">show reqs?</label>
-        <input type="checkbox" id="showReqs" name="showReqs" checked #itemizedReqs (change)="showHideItemizedReqs($event)"/>
+        <input type="checkbox" id="showReqs" name="showReqs" checked #itemizedReqs
+          (change)="showHideItemizedReqs($event)" />
       </div>
       @if (itemizedReqs.value === 'on') {
-        @for (req of ReqsForDisplay; track $index) {
-          <app-requirement-display
-            class="req-item"
-            [requirement]="req"
-            [showHeading]="false"
-            [compact]="true" />
-        }
+      @for (req of ReqsForDisplay; track $index) {
+      <app-requirement-display class="req-item" [requirement]="req" [showHeading]="false" [compact]="true" />
+      }
       }
     </div>
   </div>
   <!-- Stages are in the order they happen, so each binds to the ones before it; the column shows the latest first. -->
   <div class="main column">
-    <app-stage0 #stageZero
-      [startingYear]="vitals.yearOfBirth"
-      [archtype]="vitals.currentArchtype" />
-    @if (stageZero.currentAffiliation; as affiliation) {
-      <app-module-stage #stageOne
-        [stage]="1"
-        [startingYear]="vitals.birthYearChanged"
-        [birthYear]="vitals.yearOfBirth"
-        [hidden]="!stageZero.isComplete"
-        [affiliation]="affiliation"
-        [lifeEventModifiers]="modifiersFor(vitals.yearOfBirth, affiliation)" />
-      <app-module-stage #stageTwo
-        [stage]="2"
-        [startingYear]="stageOne.affYearChanged"
-        [birthYear]="vitals.yearOfBirth"
-        [hidden]="!stageOne.isComplete"
-        [affiliation]="stageOne.currentAffiliation"
-        [priorTags]="tagsThrough(stageOne)"
-        [lifeEventModifiers]="modifiersFor(stageOne.changeYear, stageOne.currentAffiliation)"
-        (selectionChanged)="resetRealLife()" />
-      @if (stageTwo.isComplete) {
-        <div class="real-life">
-          @for (rl of RealLife; track rl.id) {
-            @if (rl.stage === 3) {
-              <app-stage3 #realLife
-                [startingYear]="rl.previous.affYearChanged"
-                [endingYear]="vitals.startingYearChanged"
-                [birthYear]="vitals.yearOfBirth"
-                [affiliation]="rl.previous.currentAffiliation"
+    <div class="river-stages" [hidden]="activeRiverTab !== 'stages'">
+      <app-stage0 #stageZero [startingYear]="vitals.yearOfBirth" [archtype]="vitals.currentArchtype" />
+      @if (stageZero.currentAffiliation; as affiliation) {
+        <app-module-stage #stageOne [stage]="1" [startingYear]="vitals.birthYearChanged" [birthYear]="vitals.yearOfBirth"
+          [hidden]="!stageZero.isComplete" [affiliation]="affiliation"
+          [lifeEventModifiers]="modifiersFor(vitals.yearOfBirth, affiliation)" />
+        <app-module-stage #stageTwo [stage]="2" [startingYear]="stageOne.affYearChanged" [birthYear]="vitals.yearOfBirth"
+          [hidden]="!stageOne.isComplete" [affiliation]="stageOne.currentAffiliation" [priorTags]="tagsThrough(stageOne)"
+          [lifeEventModifiers]="modifiersFor(stageOne.changeYear, stageOne.currentAffiliation)"
+          (selectionChanged)="resetRealLife()" />
+        @if (stageTwo.isComplete) {
+          <div class="real-life">
+            @for (rl of RealLife; track rl.id) {
+              @if (rl.stage === 3) {
+              <app-stage3 #realLife [startingYear]="rl.previous.affYearChanged" [endingYear]="vitals.startingYearChanged"
+                [birthYear]="vitals.yearOfBirth" [affiliation]="rl.previous.currentAffiliation"
                 [priorTags]="tagsThrough(rl.previous)"
                 [lifeEventModifiers]="modifiersFor(rl.previous.changeYear, rl.previous.currentAffiliation)" />
-            } @else {
-              <app-module-stage #realLife
-                [stage]="4"
-                [startingYear]="rl.previous.affYearChanged"
-                [birthYear]="vitals.yearOfBirth"
-                [affiliation]="rl.previous.currentAffiliation"
+              } @else {
+              <app-module-stage #realLife [stage]="4" [startingYear]="rl.previous.affYearChanged"
+                [birthYear]="vitals.yearOfBirth" [affiliation]="rl.previous.currentAffiliation"
                 [priorTags]="tagsThrough(rl.previous)"
                 [lifeEventModifiers]="modifiersFor(rl.previous.changeYear, rl.previous.currentAffiliation)" />
+              }
             }
-          }
-          <span class="real-life-controls">
-            @if (canAddRealLifeStage) {
-              <input type="button" title="AddStage3" value="Add Stage 3" [disabled]="latestRealLifeIncomplete" (click)="addRealLife(3)"/>
-              <input type="button" title="AddStage4" value="Add Stage 4" [disabled]="latestRealLifeIncomplete" (click)="addRealLife(4)"/>
-            }
-            @if (RealLife.length !== 0) {
-              <input type="button" title="Remove" value="Remove Latest" (click)="removeRealLife()"/>
-            }
-          </span>
-        </div>
+            <span class="real-life-controls">
+              @if (readyForWrapupStep) {
+                <input type="button" title="Wrapup" value="Wrapup" [disabled]="hasWrapupTab" (click)="wrapup()"/>
+              }
+              @if (canAddRealLifeStage) {
+                <input type="button" title="AddStage3" value="Add Stage 3" [disabled]="latestRealLifeIncomplete" (click)="addRealLife(3)"/>
+                <input type="button" title="AddStage4" value="Add Stage 4" [disabled]="latestRealLifeIncomplete" (click)="addRealLife(4)"/>
+              }
+              @if (RealLife.length !== 0) {
+                <input type="button" title="Remove" value="Remove Latest" (click)="removeRealLife()"/>
+              }
+            </span>
+          </div>
+        }
       }
+    </div>
+
+    @if (hasWrapupTab && activeRiverTab === 'wrapup') {
+      <div class="river-wrapup" role="tabpanel">
+        <app-wrap-up-step #wrapUpStep [Reqs]="ReqsForDisplay" [Exps]="Experience" />
+      </div>
     }
-    @if (readyForWrapupStep) {
-      <!-- TODO: Implement wrap-up step -->
-        <span class="wrapup-controls">
-            <input type="button" title="Wrapup" value="Wrapup" (click)="wrapup()"/>
-        </span>
+
+    @if (hasWrapupTab) {
+      <div class="river-tabs" role="tablist">
+        <button type="button" role="tab" class="river-tab" [class.active]="activeRiverTab === 'stages'"
+          [attr.aria-selected]="activeRiverTab === 'stages'" (click)="selectRiverTab('stages')">
+          Life Path
+        </button>
+        <button type="button" role="tab" class="river-tab" [class.active]="activeRiverTab === 'wrapup'"
+          [attr.aria-selected]="activeRiverTab === 'wrapup'" (click)="selectRiverTab('wrapup')">
+          Wrap-up
+        </button>
+      </div>
     }
+
   </div>
 </div>

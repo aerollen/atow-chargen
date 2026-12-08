@@ -1,0 +1,26 @@
+<p>Wrap-up Step, its a work in progress!</p>
+
+<h2>Attribute Requirments and Experience</h2>
+<div class="atts">
+    @for (areq of AttReqs; track $index) {
+        <app-requirement-display class="req-item" [requirement]="areq" [showHeading]="false" [compact]="false" />
+    }
+
+    @for(aexp of AttExps; track $index) {
+        {{ aexp | json}}
+    }
+</div>
+
+<h2>Skill Requirments and Experience</h2>
+<div class="skills">
+    @for (sreq of SkillReqs; track $index) {
+        <app-requirement-display class="req-item" [requirement]="sreq" [showHeading]="false" [compact]="false" />
+    }
+</div>
+
+<h2>Trait Requirments and Experience</h2>
+<div class="traits">
+    @for (treq of TraitReqs; track $index) {
+        <app-requirement-display class="req-item" [requirement]="treq" [showHeading]="false" [compact]="false" />
+    }
+</div>

@@ -181,3 +181,36 @@ app-requirement-display.req-item {
         grid-row: 1;
     }
 }
+
+.river-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.25rem;
+  border-bottom: 2px solid #999;
+  margin-bottom: 1rem;
+  padding-top: 0.25rem;
+}
+
+.river-tab {
+  background: #e0e0e0;
+  border: 1px solid #999;
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  padding: 0.35rem 0.85rem;
+  font: inherit;
+  color: #333;
+  cursor: pointer;
+
+  &:hover:not(.active) {
+    background: #ececec;
+  }
+
+  &.active {
+    background: #fff;
+    color: #000;
+    font-weight: 600;
+    border-color: #999;
+    margin-bottom: -2px;
+    padding-bottom: calc(0.35rem + 2px);
+  }
+}
