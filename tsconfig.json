@@ -1,5 +1,8 @@
 /* To learn more about this file see: https://angular.io/config/tsconfig. */
 {
+  "include": [
+    "src/**/*"
+  ],
   "compileOnSave": true,
   "compilerOptions": {
     "rootDir": "./src",

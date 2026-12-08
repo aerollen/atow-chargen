@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild, inject } from '@angular/core';
 import { Award, AwardChange, StatOption, negate } from '../../rules-engine/experience';
 import { Report, SavedShare } from '../../character/saved';
 import { clamp } from '../numbers';
@@ -32,7 +32,7 @@ export class SetExpComponent implements OnInit {
   private _quantity = 0;
   private reported: Award[] = [];
 
-  constructor(private readonly ref: ChangeDetectorRef) {}
+  private readonly ref = inject(ChangeDetectorRef);
 
   /** The most this entry may take: the limit, capped by the picked option's own limit. */
   get properLimit(): number {

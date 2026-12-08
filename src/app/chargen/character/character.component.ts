@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Input, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Input, QueryList, ViewChild, ViewChildren, inject } from '@angular/core';
 import { Character } from '../../character/character';
 import { kindOf } from '../../rules-engine/catalog';
 import { EvaluationContext, decideConditions, isSatisfied } from '../../rules-engine/evaluate';
@@ -49,7 +49,8 @@ export class CharacterComponent implements AfterViewInit {
   private ledgerCache?: { key: string, ledger: XpLedger };
   private experienceCache?: { ledger: XpLedger, experience: Award[] };
 
-  constructor(private readonly rules: RulesService, private readonly ref: ChangeDetectorRef) {}
+  private readonly ref = inject(ChangeDetectorRef);
+  private readonly rules = inject(RulesService);
 
   ngAfterViewInit(): void {
     // The summary reads the stages, which exist only once the view does.

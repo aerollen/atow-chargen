@@ -1,4 +1,4 @@
-import { Pipe, PipeTransform } from '@angular/core';
+import { Pipe, PipeTransform, inject } from '@angular/core';
 import { Requirement } from '../rules-engine/rules-data';
 import { RulesService } from '../rules-engine/rules.service';
 import { requirementGroupLabel } from './reqs/requirements';
@@ -9,7 +9,7 @@ import { requirementGroupLabel } from './reqs/requirements';
   standalone: false
 })
 export class ReqPipe implements PipeTransform {
-  constructor(private readonly rules: RulesService) {}
+  private readonly rules = inject(RulesService);
 
   transform(requirement: Requirement, part?: 'label' | 'operator'): string {
     if (part) {

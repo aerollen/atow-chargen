@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, inject} from '@angular/core';
 import { ParamOption, StatRef } from '../../rules-engine/catalog';
 import { Award, AwardChange, OpenParam, fillTemplate, negate, openParams, paramOptions, toAward, withParam } from '../../rules-engine/experience';
 import { RulesService } from '../../rules-engine/rules.service';
@@ -28,7 +28,7 @@ export class StatChoiceComponent {
   private values: Record<string, string> = {};
   private last?: Award;
 
-  constructor(private readonly rules: RulesService) {}
+  private readonly rules = inject(RulesService);
 
   @Input({ required: true })
   set ref(value: StatRef) {

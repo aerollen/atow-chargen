@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild, inject } from '@angular/core';
 import { ReplaySubject } from 'rxjs';
 import { Character } from '../../../character/character';
 import { ArchetypeId, Vitals } from '../../../rules-engine/rules-data';
@@ -31,8 +31,11 @@ export class VitalsComponent implements OnInit {
   private _startingYear: number;
   private _startingAge: number;
 
-  constructor(private readonly rules: RulesService, private readonly ref: ChangeDetectorRef) {
-    this.limits = rules.vitals;
+  private readonly ref = inject(ChangeDetectorRef);
+  private readonly rules = inject(RulesService);
+
+  constructor() {
+    this.limits = this.rules.vitals;
     this._startingYear = this.limits.StartingYear;
     this._startingAge = this.limits.StartingAge;
     this.targetExperience = this.limits.TargetExperience;

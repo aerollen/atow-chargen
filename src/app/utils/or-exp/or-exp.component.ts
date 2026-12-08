@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output, ViewChild, inject } from '@angular/core';
 import { StatRef } from '../../rules-engine/catalog';
 import { Award, AwardChange, negate, openParams, toAward } from '../../rules-engine/experience';
 import { RulesService } from '../../rules-engine/rules.service';
@@ -33,7 +33,8 @@ export class OrExpComponent {
   selectedIndex = 0;
   private last?: Award;
 
-  constructor(private readonly rules: RulesService, private readonly ref: ChangeDetectorRef) {}
+  private readonly rules = inject(RulesService);
+  private readonly ref = inject(ChangeDetectorRef);
 
   get selectedValue(): StatRef | undefined {
     return this.selectedIndex === 0 ? undefined : this.options[this.selectedIndex - 1];

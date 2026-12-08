@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, QueryList, ViewChildren } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, QueryList, ViewChildren, inject } from '@angular/core';
 import { Award, StatOption, expandOptions } from '../../../rules-engine/experience';
 import { SuggestedModifier, outcomeFor, rollRange } from '../../../rules-engine/life-events';
 import { Citation, LifeEventOutcome } from '../../../rules-engine/rules-data';
@@ -32,8 +32,12 @@ export class RandomLifeEventComponent implements OnInit {
   readonly anyStats: StatOption[];
   private readonly restrictedCache = new Map<string, StatOption[]>();
 
-  constructor(private readonly rules: RulesService, private readonly rng: RngService, private readonly ref: ChangeDetectorRef) {
-    this.anyStats = expandOptions(rules.catalog, rules.catalog.allKinds.map(kind => ({ AnyOf: kind.Id })));
+  private readonly rules = inject(RulesService);
+  private readonly ref = inject(ChangeDetectorRef);
+  private readonly rng = inject(RngService);
+
+  constructor() {
+    this.anyStats = expandOptions(this.rules.catalog, this.rules.catalog.allKinds.map(kind => ({ AnyOf: kind.Id })));
   }
 
   get citation(): Citation {

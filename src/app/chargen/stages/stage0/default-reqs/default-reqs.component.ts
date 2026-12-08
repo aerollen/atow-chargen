@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, inject } from '@angular/core';
 import { decideConditions } from '../../../../rules-engine/evaluate';
 import { Award } from '../../../../rules-engine/experience';
 import { Requirement } from '../../../../rules-engine/rules-data';
@@ -19,7 +19,7 @@ export class DefaultReqsComponent {
   @Input() affiliationReqs: readonly Requirement[] = [];
   @Input() affiliationExperience: readonly Award[] = [];
 
-  constructor(private readonly rules: RulesService) {}
+  private readonly rules = inject(RulesService);
 
   get reqs(): Requirement {
     const ledger = new XpLedger(this.rules.catalog);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output, ViewChild, inject } from '@angular/core';
 import { StatRef } from '../../../rules-engine/catalog';
 import { Award } from '../../../rules-engine/experience';
 import { ArchetypeId, Requirement } from '../../../rules-engine/rules-data';
@@ -35,7 +35,8 @@ export class Stage0Component {
   hasHideButton = false;
   visible = true;
 
-  constructor(private readonly rules: RulesService, private readonly ref: ChangeDetectorRef) {}
+  private readonly rules = inject(RulesService);
+  private readonly ref = inject(ChangeDetectorRef);
 
   /** "Stage 0 - Title", with the title from the rule files. */
   get title(): string {

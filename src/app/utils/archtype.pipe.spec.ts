@@ -1,9 +1,18 @@
-import { describe, expect, it } from 'vitest';
+import { TestBed } from '@angular/core/testing';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { RulesService } from '../rules-engine/rules.service';
 import { testRules } from '../rules-engine/testing/fixtures';
 import { ArchtypePipe } from './archtype.pipe';
 
 describe('ArchtypePipe', () => {
-  const pipe = new ArchtypePipe(testRules());
+  let pipe: ArchtypePipe;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: RulesService, useValue: testRules() }],
+    });
+    pipe = TestBed.runInInjectionContext(() => new ArchtypePipe());
+  });
 
   it('shows an archetype label, or the id when unknown', () => {
     expect(pipe.transform('archetype:hero')).toBe('Hero');

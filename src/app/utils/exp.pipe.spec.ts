@@ -1,9 +1,18 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { testRules } from '../rules-engine/testing/fixtures';
 import { ExpPipe } from './exp.pipe';
+import { RulesService } from '../rules-engine/rules.service';
+import { TestBed } from '@angular/core/testing';
 
 describe('ExpPipe', () => {
-  const pipe = new ExpPipe(testRules());
+  let pipe: ExpPipe;
+
+  beforeEach(() => {  
+    TestBed.configureTestingModule({
+      providers: [{ provide: RulesService, useValue: testRules() }],
+    });
+    pipe = TestBed.runInInjectionContext(() => new ExpPipe());
+  });
 
   it('shows an award as label and signed amount', () => {
     expect(pipe.transform({ Stat: 'attribute:might', Quantity: 25 })).toBe('Might +25 EXP');
