@@ -1,4 +1,4 @@
-import { Pipe, PipeTransform } from '@angular/core';
+import { Pipe, PipeTransform, inject } from '@angular/core';
 import { Award } from '../rules-engine/experience';
 import { RulesService } from '../rules-engine/rules.service';
 
@@ -8,7 +8,7 @@ import { RulesService } from '../rules-engine/rules.service';
   standalone: false
 })
 export class ExpPipe implements PipeTransform {
-  constructor(private readonly rules: RulesService) {}
+  private readonly rules = inject(RulesService);
 
   transform(value: Award | undefined, part?: 'label' | 'amount'): string {
     if (!value) return '';

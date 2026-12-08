@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output, ViewChild, inject } from '@angular/core';
 import { Award } from '../../../rules-engine/experience';
 import { Requirement } from '../../../rules-engine/rules-data';
 import { PrimaryAffiliation } from '../../../rules-engine/rules';
@@ -33,7 +33,8 @@ export class NewaffComponent {
 
   private cache?: { key: string, affiliations: PrimaryAffiliation[] };
 
-  constructor(private readonly rules: RulesService, private readonly ref: ChangeDetectorRef) {}
+  private readonly rules = inject(RulesService);
+  private readonly ref = inject(ChangeDetectorRef);
 
   get affiliations(): PrimaryAffiliation[] {
     const year = this.currentYear;

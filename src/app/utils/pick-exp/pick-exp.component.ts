@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output, QueryList, ViewChildren } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output, QueryList, ViewChildren, inject } from '@angular/core';
 import { Award, AwardChange, StatOption, openParams } from '../../rules-engine/experience';
 import { RulesService } from '../../rules-engine/rules.service';
 import { Report, SavedPick } from '../../character/saved';
@@ -41,7 +41,8 @@ export class PickExpComponent {
   private _options: readonly StatOption[] = [];
   private keys: string[] = [];
 
-  constructor(private readonly rules: RulesService, private readonly ref: ChangeDetectorRef) {}
+  private readonly rules = inject(RulesService);
+  private readonly ref = inject(ChangeDetectorRef);
 
   @Input({ required: true })
   set options(value: readonly StatOption[]) {

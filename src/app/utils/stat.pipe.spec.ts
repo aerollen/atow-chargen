@@ -1,9 +1,18 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { testRules } from '../rules-engine/testing/fixtures';
 import { StatPipe } from './stat.pipe';
+import { RulesService } from '../rules-engine/rules.service';
+import { TestBed } from '@angular/core/testing';
 
 describe('StatPipe', () => {
-  const pipe = new StatPipe(testRules());
+  let pipe: StatPipe;
+
+  beforeEach(() => {  
+    TestBed.configureTestingModule({
+      providers: [{ provide: RulesService, useValue: testRules() }],
+    });
+    pipe = TestBed.runInInjectionContext(() => new StatPipe());
+  });
 
   it('shows a stat with its parameters', () => {
     expect(pipe.transform({ Stat: 'attribute:might' })).toBe('Might');

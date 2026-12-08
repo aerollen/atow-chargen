@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ViewChild, inject } from '@angular/core';
 import { Character, Option } from './character/character';
 import { parseSavedCharacter } from './character/saved';
 import { CharacterComponent } from './chargen/character/character.component';
@@ -21,7 +21,7 @@ export class AppComponent {
 
   @ViewChild('char') char?: CharacterComponent;
 
-  constructor(private readonly ref: ChangeDetectorRef) {}
+  private readonly ref = inject(ChangeDetectorRef);
 
   Start(): void {
     this.loadProblems = [];

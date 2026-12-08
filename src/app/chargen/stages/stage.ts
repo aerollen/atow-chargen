@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Directive, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Directive, EventEmitter, Input, Output, ViewChild, inject } from '@angular/core';
 import { ReplaySubject } from 'rxjs';
 import { EvaluationContext, evaluate, isSatisfied, residual } from '../../rules-engine/evaluate';
 import { Award, Bindings, applicable, bindExperience, bindRequirement } from '../../rules-engine/experience';
@@ -49,8 +49,8 @@ export abstract class StageComponent {
   visible = true;
   currentStartingYear?: Year;
 
-  constructor(protected readonly rules: RulesService, protected readonly ref: ChangeDetectorRef) {}
-
+  protected readonly ref = inject(ChangeDetectorRef);
+  protected readonly rules = inject(RulesService);
   /** The stage's number, which picks its title and its rules. */
   abstract readonly stage: number;
 

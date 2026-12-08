@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, inject } from '@angular/core';
 import { Award, toAward } from '../../../../rules-engine/experience';
 import { Citation } from '../../../../rules-engine/rules-data';
 import { RulesService } from '../../../../rules-engine/rules.service';
@@ -17,11 +17,13 @@ export class DefaultExpComponent {
   readonly defaultExperienceCitation?: Citation;
   readonly defaultExperience: Award[];
 
-  constructor(rules: RulesService) {
-    this.defaultExperienceCitation = rules.files.defaults.Citation;
-    this.defaultExperience = rules.files.defaults.Experience.flatMap(entry => {
+    private readonly rules = inject(RulesService);
+
+  constructor() {
+    this.defaultExperienceCitation = this.rules.files.defaults.Citation;
+    this.defaultExperience = this.rules.files.defaults.Experience.flatMap(entry => {
       if ('Or' in entry || 'Pick' in entry || 'Set' in entry) throw new Error('Default experience must name single stats');
-      const award = toAward(rules.catalog, entry, entry.Quantity);
+      const award = toAward(this.rules.catalog, entry, entry.Quantity);
       if (!award) throw new Error(`Default experience '${entry.Stat}' leaves a parameter to choose`);
       return [award];
     });

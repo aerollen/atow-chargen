@@ -1,4 +1,4 @@
-import { Pipe, PipeTransform } from '@angular/core';
+import { Pipe, PipeTransform, inject } from '@angular/core';
 import { StatRef } from '../rules-engine/catalog';
 import { RulesService } from '../rules-engine/rules.service';
 
@@ -11,7 +11,7 @@ import { RulesService } from '../rules-engine/rules.service';
   standalone: false
 })
 export class StatPipe implements PipeTransform {
-  constructor(private readonly rules: RulesService) {}
+  private readonly rules = inject(RulesService);
 
   transform(value: StatRef | undefined, part?: 'name' | 'params'): string {
     if (!value) return '';

@@ -37,10 +37,6 @@ export class Stage3Component extends StageComponent implements OnInit, OnDestroy
   private cache?: { key: string, schools: School[] };
   private shownCache = new Map<string, Experience[]>();
 
-  constructor(rules: RulesService, ref: ChangeDetectorRef) {
-    super(rules, ref);
-  }
-
   get EduCitation(): Citation {
     return this.rules.schoolRules.Citation;
   }

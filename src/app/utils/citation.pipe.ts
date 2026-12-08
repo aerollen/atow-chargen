@@ -1,4 +1,4 @@
-import { Pipe, PipeTransform } from '@angular/core';
+import { Pipe, PipeTransform, inject } from '@angular/core';
 import { Citation } from '../rules-engine/rules-data';
 import { RulesService } from '../rules-engine/rules.service';
 
@@ -7,7 +7,7 @@ import { RulesService } from '../rules-engine/rules.service';
   standalone: false
 })
 export class CitationPipe implements PipeTransform {
-  constructor(private readonly rules: RulesService) {}
+  private readonly rules = inject(RulesService);
 
   transform(value: Citation | undefined): string {
     if (!value) return 'No Citation given!';

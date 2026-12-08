@@ -1,9 +1,18 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { testRules } from '../rules-engine/testing/fixtures';
 import { ReqPipe } from './requirement.pipe';
+import { RulesService } from '../rules-engine/rules.service';
+import { TestBed } from '@angular/core/testing';
 
 describe('ReqPipe', () => {
-  const pipe = new ReqPipe(testRules());
+  let pipe: ReqPipe;
+
+  beforeEach(() => {  
+    TestBed.configureTestingModule({
+      providers: [{ provide: RulesService, useValue: testRules() }],
+    });
+    pipe = TestBed.runInInjectionContext(() => new ReqPipe());
+  });
 
   it('shows stat requirements by level or XP', () => {
     expect(pipe.transform({ Stat: 'attribute:might', Op: '>=', Level: 4 })).toBe('Might >= 4');

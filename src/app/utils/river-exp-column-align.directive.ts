@@ -1,18 +1,14 @@
-import { AfterViewInit, Directive, ElementRef, OnDestroy } from '@angular/core';
+import { AfterViewInit, Directive, ElementRef, OnDestroy, inject } from '@angular/core';
 
 @Directive({
   selector: 'ul[riverExpColumnAlign]',
   standalone: false
 })
 export class RiverExpColumnAlignDirective implements AfterViewInit, OnDestroy {
-  private readonly list: HTMLUListElement;
   private mutationObserver?: MutationObserver;
   private resizeObserver?: ResizeObserver;
   private alignmentTimeout?: ReturnType<typeof setTimeout>;
-
-  constructor(element: ElementRef<HTMLUListElement>) {
-    this.list = element.nativeElement;
-  }
+  private readonly list = inject<ElementRef<HTMLUListElement>>(ElementRef).nativeElement;
 
   ngAfterViewInit(): void {
     if (typeof MutationObserver !== 'undefined') {

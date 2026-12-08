@@ -67,6 +67,7 @@ describe('AppComponent', () => {
     expect(fixture.componentInstance.character).toBe(character);
   });
 
+  // TODO: This is a crap test, its depending on state from a prior test and really needs to be addressed.
   it('names files after the character, or "character"', () => {
     expect(fileName(' Kai  O\'Neil ')).toBe('Kai-O-Neil');
     expect(fileName('')).toBe('character');

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, QueryList, ViewChildren } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, QueryList, ViewChildren, inject } from '@angular/core';
 import { StatRef } from '../../rules-engine/catalog';
 import { Award, AwardChange, StatOption, expandOptions, openParams, toAward } from '../../rules-engine/experience';
 import { Experience } from '../../rules-engine/rules-data';
@@ -45,8 +45,8 @@ export class ExpComponent {
   private valuesKey = '';
   private flexibleKey = '';
 
-  constructor(private readonly rules: RulesService) {}
-
+  private readonly rules = inject(RulesService);
+  
   @Input({ required: true })
   set values(entries: readonly Experience[]) {
     const key = JSON.stringify(entries);

@@ -34,10 +34,6 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   private cache?: { key: string, modules: Module[] };
   private shownCache = new Map<string, Experience[]>();
 
-  constructor(rules: RulesService, ref: ChangeDetectorRef) {
-    super(rules, ref);
-  }
-
   /** The modules the character can take in this stage now. */
   get modules(): Module[] {
     const year = this.currentStartingYear;
