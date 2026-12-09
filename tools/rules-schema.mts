@@ -5,11 +5,12 @@
  *
  *   npm run rules:schema
  *
- * Needs Node 22.6 or later (it runs TypeScript directly).
+ * Needs Node 22.7 or later (it runs TypeScript directly).
  */
 import { readdirSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isNativeError } from 'node:util/types';
 import type { RulesFiles } from '../src/app/rules-engine/rules-data.ts';
 import { RULE_FILES, rulesSchemas } from '../src/app/rules-engine/schema.ts';
 
@@ -21,20 +22,27 @@ const files = Object.fromEntries(Object.entries(RULE_FILES).map(([key, name]) =>
 const schemas = rulesSchemas(files);
 
 mkdirSync(schemaDir, { recursive: true });
-const wanted = new Set(Object.keys(schemas).map(name => `${name}.schema.json`));
-for (const existing of readdirSync(schemaDir)) {
-  if (existing.endsWith('.schema.json') && !wanted.has(existing)) {
-    rmSync(join(schemaDir, existing));
-    console.log(`removed ${existing}`);
-  }
-}
 for (const [name, schema] of Object.entries(schemas)) {
   const path = join(schemaDir, `${name}.schema.json`);
   const content = `${JSON.stringify(schema, null, 2)}\n`;
   let current: string | undefined;
-  try { current = readFileSync(path, 'utf8'); } catch { current = undefined; }
+  try {
+    current = readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
+  } catch (error) {
+    if (!isNativeError(error) || !('code' in error) || error.code !== 'ENOENT') {
+      throw error;
+    }
+  }
   if (current !== content) {
     writeFileSync(path, content);
     console.log(`wrote ${name}.schema.json`);
+  }
+}
+
+const wanted = new Set(Object.keys(schemas).map(name => `${name}.schema.json`));
+for (const existing of readdirSync(schemaDir, { withFileTypes: true })) {
+  if (existing.isFile() && existing.name.endsWith('.schema.json') && !wanted.has(existing.name)) {
+    rmSync(join(schemaDir, existing.name), { force: true });
+    console.log(`removed ${existing.name}`);
   }
 }
