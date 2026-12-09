@@ -1,0 +1,72 @@
+.atts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.attribute-row {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-color, #ccc);
+  border-radius: 4px;
+}
+
+.attribute-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.attribute-reqs {
+  margin-top: 0.5rem;
+  padding-left: 1rem;
+  --stat-label-column: 7rem;
+  --stat-operator-column: 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.attribute-req-line {
+  display: grid;
+  grid-template-columns: 11.5rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: baseline;
+}
+
+.req-source {
+  color: #666;
+  white-space: nowrap;
+}
+
+.req-item.incomplete {
+  color: darkgray;
+  background-color: transparent !important;
+
+  ::ng-deep * {
+    color: darkgray;
+    background-color: transparent !important;
+  }
+}
+
+.xp-pool-banner {
+  margin-bottom: 1rem;
+  padding: 0.5rem 0.75rem;
+  background-color: var(--surface-alt, #f4f4f4);
+  border-radius: 4px;
+}
+
+.attribute-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  button {
+    min-width: 1.75rem;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
+}

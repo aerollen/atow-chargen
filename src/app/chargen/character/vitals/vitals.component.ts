@@ -96,6 +96,14 @@ export class VitalsComponent implements OnInit {
     this.ref.detectChanges();
   }
 
+  targetExperienceChanged(input: HTMLInputElement): void {
+    if (!Number.isFinite(input.valueAsNumber)) return;
+    this.targetExperience = Math.max(input.valueAsNumber, this.limits.MinimumTargetExperience);
+    input.valueAsNumber = this.targetExperience;
+    this.characterChanged.emit(this.character);
+    this.ref.detectChanges();
+  }
+
   startYearChanged(): void {
     this.startingYear = this.startYear.nativeElement.valueAsNumber;
     this.startYear.nativeElement.valueAsNumber = this.startingYear;

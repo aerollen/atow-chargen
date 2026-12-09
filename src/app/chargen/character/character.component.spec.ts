@@ -68,6 +68,34 @@ describe('CharacterComponent', () => {
     expect(all(fixture, 'app-module-stage').length).toBe(0);
   });
 
+  it('persists wrap-up adjustments in character experience and wrap-up state', () => {
+    component.onWrapUpAdjustments([{ Stat: 'attribute:might', Quantity: 75 }]);
+
+    expect(component.Experience).toEqual([{ Stat: 'attribute:might', Quantity: 100 }]);
+    expect(component.ledger.xp({ Stat: 'attribute:might' })).toBe(100);
+    expect(component.wrapUpState.xpPool).toBe(4900);
+  });
+
+  it('recalculates the wrap-up pool when target experience changes', async () => {
+    const target = one<HTMLInputElement>(fixture, '#targetExperience');
+    target.valueAsNumber = 8000;
+    target.dispatchEvent(new Event('change'));
+    await settle(fixture);
+
+    expect(component.wrapUpState.xpPool).toBe(7975);
+  });
+
+  it('clears wrap-up adjustments when the character experience changes', async () => {
+    component.onWrapUpAdjustments([{ Stat: 'attribute:might', Quantity: 75 }]);
+    expect(component.Experience).toEqual([{ Stat: 'attribute:might', Quantity: 100 }]);
+
+    await finishStageZero();
+
+    expect(component.Experience.find(award => award.Stat === 'attribute:might')).toEqual({
+      Stat: 'attribute:might', Quantity: 125
+    });
+  });
+
   it('adds up the XP of stage 0 and shows stage 1 once it is complete', async () => {
     await chooseText(fixture, 'app-stage0 #aff', 'North');
     expect(stage(0).hidden).toBe(true);

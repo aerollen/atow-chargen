@@ -88,7 +88,16 @@
 
     @if (hasWrapupTab && activeRiverTab === 'wrapup') {
       <div class="river-wrapup" role="tabpanel">
-        <app-wrap-up-step #wrapUpStep [Reqs]="ReqsForDisplay" [Exps]="Experience" />
+            @if (wrapUpState; as wrapUp) {
+              <app-wrap-up-step
+                #wrapUpStep
+                [Reqs]="sourcedReqs"
+                [BaseAwards]="wrapUp.baseAwards"
+                [Adjustments]="wrapUp.adjustments"
+                [XpPool]="wrapUp.xpPool"
+                (adjustmentsChange)="onWrapUpAdjustments($event)"
+              />
+            }
       </div>
     }
 

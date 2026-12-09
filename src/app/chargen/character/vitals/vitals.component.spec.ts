@@ -54,6 +54,17 @@ describe('VitalsComponent', () => {
     expect(emitted).toBe(component.character);
   });
 
+  it('persists a changed target experience and emits the character', async () => {
+    let emitted: Character | undefined;
+    component.characterChanged.subscribe(character => emitted = character);
+    const target = one<HTMLInputElement>(fixture, '#targetExperience');
+    target.valueAsNumber = 8000;
+    target.dispatchEvent(new Event('change'));
+    await settle(fixture);
+    expect(component.targetExperience).toBe(8000);
+    expect(emitted).toBe(component.character);
+  });
+
   it('offers the rules’ archetypes and emits the one chosen', async () => {
     const chosen: string[] = [];
     component.archtypeChanged.subscribe(id => chosen.push(id));

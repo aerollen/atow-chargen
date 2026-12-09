@@ -5,14 +5,12 @@
 }
 
 span {
-    padding: 1px, 2px;
     max-height: 18px;
 
     label {
+        margin: 0;
         padding-right: 0px;
-        margin-right: 0px;
         padding-left: 0px;
-        margin-left: 0px;
     }
     input {
         padding-left: 0px;
@@ -25,22 +23,3 @@ span {
     }
 }
 
-label {
-    padding-left: 0px;
-    margin-left: 0px;
-    padding-top: 0px;
-    margin-top: 0px;
-    padding-bottom: 0px;
-    margin-bottom: 0px;
-    max-height: 18px;
-}
-
-input {
-    padding-left: 0px;
-    margin-left: 0px;
-    padding-top: 0px;
-    margin-top: 0px;
-    padding-bottom: 0px;
-    margin-bottom: 0px;
-    max-height: 18px;
-}

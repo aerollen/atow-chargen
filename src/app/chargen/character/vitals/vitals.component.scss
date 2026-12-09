@@ -14,17 +14,14 @@
     &:has(select) {
         select {
             margin: 6.4px;
-            padding: 1px, 2px;
             min-height: 21px;
             max-width: 90%;
             text-align: left;
-            justify-self: left;
         }
     }
 
     select,
     input {
-        margin: auto, auto;
         float: right;
         text-align: right; 
 

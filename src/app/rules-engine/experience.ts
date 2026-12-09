@@ -6,7 +6,7 @@
 import { Catalog, ParamDomain, ParamOption, StatId, StatRef, isBinding, isChoice } from './catalog';
 import { EvaluationContext, evaluate } from './evaluate';
 import { Experience, FieldSkill, OptionEntry, Requirement } from './rules-data';
-import { resolveBindings } from './xp';
+import { resolveBindings, XpLedger } from './xp';
 
 /** XP the character gets in one stat. Every parameter has a value. */
 export type Award = { Stat: StatId, Params?: Record<string, string>, Quantity: number };
@@ -147,4 +147,122 @@ export function expandOptions(catalog: Catalog, entries: readonly OptionEntry[])
     if (!('AnyOf' in entry)) return [entry];
     return catalog.statsOfKind(entry.AnyOf).map(stat => ({ Stat: stat.Id, ...limit }));
   });
+}
+
+
+export const OPPOSED_TRAITS: readonly [positive: StatId, negative: StatId][] = [
+  ['trait:animal-empathy', 'trait:animal-antipathy'],
+  ['trait:attractive', 'trait:unattractive'],
+  ['trait:combat-sense', 'trait:combat-paralysis'],
+  ['trait:fast-learner', 'trait:slow-learner'],
+  ['trait:fit', 'trait:handicap'],
+  ['trait:good-hearing', 'trait:poor-hearing'],
+  ['trait:good-vision', 'trait:poor-vision'],
+  ['trait:gregarious', 'trait:introvert'],
+  ['trait:patient', 'trait:impatient'],
+  ['trait:tech-empathy', 'trait:gremlins'],
+  ['trait:thick-skinned', 'trait:thin-skinned'],
+  ['trait:toughness', 'trait:glass-jaw'],
+];
+
+const NEGATIVE_TRAIT_IDS = new Set<StatId>([
+  ...OPPOSED_TRAITS.map(([, neg]) => neg),
+  'trait:illiterate',
+]);
+
+export interface OpposedResolutionResult {
+  awards: Award[];
+  refundedXp: number;
+}
+
+export function resolveOpposedTraits(
+  catalog: Catalog,
+  awards: readonly Award[]
+): OpposedResolutionResult {
+  let refundedXp = 0;
+
+  // 1. Check whether any Language subskill is Level 4 or higher
+  const tempLedger = new XpLedger(catalog);
+  for (const award of awards) {
+    tempLedger.add(award, award.Quantity);
+  }
+
+  const hasLanguage4Plus = tempLedger.all.some(
+    (entry) =>
+      entry.Ref.Stat === 'skill:language' &&
+      (tempLedger.level(entry.Ref) ?? -1) >= 4
+  );
+
+  // Drop Illiterate if Language 4+ is met (no Language XP lost)
+  const working = hasLanguage4Plus
+    ? awards.filter((a) => a.Stat !== 'trait:illiterate')
+    : [...awards];
+
+  // 2. Resolve each opposed trait pair by summing their XP
+  const handled = new Set<StatId>();
+  const resolvedPairs: Award[] = [];
+
+  for (const [posId, negId] of OPPOSED_TRAITS) {
+    const posAwards = working.filter((a) => a.Stat === posId);
+    const negAwards = working.filter((a) => a.Stat === negId);
+
+    if (posAwards.length === 0 && negAwards.length === 0) continue;
+
+    handled.add(posId);
+    handled.add(negId);
+
+    const posXp = posAwards.reduce((sum, a) => sum + a.Quantity, 0);
+    const negXp = negAwards.reduce((sum, a) => sum + a.Quantity, 0);
+
+    // If only one side exists, keep its awards as-is (handled in step 3 if negative > 0)
+    if (posAwards.length === 0) {
+      resolvedPairs.push(...negAwards);
+      continue;
+    }
+    if (negAwards.length === 0) {
+      resolvedPairs.push(...posAwards);
+      continue;
+    }
+
+    const netXp = posXp + negXp;
+
+    if (netXp > 0) {
+      resolvedPairs.push({ Stat: posId, Quantity: netXp });
+    } else if (netXp < 0) {
+      resolvedPairs.push({ Stat: negId, Quantity: netXp });
+    }
+    // netXp === 0 removes both traits
+  }
+
+  // Combine untouched awards with resolved pair results
+  const combined: Award[] = [
+    ...working.filter((a) => !handled.has(a.Stat)),
+    ...resolvedPairs,
+  ];
+
+  // 3. Exception: Negative traits with positive XP are removed and refunded to the XP Pool
+  const negTotals = new Map<StatId, number>();
+  for (const award of combined) {
+    if (NEGATIVE_TRAIT_IDS.has(award.Stat)) {
+      negTotals.set(award.Stat, (negTotals.get(award.Stat) ?? 0) + award.Quantity);
+    }
+  }
+
+  const finalAwards: Award[] = [];
+  const refundedTraits = new Set<StatId>();
+
+  for (const [traitId, totalXp] of negTotals) {
+    if (totalXp > 0) {
+      refundedXp += totalXp;
+      refundedTraits.add(traitId);
+    }
+  }
+
+  for (const award of combined) {
+    if (!refundedTraits.has(award.Stat)) {
+      finalAwards.push(award);
+    }
+  }
+
+  return { awards: finalAwards, refundedXp };
 }

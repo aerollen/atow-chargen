@@ -19,7 +19,7 @@
 
 .stat-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: var(--stat-label-column, minmax(0, 1fr)) var(--stat-operator-column, auto);
   gap: 0.5rem;
   width: 100%;
   box-sizing: border-box;
@@ -31,8 +31,20 @@
 }
 
 .stat-operator {
-  text-align: right;
   white-space: nowrap;
+  display: grid;
+  grid-template-columns: 2rem 2rem;
+  gap: 0;
+  text-align: right;
+  justify-content: right;
+}
+
+.operator-symbol {
+  text-align: right;
+}
+
+.operator-value {
+  text-align: left;
 }
 
 .requirement-display {

@@ -2,7 +2,7 @@ import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, E
 import { Character } from '../../character/character';
 import { kindOf } from '../../rules-engine/catalog';
 import { EvaluationContext, decideConditions, isSatisfied } from '../../rules-engine/evaluate';
-import { Award, toAward } from '../../rules-engine/experience';
+import { Award, resolveOpposedTraits, toAward } from '../../rules-engine/experience';
 import { SuggestedModifier, lifeEventModifiers } from '../../rules-engine/life-events';
 import { Requirement } from '../../rules-engine/rules-data';
 import { RulesService } from '../../rules-engine/rules.service';
@@ -17,7 +17,7 @@ import { schoolCanStart } from '../stages/stage3/stage3.component';
 import { Stage0Component } from '../stages/stage0/stage0.component';
 import { VitalsComponent } from './vitals/vitals.component';
 import { SAVED_FORMAT, SAVED_VERSION, SavedCharacter, within } from '../../character/saved';
-import { WrapUpStepComponent } from '../stages/wrap-up-step/wrap-up-step.component';
+import { SourcedRequirement, WrapUpStepComponent } from '../stages/wrap-up-step/wrap-up-step.component';
 
 /** A stage added after childhood, education (3) or a life module (4), following the stage before it. */
 export type RealLifeStage = { id: number, stage: 3 | 4, previous: StageComponent };
@@ -54,6 +54,8 @@ export class CharacterComponent implements AfterViewInit {
   private nextId = 0;
   private ledgerCache?: { key: string, ledger: XpLedger };
   private experienceCache?: { ledger: XpLedger, experience: Award[] };
+  private wrapUpAdjustments: Award[] = [];
+  private wrapUpBaseSignature?: string;
 
   private readonly ref = inject(ChangeDetectorRef);
   private readonly rules = inject(RulesService);
@@ -113,12 +115,26 @@ export class CharacterComponent implements AfterViewInit {
     return held;
   }
 
-  private get awards(): Award[] {
+  private get baseAwards(): Award[] {
     return [
       ...(this.stageZero?.experience ?? []),
       ...this.affiliationExperience,
       ...this.stages.flatMap(stage => stage.experience)
     ];
+  }
+
+  private get awards(): Award[] {
+    const baseAwards = this.baseAwards;
+    const signature = JSON.stringify(baseAwards);
+    if (this.wrapUpBaseSignature !== undefined && signature !== this.wrapUpBaseSignature) {
+      this.wrapUpAdjustments = [];
+    }
+    this.wrapUpBaseSignature = signature;
+    return [...baseAwards, ...this.wrapUpAdjustments];
+  }
+
+  onWrapUpAdjustments(adjustments: Award[]): void {
+    this.wrapUpAdjustments = adjustments.map(award => ({ ...award }));
   }
 
   /** The character's XP in every stat. */
@@ -186,8 +202,8 @@ export class CharacterComponent implements AfterViewInit {
 
   /* ---------- requirements ---------- */
 
-  /** Everything the character must still meet, with conditions its XP decides applied. */
-  get Reqs(): Requirement[] {
+  /** Everything the character must still meet, retaining its originating stage. */
+  private get sourcedReqs(): SourcedRequirement[] {
     const defaults = this.rules.files.defaults.Prereq;
     const context: EvaluationContext = {
       registry: this.rules.tags,
@@ -196,13 +212,18 @@ export class CharacterComponent implements AfterViewInit {
       stats: { catalog: this.rules.catalog, totals: this.ledger.totals }
     };
     return [
-      ...(defaults ? [defaults] : []),
-      ...(this.stageZero?.reqs ?? []),
-      ...(this.stageZero?.affReqs ?? []),
-      ...this.stages.flatMap(stage => stage.reqs)
+      ...(defaults ? [{ requirement: defaults, source: 'Character defaults' }] : []),
+      ...(this.stageZero?.reqs ?? []).map(requirement => ({ requirement, source: this.stageZero!.title })),
+      ...(this.stageZero?.affReqs ?? []).map(requirement => ({ requirement, source: this.stageZero!.title })),
+      ...this.stages.flatMap(stage => stage.reqs.map(requirement => ({ requirement, source: stage.title })))
     ]
-      .map(requirement => decideConditions(requirement, context))
-      .filter(requirement => !isSatisfied(requirement));
+      .map(entry => ({ ...entry, requirement: decideConditions(entry.requirement, context) }))
+      .filter(entry => !isSatisfied(entry.requirement));
+  }
+
+  /** Everything the character must still meet, with conditions its XP decides applied. */
+  get Reqs(): Requirement[] {
+    return this.sourcedReqs.map(entry => entry.requirement);
   }
 
   get ReqsForDisplay(): Requirement[] {
@@ -359,5 +380,26 @@ export class CharacterComponent implements AfterViewInit {
   selectRiverTab(tab: 'stages' | 'wrapup'): void {
     this.selectedRiverTab = tab;
     this.ref.detectChanges();
+  }
+
+
+  // Inside CharacterComponent:
+  get wrapUpState(): { baseAwards: Award[]; adjustments: Award[]; xpPool: number } {
+    const baseAwards = resolveOpposedTraits(this.rules.catalog, this.baseAwards).awards;
+    const { awards: resolvedAwards, refundedXp } = resolveOpposedTraits(
+      this.rules.catalog,
+      this.awards // your existing list of character Award entries
+    );
+
+    const ledger = new XpLedger(this.rules.catalog);
+    for (const award of resolvedAwards) {
+      ledger.add(award, award.Quantity);
+    }
+
+    // Starting XP (e.g., 5000 from rules.vitals.TargetExperience) minus XP committed to stats, plus refunded trait XP
+    const startingXp = this.vitals?.targetExperience ?? this.rules.vitals.TargetExperience;
+    const xpPool = startingXp - ledger.total + refundedXp;
+
+    return { baseAwards, adjustments: this.wrapUpAdjustments, xpPool };
   }
 }

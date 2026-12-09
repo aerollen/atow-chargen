@@ -1,34 +1,55 @@
-<p>Wrap-up Step, its a work in progress!</p>
+<div class="xp-pool-banner">
+  <strong>Available XP Pool:</strong> {{ remainingXpPool }} XP
+</div>
 
-<h2>Attribute Requirments and Experience</h2>
+<h2>Attribute Requirements and Experience</h2>
 <div class="atts">
-    @for (areq of AttReqs; track $index) {
-        <app-requirement-display class="req-item" [requirement]="areq" [showHeading]="false" [compact]="false" />
-    }
+  @for (item of AttributeSummaries; track item.attribute.Id) {
+    <div class="attribute-row">
+      <div class="attribute-header">
+        <strong>{{ item.attribute.Label }}</strong>
 
-    @for(aexp of AttExps; track $index) {
-        {{ aexp | json}}
-    }
-</div>
+        <div class="attribute-controls">
+          <span>Level {{ item.level }} / {{ item.maxLevel }} ({{ item.totalXp }} XP)</span>
 
-<h2>Skill Requirments and Experience</h2>
-<div class="skills">
-    @for (sreq of SkillReqs; track $index) {
-        <app-requirement-display class="req-item" [requirement]="sreq" [showHeading]="false" [compact]="false" />
-    }
+          <button
+            type="button"
+            (click)="decreaseAttribute(item)"
+            [disabled]="!item.canDecrease"
+            [title]="item.excessXp > 0 ? 'Optimize +' + item.excessXp + ' XP' : 'Decrease Level (-100 XP)'"
+          >
+            -
+          </button>
 
-    @for (sexp of SkillExps; track $index) {
-        {{ sexp | json }}
-    }
-</div>
+          <button
+            type="button"
+            (click)="increaseAttribute(item)"
+            [disabled]="!item.canIncrease"
+            [title]="item.level < item.minLevel
+              ? 'Raise to Minimum (+' + (item.minLevel * 100 - item.totalXp) + ' XP)'
+              : 'Increase Level (+' + (100 - item.excessXp) + ' XP)'"
+          >
+            +
+          </button>
+        </div>
+      </div>
 
-<h2>Trait Requirments and Experience</h2>
-<div class="traits">
-    @for (treq of TraitReqs; track $index) {
-        <app-requirement-display class="req-item" [requirement]="treq" [showHeading]="false" [compact]="false" />
-    }
-
-    @for (texp of TraitExps; track $index) {
-        {{ texp | json }}
-    }
+      @if (item.reqs.length > 0) {
+        <div class="attribute-reqs">
+          @for (entry of item.reqs; track $index) {
+            <div class="attribute-req-line">
+              <app-requirement-display
+                class="req-item"
+                [class.incomplete]="!entry.met"
+                [requirement]="entry.req"
+                [showHeading]="false"
+                [compact]="true"
+              />
+              <span class="req-source">{{ entry.source }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
 </div>

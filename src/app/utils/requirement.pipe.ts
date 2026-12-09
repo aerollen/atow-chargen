@@ -11,9 +11,14 @@ import { requirementGroupLabel } from './reqs/requirements';
 export class ReqPipe implements PipeTransform {
   private readonly rules = inject(RulesService);
 
-  transform(requirement: Requirement, part?: 'label' | 'operator'): string {
+  transform(requirement: Requirement, part?: 'label' | 'operator' | 'operatorSymbol' | 'operatorValue'): string {
     if (part) {
-      if ('Stat' in requirement || 'Sum' in requirement) return part === 'label' ? this.label(requirement) : this.operator(requirement);
+      if ('Stat' in requirement || 'Sum' in requirement) {
+        if (part === 'label') return this.label(requirement);
+        if (part === 'operatorSymbol') return requirement.Op;
+        if (part === 'operatorValue') return this.operatorValue(requirement);
+        return this.operator(requirement);
+      }
       return part === 'label' ? this.transform(requirement) : '';
     }
     if ('Not' in requirement) return `Not:\n${this.indent(this.transform(requirement.Not))}`;
@@ -39,9 +44,13 @@ export class ReqPipe implements PipeTransform {
   }
 
   private operator(requirement: Requirement): string {
-    if ('Sum' in requirement) return `${requirement.Op} ${requirement.Level}`;
+    if ('Sum' in requirement) return `${requirement.Op} ${this.operatorValue(requirement)}`;
     if (!('Stat' in requirement)) return '';
-    return 'Level' in requirement ? `${requirement.Op} ${requirement.Level}` : `${requirement.Op} ${requirement.Exp} XP`;
+    return `${requirement.Op} ${this.operatorValue(requirement)}`;
+  }
+
+  private operatorValue(requirement: Extract<Requirement, { Op: unknown }>): string {
+    return 'Level' in requirement ? `${requirement.Level}` : `${requirement.Exp} XP`;
   }
 
   private indent(value: string): string {
