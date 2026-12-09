@@ -1,9 +1,8 @@
 <h1><label for="toggleVisibilityStage0">{{ title }}</label>@if (hasHideButton) {
-<input type="button" title="toggleVisibilityStage0"
-  [value]="visible ? 'hide' : 'show'"
-  id="toggleVisibilityStage0"
-  name="toggleVisibilityStage0"
-  (click)="toggleVisibility(!visible)"/>
+  <button type="button" class="panel-toggle" id="toggleVisibilityStage0"
+    [attr.aria-label]="title" [attr.aria-expanded]="visible" (click)="toggleVisibility(!visible)">
+    <span aria-hidden="true">{{ visible ? '▾' : '▸' }}</span>
+  </button>
 }</h1>
 <div [hidden]="!visible">
   @if (!currentAffiliation) {

@@ -1,33 +1,40 @@
 <div class="row">
-  <div class="leftside column">
-    <div class="character-summary">
-      <app-vitals #vitals [character]="character" />
-      <h4 class="river-exp-total"><span>Total Exp </span><span class="river-exp-value">{{ TotalExp }}</span></h4>
-      <div class="summary-toggle experience-toggle">
-        <label for="showExp">show exp?</label>
-        <input type="checkbox" id="showExp" name="showExp" checked #itemizedExp
-          (change)="showHideItemizedExp($event)" />
+  <div class="leftside column" [class.collapsed]="!summaryExpanded">
+    <button type="button" class="panel-toggle" aria-label="Character summary"
+      aria-controls="character-summary-panel" [attr.aria-expanded]="summaryExpanded"
+      (click)="summaryExpanded = !summaryExpanded">
+      <span aria-hidden="true">{{ summaryExpanded ? '▾' : '▸' }}</span>
+    </button>
+    <div id="character-summary-panel" class="summary-panel" [hidden]="!summaryExpanded">
+      <div class="character-summary">
+        <app-vitals #vitals [character]="character" />
+        <h4 class="river-exp-total"><span>Total Exp </span><span class="river-exp-value">{{ TotalExp }}</span></h4>
+        <div class="summary-toggle experience-toggle">
+          <label for="showExp">show exp?</label>
+          <input type="checkbox" id="showExp" name="showExp" checked #itemizedExp
+            (change)="showHideItemizedExp($event)" />
+        </div>
+        @if (itemizedExp.value === 'on') {
+        @for (exp of Experience; track $index) {
+        <span class="wrapper itemized experience-item">
+          <span class="experience-label">{{ exp | exp:'label' }}</span>
+          <span class="experience-amount">{{ exp | exp:'amount' }}</span>
+        </span>
+        }
+        }
       </div>
-      @if (itemizedExp.value === 'on') {
-      @for (exp of Experience; track $index) {
-      <span class="wrapper itemized experience-item">
-        <span class="experience-label">{{ exp | exp:'label' }}</span>
-        <span class="experience-amount">{{ exp | exp:'amount' }}</span>
-      </span>
-      }
-      }
-    </div>
-    <div class="reqs">
-      <div class="summary-toggle req-toggle">
-        <label for="showReqs">show reqs?</label>
-        <input type="checkbox" id="showReqs" name="showReqs" checked #itemizedReqs
-          (change)="showHideItemizedReqs($event)" />
+      <div class="reqs">
+        <div class="summary-toggle req-toggle">
+          <label for="showReqs">show reqs?</label>
+          <input type="checkbox" id="showReqs" name="showReqs" checked #itemizedReqs
+            (change)="showHideItemizedReqs($event)" />
+        </div>
+        @if (itemizedReqs.value === 'on') {
+        @for (req of ReqsForDisplay; track $index) {
+        <app-requirement-display class="req-item" [requirement]="req" [showHeading]="false" [compact]="true" />
+        }
+        }
       </div>
-      @if (itemizedReqs.value === 'on') {
-      @for (req of ReqsForDisplay; track $index) {
-      <app-requirement-display class="req-item" [requirement]="req" [showHeading]="false" [compact]="true" />
-      }
-      }
     </div>
   </div>
   <!-- Stages are in the order they happen, so each binds to the ones before it; the column shows the latest first. -->

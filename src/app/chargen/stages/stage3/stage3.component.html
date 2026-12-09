@@ -1,7 +1,8 @@
 <h1><label for="toggleVisibilityStage3">{{ title }}</label>@if (hasHideButton) {
-  <input type="button"
-    title="toggleVisibilityStage3" [value]="visible ? 'hide' : 'show'" id="toggleVisibilityStage3"
-    name="toggleVisibilityStage3" (click)="toggleVisibility(!visible)" />
+  <button type="button" class="panel-toggle" id="toggleVisibilityStage3"
+    [attr.aria-label]="title" [attr.aria-expanded]="visible" (click)="toggleVisibility(!visible)">
+    <span aria-hidden="true">{{ visible ? '▾' : '▸' }}</span>
+  </button>
 }</h1>
 <section class="stage-timeline" aria-label="Stage timeline">
   <p>Start year: {{ currentStartingYear }} - End year: {{ stageEndYear ?? 'Not selected' }}</p>

@@ -35,6 +35,7 @@ export type RealLifeStage = { id: number, stage: 3 | 4, previous: StageComponent
   standalone: false
 })
 export class CharacterComponent implements AfterViewInit {
+  summaryExpanded = true;
   @Input({ required: true }) character!: Character;
 
   @ViewChild('vitals') vitals?: VitalsComponent;

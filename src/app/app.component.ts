@@ -12,6 +12,7 @@ import { CharacterComponent } from './chargen/character/character.component';
 })
 export class AppComponent {
   title = 'atow';
+  characterActionsExpanded = true;
 
   character?: Character;
   /** What the last load couldn't bring back, for the player to check. */

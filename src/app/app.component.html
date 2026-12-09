@@ -1,14 +1,23 @@
 <div class="underconstruction">
-  <div>
-    <label for="newchar">New</label><input type="button" value="+" id="newchar" name="newchar" (click)="Start()" />
-  </div>
   @if (character) {
-    <div>
-      <label for="savchar">Save</label><input type="button" value="..." id="savchar" name="savchar" (click)="Save()" />
-    </div>
+    <button type="button" class="panel-toggle" aria-label="Character actions"
+      aria-controls="character-actions" [attr.aria-expanded]="characterActionsExpanded"
+      (click)="characterActionsExpanded = !characterActionsExpanded">
+      <span aria-hidden="true">{{ characterActionsExpanded ? '▾' : '▸' }}</span>
+    </button>
   }
-  <div>
-    <label for="oldchar">Load</label><input type="file" accept=".json,application/json" id="oldchar" name="oldchar" (change)="Load($event)" />
+  <div id="character-actions" [hidden]="!!character && !characterActionsExpanded">
+    <div>
+      <label for="newchar">New</label><input type="button" value="+" id="newchar" name="newchar" (click)="Start()" />
+    </div>
+    @if (character) {
+      <div>
+        <label for="savchar">Save</label><input type="button" value="..." id="savchar" name="savchar" (click)="Save()" />
+      </div>
+    }
+    <div>
+      <label for="oldchar">Load</label><input type="file" accept=".json,application/json" id="oldchar" name="oldchar" (change)="Load($event)" />
+    </div>
   </div>
   @if (loadProblems.length) {
     <div class="load-problems" role="alert">

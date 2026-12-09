@@ -30,6 +30,15 @@ describe('AppComponent', () => {
     expect(fixture.componentInstance.title).toEqual('atow');
   });
 
+  it('shows the panel toggles only after starting a character', async () => {
+    const fixture = await create();
+    const panelToggles = () => fixture.nativeElement.querySelectorAll('button.panel-toggle');
+    expect(panelToggles()).toHaveLength(0);
+    one<HTMLInputElement>(fixture, '#newchar').click();
+    await settle(fixture);
+    expect(panelToggles()).toHaveLength(2);
+  });
+
   it('saves the character as a JSON file named after them', async () => {
     const fixture = await create();
     one<HTMLInputElement>(fixture, '#newchar').click();
