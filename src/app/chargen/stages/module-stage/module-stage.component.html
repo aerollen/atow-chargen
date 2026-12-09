@@ -5,6 +5,9 @@
 <section class="stage-timeline" aria-label="Stage timeline">
   <p>Start year: {{ currentStartingYear }} - End year: {{ stageEndYear ?? 'Not selected' }}</p>
   <p>Age at completion: {{ stageCompletionAge ?? 'Not selected' }}</p>
+  @if (selectionEndsTooLate) {
+    <p>This background or option cannot finish by the campaign start year ({{ endingYear }}).</p>
+  }
 </section>
 <div [hidden]="!visible">
   @if (!currentModule) {
@@ -18,7 +21,7 @@
         <select title="background" name="background" [id]="'bkg' + stage" [(ngModel)]="currentModuleId" (ngModelChange)="moduleChanged()">
           <option hidden disabled selected value [ngValue]="undefined"> -- select an option -- </option>
           @for (module of modules; track module.Id) {
-            <option class="opt" [ngValue]="module.Id">{{ module.Label }}</option>
+            <option class="opt" [ngValue]="module.Id" [disabled]="moduleEndsTooLate(module)">{{ module.Label }}</option>
           }
         </select>
       </form>
@@ -41,7 +44,7 @@
           <select title="background option" name="background option" [id]="'bkgopt' + stage" [(ngModel)]="currentOptionId" (ngModelChange)="optionChanged()">
             <option hidden disabled selected value [ngValue]="undefined"> -- select an option -- </option>
             @for (option of currentOptions; track option.Id) {
-              <option class="opt" [ngValue]="option.Id">{{ option.Label }}</option>
+              <option class="opt" [ngValue]="option.Id" [disabled]="optionEndsTooLate(option)">{{ option.Label }}</option>
             }
           </select>
         </form></span>

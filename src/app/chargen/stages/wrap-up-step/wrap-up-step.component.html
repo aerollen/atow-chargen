@@ -16,11 +16,19 @@
     @for (sreq of SkillReqs; track $index) {
         <app-requirement-display class="req-item" [requirement]="sreq" [showHeading]="false" [compact]="false" />
     }
+
+    @for (sexp of SkillExps; track $index) {
+        {{ sexp | json }}
+    }
 </div>
 
 <h2>Trait Requirments and Experience</h2>
 <div class="traits">
     @for (treq of TraitReqs; track $index) {
         <app-requirement-display class="req-item" [requirement]="treq" [showHeading]="false" [compact]="false" />
+    }
+
+    @for (texp of TraitExps; track $index) {
+        {{ texp | json }}
     }
 </div>

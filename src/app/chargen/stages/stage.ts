@@ -17,6 +17,16 @@ export function stageTitle(stage: number, text: StageText | undefined): string {
   return text ? `Stage ${stage} - ${text.Title}` : `Stage ${stage}`;
 }
 
+export function stageContext(rules: RulesService, affiliation: Affiliation, priorTags: readonly TagId[]): EvaluationContext {
+  return { registry: rules.tags, tags: [...priorTags, ...affiliationTags(affiliation)], known: 'all' };
+}
+
+export function availableChoices<T extends { Prereq?: Requirement }>(
+  choices: readonly T[], context: EvaluationContext, bindings: Bindings
+): T[] {
+  return choices.filter(choice => !choice.Prereq || evaluate(bindRequirement(choice.Prereq, bindings), context) !== false);
+}
+
 /**
  * What every stage after the first shares: the character's affiliation and
  * earlier choices coming in, an optional change of affiliation and a random
@@ -106,12 +116,12 @@ export abstract class StageComponent {
 
   /** What the stage's choices are judged against: every tag the character holds so far. */
   get context(): EvaluationContext {
-    return { registry: this.rules.tags, tags: [...this.priorTags, ...affiliationTags(this.affiliation)], known: 'all' };
+    return stageContext(this.rules, this.affiliation, this.priorTags);
   }
 
   /** The choices whose prerequisite the character's tags don't rule out. */
   available<T extends { Prereq?: Requirement }>(choices: readonly T[], context = this.context): T[] {
-    return choices.filter(choice => !choice.Prereq || evaluate(bindRequirement(choice.Prereq, this.bindings), context) !== false);
+    return availableChoices(choices, context, this.bindings);
   }
 
   /** What a prerequisite still asks of the character once its tags are taken into account; undefined if nothing. */

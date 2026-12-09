@@ -2,8 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { AppModule } from '../../app.module';
 import { Character, Option } from '../../character/character';
-import { provideTestRules, year } from '../../rules-engine/testing/fixtures';
-import { all, choose, chooseText, one, optionTexts, settle } from '../../testing/dom';
+import { provideTestRules, testWorld, year } from '../../rules-engine/testing/fixtures';
+import { all, choose, chooseText, one, optionTexts, settle, type } from '../../testing/dom';
 import { RngService } from '../../utils/rng.service';
 import { CharacterComponent } from './character.component';
 import { SavedCharacter, parseSavedCharacter } from '../../character/saved';
@@ -39,11 +39,18 @@ describe('CharacterComponent', () => {
     await acceptLifeEvent(stage(1));
   };
 
+  const setCampaignYear = (year: number) => type(fixture, '#startingYear', String(year), 'change');
+
   beforeEach(async () => {
     let die = 0;
     TestBed.configureTestingModule({
       imports: [AppModule],
-      providers: [provideTestRules(), { provide: RngService, useValue: { Roll: () => (die++ % 2) + 3 } }]
+      providers: [
+        provideTestRules({ ...testWorld, defaults: {
+          ...testWorld.defaults, Vitals: { ...testWorld.defaults.Vitals, MinimumAge: 12, LatestYear: 3077 }
+        } }),
+        { provide: RngService, useValue: { Roll: () => (die++ % 2) + 3 } }
+      ]
     });
     fixture = TestBed.createComponent(CharacterComponent);
     component = fixture.componentInstance;
@@ -126,6 +133,51 @@ describe('CharacterComponent', () => {
     expect(component.RealLife).toEqual([]);
   });
 
+  it('offers only the real-life stage types that fit', async () => {
+    await finishChildhood();
+    await setCampaignYear(95);
+    expect(all(fixture, 'input[title="AddStage3"]')).toHaveLength(1);
+    expect(all(fixture, 'input[title="AddStage4"]')).toHaveLength(0);
+    component.addRealLife(4);
+    expect(component.RealLife).toHaveLength(0);
+  });
+
+  it('opens Wrap-up when time remains but no eligible next stage fits', async () => {
+    await setCampaignYear(3076);
+    await type(fixture, '#startingAge', '13', 'change');
+    await finishChildhood();
+    expect(component.stageTwo?.affYear).toBe(3075);
+    expect(all(fixture, 'input[title="AddStage3"], input[title="AddStage4"]')).toHaveLength(0);
+    one<HTMLInputElement>(fixture, 'input[title="Wrapup"]').click();
+    await settle(fixture);
+    expect(component.activeRiverTab).toBe('wrapup');
+  });
+
+  it('rejects a job ending in 3077, then accepts it when it ends at the 3076 cutoff', async () => {
+    await setCampaignYear(3076);
+    await type(fixture, '#startingAge', '16', 'change');
+    await finishChildhood();
+    expect(component.stageTwo?.affYear).toBe(3072);
+    expect(all(fixture, 'input[title="AddStage3"]')).toHaveLength(1);
+    expect(all(fixture, 'input[title="AddStage4"]')).toHaveLength(0);
+    component.addRealLife(4);
+    expect(component.RealLife).toHaveLength(0);
+
+    await type(fixture, '#startingAge', '17', 'change');
+    expect(component.stageTwo?.affYear).toBe(3071);
+    one<HTMLInputElement>(fixture, 'input[title="AddStage4"]').click();
+    await settle(fixture);
+    await chooseText(fixture, select(stage(2), '#bkg4'), 'Job');
+    await chooseText(fixture, select(stage(2), '#bkgopt4'), 'Night shift');
+    await acceptLifeEvent(stage(2));
+    expect(component.latestStage?.affYear).toBe(3076);
+    expect(all(fixture, 'input[title="AddStage3"], input[title="AddStage4"]')).toHaveLength(0);
+    one<HTMLInputElement>(fixture, 'input[title="Wrapup"]').click();
+    await settle(fixture);
+    expect(component.activeRiverTab).toBe('wrapup');
+    expect(component.Experience).toContainEqual({ Stat: 'trait:fortune', Quantity: 10 });
+  });
+
   it('halves both affiliations’ XP when the character changes affiliation in stage 2', async () => {
     await finishStageZero();
     await chooseText(fixture, select(stage(0), '#bkg1'), 'Farm');
@@ -172,6 +224,22 @@ describe('CharacterComponent', () => {
       await settle(second);
       return { loaded: second.componentInstance, problems };
     };
+
+    it('keeps an overlong saved module editable without allowing Wrap-up', async () => {
+      await finishChildhood();
+      component.addRealLife(4);
+      await settle(fixture);
+      await chooseText(fixture, select(stage(2), '#bkg4'), 'Job');
+      await chooseText(fixture, select(stage(2), '#bkgopt4'), 'Night shift');
+      await acceptLifeEvent(stage(2));
+      const saved = component.snapshot()!;
+      saved.vitals.startingYear = 93;
+      saved.vitals.startingAge = 13;
+      const { loaded, problems } = await load(saved);
+      expect(loaded.snapshot()?.stages[2]).toMatchObject(saved.stages[2]);
+      expect(loaded.readyForWrapupStep).toBe(false);
+      expect(problems.join(' ')).toContain('campaign start year');
+    });
 
     it('saves every choice by its ID and loads them into a new form', async () => {
       await finishChildhood();

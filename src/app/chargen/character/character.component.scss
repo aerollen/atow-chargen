@@ -70,11 +70,25 @@
     min-width: 0;
 }
 
-/* Stages come in the order they happen; show the latest first. */
-.main,
-.real-life {
+.main {
     display: flex;
     flex-direction: column-reverse;
+}
+
+.river-stages {
+    display: flex;
+    /* Change to column-reverse to show the newest stage and its controls at the top. */
+    flex-direction: column;
+}
+
+.real-life {
+    display: flex;
+    flex-direction: inherit;
+}
+
+.river-stages[hidden],
+.real-life[hidden] {
+    display: none;
 }
 
 .character-summary {

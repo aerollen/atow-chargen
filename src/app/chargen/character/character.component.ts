@@ -9,10 +9,11 @@ import { RulesService } from '../../rules-engine/rules.service';
 import { TagId } from '../../rules-engine/tags/tags';
 import { XpLedger } from '../../rules-engine/xp';
 import { requirementsForDisplay } from '../../utils/reqs/requirements';
-import { Affiliation, affiliationTags } from '../stages/affiliation';
-import { ModuleStageComponent } from '../stages/module-stage/module-stage.component';
+import { Affiliation, affiliationBindings, affiliationTags } from '../stages/affiliation';
+import { availableModules, moduleFits, ModuleStageComponent } from '../stages/module-stage/module-stage.component';
 import { Year } from '../../rules-engine/year';
-import { StageComponent } from '../stages/stage';
+import { availableChoices, stageContext, StageComponent } from '../stages/stage';
+import { schoolCanStart } from '../stages/stage3/stage3.component';
 import { Stage0Component } from '../stages/stage0/stage0.component';
 import { VitalsComponent } from './vitals/vitals.component';
 import { SAVED_FORMAT, SAVED_VERSION, SavedCharacter, within } from '../../character/saved';
@@ -211,10 +212,26 @@ export class CharacterComponent implements AfterViewInit {
 
   /** Whether another stage fits before the character's starting year. */
   get canAddRealLifeStage(): boolean {
+    return this.canOfferRealLifeStage(3) || this.canOfferRealLifeStage(4);
+  }
+
+  canOfferRealLifeStage(stage: 3 | 4): boolean {
     const previous = this.latestStage;
-    const startingYear = this.vitals?.startingYear;
-    const end = previous?.affYear;
-    return end !== undefined && (startingYear === undefined || end < startingYear);
+    const vitals = this.vitals;
+    if (!previous || !vitals) return false;
+    const year = previous.changeYear;
+    const cutoff = vitals.startingYear;
+    if (year === undefined || year >= cutoff) return false;
+    const affiliation = previous.currentAffiliation;
+    const context = stageContext(this.rules, affiliation, this.tagsThrough(previous));
+    const bindings = affiliationBindings(affiliation);
+    if (stage === 3) {
+      const first = this.rules.levels.find(level => level.First);
+      return availableChoices(this.rules.schools(year), context, bindings)
+        .some(school => schoolCanStart(school, first, cutoff - year, context, bindings));
+    }
+    return availableModules(this.rules, year, stage, context, bindings)
+      .some(module => moduleFits(module, year, vitals.yearOfBirth, cutoff, context, bindings));
   }
 
   /** Whether the latest real-life stage still has choices to make. */
@@ -224,7 +241,11 @@ export class CharacterComponent implements AfterViewInit {
 
   addRealLife(stage: 3 | 4): void {
     const previous = this.latestStage;
-    if (!previous || !this.canAddRealLifeStage) return;
+    if (!previous?.isComplete || !this.canOfferRealLifeStage(stage)) return;
+    this.appendRealLife(stage, previous);
+  }
+
+  private appendRealLife(stage: 3 | 4, previous: StageComponent): void {
     this.RealLife = [...this.RealLife, { id: this.nextId++, stage, previous }];
     this.wrapupOpened = false;
     this.selectedRiverTab = 'stages';
@@ -278,17 +299,21 @@ export class CharacterComponent implements AfterViewInit {
     let previous: StageComponent | undefined;
     for (const [index, stage] of saved.stages.entries()) {
       const blocked = !!previous && !previous.isComplete;
-      if (blocked || (index >= 2 && (!this.canAddRealLifeStage || this.latestRealLifeIncomplete))) {
+      if (blocked || (index >= 2 && previous?.changeYear === undefined)) {
         // Stages saved before anything was chosen in them are no loss.
         const lost = saved.stages.slice(index).filter(rest => rest.stage === 3 ? !!rest.school : !!rest.module).length;
         if (lost) problems.push(`The remaining ${lost} stage(s) couldn\u2019t be loaded, since the one before isn\u2019t complete.`);
         break;
       }
-      if (index >= 2) this.addRealLife(stage.stage === 3 ? 3 : 4);
+      if (index >= 2 && previous) this.appendRealLife(stage.stage === 3 ? 3 : 4, previous);
       const target = index === 0 ? this.stageOne : index === 1 ? this.stageTwo : this.realLife?.last;
       if (!target) break;
-      target.restore(stage, within(report, target.title));
+      const reportStage = within(report, target.title);
+      target.restore(stage, reportStage);
       this.ref.detectChanges();
+      if (this.stageOverruns(target, this.vitals.startingYear)) {
+        reportStage('this stage ends after the campaign start year; consider changing or removing it before Wrap-up, or consider changing the characters age to fit within the campaign timeline.');
+      }
       previous = target;
     }
     return problems;
@@ -309,16 +334,18 @@ export class CharacterComponent implements AfterViewInit {
   }
 
   get readyForWrapupStep(): boolean {
-    if (!this.vitals || !this.stageZero) return false;
-    if (!this.stageZero.isComplete) return false;
-    if (!this.stageOne?.isComplete) return false;
-    if (!this.stageTwo?.isComplete) return false;
-    // The character could still take another real-life stage before its starting year.
+    if (!this.vitals || !this.stageZero?.isComplete || !this.stageOne || !this.stageTwo) return false;
+    const cutoff = this.vitals.startingYear;
+    if (!this.stages.every(stage => stage.isComplete && !this.stageOverruns(stage, cutoff))) return false;
     if (this.canAddRealLifeStage) return false;
-    if (this.latestRealLifeIncomplete && this.RealLife.length > 0) return false;
     // In Theory a character could be ready to start at the end of stage 2
     //  For example, a capellan could take civilian job stage 2 and start at age 18.
     return true;
+  }
+
+  private stageOverruns(stage: StageComponent, cutoff: number): boolean {
+    const end = stage.stageEndYear;
+    return end !== undefined && end > cutoff;
   }
   
   wrapup(): void {

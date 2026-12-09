@@ -20,7 +20,7 @@ describe('ModuleStageComponent', () => {
   const [north, south] = testRules().affiliations(year(100));
   const northCoast: Affiliation = { primary: north, subaffiliation: north.Subaffiliations[0] };
 
-  type Setup = { affiliation?: Affiliation, priorTags?: TagId[], startingYear?: number, birthYear?: number };
+  type Setup = { affiliation?: Affiliation, priorTags?: TagId[], startingYear?: number, birthYear?: number, endingYear?: number };
   const create = async (stage: number, setup: Setup = {}) => {
     fixture = TestBed.createComponent(ModuleStageComponent);
     component = fixture.componentInstance;
@@ -29,6 +29,7 @@ describe('ModuleStageComponent', () => {
     fixture.componentRef.setInput('affiliation', setup.affiliation ?? northCoast);
     fixture.componentRef.setInput('priorTags', setup.priorTags ?? []);
     fixture.componentRef.setInput('birthYear', year(setup.birthYear ?? 100));
+    if (setup.endingYear !== undefined) fixture.componentRef.setInput('endingYear', setup.endingYear);
     completions = [];
     component.complete.subscribe(experience => completions.push(experience));
     await settle(fixture);
@@ -109,6 +110,38 @@ describe('ModuleStageComponent', () => {
     await chooseText(fixture, '#bkg1', 'Farm');
     await chooseText(fixture, '#bkg1', 'Manor');
     expect(changes).toBe(2);
+  });
+
+  it.each([103, 104])('disables Job if its required option cannot finish by %i', async endingYear => {
+    await create(4, { endingYear });
+    expect(one<HTMLOptionElement>(fixture, '#bkg4 option.opt').disabled).toBe(true);
+  });
+
+  it('accepts an option ending exactly at the cutoff and keeps it editable if the cutoff moves', async () => {
+    await create(4, { endingYear: 105 });
+    expect(one<HTMLOptionElement>(fixture, '#bkg4 option.opt').disabled).toBe(false);
+    await chooseText(fixture, '#bkg4', 'Job');
+    expect(one<HTMLOptionElement>(fixture, '#bkgopt4 option.opt').disabled).toBe(false);
+    await chooseText(fixture, '#bkgopt4', 'Night shift');
+    await acceptLifeEvent();
+    expect(component.isComplete).toBe(true);
+
+    fixture.componentRef.setInput('endingYear', 104);
+    await settle(fixture);
+    expect(one<HTMLOptionElement>(fixture, '#bkgopt4 option.opt').disabled).toBe(true);
+    expect(component.affYear).toBe(105);
+    expect(component.isComplete).toBe(false);
+    expect(component.snapshot().option).toBeDefined();
+  });
+
+  it('checks an age-based module against the birth year, not the stage start', async () => {
+    await create(2, {
+      birthYear: 94, endingYear: 111,
+      priorTags: ['module-1:manor', 'upbringing:privileged', 'stage:1']
+    });
+    const job = Array.from(one<HTMLSelectElement>(fixture, '#bkg2').options)
+      .find(option => option.textContent?.trim() === 'Job');
+    expect(job?.disabled).toBe(true);
   });
 
   it('can change affiliation at the end of the stage', async () => {

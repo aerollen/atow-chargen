@@ -1,15 +1,37 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
-import { evaluate } from '../../../rules-engine/evaluate';
-import { Award, experienceTotal } from '../../../rules-engine/experience';
+import { EvaluationContext, evaluate } from '../../../rules-engine/evaluate';
+import { Award, Bindings, experienceTotal } from '../../../rules-engine/experience';
 import { Experience, Requirement } from '../../../rules-engine/rules-data';
 import { Module, ModuleOption } from '../../../rules-engine/rules';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId } from '../../../rules-engine/tags/tags';
 import { Year } from '../../../rules-engine/year';
 import { ExpComponent } from '../../../utils/exp/exp.component';
-import { StageComponent } from '../stage';
+import { availableChoices, StageComponent } from '../stage';
 import { EMPTY_EXPERIENCE, Report, SavedModuleStage, SavedStage } from '../../../character/saved';
+
+export function availableModules(
+  rules: RulesService, year: Year, stage: number, context: EvaluationContext, bindings: Bindings
+): Module[] {
+  return availableChoices(rules.modules(year, stage)
+    .filter(module => !module.OfferedWhen || evaluate(module.OfferedWhen, context) === true), context, bindings);
+}
+
+function moduleEndYear(start: number, birth: number, module?: Module, option?: ModuleOption): number {
+  if (module?.UntilAge !== undefined) return birth + module.UntilAge;
+  return start + (module?.Duration ?? 0) + (option?.DurationModifier ?? 0);
+}
+
+export function moduleFits(
+  module: Module, start: number, birth: number, cutoff: number,
+  context: EvaluationContext, bindings: Bindings
+): boolean {
+  const options = availableChoices(module.Options ?? [], context, bindings);
+  return options.length
+    ? options.some(option => moduleEndYear(start, birth, module, option) <= cutoff)
+    : moduleEndYear(start, birth, module) <= cutoff;
+}
 
 /** A stage made of one life module, and one of its options if it has any: stages 1, 2 and 4. */
 @Component({
@@ -22,6 +44,7 @@ import { EMPTY_EXPERIENCE, Report, SavedModuleStage, SavedStage } from '../../..
 export class ModuleStageComponent extends StageComponent implements OnInit, OnDestroy {
   @Input({ required: true }) stage!: number;
   @Input({ required: true }) startingYear!: Observable<Year | undefined>;
+  @Input() endingYear?: number;
   /** Emits when the player picks another module, since later stages may no longer fit. */
   @Output() selectionChanged = new EventEmitter<void>();
 
@@ -41,9 +64,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     const context = this.context;
     const key = JSON.stringify([year, context.tags, this.bindings]);
     if (this.cache?.key !== key) {
-      const modules = this.rules.modules(year, this.stage)
-        .filter(module => !module.OfferedWhen || evaluate(module.OfferedWhen, context) === true);
-      this.cache = { key, modules: this.available(modules) };
+      this.cache = { key, modules: availableModules(this.rules, year, this.stage, context, this.bindings) };
     }
     return this.cache.modules;
   }
@@ -65,10 +86,27 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   }
 
   get affYear(): number | undefined {
+    const start = this.currentStartingYear;
+    return start === undefined ? undefined : moduleEndYear(start, this.birthYear, this.currentModule, this.currentOption);
+  }
+
+  moduleEndsTooLate(module: Module): boolean {
+    const start = this.currentStartingYear;
+    return start !== undefined && this.endingYear !== undefined &&
+      !moduleFits(module, start, this.birthYear, this.endingYear, this.context, this.bindings);
+  }
+
+  optionEndsTooLate(option: ModuleOption): boolean {
+    const start = this.currentStartingYear;
+    return start !== undefined && this.endingYear !== undefined &&
+      moduleEndYear(start, this.birthYear, this.currentModule, option) > this.endingYear;
+  }
+
+  get selectionEndsTooLate(): boolean {
     const module = this.currentModule;
-    if (module?.UntilAge !== undefined) return this.birthYear + module.UntilAge;
-    if (this.currentStartingYear === undefined) return undefined;
-    return this.currentStartingYear + (module?.Duration ?? 0) + (this.currentOption?.DurationModifier ?? 0);
+    if (!module) return false;
+    const option = this.currentOption;
+    return option ? this.optionEndsTooLate(option) : this.moduleEndsTooLate(module);
   }
 
   get moduleExperience(): Experience[] {
@@ -100,7 +138,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   }
 
   protected get selectionComplete(): boolean {
-    if (!this.currentModule || !(this.exp?.isComplete ?? false)) return false;
+    if (!this.currentModule || this.selectionEndsTooLate || !(this.exp?.isComplete ?? false)) return false;
     return this.currentOptions.length === 0 || (!!this.currentOption && (this.optionalexp?.isComplete ?? false));
   }
 

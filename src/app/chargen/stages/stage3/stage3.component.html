@@ -19,7 +19,7 @@
       <select title="background" name="background" id="bkg3" [(ngModel)]="currentSchoolId" (ngModelChange)="schoolChanged()">
         <option hidden selected [ngValue]="undefined"> -- select an option -- </option>
         @for (school of schools; track school.Id) {
-          <option class="opt" [ngValue]="school.Id" [disabled]="tooLong(school)">{{ school.Label }}</option>
+          <option class="opt" [ngValue]="school.Id" [disabled]="!canStartSchool(school)">{{ school.Label }}</option>
         }
       </select>
     </form>
