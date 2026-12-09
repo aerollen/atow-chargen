@@ -151,7 +151,7 @@ describe('SetExpComponent', () => {
 
     edit(1, 5);
     expect(counters().map(counter => counter.valueAsNumber)).toEqual([sign * 6, sign * 5]);
-    expect(component.progress).toContain(`${-sign} remaining`);
+    expect(component.assigned).toBe(sign * 11);
     expect(one(fixture, '.allocation-progress').classList.contains('incomplete')).toBe(true);
     expect(component.isComplete).toBe(false);
 

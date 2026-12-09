@@ -86,10 +86,6 @@ export class SetExpComponent implements OnChanges {
     return Math.abs(this.assigned) > Math.abs(this.limit);
   }
 
-  get progress(): string {
-    return `${this.assignmentSummary} · ${this.limit - this.assigned} remaining`;
-  }
-
   get canSplit(): boolean {
     return this.selfComplete &&
       (this.remaining * Math.sign(this.budget) > 0 || !!this.recSetExp?.assigned || this.restoringNext);

@@ -32,7 +32,6 @@ export class Stage0Component {
   @ViewChild('aff') aff?: NewaffComponent;
   @ViewChild('langsel') langsel?: OrExpComponent;
 
-  hasHideButton = false;
   visible = true;
 
   private readonly rules = inject(RulesService);
@@ -105,9 +104,7 @@ export class Stage0Component {
     this.ref.detectChanges();
     if (this.isComplete) {
       this.complete.emit(this.experience);
-      this.hasHideButton = true;
     } else {
-      this.hasHideButton = false;
       this.changed.emit();
     }
   }

@@ -55,7 +55,6 @@ export abstract class StageComponent {
   @ViewChild('rle') rle?: RandomLifeEventComponent;
 
   changeAffState: 'on' | 'off' = 'off';
-  hasHideButton = false;
   visible = true;
   currentStartingYear?: Year;
 
@@ -195,9 +194,7 @@ export abstract class StageComponent {
     if (this.isComplete) {
       this.complete.emit(this.experience);
       this.affYearChanged.next(this.changeYear);
-      this.hasHideButton = true;
     } else {
-      this.hasHideButton = false;
       this.changed.emit();
     }
   }

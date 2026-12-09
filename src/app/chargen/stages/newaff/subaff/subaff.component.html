@@ -1,4 +1,4 @@
-<div [hidden]="subaffiliations.length === 0">
+<div data-reveal-section [hidden]="subaffiliations.length === 0">
   <span [class.incomplete]="currentSubaffiliationIndex === undefined"><form>
     <label for="subaff"><h3>Subaffiliation</h3></label>
     <select name="subaffiliations" id="subaff" [(ngModel)]="currentSubaffiliationIndex" (change)="currentSubaffiliationChanged()" required>

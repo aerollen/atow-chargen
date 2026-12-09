@@ -99,3 +99,12 @@ label {
     padding: 0;
     cursor: pointer;
 }
+
+.stage-heading {
+    display: flex;
+    align-items: center;
+
+    > .panel-toggle {
+        flex-shrink: 0;
+    }
+}

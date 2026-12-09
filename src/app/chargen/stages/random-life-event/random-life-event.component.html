@@ -1,26 +1,50 @@
 <h3>Random Life Event</h3>
 <p>Unmodified roll: {{ currentRoll }}. You have re-rolled {{ rerollCount }} times.</p>
 <div class="modifier-group">
-  <span>Suggested modifiers:</span>
-  @if (suggestedModifiers.length > 0) {
-    <ul class="modifier-list">
-      @for (modifier of suggestedModifiers; track modifier.label) {
-        <li>{{ modifier.label }} ({{ modifierSign(modifier.value) }}{{ modifier.value }})</li>
-      }
-    </ul>
-  } @else {
-    <ul class="modifier-list"><li>None apply.</li></ul>
-  }
-</div>
-<div>
-  <label>
-    Apply suggested modifiers?
-    <input type="checkbox" name="applySuggestedModifiers"
+  <label class="modifier-toggle">
+    <span>Suggested modifiers:</span>
+    <input type="checkbox" name="applySuggestedModifiers" aria-label="Apply all suggested modifiers"
       [checked]="applySuggestedModifiers" [disabled]="acceptance"
       (change)="applySuggestedModifiers = !applySuggestedModifiers" />
   </label>
-  <p>Final modified roll: {{ finalRoll }}.</p>
+  <ul class="modifier-list">
+    @for (modifier of suggestedModifiers; track modifier.label) {
+      <li>
+        @if (!applySuggestedModifiers) {
+          <label class="modifier-toggle">
+            <input #manual type="checkbox" [checked]="isModifierSelected(modifier)" [disabled]="acceptance"
+              (change)="setModifierSelected(modifier, manual.checked)" />
+            <span>{{ modifier.label }} ({{ modifierSign(modifier.value) }}{{ modifier.value }})</span>
+          </label>
+        } @else {
+          {{ modifier.label }} ({{ modifierSign(modifier.value) }}{{ modifier.value }})
+        }
+      </li>
+    }
+    @if (!applySuggestedModifiers) {
+      @for (modifier of customModifiers; track modifier) {
+        <li>
+          <div class="custom-modifier" [class.incomplete]="modifier.value === 0">
+            <input type="text" aria-label="Custom modifier name" placeholder="Modifier name" #name
+              [value]="modifier.label" [disabled]="acceptance" (input)="modifier.label = name.value" />
+            <input type="number" aria-label="Custom modifier value" #value
+              [value]="modifier.value" [disabled]="acceptance" (input)="setCustomModifierValue(modifier, value.valueAsNumber)" />
+            @if (!acceptance) {
+              <button type="button" (click)="removeCustomModifier(modifier)">Remove</button>
+            }
+          </div>
+        </li>
+      }
+    }
+    @if (!suggestedModifiers.length && (applySuggestedModifiers || !customModifiers.length)) {
+      <li>None apply.</li>
+    }
+  </ul>
+  @if (!applySuggestedModifiers && !acceptance) {
+    <button type="button" (click)="addCustomModifier()">Add custom</button>
+  }
 </div>
+<p>Final modified roll: {{ finalRoll }}.</p>
 <h4>Outcome: {{ outcome.Label }}</h4>
 <div>
   At this stage you have {{ stageExperience >= 0 ? "+" : "" }}{{ stageExperience }} EXP to allocate.
@@ -29,16 +53,17 @@
   }
   <wbr />For table {{ citation | citation }}
 </div>
-<div [class.incomplete]="!acceptance">
+<div data-reveal-source [class.incomplete]="!acceptance">
   <label for="accept">Accept this outcome?</label>
-  <input type="checkbox" id="accept" name="accept" [checked]="acceptance" (click)="acceptRoll()" />
+  <input type="checkbox" id="accept" name="accept" [checked]="acceptance"
+    [disabled]="!acceptance && hasIncompleteCustomModifiers" (click)="acceptRoll()" />
   <input type="button" value="reroll" title="reroll" id="reroll" name="reroll"
-    (click)="reroll()" [disabled]="acceptance" />
+    (click)="reroll()" [disabled]="acceptance || hasIncompleteCustomModifiers" />
 </div>
 @if (acceptance) {
-  <div>
+  <div [attr.data-reveal-section]="stageExperience !== 0 ? '' : null">
     @if (outcome.Restricted && stageExperience !== 0) {
-      <h4 [class.incomplete]="setExp?.first?.exceedsBudget">{{ restrictedKinds }} allocation: <span role="status">{{ setExp?.first?.progress }}</span></h4>
+      <h4 [class.incomplete]="setExp?.first?.exceedsBudget">{{ restrictedKinds }} allocation: <span role="status">{{ setExp?.first?.assignmentSummary }}</span></h4>
       <ul>
         <app-set-exp
           [limit]="restrictedExperience"
@@ -49,7 +74,7 @@
     }
     @let freeExperience = stageExperience - restrictedExperience;
     @if (freeExperience !== 0) {
-      <h4 [class.incomplete]="setExp?.last?.exceedsBudget">Free allocation: <span role="status">{{ setExp?.last?.progress }}</span></h4>
+      <h4 [class.incomplete]="setExp?.last?.exceedsBudget">Free allocation: <span role="status">{{ setExp?.last?.assignmentSummary }}</span></h4>
       <ul>
         <app-set-exp
           [limit]="freeExperience"

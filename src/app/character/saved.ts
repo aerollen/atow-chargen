@@ -40,10 +40,11 @@ export type SavedLifeEvent = {
   applyModifiers: boolean,
   accepted: boolean,
   /**
-   * The modifiers fixed when the roll was accepted. They depend on the whole
-   * character at that moment, so loading keeps them rather than working them out again.
+   * The modifiers fixed when the roll was accepted, or the manual selections
+   * in a draft. Accepted modifiers survive changes to the suggestions.
    */
   modifiers: { label: string, value: number }[],
+  customModifiers?: { label: string, value: number }[],
   shares: SavedShare[]
 };
 
@@ -149,17 +150,16 @@ const defs = {
       rerolls: { type: 'integer', minimum: 0 },
       applyModifiers: { type: 'boolean' },
       accepted: { type: 'boolean' },
-      modifiers: {
-        type: 'array',
-        items: {
-          type: 'object',
-          required: ['label', 'value'],
-          properties: { label: { type: 'string' }, value: { type: 'integer' } },
-          additionalProperties: false
-        }
-      },
+      modifiers: { type: 'array', items: { $ref: '#/$defs/modifier' } },
+      customModifiers: { type: 'array', items: { $ref: '#/$defs/modifier' } },
       shares: { type: 'array', items: { $ref: '#/$defs/share' } }
     },
+    additionalProperties: false
+  },
+  modifier: {
+    type: 'object',
+    required: ['label', 'value'],
+    properties: { label: { type: 'string' }, value: { type: 'integer' } },
     additionalProperties: false
   },
   moduleStage: {

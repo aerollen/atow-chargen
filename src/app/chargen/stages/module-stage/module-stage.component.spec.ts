@@ -72,10 +72,21 @@ describe('ModuleStageComponent', () => {
     component.affYearChanged.subscribe(year => endYear = year);
     await chooseText(fixture, '#bkg1', 'Farm');
     expect(component.isComplete).toBe(false);
+    expect(all(fixture, '#toggleVisibilityStage1')).toHaveLength(0);
     await acceptLifeEvent();
     expect(component.isComplete).toBe(true);
     expect(completions.at(-1)).toEqual([{ Stat: 'attribute:might', Quantity: 50 }]);
     expect(endYear).toBe(106);
+
+    one<HTMLButtonElement>(fixture, '#toggleVisibilityStage1').click();
+    await settle(fixture);
+    expect(one(fixture, '.stage-timeline').closest('[hidden]')).not.toBeNull();
+
+    fixture.componentRef.setInput('endingYear', 105);
+    await settle(fixture);
+    expect(component.isComplete).toBe(false);
+    expect(all(fixture, '#toggleVisibilityStage1')).toHaveLength(0);
+    expect(one(fixture, '.stage-timeline').closest('[hidden]')).toBeNull();
   });
 
   it('offers a module from another stage when its condition holds, lasting until an age', async () => {

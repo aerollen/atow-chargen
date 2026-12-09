@@ -26,7 +26,9 @@ export class RandomLifeEventComponent implements OnInit {
   rerollCount = 0;
   acceptance = false;
   applySuggestedModifiers = true;
+  customModifiers: SuggestedModifier[] = [];
   private acceptedModifiers: SuggestedModifier[] = [];
+  private manualModifiers: SuggestedModifier[] = [];
 
   /** Every stat; and the stats of the kinds an outcome may restrict XP to. */
   readonly anyStats: StatOption[];
@@ -46,7 +48,44 @@ export class RandomLifeEventComponent implements OnInit {
 
   get appliedModifiers(): SuggestedModifier[] {
     if (this.acceptance) return this.acceptedModifiers;
-    return this.applySuggestedModifiers ? this.suggestedModifiers : [];
+    return this.applySuggestedModifiers
+      ? this.suggestedModifiers
+      : [
+        ...this.selectedSuggestions,
+        ...this.customModifiers.filter(modifier => modifier.value !== 0)
+          .map(({ label, value }) => ({ label: label.trim() || 'Custom modifier', value }))
+      ];
+  }
+
+  private get selectedSuggestions(): SuggestedModifier[] {
+    return this.suggestedModifiers.filter(modifier => this.isModifierSelected(modifier));
+  }
+
+  get hasIncompleteCustomModifiers(): boolean {
+    return !this.applySuggestedModifiers && this.customModifiers.some(modifier => modifier.value === 0);
+  }
+
+  addCustomModifier(): void {
+    this.customModifiers.push({ label: '', value: 0 });
+  }
+
+  removeCustomModifier(modifier: SuggestedModifier): void {
+    this.customModifiers = this.customModifiers.filter(entry => entry !== modifier);
+  }
+
+  setCustomModifierValue(modifier: SuggestedModifier, value: number): void {
+    modifier.value = Number.isSafeInteger(value) ? value : 0;
+  }
+
+  isModifierSelected(modifier: SuggestedModifier): boolean {
+    return this.manualModifiers.some(entry => entry.label === modifier.label && entry.value === modifier.value);
+  }
+
+  setModifierSelected(modifier: SuggestedModifier, checked: boolean): void {
+    if (this.acceptance || this.applySuggestedModifiers) return;
+    this.manualModifiers = this.manualModifiers.filter(entry =>
+      entry.label !== modifier.label || entry.value !== modifier.value);
+    if (checked) this.manualModifiers.push(modifier);
   }
 
   get modifierTotal(): number {
@@ -108,7 +147,8 @@ export class RandomLifeEventComponent implements OnInit {
   }
 
   acceptRoll(): void {
-    if (!this.acceptance) this.acceptedModifiers = this.applySuggestedModifiers ? [...this.suggestedModifiers] : [];
+    if (!this.acceptance && this.hasIncompleteCustomModifiers) return;
+    if (!this.acceptance) this.acceptedModifiers = [...this.appliedModifiers];
     this.acceptance = !this.acceptance;
     this.ref.detectChanges();
     this.onChange();
@@ -125,7 +165,9 @@ export class RandomLifeEventComponent implements OnInit {
       rerolls: this.rerollCount,
       applyModifiers: this.applySuggestedModifiers,
       accepted: this.acceptance,
-      modifiers: this.acceptance ? this.acceptedModifiers.map(({ label, value }) => ({ label, value })) : [],
+      modifiers: (this.acceptance ? this.acceptedModifiers : this.applySuggestedModifiers ? [] : this.selectedSuggestions)
+        .map(({ label, value }) => ({ label, value })),
+      ...(this.customModifiers.length ? { customModifiers: this.customModifiers.map(modifier => ({ ...modifier })) } : {}),
       shares: (this.setExp?.toArray() ?? []).map(set => set.snapshot())
     };
   }
@@ -137,6 +179,10 @@ export class RandomLifeEventComponent implements OnInit {
     this.applySuggestedModifiers = saved.applyModifiers;
     this.acceptance = saved.accepted;
     this.acceptedModifiers = saved.accepted ? saved.modifiers.map(({ label, value }) => ({ label, value })) : [];
+    this.customModifiers = saved.customModifiers?.map(modifier => ({ ...modifier })) ?? [];
+    // Accepted saves include applied custom modifiers after the selected suggestions.
+    const appliedCustomCount = saved.accepted ? this.customModifiers.filter(modifier => modifier.value !== 0).length : 0;
+    this.manualModifiers = saved.applyModifiers ? [] : saved.modifiers.slice(0, saved.modifiers.length - appliedCustomCount);
     this.ref.detectChanges();
     if (!saved.accepted) return this.onChange();
     (this.setExp?.toArray() ?? []).forEach((set, index) => {

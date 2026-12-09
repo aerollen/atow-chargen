@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { AppModule } from '../../../app.module';
 import { SuggestedModifier } from '../../../rules-engine/life-events';
 import { provideTestRules } from '../../../rules-engine/testing/fixtures';
-import { all, one } from '../../../testing/dom';
+import { all, one, type } from '../../../testing/dom';
 import { RngService } from '../../../utils/rng.service';
 import { RandomLifeEventComponent } from './random-life-event.component';
 
@@ -63,6 +63,62 @@ describe('RandomLifeEventComponent', () => {
     expect(component.outcome.Label).toBe('Disaster');
   });
 
+  it('applies only the checked modifiers in manual mode and restores the selection', async () => {
+    const modifiers = [{ label: 'Good luck', value: 2 }, { label: 'Hard times', value: -1 }];
+    create(2, [3, 4], modifiers);
+    const choices = () => all<HTMLInputElement>(fixture, '.modifier-list input[type="checkbox"]');
+    expect(choices()).toHaveLength(0);
+    one<HTMLInputElement>(fixture, 'input[name="applySuggestedModifiers"]').click();
+    fixture.detectChanges();
+    expect(component.finalRoll).toBe(7);
+    choices()[0].click();
+    choices()[1].click();
+    choices()[0].click();
+    fixture.detectChanges();
+    expect(component.finalRoll).toBe(6);
+
+    const draft = component.snapshot();
+    create(2, [1, 1], modifiers);
+    component.restore(draft, () => {});
+    fixture.detectChanges();
+    expect(choices().map(input => input.checked)).toEqual([false, true]);
+    await accept();
+    expect(component.appliedModifiers).toEqual([modifiers[1]]);
+    expect(choices().every(input => input.disabled)).toBe(true);
+  });
+
+  it('starts custom modifiers at zero, then applies and restores nonzero values', async () => {
+    create(2, [3, 4]);
+    one<HTMLInputElement>(fixture, 'input[name="applySuggestedModifiers"]').click();
+    fixture.detectChanges();
+    one<HTMLButtonElement>(fixture, '.modifier-group button').click();
+    fixture.detectChanges();
+    const value = 'input[aria-label="Custom modifier value"]';
+    expect(one<HTMLInputElement>(fixture, value).value).toBe('0');
+    expect(one(fixture, '.modifier-list > li > .custom-modifier').classList.contains('incomplete')).toBe(true);
+    expect(one<HTMLInputElement>(fixture, '#accept').disabled).toBe(true);
+
+    await type(fixture, 'input[aria-label="Custom modifier name"]', 'GM adjustment', 'input');
+    await type(fixture, value, '-2', 'input');
+    expect(component.finalRoll).toBe(5);
+    expect(one(fixture, '.custom-modifier').classList.contains('incomplete')).toBe(false);
+
+    one<HTMLButtonElement>(fixture, '.modifier-group > button').click();
+    fixture.detectChanges();
+    expect(one<HTMLInputElement>(fixture, '#accept').disabled).toBe(true);
+    all<HTMLButtonElement>(fixture, '.custom-modifier button')[1].click();
+    fixture.detectChanges();
+    expect(one<HTMLInputElement>(fixture, '#accept').disabled).toBe(false);
+    await accept();
+
+    const saved = component.snapshot();
+    create(2, [1, 1]);
+    component.restore(saved, () => {});
+    fixture.detectChanges();
+    expect(component.appliedModifiers).toEqual([{ label: 'GM adjustment', value: -2 }]);
+    expect(one<HTMLInputElement>(fixture, value).value).toBe('-2');
+  });
+
   it('rerolls until the outcome is accepted', async () => {
     create(1, [1, 1, 6, 6]);
     one<HTMLInputElement>(fixture, '#reroll').click();
@@ -88,7 +144,7 @@ describe('RandomLifeEventComponent', () => {
     create(4, [1, 1]);
     expect(component.stageExperience).toBe(-100);
     await accept();
-    expect(one(fixture, 'h4 [role="status"]').textContent).toBe('0 of -100 XP assigned · -100 remaining');
+    expect(one(fixture, 'h4 [role="status"]').textContent).toBe('0 of -100 XP assigned');
     expect(one(fixture, 'h4:has([role="status"])').classList.contains('incomplete')).toBe(false);
     expect(all(fixture, '.allocation-progress')).toHaveLength(0);
   });
@@ -107,7 +163,7 @@ describe('RandomLifeEventComponent', () => {
     const [restricted, free] = all(fixture, 'h4:has([role="status"])');
     expect(restricted.classList.contains('incomplete')).toBe(false);
     expect(free.classList.contains('incomplete')).toBe(true);
-    expect(free.textContent).toContain('-1 remaining');
+    expect(free.textContent).toContain('26 of 25 XP assigned');
     expect(component.isComplete).toBe(false);
   });
 

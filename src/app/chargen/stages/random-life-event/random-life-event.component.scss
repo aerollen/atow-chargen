@@ -2,6 +2,16 @@
   margin-block: 0.75rem;
 }
 
+.modifier-toggle {
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+
+  > input {
+    margin: 0;
+  }
+}
+
 .modifier-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
@@ -13,4 +23,19 @@
 .modifier-list li {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.custom-modifier {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+
+  > input {
+    margin: 0;
+  }
+
+  > input[type='number'] {
+    inline-size: 4rem;
+  }
 }

@@ -1,18 +1,18 @@
-<h1><label for="toggleVisibilityStage3">{{ title }}</label>@if (hasHideButton) {
+<h1 class="stage-heading"><label for="toggleVisibilityStage3">{{ title }}</label>@if (isComplete) {
   <button type="button" class="panel-toggle" id="toggleVisibilityStage3"
     [attr.aria-label]="title" [attr.aria-expanded]="visible" (click)="toggleVisibility(!visible)">
     <span aria-hidden="true">{{ visible ? '▾' : '▸' }}</span>
   </button>
 }</h1>
-<section class="stage-timeline" aria-label="Stage timeline">
-  <p>Start year: {{ currentStartingYear }} - End year: {{ stageEndYear ?? 'Not selected' }}</p>
-  <p>Age at completion: {{ stageCompletionAge ?? 'Not selected' }}</p>
-</section>
-<div [hidden]="!visible">
+<div [hidden]="!visible && isComplete">
+  <section class="stage-timeline" aria-label="Stage timeline">
+    <p>Start year: {{ currentStartingYear }} - End year: {{ stageEndYear ?? 'Not selected' }}</p>
+    <p>Age at completion: {{ stageCompletionAge ?? 'Not selected' }}</p>
+  </section>
   @if (!currentSchool) {
     @if (prompt) { <p>{{ prompt }}</p> }
   }
-  <span [class.incomplete]="!currentSchool">
+  <span data-reveal-source [class.incomplete]="!currentSchool">
     <form>
       <label for="bkg3">
         <h3>Background</h3>
@@ -27,7 +27,7 @@
   </span>
 
   @if (currentSchool) {
-    <div>
+    <div data-reveal-section>
       {{ currentSchool.Citation | citation }}
       <app-requirement-display [requirement]="schoolReq" />
       <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{ subtotal }}</span></h4>
@@ -35,7 +35,7 @@
 
       <p>Choose a {{ firstLevel?.Label }} Field first, then add others. A school may provide up to {{ maxFields }} Fields. For rules {{ EduCitation | citation }}</p>
       @for (selection of fieldSelections; track $index) {
-        <section>
+        <section data-reveal-section>
           <div [class.incomplete]="!selectedField(selection)">
             <label [for]="'field-' + $index">
               <h3>{{ levelLabel(selection.level) }} Field {{ $index + 1 }}</h3>
@@ -80,16 +80,18 @@
         (changed)="checkForComplete()" (complete)="checkForComplete()" />
     </div>
 
-    <h3>
-      <label for="changeAff3">Change affiliation?</label>
-      <input type="checkbox" id="changeAff3" name="changeAff" [checked]="changeAffState === 'on'" (change)="changeAffChanged()" />
-    </h3>
-    <p>This decision is optional. Characters affiliation change will happen at {{ affYear }} if elected to do so.<wbr />
-      For affiliation change rules {{ affChangeCitation | citation }}
-    </p>
-    @if (changeAffState === 'on') {
-      <app-newaff #newaff [excludedAffiliations]="excludedAffiliations" [currentYear]="changeYear"
-        (changed)="checkForComplete()" (complete)="onNewaffComplete()" (affiliationChanged)="checkForComplete()" />
-    }
+    <section data-reveal-context>
+      <h3 data-reveal-source>
+        <label for="changeAff3">Change affiliation?</label>
+        <input type="checkbox" id="changeAff3" name="changeAff" [checked]="changeAffState === 'on'" (change)="changeAffChanged()" />
+      </h3>
+      <p>This decision is optional. Characters affiliation change will happen at {{ affYear }} if elected to do so.<wbr />
+        For affiliation change rules {{ affChangeCitation | citation }}
+      </p>
+      @if (changeAffState === 'on') {
+        <app-newaff #newaff data-reveal-section [excludedAffiliations]="excludedAffiliations" [currentYear]="changeYear"
+          (changed)="checkForComplete()" (complete)="onNewaffComplete()" (affiliationChanged)="checkForComplete()" />
+      }
+    </section>
   }
 </div>

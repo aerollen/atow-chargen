@@ -1,17 +1,17 @@
-<h1><label [for]="'toggleVisibilityStage' + stage">{{ title }}</label>@if (hasHideButton) {
+<h1 class="stage-heading"><label [for]="'toggleVisibilityStage' + stage">{{ title }}</label>@if (isComplete) {
   <button type="button" class="panel-toggle" [id]="'toggleVisibilityStage' + stage"
     [attr.aria-label]="title" [attr.aria-expanded]="visible" (click)="toggleVisibility(!visible)">
     <span aria-hidden="true">{{ visible ? '▾' : '▸' }}</span>
   </button>
 }</h1>
-<section class="stage-timeline" aria-label="Stage timeline">
-  <p>Start year: {{ currentStartingYear }} - End year: {{ stageEndYear ?? 'Not selected' }}</p>
-  <p>Age at completion: {{ stageCompletionAge ?? 'Not selected' }}</p>
-  @if (selectionEndsTooLate) {
-    <p>This background or option cannot finish by the campaign start year ({{ endingYear }}).</p>
-  }
-</section>
-<div [hidden]="!visible">
+<div [hidden]="!visible && isComplete">
+  <section class="stage-timeline" aria-label="Stage timeline">
+    <p>Start year: {{ currentStartingYear }} - End year: {{ stageEndYear ?? 'Not selected' }}</p>
+    <p>Age at completion: {{ stageCompletionAge ?? 'Not selected' }}</p>
+    @if (selectionEndsTooLate) {
+      <p>This background or option cannot finish by the campaign start year ({{ endingYear }}).</p>
+    }
+  </section>
   @if (!currentModule) {
     @if (prompt) { <p>{{ prompt }}</p> }
   }
@@ -31,7 +31,7 @@
   </div>
 
   @if (currentModule) {
-    <div>
+    <div data-reveal-section>
       {{ currentModule.Citation | citation }}
       <app-requirement-display [requirement]="moduleReq" />
       @if (currentCost !== undefined) {
@@ -41,7 +41,7 @@
       <app-exp #exp [values]="moduleExperience" (choice)="checkForComplete()" (completed)="checkForComplete()" />
 
       @if (currentOptions.length > 0) {
-        <span [class.incomplete]="!currentOption"><form>
+        <span data-reveal-section [class.incomplete]="!currentOption"><form>
           <label [for]="'bkgopt' + stage"><h3>Option</h3></label>
           <select title="background option" name="background option" [id]="'bkgopt' + stage" [(ngModel)]="currentOptionId" (ngModelChange)="optionChanged()">
             <option hidden disabled selected value [ngValue]="undefined"> -- select an option -- </option>
@@ -60,7 +60,7 @@
     </div>
   }
 
-  <div [hidden]="!currentModule">
+  <div data-reveal-section [hidden]="!currentModule">
     <app-random-life-event #rle
       [stage]="stage"
       [suggestedModifiers]="lifeEventModifiers"
@@ -69,15 +69,17 @@
   </div>
 
   @if (currentModule) {
-    <h3><label [for]="'changeAff' + stage">Change affiliation?</label><input type="checkbox" [id]="'changeAff' + stage" name="changeAff" [checked]="changeAffState === 'on'" (change)="changeAffChanged()"/></h3>
-    <p>This decision is optional.  Characters affiliation change will happen at {{ affYear }} if elected to do so.<wbr />  For affiliation change rules {{ affChangeCitation | citation }}</p>
-    @if (changeAffState === 'on') {
-      <app-newaff #newaff
-        [excludedAffiliations]="excludedAffiliations"
-        [currentYear]="changeYear"
-        (changed)="checkForComplete()"
-        (complete)="onNewaffComplete()"
-        (affiliationChanged)="checkForComplete()" />
-    }
+    <section data-reveal-context>
+      <h3 data-reveal-source><label [for]="'changeAff' + stage">Change affiliation?</label><input type="checkbox" [id]="'changeAff' + stage" name="changeAff" [checked]="changeAffState === 'on'" (change)="changeAffChanged()"/></h3>
+      <p>This decision is optional.  Characters affiliation change will happen at {{ affYear }} if elected to do so.<wbr />  For affiliation change rules {{ affChangeCitation | citation }}</p>
+      @if (changeAffState === 'on') {
+        <app-newaff #newaff data-reveal-section
+          [excludedAffiliations]="excludedAffiliations"
+          [currentYear]="changeYear"
+          (changed)="checkForComplete()"
+          (complete)="onNewaffComplete()"
+          (affiliationChanged)="checkForComplete()" />
+      }
+    </section>
   }
 </div>

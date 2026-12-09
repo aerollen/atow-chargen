@@ -29,6 +29,7 @@ import { VitalsComponent } from './chargen/character/vitals/vitals.component';
 import { ReqDisplayComponent } from './utils/reqs/requirement-display.component';
 import { RiverExpColumnAlignDirective } from './utils/river-exp-column-align.directive';
 import { WrapUpStepComponent } from './chargen/stages/wrap-up-step/wrap-up-step.component';
+import { RevealScrollDirective } from './chargen/character/reveal-scroll.directive';
 
 @NgModule({
     declarations: [
@@ -64,6 +65,7 @@ import { WrapUpStepComponent } from './chargen/stages/wrap-up-step/wrap-up-step.
     BrowserModule,
     CommonModule,
     FormsModule,
+    RevealScrollDirective,
     AppRoutingModule
     ],
 })

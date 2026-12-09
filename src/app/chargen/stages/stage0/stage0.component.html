@@ -1,10 +1,10 @@
-<h1><label for="toggleVisibilityStage0">{{ title }}</label>@if (hasHideButton) {
+<h1 class="stage-heading"><label for="toggleVisibilityStage0">{{ title }}</label>@if (isComplete) {
   <button type="button" class="panel-toggle" id="toggleVisibilityStage0"
     [attr.aria-label]="title" [attr.aria-expanded]="visible" (click)="toggleVisibility(!visible)">
     <span aria-hidden="true">{{ visible ? '▾' : '▸' }}</span>
   </button>
 }</h1>
-<div [hidden]="!visible">
+<div [hidden]="!visible && isComplete">
   @if (!currentAffiliation) {
     <p>We only want to show options for what affiliations a player can selected based on what they could have been born into in the year {{startingYear}}</p>
   }
