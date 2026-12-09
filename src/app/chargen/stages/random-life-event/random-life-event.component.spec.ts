@@ -89,12 +89,14 @@ describe('RandomLifeEventComponent', () => {
     expect(component.stageExperience).toBe(-100);
     await accept();
     expect(one(fixture, 'h4 [role="status"]').textContent).toBe('0 of -100 XP assigned · -100 remaining');
+    expect(one(fixture, 'h4:has([role="status"])').classList.contains('incomplete')).toBe(false);
     expect(all(fixture, '.allocation-progress')).toHaveLength(0);
   });
 
   it('marks only the over-budget pool heading incomplete', async () => {
     create(2, [6, 6]);
     await accept();
+    expect(all(fixture, 'h4.incomplete')).toHaveLength(0);
     component.setExp.first.restore({ pick: { option: 'skill:running' }, quantity: 25 }, () => {});
     component.setExp.last.restore({
       pick: { option: 'attribute:might' }, quantity: 20,

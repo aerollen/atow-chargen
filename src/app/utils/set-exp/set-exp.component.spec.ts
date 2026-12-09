@@ -95,6 +95,7 @@ describe('SetExpComponent', () => {
   it.each([1, -1])('counts only valid destinations and shows one remainder row (sign %i)', async sign => {
     create(sign * 50, [{ Stat: 'attribute:might' }, { Stat: 'attribute:wit' }, { Stat: 'skill:running' }]);
     expect(one(fixture, '[role="status"]').textContent).toBe(`0 of ${sign * 50} XP assigned`);
+    expect(one(fixture, '.allocation-progress').classList.contains('incomplete')).toBe(false);
     await choose(fixture, selects()[0], 1);
     counters()[0].valueAsNumber = sign * 48;
     counters()[0].dispatchEvent(new Event('change'));
@@ -151,7 +152,7 @@ describe('SetExpComponent', () => {
     edit(1, 5);
     expect(counters().map(counter => counter.valueAsNumber)).toEqual([sign * 6, sign * 5]);
     expect(component.progress).toContain(`${-sign} remaining`);
-    expect(one(fixture, '.allocation-progress').classList.contains('incomplete')).toBe(sign > 0);
+    expect(one(fixture, '.allocation-progress').classList.contains('incomplete')).toBe(true);
     expect(component.isComplete).toBe(false);
 
     edit(0, 10);

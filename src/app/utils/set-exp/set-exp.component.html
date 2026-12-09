@@ -1,7 +1,7 @@
 <ng-template #body>
   <div class="river-exp-row" [class.incomplete]="!selfComplete">
     @if (showProgress && limit !== 0) {
-      <p class="allocation-progress" role="status" [class.incomplete]="limit - assigned < 0">{{ assignmentSummary }}</p>
+      <p class="allocation-progress" role="status" [class.incomplete]="exceedsBudget">{{ assignmentSummary }}</p>
     }
     <span class="river-exp-label">
       <app-pick-exp #picker class="picker"

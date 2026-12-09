@@ -1,8 +1,49 @@
 
 
+:host(.allocation-group) {
+    display: block;
+    border-radius: 0.25rem;
+    break-inside: avoid;
+    transition: box-shadow 120ms ease-in-out;
+
+    &:is(:hover, :focus-within) {
+        position: relative;
+        z-index: 1;
+        box-shadow: 0 0 0.35rem 0.05rem rgba(0, 0, 0, 0.2);
+    }
+}
+
 .river-exp-row:has(> .allocation-progress) {
     row-gap: 0.125rem;
     break-inside: avoid;
+
+    &.incomplete {
+        background-color: transparent !important;
+        grid-template-columns: minmax(0, var(--river-exp-label-width, max-content)) 5.25rem minmax(0, 1fr);
+
+        &::before {
+            content: '';
+            grid-area: 2 / 1 / 3 / -1;
+            pointer-events: none;
+            background-color: darkgray;
+        }
+
+        > .river-exp-label {
+            grid-area: 2 / 1;
+        }
+
+        > .river-exp-value {
+            grid-area: 2 / 2;
+        }
+
+        > .allocation-progress {
+            grid-column: 1 / 3;
+        }
+
+        > .allocation-progress:not(.incomplete) {
+            background-color: transparent !important;
+        }
+    }
 }
 
 .allocation-progress {

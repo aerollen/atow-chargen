@@ -12,6 +12,7 @@ import { PickExpComponent } from '../pick-exp/pick-exp.component';
   selector: 'app-set-exp',
   templateUrl: './set-exp.component.html',
   styleUrls: ['./set-exp.component.scss'],
+  host: { '[class.allocation-group]': 'showProgress && limit !== 0' },
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
@@ -79,6 +80,10 @@ export class SetExpComponent implements OnChanges {
 
   get assignmentSummary(): string {
     return `${this.assigned} of ${this.limit} XP assigned`;
+  }
+
+  get exceedsBudget(): boolean {
+    return Math.abs(this.assigned) > Math.abs(this.limit);
   }
 
   get progress(): string {

@@ -38,7 +38,7 @@
 @if (acceptance) {
   <div>
     @if (outcome.Restricted && stageExperience !== 0) {
-      <h4 [class.incomplete]="!setExp?.first?.isComplete">{{ restrictedKinds }} allocation: <span role="status">{{ setExp?.first?.progress }}</span></h4>
+      <h4 [class.incomplete]="setExp?.first?.exceedsBudget">{{ restrictedKinds }} allocation: <span role="status">{{ setExp?.first?.progress }}</span></h4>
       <ul>
         <app-set-exp
           [limit]="restrictedExperience"
@@ -49,7 +49,7 @@
     }
     @let freeExperience = stageExperience - restrictedExperience;
     @if (freeExperience !== 0) {
-      <h4 [class.incomplete]="!setExp?.last?.isComplete">Free allocation: <span role="status">{{ setExp?.last?.progress }}</span></h4>
+      <h4 [class.incomplete]="setExp?.last?.exceedsBudget">Free allocation: <span role="status">{{ setExp?.last?.progress }}</span></h4>
       <ul>
         <app-set-exp
           [limit]="freeExperience"
