@@ -1,7 +1,7 @@
 {
   "version": 3,
   "sources": ["src/app/chargen/stages/random-life-event/random-life-event.component.scss"],
-  "sourcesContent": [".modifier-group {\r\n  margin-block: 0.75rem;\r\n}\r\n\r\n.modifier-list {\r\n  display: grid;\r\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));\r\n  gap: 0.25rem 1rem;\r\n  margin-block: 0.25rem 0;\r\n  padding-inline-start: 1.25rem;\r\n}\r\n\r\n.modifier-list li {\r\n  min-width: 0;\r\n  overflow-wrap: anywhere;\r\n}"],
-  "mappings": ";AAAA,CAAA;AACE,gBAAA;;AAGF,CAAA;AACE,WAAA;AACA,yBAAA,OAAA,QAAA,EAAA,OAAA,IAAA,IAAA,EAAA,MAAA,EAAA;AACA,OAAA,QAAA;AACA,gBAAA,QAAA;AACA,wBAAA;;AAGF,CARA,cAQA;AACE,aAAA;AACA,iBAAA;;",
+  "sourcesContent": [".modifier-group {\r\n  margin-block: 0.75rem;\r\n}\r\n\r\n.modifier-toggle {\r\n  align-items: center;\r\n  gap: 0.4rem;\r\n  margin: 0;\r\n\r\n  > input {\r\n    margin: 0;\r\n  }\r\n}\r\n\r\n.modifier-list {\r\n  display: grid;\r\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));\r\n  gap: 0.25rem 1rem;\r\n  margin-block: 0.25rem 0;\r\n  padding-inline-start: 1.25rem;\r\n}\r\n\r\n.modifier-list li {\r\n  min-width: 0;\r\n  overflow-wrap: anywhere;\r\n}\r\n\r\n.custom-modifier {\r\n  display: flex;\r\n  flex-wrap: wrap;\r\n  align-items: center;\r\n  gap: 0.4rem;\r\n\r\n  > input {\r\n    margin: 0;\r\n  }\r\n\r\n  > input[type='number'] {\r\n    inline-size: 4rem;\r\n  }\r\n}\r\n"],
+  "mappings": ";AAAA,CAAA;AACE,gBAAA;;AAGF,CAAA;AACE,eAAA;AACA,OAAA;AACA,UAAA;;AAEA,CALF,gBAKE,EAAA;AACE,UAAA;;AAIJ,CAAA;AACE,WAAA;AACA,yBAAA,OAAA,QAAA,EAAA,OAAA,IAAA,IAAA,EAAA,MAAA,EAAA;AACA,OAAA,QAAA;AACA,gBAAA,QAAA;AACA,wBAAA;;AAGF,CARA,cAQA;AACE,aAAA;AACA,iBAAA;;AAGF,CAAA;AACE,WAAA;AACA,aAAA;AACA,eAAA;AACA,OAAA;;AAEA,CANF,gBAME,EAAA;AACE,UAAA;;AAGF,CAVF,gBAUE,EAAA,KAAA,CAAA;AACE,eAAA;;",
   "names": []
 }

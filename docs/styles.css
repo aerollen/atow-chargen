@@ -75,6 +75,19 @@ label {
 .river-exp-unit {
   text-align: left;
 }
+.panel-toggle {
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  padding: 0;
+  cursor: pointer;
+}
+.stage-heading {
+  display: flex;
+  align-items: center;
+}
+.stage-heading > .panel-toggle {
+  flex-shrink: 0;
+}
 
 /* angular:styles/global:styles */
 /*# sourceMappingURL=styles.css.map */
