@@ -18,7 +18,7 @@ import { Report, SavedLifeEvent } from '../../../character/saved';
 export class RandomLifeEventComponent implements OnInit {
   @Input({ required: true }) stage!: number;
   @Input() suggestedModifiers: SuggestedModifier[] = [];
-  @ViewChildren(SetExpComponent) setExp!: QueryList<SetExpComponent>;
+  @ViewChildren(SetExpComponent) setExp?: QueryList<SetExpComponent>;
   @Output() complete = new EventEmitter<Award[]>();
   @Output() changed = new EventEmitter<void>();
 

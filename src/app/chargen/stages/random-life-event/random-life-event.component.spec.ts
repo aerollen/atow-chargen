@@ -153,8 +153,8 @@ describe('RandomLifeEventComponent', () => {
     create(2, [6, 6]);
     await accept();
     expect(all(fixture, 'h4.incomplete')).toHaveLength(0);
-    component.setExp.first.restore({ pick: { option: 'skill:running' }, quantity: 25 }, () => {});
-    component.setExp.last.restore({
+    component.setExp!.first.restore({ pick: { option: 'skill:running' }, quantity: 25 }, () => {});
+    component.setExp!.last.restore({
       pick: { option: 'attribute:might' }, quantity: 20,
       next: { pick: { option: 'attribute:wit' }, quantity: 6 }
     }, problem => { throw new Error(problem); });
@@ -171,7 +171,7 @@ describe('RandomLifeEventComponent', () => {
     create(1, [6, 6]);
     await accept();
     expect(component.outcome.Label).toBe('Windfall');
-    const shares = component.setExp.toArray();
+    const shares = component.setExp!.toArray();
     shares[0].restore({ pick: { option: 'skill:running' }, quantity: 25 }, () => {});
     shares[1].restore({ pick: { option: 'attribute:might' }, quantity: 25 }, () => {});
     fixture.detectChanges();
