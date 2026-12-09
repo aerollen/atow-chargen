@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild, inject } from '@angular/core';
 import { Award, AwardChange, StatOption, negate } from '../../rules-engine/experience';
 import { Report, SavedShare } from '../../character/saved';
 import { clamp } from '../numbers';
@@ -15,10 +15,13 @@ import { PickExpComponent } from '../pick-exp/pick-exp.component';
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
-export class SetExpComponent implements OnInit {
+export class SetExpComponent implements OnChanges {
   @Input({ required: true }) limit!: number;
   @Input({ required: true }) options!: readonly StatOption[];
   @Input() enlist = true;
+  @Input() showProgress = true;
+  /** The whole pool's signed budget, shared by all rows. */
+  @Input() poolLimit?: number;
   @Input() disabledOptionIndexes: readonly number[] = [];
 
   @Output() choice = new EventEmitter<AwardChange>();
@@ -31,14 +34,24 @@ export class SetExpComponent implements OnInit {
   selectedOption = -1;
   private _quantity = 0;
   private reported: Award[] = [];
+  private restoringNext = false;
 
   private readonly ref = inject(ChangeDetectorRef);
 
-  /** The most this entry may take: the limit, capped by the picked option's own limit. */
+  get budget(): number {
+    return this.poolLimit ?? this.limit;
+  }
+
+  /** Each row is capped by the pool and the chosen option, not by other rows. */
   get properLimit(): number {
-    const cap = this.options[this.selectedOption]?.Limit;
-    if (cap === undefined) return this.limit;
-    return Math.sign(this.limit) > 0 ? Math.min(this.limit, cap) : Math.max(this.limit, -cap);
+    const budget = Math.abs(this.budget);
+    const selected = this.options[this.selectedOption];
+    if (selected) return Math.sign(this.budget) * Math.min(budget, selected.Limit ?? budget);
+
+    // Before a pick, show the largest cap among the choices still offered.
+    const eligible = this.options.filter((_, index) => !this.disabledOptionIndexes.includes(index));
+    const cap = eligible.length ? Math.max(...eligible.map(option => option.Limit ?? budget)) : budget;
+    return Math.sign(this.budget) * Math.min(budget, cap);
   }
 
   get min(): number {
@@ -57,14 +70,24 @@ export class SetExpComponent implements OnInit {
   }
 
   get remaining(): number {
-    const current = this.limit - this.quantity;
-    return Math.sign(this.limit) > 0
-      ? clamp(current, 0, Math.max(this.limit, Math.sign(this.limit)))
-      : clamp(current, Math.min(this.limit, Math.sign(this.limit)), 0);
+    return this.limit - this.quantity;
   }
 
-  get total(): number {
-    return this.quantity + (this.recSetExp?.total ?? 0);
+  get assigned(): number {
+    return this.selfComplete ? this.quantity + (this.recSetExp?.assigned ?? 0) : 0;
+  }
+
+  get assignmentSummary(): string {
+    return `${this.assigned} of ${this.limit} XP assigned`;
+  }
+
+  get progress(): string {
+    return `${this.assignmentSummary} · ${this.limit - this.assigned} remaining`;
+  }
+
+  get canSplit(): boolean {
+    return this.selfComplete &&
+      (this.remaining * Math.sign(this.budget) > 0 || !!this.recSetExp?.assigned || this.restoringNext);
   }
 
   /** Options the next entry can't take: those already disabled and the one picked here. */
@@ -95,8 +118,9 @@ export class SetExpComponent implements OnInit {
     return [...own, ...(this.recSetExp?.experience ?? [])];
   }
 
-  ngOnInit(): void {
-    this._quantity = Math.sign(this.limit) > 0 ? this.max : this.min;
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!changes['limit'] && !changes['poolLimit']) return;
+    this.quantity = this.picker?.isComplete ? this.quantity : this.limit;
   }
 
   /** The stat and amount here, and the shares of what is left after. */
@@ -107,12 +131,21 @@ export class SetExpComponent implements OnInit {
 
   /** Shares the XP out as saved: this stat and amount, then the rest. */
   restore(saved: SavedShare, report: Report): void {
+    // Older drafts could have several blank rows before the next chosen stat.
+    while (saved.next && !saved.pick.option && !saved.pick.params) saved = saved.next;
     this.ref.detectChanges();
     this.picker?.restore([saved.pick], report);
-    this.quantity = saved.quantity;
-    if (this.counter) this.counter.nativeElement.valueAsNumber = this.quantity;
+    this.quantity = saved.pick.option || saved.pick.params ? saved.quantity : this.limit;
+    let next = saved.next;
+    while (next && !next.pick.option && !next.pick.params) next = next.next;
+    this.restoringNext = next !== undefined;
     this.ref.detectChanges();
-    if (saved.next) this.recSetExp?.restore(saved.next, report);
+    try {
+      if (next && this.recSetExp) this.recSetExp.restore(next, report);
+      else if (next) report('A later XP share could not be restored.');
+    } finally {
+      this.restoringNext = false;
+    }
     this.onChange();
   }
 
@@ -120,21 +153,18 @@ export class SetExpComponent implements OnInit {
     this.selectedOption = selections[0] ?? -1;
     // Keep the amount, within what the picked option may take.
     this.quantity = this._quantity;
-    if (this.counter) this.counter.nativeElement.valueAsNumber = this.quantity;
     this.onChange();
   }
 
   quantityChanged(): void {
     const input = this.counter?.nativeElement;
-    if (!input) return;
+    if (!input || !this.selfComplete) return;
     if (isNaN(input.valueAsNumber)) {
       input.valueAsNumber = this.quantity;
       return;
     }
     this.quantity = input.valueAsNumber;
     input.valueAsNumber = this.quantity;
-    this.ref.detectChanges();
-    if (this.recSetExp && this.total !== this.limit) this.recSetExp.quantity += this.limit - this.total;
     this.onChange();
   }
 

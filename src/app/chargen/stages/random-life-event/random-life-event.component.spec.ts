@@ -88,7 +88,25 @@ describe('RandomLifeEventComponent', () => {
     create(4, [1, 1]);
     expect(component.stageExperience).toBe(-100);
     await accept();
-    expect(fixture.nativeElement.textContent).toContain('Free allocation total: -100');
+    expect(one(fixture, 'h4 [role="status"]').textContent).toBe('0 of -100 XP assigned · -100 remaining');
+    expect(all(fixture, '.allocation-progress')).toHaveLength(0);
+  });
+
+  it('marks only the over-budget pool heading incomplete', async () => {
+    create(2, [6, 6]);
+    await accept();
+    component.setExp.first.restore({ pick: { option: 'skill:running' }, quantity: 25 }, () => {});
+    component.setExp.last.restore({
+      pick: { option: 'attribute:might' }, quantity: 20,
+      next: { pick: { option: 'attribute:wit' }, quantity: 6 }
+    }, problem => { throw new Error(problem); });
+    fixture.detectChanges();
+
+    const [restricted, free] = all(fixture, 'h4:has([role="status"])');
+    expect(restricted.classList.contains('incomplete')).toBe(false);
+    expect(free.classList.contains('incomplete')).toBe(true);
+    expect(free.textContent).toContain('-1 remaining');
+    expect(component.isComplete).toBe(false);
   });
 
   it('restores a saved roll without rolling, and shares its XP out as saved', async () => {

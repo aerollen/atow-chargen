@@ -1,5 +1,27 @@
 
 
+.river-exp-row:has(> .allocation-progress) {
+    row-gap: 0.125rem;
+    break-inside: avoid;
+}
+
+.allocation-progress {
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin: 0;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+li:has(> .river-exp-row > .allocation-progress) {
+    list-style-type: none;
+
+    > .river-exp-row > .river-exp-label {
+        display: list-item;
+        list-style-type: disc;
+    }
+}
+
 div {
     /*display: flex;
     float:inline-start;

@@ -40,6 +40,7 @@ describe('SetExpComponent', () => {
     create(50, [{ Stat: 'attribute:might', Limit: 30 }, { Stat: 'attribute:wit' }]);
     await choose(fixture, selects()[0], 1);
     expect(component.quantity).toBe(30);
+    expect(counters()[0].placeholder).toBe('30');
     expect(component.remaining).toBe(20);
     expect(component.isComplete).toBe(false);
 
@@ -50,6 +51,23 @@ describe('SetExpComponent', () => {
     expect(component.experience).toEqual([{ Stat: 'attribute:might', Quantity: 30 }, { Stat: 'attribute:wit', Quantity: 20 }]);
   });
 
+  it('uses the shared option cap even before a destination is selected', async () => {
+    create(100, (['attribute:might', 'attribute:wit', 'skill:running'] as const).map(Stat => ({ Stat, Limit: 35 })));
+    expect(counters()[0].placeholder).toBe('35');
+    expect(counters()[0].max).toBe('35');
+    await choose(fixture, selects()[0], 1);
+    expect(counters()[0].valueAsNumber).toBe(35);
+    expect(counters()[1].placeholder).toBe('35');
+    expect(counters()[1].max).toBe('35');
+    await choose(fixture, selects()[1], 2);
+    const counter = counters()[1];
+    expect(counter.valueAsNumber).toBe(35);
+    counter.valueAsNumber = 36;
+    counter.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(counter.valueAsNumber).toBe(35);
+  });
+
   it('moves what one entry gives up to the next', async () => {
     create(50, [{ Stat: 'attribute:might' }, { Stat: 'attribute:wit' }]);
     await choose(fixture, selects()[0], 1);
@@ -58,7 +76,8 @@ describe('SetExpComponent', () => {
     counter.dispatchEvent(new Event('change'));
     fixture.detectChanges();
     expect(component.quantity).toBe(35);
-    expect(counters()[1].valueAsNumber).toBe(15);
+    expect(counters()[1].value).toBe('');
+    expect(counters()[1].placeholder).toBe('50');
     await choose(fixture, selects()[1], 2);
     expect(component.experience).toEqual([{ Stat: 'attribute:might', Quantity: 35 }, { Stat: 'attribute:wit', Quantity: 15 }]);
   });
@@ -71,6 +90,25 @@ describe('SetExpComponent', () => {
     expect(component.remaining).toBe(-15);
     await choose(fixture, selects()[1], 2);
     expect(component.experience).toEqual([{ Stat: 'attribute:might', Quantity: -25 }, { Stat: 'attribute:wit', Quantity: -15 }]);
+  });
+
+  it.each([1, -1])('counts only valid destinations and shows one remainder row (sign %i)', async sign => {
+    create(sign * 50, [{ Stat: 'attribute:might' }, { Stat: 'attribute:wit' }, { Stat: 'skill:running' }]);
+    expect(one(fixture, '[role="status"]').textContent).toBe(`0 of ${sign * 50} XP assigned`);
+    await choose(fixture, selects()[0], 1);
+    counters()[0].valueAsNumber = sign * 48;
+    counters()[0].dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(one(fixture, '[role="status"]').textContent).toBe(`${sign * 48} of ${sign * 50} XP assigned`);
+    expect(counters()).toHaveLength(2);
+    expect(counters()[1].disabled).toBe(true);
+    expect(counters()[1].value).toBe('');
+    expect(counters()[1].placeholder).toBe(counters()[1].max);
+
+    await choose(fixture, selects()[1], 2);
+    expect(one(fixture, '[role="status"]').textContent).toBe(`${sign * 50} of ${sign * 50} XP assigned`);
+    expect(component.isComplete).toBe(true);
   });
 
   it('saves each share and restores them in a new list', async () => {
@@ -98,11 +136,52 @@ describe('SetExpComponent', () => {
     expect(changes.at(-1)?.add).toEqual(component.experience);
   });
 
+  it.each([1, -1])('keeps both shares editable when over budget (sign %i)', async sign => {
+    create(sign * 10, [{ Stat: 'attribute:might' }, { Stat: 'attribute:wit' }]);
+    const edit = (index: number, amount: number) => {
+      const counter = counters()[index];
+      counter.valueAsNumber = sign * amount;
+      counter.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+    };
+    await choose(fixture, selects()[0], 1);
+    edit(0, 6);
+    await choose(fixture, selects()[1], 2);
+
+    edit(1, 5);
+    expect(counters().map(counter => counter.valueAsNumber)).toEqual([sign * 6, sign * 5]);
+    expect(component.progress).toContain(`${-sign} remaining`);
+    expect(one(fixture, '.allocation-progress').classList.contains('incomplete')).toBe(sign > 0);
+    expect(component.isComplete).toBe(false);
+
+    edit(0, 10);
+    const saved = component.snapshot();
+    create(sign * 10, [{ Stat: 'attribute:might' }, { Stat: 'attribute:wit' }]);
+    component.restore(saved, problem => { throw new Error(problem); });
+    fixture.detectChanges();
+    expect(counters().map(counter => counter.valueAsNumber)).toEqual([sign * 10, sign * 5]);
+    edit(0, 5);
+    expect(component.isComplete).toBe(true);
+  });
+
   it('reports a saved stat the list no longer offers', () => {
     create(50, [{ Stat: 'attribute:might' }]);
     const problems: string[] = [];
     component.restore({ pick: { option: 'attribute:wit' }, quantity: 50 }, problem => problems.push(problem));
     expect(problems).toEqual(["'attribute:wit' is no longer offered"]);
     expect(component.isComplete).toBe(false);
+  });
+
+  it('restores old unpicked rows as a single full remainder', async () => {
+    create(50, [{ Stat: 'attribute:might' }, { Stat: 'attribute:wit' }, { Stat: 'skill:running' }]);
+    component.restore({
+      pick: { option: 'attribute:might' }, quantity: 48,
+      next: { pick: {}, quantity: 1, next: { pick: {}, quantity: 1 } }
+    }, problem => { throw new Error(problem); });
+    fixture.detectChanges();
+    expect(counters()).toHaveLength(2);
+    await choose(fixture, selects()[1], 2);
+    expect(component.isComplete).toBe(true);
+    expect(component.experience.at(-1)).toEqual({ Stat: 'attribute:wit', Quantity: 2 });
   });
 });

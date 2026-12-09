@@ -1,5 +1,8 @@
 <ng-template #body>
   <div class="river-exp-row" [class.incomplete]="!selfComplete">
+    @if (showProgress && limit !== 0) {
+      <p class="allocation-progress" role="status" [class.incomplete]="limit - assigned < 0">{{ assignmentSummary }}</p>
+    }
     <span class="river-exp-label">
       <app-pick-exp #picker class="picker"
         [count]="1"
@@ -11,21 +14,24 @@
         (picked)="onPicked($event)"
         (choice)="onChange()" />
     </span>
-    <span class="river-exp-value river-exp-value-with-unit"><input type="number" title="quantity" id="quantity" name="quantity" placeholder="0" class="counter" #counter
-        [maxLength]="4" [valueAsNumber]="quantity" [min]="min" [max]="max"
+    <span class="river-exp-value river-exp-value-with-unit"><input type="number" title="quantity" id="quantity" name="quantity" class="counter" #counter
+        [maxLength]="4" [value]="selfComplete ? quantity : ''" [placeholder]="max.toString()"
+        [min]="min" [max]="max" [disabled]="!selfComplete"
         (change)="quantityChanged()"/><span class="river-exp-unit"> EXP</span></span>
   </div>
 </ng-template>
 
 <ng-template #rec>
-  @if (remaining !== 0) {
+  @if (canSplit) {
     @if (hasRemainingOptions) {
       <!-- A change to the available options invalidates selections in the child. -->
       @for (disabled of [nextDisabledOptions]; track disabled.join(',')) {
         <app-set-exp #recSetExp
           [limit]="remaining"
+          [poolLimit]="budget"
           [options]="options"
           [enlist]="enlist"
+          [showProgress]="false"
           [disabledOptionIndexes]="disabled"
           (choice)="onChange()" />
       }
@@ -40,7 +46,7 @@
     <li>
       <ng-container *ngTemplateOutlet="body" />
     </li>
-    @if (remaining !== 0) {
+  @if (canSplit) {
       <li>
         <ng-container *ngTemplateOutlet="rec" />
       </li>
