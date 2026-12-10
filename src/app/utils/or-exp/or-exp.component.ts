@@ -40,6 +40,12 @@ export class OrExpComponent {
     return this.selectedIndex === 0 ? undefined : this.options[this.selectedIndex - 1];
   }
 
+  get sharedParent(): StatRef | undefined {
+    const first = this.options[0];
+    return first && this.options.every(option => option.Stat === first.Stat && Object.keys(option.Params ?? {}).length > 0)
+      ? first : undefined;
+  }
+
   /** Whether the picked option still has parameters to choose. */
   get needsDetail(): boolean {
     const selected = this.selectedValue;

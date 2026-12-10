@@ -1,10 +1,12 @@
 <span [class.river-exp-row]="showQuantity">
   <span class="river-exp-label">
+    @let parent = sharedParent;
+    @if (showLabel && parent) { <span>{{ parent | stat:'name' }}/</span> }
     <select title="or" #orSelect (change)="onOrChanged(orSelect)" [required]="true">
       <option hidden [value]="0" [selected]="selectedIndex === 0" class="incomplete"> -- select an option -- </option>
       @for (stat of options; track $index) {
         <option [value]="$index + 1" [disabled]="isDisabled($index)" [selected]="selectedIndex === $index + 1">
-          {{ showLabel ? (stat | stat) : (stat | stat:'params') }}
+          {{ showLabel && !parent ? (stat | stat) : (stat | stat:'params') }}
         </option>
       }
     </select>

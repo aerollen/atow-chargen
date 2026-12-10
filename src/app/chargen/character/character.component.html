@@ -17,13 +17,12 @@
         </div>
         @if (itemizedExp.value === 'on') {
         @for (exp of Experience; track $index) {
+        @if (exp.Quantity !== 0) {
         <span class="wrapper itemized experience-item">
           <span class="experience-label">{{ exp | exp:'label' }}</span>
-          @if (exp.Stat.startsWith('attribute:')) {
-            <span>{{ ledger.level(exp) }} ({{ ledger.attributeState(exp.Stat).purchased }}{{ ledger.attributeState(exp.Stat).modifier >= 0 ? '+' : '' }}{{ ledger.attributeState(exp.Stat).modifier }})</span>
-          }
           <span class="experience-amount">{{ exp | exp:'amount' }}</span>
         </span>
+        }
         }
         }
       </div>

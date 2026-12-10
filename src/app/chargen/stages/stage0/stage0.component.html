@@ -9,37 +9,50 @@
     <p>We only want to show options for what affiliations a player can selected based on what they could have been born into in the year {{startingYear}}</p>
   }
 
+  @if (phenotypeOptions.length || selectedPhenotype) {
+    <label for="birth-phenotype">Birth phenotype</label>
+    @if (phenotypeOptions.length === 1 && !selectedPhenotype) {
+      <span class="birth-phenotype-value">{{ phenotypeOptions[0].Label }}{{ phenotypeOptions[0].Id === defaultPhenotypeId ? ' (default)' : '' }}</span>
+    } @else {
+      <select id="birth-phenotype" [ngModel]="selectedPhenotype ?? legacyPhenotype ?? defaultPhenotypeId" (ngModelChange)="selectedPhenotype = $event; checkForComplete()">
+        @let defaultId = defaultPhenotypeId;
+        @for (option of phenotypeOptions; track option.Id) {
+          <option [value]="option.Id">{{ option.Label }}{{ option.Id === defaultId ? ' (default)' : '' }}</option>
+        }
+        @if (selectedPhenotype && phenotypeProblems.length) { <option [value]="selectedPhenotype">{{ selectedPhenotype }} (invalid birth context)</option> }
+      </select>
+    }
+    @for (problem of phenotypeProblems; track $index) { <p class="incomplete">{{ problem }}</p> }
+  }
+
   <app-stage0-default-reqs
     [affiliationReqs]="affReqs"
     [affiliationExperience]="affiliationExperience" />
   <app-stage0-default-exp #default
-    [additionalExperience]="currentAffiliation ? languageExperienceQuantity : 0">
-    @if (currentAffiliation) {
+    [additionalExperience]="languageExperienceQuantity">
       <li stage0LanguageExperience class="lang" [class.incomplete]="!language">
         <div class="river-exp-row">
-          <span class="river-exp-label">{{ languages[0] | stat:'name' }}/
+          <span class="river-exp-label">
+            @if (currentAffiliation) {
+            {{ languages[0] | stat:'name' }}/
             <app-or-exp #langsel
               [options]="languages"
               [quantity]="languageExperienceQuantity"
               [showLabel]="false"
               [showQuantity]="false"
               (choice)="checkForComplete()" />
+            } @else {
+              Language/
+              <select disabled aria-label="Affiliation language">
+                <option>Select an affiliation first</option>
+              </select>
+            }
           </span>
           <span class="river-exp-value river-exp-value-with-unit"><span>+{{ languageExperienceQuantity }}</span><span class="river-exp-unit"> EXP</span></span>
         </div>
       </li>
-    }
   </app-stage0-default-exp>
 
-  @if (phenotypeOptions.length || selectedPhenotype) {
-    <label for="birth-phenotype">Birth phenotype</label>
-    <select id="birth-phenotype" [ngModel]="selectedPhenotype ?? legacyPhenotype ?? ''" (ngModelChange)="selectedPhenotype = $event || undefined; checkForComplete()">
-      <option value="">{{ defaultPhenotypeLabel }} (default)</option>
-      @for (option of phenotypeOptions; track option.Id) { <option [value]="option.Id">{{ option.Label }}</option> }
-      @if (selectedPhenotype && phenotypeProblems.length) { <option [value]="selectedPhenotype">{{ selectedPhenotype }} (invalid birth context)</option> }
-    </select>
-    @for (problem of phenotypeProblems; track $index) { <p class="incomplete">{{ problem }}</p> }
-  }
   <app-newaff #aff
     [currentYear]="startingYear"
     (changed)="checkForComplete()"

@@ -139,6 +139,14 @@ describe('CharacterComponent', () => {
     expect(all(fixture, 'app-module-stage').length).toBe(0);
   });
 
+  it('shows the target label and EXP amount without attribute calculations', () => {
+    const items = all(fixture, '.experience-item');
+    expect(items.length).toBeGreaterThan(0);
+    expect(one(fixture, '.experience-label').textContent).toBe('Might');
+    expect(one(fixture, '.experience-amount').textContent).toBe('+25 EXP');
+    expect(items.every(item => item.children.length === 2)).toBe(true);
+  });
+
   it('persists wrap-up adjustments in character experience and wrap-up state', () => {
     component.onWrapUpAdjustments([{ Stat: 'attribute:might', Quantity: 75, source: 'requirements' }]);
 

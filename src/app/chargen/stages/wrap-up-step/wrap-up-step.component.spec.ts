@@ -20,7 +20,7 @@ describe('WrapUpStepComponent with core trait rules', () => {
     const row = () => component.AttributeSummaries.find(item => item.ref.Stat === 'attribute:strength')!;
     expect(row()).toMatchObject({ level: 6, effectiveLevel: 8, minLevel: 6, maxLevel: 7, canDecrease: false });
     expect(row().reqs[0].met).toBe(true);
-    expect(fixture.nativeElement.textContent).toContain('8 (6+2)');
+    expect(fixture.nativeElement.textContent).toContain('Level 8 / 9 (600 EXP)');
     component.increase(row());
     expect(row()).toMatchObject({ totalXp: 700, effectiveLevel: 9, canIncrease: false });
     fixture.componentRef.setInput('BaseAwards', [{ Stat: 'trait:phenotype', Params: { phenotype: 'elemental' }, Quantity: 0, source: 'Birth' }, { Stat: 'attribute:strength', Quantity: 950, source: 'Stage 1' }]);

@@ -28,7 +28,10 @@ describe('Stage0Component', () => {
 
   it('starts with the default XP and no language', async () => {
     expect(component.experience).toEqual([{ Stat: 'attribute:might', Quantity: 25 }]);
-    expect(fixture.nativeElement.querySelector('li.lang')).toBeNull();
+    const placeholder = one<HTMLSelectElement>(fixture, 'li.lang select');
+    expect(placeholder.disabled).toBe(true);
+    expect(placeholder.textContent).toContain('Select an affiliation first');
+    expect(one(fixture, 'app-stage0-default-exp .river-exp-value').textContent).toBe('45');
     expect(component.isComplete).toBe(false);
   });
 
@@ -65,6 +68,21 @@ describe('Stage0Component', () => {
 });
 
  describe('Stage0 birth phenotype', () => {
+  it('shows the catalog default once without saving an explicit choice', async () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const fixture = TestBed.createComponent(Stage0Component);
+    fixture.componentRef.setInput('startingYear', 3059);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('#birth-phenotype')).toBeNull();
+    expect(one(fixture, '.birth-phenotype-value').textContent).toBe('Normal Human (default)');
+    expect(fixture.componentInstance.snapshot().phenotype).toBeUndefined();
+    const phenotype = one(fixture, '.birth-phenotype-value');
+    const requirements = one(fixture, 'app-stage0-default-reqs h4');
+    expect(phenotype.compareDocumentPosition(requirements) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('offers data-defined birth choices and revalidates historical revisions after birth edits', () => {
     const files = structuredClone(bundledRules);
     files.catalog.Phenotypes!.Entities.push({ Id: 'phenotype:custom', Timeline: [

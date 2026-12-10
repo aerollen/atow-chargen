@@ -38,8 +38,8 @@ export class Stage0Component {
   selectedPhenotype?: string;
   @Input() legacyPhenotype?: string;
 
-  get defaultPhenotypeLabel(): string {
-    return resolvePhenotype(this.rules.catalog).label;
+  get defaultPhenotypeId(): string {
+    return resolvePhenotype(this.rules.catalog).id.replace(/^phenotype:/, '');
   }
 
   get phenotypeOptions() {

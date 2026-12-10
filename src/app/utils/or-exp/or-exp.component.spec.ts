@@ -61,4 +61,12 @@ describe('OrExpComponent', () => {
     expect(options.map(option => option.textContent?.trim())).toEqual(['Wood', 'Metal']);
     expect(options.map(option => option.disabled)).toEqual([true, false]);
   });
+
+  it('shows a shared stat name once with parameter-only options', async () => {
+    create([{ Stat: 'skill:craft', Params: { subskill: 'wood' } }, { Stat: 'skill:craft', Params: { subskill: 'metal' } }]);
+    expect(one(fixture, '.river-exp-label > span').textContent).toBe('Craft/');
+    expect(optionTexts(one<HTMLSelectElement>(fixture, 'select'))).toEqual(['Wood', 'Metal']);
+    await choose(fixture, 'select', 2);
+    expect(component.experience).toEqual({ Stat: 'skill:craft', Params: { subskill: 'metal' }, Quantity: 25 });
+  });
 });

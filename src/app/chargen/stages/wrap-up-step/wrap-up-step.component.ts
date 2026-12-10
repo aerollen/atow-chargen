@@ -349,8 +349,8 @@ export class WrapUpStepComponent implements OnChanges {
   statRow(item: AttributeSummary | TraitSummary | SkillSummary): WrapUpStatRow {
     const attribute = 'attribute' in item ? item : undefined;
     const level = attribute
-      ? `Level ${attribute.effectiveLevel} (${attribute.level}${attribute.modifier >= 0 ? '+' : ''}${attribute.modifier}) / ${attribute.effectiveMax}`
-      : item.level < 0 && !('trait' in item) ? 'Untrained' : `Level ${item.level}`;
+      ? `Level ${attribute.effectiveLevel} / ${attribute.effectiveMax}`
+      : `Level ${item.level}`;
     const increaseAction = item.level < item.minLevel
       ? (attribute ? 'Raise to Minimum' : 'Match Requirements')
       : 'Increase Level';
@@ -363,7 +363,7 @@ export class WrapUpStepComponent implements OnChanges {
       label: attribute?.attribute.Label ?? item.label,
       reqs: item.reqs,
       exps: item.exps,
-      levelText: `${level} (${item.totalXp} XP)`,
+      levelText: `${level} (${item.totalXp} EXP)`,
       modifierSource: attribute?.modifier ? attribute.modifierSource : undefined,
       canIncrease: item.canIncrease,
       canDecrease: item.canDecrease,

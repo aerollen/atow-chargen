@@ -33,7 +33,6 @@
     <div class="attribute-controls">
       <div class="level-status">
         {{ row.levelText }}
-        @if (row.modifierSource) { <span class="modifier-source">{{ row.modifierSource }}</span> }
       </div>
       <button type="button" [disabled]="!row.canDecrease" [title]="row.decreaseTitle"
         [attr.aria-label]="'Decrease ' + row.label"
