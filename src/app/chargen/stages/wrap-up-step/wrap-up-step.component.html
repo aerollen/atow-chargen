@@ -9,6 +9,40 @@
       <div class="attribute-header">
         <strong>{{ item.attribute.Label }}</strong>
 
+        <div class="attribute-details">
+          @if (item.reqs.length > 0) {
+            <div class="attribute-reqs">
+              @for (entry of item.reqs; track $index) {
+                <div class="attribute-req-line">
+                  <app-requirement-display
+                    class="req-item"
+                    [class.incomplete]="!entry.met"
+                    [requirement]="entry.req"
+                    [showHeading]="false"
+                    [compact]="true"
+                    [showCompactLabel]="false"
+                  />
+                  <span class="req-source">{{ entry.source }}</span>
+                </div>
+              }
+            </div>
+          }
+
+          @if (item.exps.length > 0) {
+            <div class="attribute-exps">
+              @for (entry of item.exps; track $index) {
+                <div class="attribute-exp-line">
+                  <span class="exp-source">{{ entry.source }}</span>
+                  <span class="exp-amount">
+                    <span class="exp-number">{{ entry.Quantity > 0 ? '+' : '' }}{{ entry.Quantity }}</span>
+                    <span class="exp-unit">EXP</span>
+                  </span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
         <div class="attribute-controls">
           <span>Level {{ item.level }} / {{ item.maxLevel }} ({{ item.totalXp }} XP)</span>
 
@@ -33,23 +67,6 @@
           </button>
         </div>
       </div>
-
-      @if (item.reqs.length > 0) {
-        <div class="attribute-reqs">
-          @for (entry of item.reqs; track $index) {
-            <div class="attribute-req-line">
-              <app-requirement-display
-                class="req-item"
-                [class.incomplete]="!entry.met"
-                [requirement]="entry.req"
-                [showHeading]="false"
-                [compact]="true"
-              />
-              <span class="req-source">{{ entry.source }}</span>
-            </div>
-          }
-        </div>
-      }
     </div>
   }
 </div>

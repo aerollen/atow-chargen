@@ -69,7 +69,7 @@ describe('CharacterComponent', () => {
   });
 
   it('persists wrap-up adjustments in character experience and wrap-up state', () => {
-    component.onWrapUpAdjustments([{ Stat: 'attribute:might', Quantity: 75 }]);
+    component.onWrapUpAdjustments([{ Stat: 'attribute:might', Quantity: 75, source: 'requirements' }]);
 
     expect(component.Experience).toEqual([{ Stat: 'attribute:might', Quantity: 100 }]);
     expect(component.ledger.xp({ Stat: 'attribute:might' })).toBe(100);
@@ -86,7 +86,7 @@ describe('CharacterComponent', () => {
   });
 
   it('clears wrap-up adjustments when the character experience changes', async () => {
-    component.onWrapUpAdjustments([{ Stat: 'attribute:might', Quantity: 75 }]);
+    component.onWrapUpAdjustments([{ Stat: 'attribute:might', Quantity: 75, source: 'requirements' }]);
     expect(component.Experience).toEqual([{ Stat: 'attribute:might', Quantity: 100 }]);
 
     await finishStageZero();

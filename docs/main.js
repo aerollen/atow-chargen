@@ -45618,6 +45618,7 @@ function decideConditions(requirement, context2) {
 }
 
 // src/app/rules-engine/xp.ts
+var SKILL_THRESHOLDS = [20, 30, 50, 80, 120, 170, 230, 300, 380, 470, 570];
 function resolveBindings(ref, bindings) {
   if (!ref.Params)
     return ref;
@@ -45666,6 +45667,69 @@ var XpLedger = class {
   }
   get total() {
     return this.all.reduce((sum, entry) => sum + entry.Xp, 0);
+  }
+  /** The level of a stat, applying Fast/Slow Learner and Tech Empathy/Gremlins to skills. */
+  level(ref) {
+    const totalXp = this.xp(ref);
+    if (ref.Stat.startsWith("skill:")) {
+      const thresholds = this.skillThresholds(ref.Stat);
+      return thresholds.filter((t) => totalXp >= t).length - 1;
+    }
+    return this.catalog.level(ref.Stat, totalXp);
+  }
+  /** XP thresholds for levels 0..10 of a skill, adjusted for learning traits. */
+  skillThresholds(skillId) {
+    const multiplier = this.skillCostMultiplier(skillId);
+    return SKILL_THRESHOLDS.map((t) => Math.round(t * multiplier));
+  }
+  /** Excess XP above the current attained level (for Optimization). */
+  excessXp(ref) {
+    const totalXp = this.xp(ref);
+    const currentLevel = this.level(ref);
+    if (currentLevel === void 0)
+      return 0;
+    if (ref.Stat.startsWith("skill:")) {
+      if (currentLevel < 0)
+        return totalXp;
+      const threshold = this.skillThresholds(ref.Stat)[currentLevel] ?? 0;
+      return totalXp - threshold;
+    }
+    if (ref.Stat.startsWith("attribute:")) {
+      const maxLevel = this.maxAttributeLevel(ref.Stat);
+      const effectiveLevel = Math.min(currentLevel, maxLevel);
+      return totalXp - Math.max(1, effectiveLevel) * 100;
+    }
+    return totalXp - currentLevel * 100;
+  }
+  /** Maximum allowed level for an attribute, accounting for Phenotype and Exceptional Attribute (+1). */
+  maxAttributeLevel(attributeId) {
+    const baseMax = 8;
+    return baseMax + (this.hasExceptionalAttribute(attributeId) ? 1 : 0);
+  }
+  hasExceptionalAttribute(attributeId) {
+    const traitXp = this.xp({
+      Stat: "trait:exceptional-attribute",
+      Params: { attribute: attributeId }
+    });
+    return (this.catalog.level("trait:exceptional-attribute", traitXp) ?? 0) > 0;
+  }
+  skillCostMultiplier(skillId) {
+    let multiplier = 1;
+    if (this.hasTrait("trait:fast-learner"))
+      multiplier -= 0.2;
+    if (this.hasTrait("trait:slow-learner"))
+      multiplier += 0.2;
+    if (skillId === "skill:technician") {
+      if (this.hasTrait("trait:tech-empathy"))
+        multiplier -= 0.1;
+      if (this.hasTrait("trait:gremlins"))
+        multiplier += 0.1;
+    }
+    return multiplier;
+  }
+  hasTrait(traitId) {
+    const traitXp = this.xp({ Stat: traitId });
+    return (this.catalog.level(traitId, traitXp) ?? 0) > 0;
   }
 };
 
@@ -45774,6 +45838,83 @@ function expandOptions(catalog, entries) {
       return [entry];
     return catalog.statsOfKind(entry.AnyOf).map((stat) => __spreadValues({ Stat: stat.Id }, limit));
   });
+}
+var OPPOSED_TRAITS = [
+  ["trait:animal-empathy", "trait:animal-antipathy"],
+  ["trait:attractive", "trait:unattractive"],
+  ["trait:combat-sense", "trait:combat-paralysis"],
+  ["trait:fast-learner", "trait:slow-learner"],
+  ["trait:fit", "trait:handicap"],
+  ["trait:good-hearing", "trait:poor-hearing"],
+  ["trait:good-vision", "trait:poor-vision"],
+  ["trait:gregarious", "trait:introvert"],
+  ["trait:patient", "trait:impatient"],
+  ["trait:tech-empathy", "trait:gremlins"],
+  ["trait:thick-skinned", "trait:thin-skinned"],
+  ["trait:toughness", "trait:glass-jaw"]
+];
+var NEGATIVE_TRAIT_IDS = /* @__PURE__ */ new Set([
+  ...OPPOSED_TRAITS.map(([, neg]) => neg),
+  "trait:illiterate"
+]);
+function resolveOpposedTraits(catalog, awards) {
+  let refundedXp = 0;
+  const tempLedger = new XpLedger(catalog);
+  for (const award of awards) {
+    tempLedger.add(award, award.Quantity);
+  }
+  const hasLanguage4Plus = tempLedger.all.some((entry) => entry.Ref.Stat === "skill:language" && (tempLedger.level(entry.Ref) ?? -1) >= 4);
+  const working = hasLanguage4Plus ? awards.filter((a) => a.Stat !== "trait:illiterate") : [...awards];
+  const handled = /* @__PURE__ */ new Set();
+  const resolvedPairs = [];
+  for (const [posId, negId] of OPPOSED_TRAITS) {
+    const posAwards = working.filter((a) => a.Stat === posId);
+    const negAwards = working.filter((a) => a.Stat === negId);
+    if (posAwards.length === 0 && negAwards.length === 0)
+      continue;
+    handled.add(posId);
+    handled.add(negId);
+    const posXp = posAwards.reduce((sum, a) => sum + a.Quantity, 0);
+    const negXp = negAwards.reduce((sum, a) => sum + a.Quantity, 0);
+    if (posAwards.length === 0) {
+      resolvedPairs.push(...negAwards);
+      continue;
+    }
+    if (negAwards.length === 0) {
+      resolvedPairs.push(...posAwards);
+      continue;
+    }
+    const netXp = posXp + negXp;
+    if (netXp > 0) {
+      resolvedPairs.push({ Stat: posId, Quantity: netXp });
+    } else if (netXp < 0) {
+      resolvedPairs.push({ Stat: negId, Quantity: netXp });
+    }
+  }
+  const combined = [
+    ...working.filter((a) => !handled.has(a.Stat)),
+    ...resolvedPairs
+  ];
+  const negTotals = /* @__PURE__ */ new Map();
+  for (const award of combined) {
+    if (NEGATIVE_TRAIT_IDS.has(award.Stat)) {
+      negTotals.set(award.Stat, (negTotals.get(award.Stat) ?? 0) + award.Quantity);
+    }
+  }
+  const finalAwards = [];
+  const refundedTraits = /* @__PURE__ */ new Set();
+  for (const [traitId, totalXp] of negTotals) {
+    if (totalXp > 0) {
+      refundedXp += totalXp;
+      refundedTraits.add(traitId);
+    }
+  }
+  for (const award of combined) {
+    if (!refundedTraits.has(award.Stat)) {
+      finalAwards.push(award);
+    }
+  }
+  return { awards: finalAwards, refundedXp };
 }
 
 // src/app/rules-engine/life-events.ts
@@ -66276,7 +66417,7 @@ var StatChoiceComponent = class _StatChoiceComponent {
         \u0275\u0275advance(2);
         \u0275\u0275conditional(ctx.showQuantity ? 5 : -1);
       }
-    }, dependencies: [NgSelectOption, \u0275NgSelectMultipleOption, StatPipe], styles: ["\n.river-exp-list-entry[_nghost-%COMP%] {\n  display: block;\n  width: 100%;\n}\nspan[_ngcontent-%COMP%] {\n  padding: 1px, 2px;\n  max-height: 18px;\n}\nspan[_ngcontent-%COMP%]   label[_ngcontent-%COMP%] {\n  padding-right: 0px;\n  margin-right: 0px;\n  padding-left: 0px;\n  margin-left: 0px;\n}\nspan[_ngcontent-%COMP%]   input[_ngcontent-%COMP%] {\n  padding-left: 0px;\n  margin-left: 0px;\n  padding-top: 0px;\n  margin-top: 0px;\n  padding-bottom: 0px;\n  margin-bottom: 0px;\n  max-height: 18px;\n}\nlabel[_ngcontent-%COMP%] {\n  padding-left: 0px;\n  margin-left: 0px;\n  padding-top: 0px;\n  margin-top: 0px;\n  padding-bottom: 0px;\n  margin-bottom: 0px;\n  max-height: 18px;\n}\ninput[_ngcontent-%COMP%] {\n  padding-left: 0px;\n  margin-left: 0px;\n  padding-top: 0px;\n  margin-top: 0px;\n  padding-bottom: 0px;\n  margin-bottom: 0px;\n  max-height: 18px;\n}\n/*# sourceMappingURL=stat-choice.component.css.map */"], changeDetection: 1 });
+    }, dependencies: [NgSelectOption, \u0275NgSelectMultipleOption, StatPipe], styles: ["\n.river-exp-list-entry[_nghost-%COMP%] {\n  display: block;\n  width: 100%;\n}\nspan[_ngcontent-%COMP%] {\n  max-height: 18px;\n}\nspan[_ngcontent-%COMP%]   label[_ngcontent-%COMP%] {\n  margin: 0;\n  padding-right: 0px;\n  padding-left: 0px;\n}\nspan[_ngcontent-%COMP%]   input[_ngcontent-%COMP%] {\n  padding-left: 0px;\n  margin-left: 0px;\n  padding-top: 0px;\n  margin-top: 0px;\n  padding-bottom: 0px;\n  margin-bottom: 0px;\n  max-height: 18px;\n}\n/*# sourceMappingURL=stat-choice.component.css.map */"], changeDetection: 1 });
   }
 };
 (() => {
@@ -66305,7 +66446,7 @@ var StatChoiceComponent = class _StatChoiceComponent {
     <span class="river-exp-value river-exp-value-with-unit"><span>{{ quantityLabel }}</span><span class="river-exp-unit"> EXP</span></span>\r
   }\r
 </span>\r
-`, styles: ["/* src/app/utils/stat-choice/stat-choice.component.scss */\n:host(.river-exp-list-entry) {\n  display: block;\n  width: 100%;\n}\nspan {\n  padding: 1px, 2px;\n  max-height: 18px;\n}\nspan label {\n  padding-right: 0px;\n  margin-right: 0px;\n  padding-left: 0px;\n  margin-left: 0px;\n}\nspan input {\n  padding-left: 0px;\n  margin-left: 0px;\n  padding-top: 0px;\n  margin-top: 0px;\n  padding-bottom: 0px;\n  margin-bottom: 0px;\n  max-height: 18px;\n}\nlabel {\n  padding-left: 0px;\n  margin-left: 0px;\n  padding-top: 0px;\n  margin-top: 0px;\n  padding-bottom: 0px;\n  margin-bottom: 0px;\n  max-height: 18px;\n}\ninput {\n  padding-left: 0px;\n  margin-left: 0px;\n  padding-top: 0px;\n  margin-top: 0px;\n  padding-bottom: 0px;\n  margin-bottom: 0px;\n  max-height: 18px;\n}\n/*# sourceMappingURL=stat-choice.component.css.map */\n"] }]
+`, styles: ["/* src/app/utils/stat-choice/stat-choice.component.scss */\n:host(.river-exp-list-entry) {\n  display: block;\n  width: 100%;\n}\nspan {\n  max-height: 18px;\n}\nspan label {\n  margin: 0;\n  padding-right: 0px;\n  padding-left: 0px;\n}\nspan input {\n  padding-left: 0px;\n  margin-left: 0px;\n  padding-top: 0px;\n  margin-top: 0px;\n  padding-bottom: 0px;\n  margin-bottom: 0px;\n  max-height: 18px;\n}\n/*# sourceMappingURL=stat-choice.component.css.map */\n"] }]
   }], null, { quantity: [{
     type: Input,
     args: [{ required: true }]
@@ -67174,7 +67315,7 @@ var SetExpComponent = class _SetExpComponent {
         \u0275\u0275advance(4);
         \u0275\u0275conditional(ctx.enlist ? 4 : 5);
       }
-    }, dependencies: [NgTemplateOutlet, PickExpComponent, _SetExpComponent], styles: ['\n.allocation-group[_nghost-%COMP%] {\n  display: block;\n  border-radius: 0.25rem;\n  break-inside: avoid;\n  transition: box-shadow 120ms ease-in-out;\n}\n.allocation-group[_nghost-%COMP%]:is(:hover, :focus-within) {\n  position: relative;\n  z-index: 1;\n  box-shadow: 0 0 0.35rem 0.05rem rgba(0, 0, 0, 0.2);\n}\n.river-exp-row[_ngcontent-%COMP%]:has(> .allocation-progress) {\n  row-gap: 0.125rem;\n  break-inside: avoid;\n}\n.river-exp-row[_ngcontent-%COMP%]:has(> .allocation-progress).incomplete {\n  background-color: transparent !important;\n  grid-template-columns: minmax(0, var(--%NS%river-exp-label-width, max-content)) 5.25rem minmax(0, 1fr);\n}\n.river-exp-row[_ngcontent-%COMP%]:has(> .allocation-progress).incomplete::before {\n  content: "";\n  grid-area: 2/1/3/-1;\n  pointer-events: none;\n  background-color: darkgray;\n}\n.river-exp-row[_ngcontent-%COMP%]:has(> .allocation-progress).incomplete    > .river-exp-label[_ngcontent-%COMP%] {\n  grid-area: 2/1;\n}\n.river-exp-row[_ngcontent-%COMP%]:has(> .allocation-progress).incomplete    > .river-exp-value[_ngcontent-%COMP%] {\n  grid-area: 2/2;\n}\n.river-exp-row[_ngcontent-%COMP%]:has(> .allocation-progress).incomplete    > .allocation-progress[_ngcontent-%COMP%] {\n  grid-column: 1/3;\n}\n.river-exp-row[_ngcontent-%COMP%]:has(> .allocation-progress).incomplete    > .allocation-progress[_ngcontent-%COMP%]:not(.incomplete) {\n  background-color: transparent !important;\n}\n.allocation-progress[_ngcontent-%COMP%] {\n  grid-column: 1/-1;\n  min-width: 0;\n  margin: 0;\n  text-align: center;\n  overflow-wrap: anywhere;\n}\nli[_ngcontent-%COMP%]:has(> .river-exp-row > .allocation-progress) {\n  list-style-type: none;\n}\nli[_ngcontent-%COMP%]:has(> .river-exp-row > .allocation-progress)    > .river-exp-row[_ngcontent-%COMP%]    > .river-exp-label[_ngcontent-%COMP%] {\n  display: list-item;\n  list-style-type: disc;\n}\ndiv[_ngcontent-%COMP%] {\n}\ndiv[_ngcontent-%COMP%]   .counter[_ngcontent-%COMP%] {\n  max-height: 1.5rem;\n  width: 3rem;\n  min-width: 3rem;\n  max-width: 5rem;\n  box-sizing: border-box;\n  text-align: right;\n  padding-top: 0px;\n  margin-top: 0px;\n  margin-left: 0px;\n  margin-right: 0px;\n  padding-bottom: 0px;\n  margin-bottom: 0px;\n  max-height: 18px;\n}\ndiv[_ngcontent-%COMP%]   .speciality[_ngcontent-%COMP%] {\n  max-height: 1.5rem;\n  text-align: right;\n  padding-top: 0px;\n  margin-top: 0px;\n  padding-bottom: 0px;\n  margin-bottom: 0px;\n  max-height: 18px;\n}\n/*# sourceMappingURL=set-exp.component.css.map */'], changeDetection: 1 });
+    }, dependencies: [NgTemplateOutlet, PickExpComponent, _SetExpComponent], styles: ['\n.allocation-group[_nghost-%COMP%] {\n  display: block;\n  border-radius: 0.25rem;\n  break-inside: avoid;\n  transition: box-shadow 120ms ease-in-out;\n}\n.allocation-group[_nghost-%COMP%]:is(:hover, :focus-within) {\n  position: relative;\n  z-index: 1;\n  box-shadow: 0 0 0.35rem 0.05rem rgba(0, 0, 0, 0.2);\n}\n.river-exp-row[_ngcontent-%COMP%]:has(> .allocation-progress) {\n  row-gap: 0.125rem;\n  break-inside: avoid;\n}\n.river-exp-row[_ngcontent-%COMP%]:has(> .allocation-progress).incomplete {\n  background-color: transparent !important;\n  grid-template-columns: minmax(0, var(--%NS%river-exp-label-width, max-content)) 5.25rem minmax(0, 1fr);\n}\n.river-exp-row[_ngcontent-%COMP%]:has(> .allocation-progress).incomplete::before {\n  content: "";\n  grid-area: 2/1/3/-1;\n  pointer-events: none;\n  background-color: darkgray;\n}\n.river-exp-row[_ngcontent-%COMP%]:has(> .allocation-progress).incomplete    > .river-exp-label[_ngcontent-%COMP%] {\n  grid-area: 2/1;\n}\n.river-exp-row[_ngcontent-%COMP%]:has(> .allocation-progress).incomplete    > .river-exp-value[_ngcontent-%COMP%] {\n  grid-area: 2/2;\n}\n.river-exp-row[_ngcontent-%COMP%]:has(> .allocation-progress).incomplete    > .allocation-progress[_ngcontent-%COMP%] {\n  grid-column: 1/3;\n}\n.river-exp-row[_ngcontent-%COMP%]:has(> .allocation-progress).incomplete    > .allocation-progress[_ngcontent-%COMP%]:not(.incomplete) {\n  background-color: transparent !important;\n}\n.allocation-progress[_ngcontent-%COMP%] {\n  grid-column: 1/-1;\n  min-width: 0;\n  margin: 0;\n  text-align: center;\n  overflow-wrap: anywhere;\n}\nli[_ngcontent-%COMP%]:has(> .river-exp-row > .allocation-progress) {\n  list-style-type: none;\n}\nli[_ngcontent-%COMP%]:has(> .river-exp-row > .allocation-progress)    > .river-exp-row[_ngcontent-%COMP%]    > .river-exp-label[_ngcontent-%COMP%] {\n  display: list-item;\n  list-style-type: disc;\n}\ndiv[_ngcontent-%COMP%]   .counter[_ngcontent-%COMP%] {\n  width: 3rem;\n  min-width: 3rem;\n  max-width: 5rem;\n  box-sizing: border-box;\n  text-align: right;\n  padding-top: 0px;\n  margin-top: 0px;\n  margin-left: 0px;\n  margin-right: 0px;\n  padding-bottom: 0px;\n  margin-bottom: 0px;\n  max-height: 18px;\n}\n/*# sourceMappingURL=set-exp.component.css.map */'], changeDetection: 1 });
   }
 };
 (() => {
@@ -67240,7 +67381,7 @@ var SetExpComponent = class _SetExpComponent {
     <ng-container *ngTemplateOutlet="rec" />\r
   }\r
 }\r
-`, styles: ['/* src/app/utils/set-exp/set-exp.component.scss */\n:host(.allocation-group) {\n  display: block;\n  border-radius: 0.25rem;\n  break-inside: avoid;\n  transition: box-shadow 120ms ease-in-out;\n}\n:host(.allocation-group):is(:hover, :focus-within) {\n  position: relative;\n  z-index: 1;\n  box-shadow: 0 0 0.35rem 0.05rem rgba(0, 0, 0, 0.2);\n}\n.river-exp-row:has(> .allocation-progress) {\n  row-gap: 0.125rem;\n  break-inside: avoid;\n}\n.river-exp-row:has(> .allocation-progress).incomplete {\n  background-color: transparent !important;\n  grid-template-columns: minmax(0, var(--river-exp-label-width, max-content)) 5.25rem minmax(0, 1fr);\n}\n.river-exp-row:has(> .allocation-progress).incomplete::before {\n  content: "";\n  grid-area: 2/1/3/-1;\n  pointer-events: none;\n  background-color: darkgray;\n}\n.river-exp-row:has(> .allocation-progress).incomplete > .river-exp-label {\n  grid-area: 2/1;\n}\n.river-exp-row:has(> .allocation-progress).incomplete > .river-exp-value {\n  grid-area: 2/2;\n}\n.river-exp-row:has(> .allocation-progress).incomplete > .allocation-progress {\n  grid-column: 1/3;\n}\n.river-exp-row:has(> .allocation-progress).incomplete > .allocation-progress:not(.incomplete) {\n  background-color: transparent !important;\n}\n.allocation-progress {\n  grid-column: 1/-1;\n  min-width: 0;\n  margin: 0;\n  text-align: center;\n  overflow-wrap: anywhere;\n}\nli:has(> .river-exp-row > .allocation-progress) {\n  list-style-type: none;\n}\nli:has(> .river-exp-row > .allocation-progress) > .river-exp-row > .river-exp-label {\n  display: list-item;\n  list-style-type: disc;\n}\ndiv {\n}\ndiv .counter {\n  max-height: 1.5rem;\n  width: 3rem;\n  min-width: 3rem;\n  max-width: 5rem;\n  box-sizing: border-box;\n  text-align: right;\n  padding-top: 0px;\n  margin-top: 0px;\n  margin-left: 0px;\n  margin-right: 0px;\n  padding-bottom: 0px;\n  margin-bottom: 0px;\n  max-height: 18px;\n}\ndiv .speciality {\n  max-height: 1.5rem;\n  text-align: right;\n  padding-top: 0px;\n  margin-top: 0px;\n  padding-bottom: 0px;\n  margin-bottom: 0px;\n  max-height: 18px;\n}\n/*# sourceMappingURL=set-exp.component.css.map */\n'] }]
+`, styles: ['/* src/app/utils/set-exp/set-exp.component.scss */\n:host(.allocation-group) {\n  display: block;\n  border-radius: 0.25rem;\n  break-inside: avoid;\n  transition: box-shadow 120ms ease-in-out;\n}\n:host(.allocation-group):is(:hover, :focus-within) {\n  position: relative;\n  z-index: 1;\n  box-shadow: 0 0 0.35rem 0.05rem rgba(0, 0, 0, 0.2);\n}\n.river-exp-row:has(> .allocation-progress) {\n  row-gap: 0.125rem;\n  break-inside: avoid;\n}\n.river-exp-row:has(> .allocation-progress).incomplete {\n  background-color: transparent !important;\n  grid-template-columns: minmax(0, var(--river-exp-label-width, max-content)) 5.25rem minmax(0, 1fr);\n}\n.river-exp-row:has(> .allocation-progress).incomplete::before {\n  content: "";\n  grid-area: 2/1/3/-1;\n  pointer-events: none;\n  background-color: darkgray;\n}\n.river-exp-row:has(> .allocation-progress).incomplete > .river-exp-label {\n  grid-area: 2/1;\n}\n.river-exp-row:has(> .allocation-progress).incomplete > .river-exp-value {\n  grid-area: 2/2;\n}\n.river-exp-row:has(> .allocation-progress).incomplete > .allocation-progress {\n  grid-column: 1/3;\n}\n.river-exp-row:has(> .allocation-progress).incomplete > .allocation-progress:not(.incomplete) {\n  background-color: transparent !important;\n}\n.allocation-progress {\n  grid-column: 1/-1;\n  min-width: 0;\n  margin: 0;\n  text-align: center;\n  overflow-wrap: anywhere;\n}\nli:has(> .river-exp-row > .allocation-progress) {\n  list-style-type: none;\n}\nli:has(> .river-exp-row > .allocation-progress) > .river-exp-row > .river-exp-label {\n  display: list-item;\n  list-style-type: disc;\n}\ndiv .counter {\n  width: 3rem;\n  min-width: 3rem;\n  max-width: 5rem;\n  box-sizing: border-box;\n  text-align: right;\n  padding-top: 0px;\n  margin-top: 0px;\n  margin-left: 0px;\n  margin-right: 0px;\n  padding-bottom: 0px;\n  margin-bottom: 0px;\n  max-height: 18px;\n}\n/*# sourceMappingURL=set-exp.component.css.map */\n'] }]
   }], null, { limit: [{
     type: Input,
     args: [{ required: true }]
@@ -67833,8 +67974,15 @@ var ReqPipe = class _ReqPipe {
   }
   transform(requirement, part) {
     if (part) {
-      if ("Stat" in requirement || "Sum" in requirement)
-        return part === "label" ? this.label(requirement) : this.operator(requirement);
+      if ("Stat" in requirement || "Sum" in requirement) {
+        if (part === "label")
+          return this.label(requirement);
+        if (part === "operatorSymbol")
+          return requirement.Op;
+        if (part === "operatorValue")
+          return this.operatorValue(requirement);
+        return this.operator(requirement);
+      }
       return part === "label" ? this.transform(requirement) : "";
     }
     if ("Not" in requirement)
@@ -67865,10 +68013,13 @@ ${requirement.Or.map((child) => this.indent(this.transform(child))).join("\n")}`
   }
   operator(requirement) {
     if ("Sum" in requirement)
-      return `${requirement.Op} ${requirement.Level}`;
+      return `${requirement.Op} ${this.operatorValue(requirement)}`;
     if (!("Stat" in requirement))
       return "";
-    return "Level" in requirement ? `${requirement.Op} ${requirement.Level}` : `${requirement.Op} ${requirement.Exp} XP`;
+    return `${requirement.Op} ${this.operatorValue(requirement)}`;
+  }
+  operatorValue(requirement) {
+    return "Level" in requirement ? `${requirement.Level}` : `${requirement.Exp} XP`;
   }
   indent(value) {
     return value.split("\n").map((line) => `  ${line}`).join("\n");
@@ -67937,23 +68088,32 @@ function ReqDisplayComponent_Conditional_0_Conditional_0_Conditional_1_Template(
     \u0275\u0275text(2);
     \u0275\u0275pipe(3, "requirement");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(4, "span", 9);
-    \u0275\u0275text(5);
-    \u0275\u0275pipe(6, "requirement");
-    \u0275\u0275elementEnd()();
+    \u0275\u0275elementStart(4, "span", 9)(5, "span", 10);
+    \u0275\u0275text(6);
+    \u0275\u0275pipe(7, "requirement");
+    \u0275\u0275elementEnd();
+    \u0275\u0275text(8);
+    \u0275\u0275elementStart(9, "span", 11);
+    \u0275\u0275text(10);
+    \u0275\u0275pipe(11, "requirement");
+    \u0275\u0275elementEnd()()();
   }
   if (rf & 2) {
     const ctx_r0 = \u0275\u0275nextContext(3);
     \u0275\u0275styleProp("padding-left", ctx_r0.depth * 0.75, "rem");
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate2("", \u0275\u0275pipeBind2(3, 5, ctx_r0.requirement, "label"), "", " ");
-    \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(6, 8, ctx_r0.requirement, "operator"));
+    \u0275\u0275textInterpolate2("", \u0275\u0275pipeBind2(3, 7, ctx_r0.requirement, "label"), "", " ");
+    \u0275\u0275advance(4);
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(7, 10, ctx_r0.requirement, "operatorSymbol"));
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(" ");
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(11, 13, ctx_r0.requirement, "operatorValue"));
   }
 }
 function ReqDisplayComponent_Conditional_0_Conditional_0_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 10);
+    \u0275\u0275elementStart(0, "div", 12);
     \u0275\u0275text(1);
     \u0275\u0275pipe(2, "requirement");
     \u0275\u0275elementEnd();
@@ -67967,7 +68127,7 @@ function ReqDisplayComponent_Conditional_0_Conditional_0_Conditional_2_Template(
 }
 function ReqDisplayComponent_Conditional_0_Conditional_0_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275conditionalCreate(0, ReqDisplayComponent_Conditional_0_Conditional_0_Conditional_0_Template, 4, 1, "div", 1)(1, ReqDisplayComponent_Conditional_0_Conditional_0_Conditional_1_Template, 7, 11, "div", 2)(2, ReqDisplayComponent_Conditional_0_Conditional_0_Conditional_2_Template, 3, 5, "div", 3);
+    \u0275\u0275conditionalCreate(0, ReqDisplayComponent_Conditional_0_Conditional_0_Conditional_0_Template, 4, 1, "div", 1)(1, ReqDisplayComponent_Conditional_0_Conditional_0_Conditional_1_Template, 12, 16, "div", 2)(2, ReqDisplayComponent_Conditional_0_Conditional_0_Conditional_2_Template, 3, 5, "div", 3);
   }
   if (rf & 2) {
     const ctx_r0 = \u0275\u0275nextContext(2);
@@ -67977,7 +68137,7 @@ function ReqDisplayComponent_Conditional_0_Conditional_0_Template(rf, ctx) {
 function ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_1_For_4_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "li");
-    \u0275\u0275element(1, "app-requirement-display", 16);
+    \u0275\u0275element(1, "app-requirement-display", 18);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -67991,7 +68151,7 @@ function ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_1_Template(
     \u0275\u0275elementStart(0, "h4");
     \u0275\u0275text(1, "Requirments");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(2, "ul", 15);
+    \u0275\u0275elementStart(2, "ul", 17);
     \u0275\u0275repeaterCreate(3, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_1_For_4_Template, 2, 2, "li", null, \u0275\u0275repeaterTrackByIndex);
     \u0275\u0275elementEnd();
   }
@@ -68003,7 +68163,7 @@ function ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_1_Template(
 }
 function ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_2_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 17);
+    \u0275\u0275elementStart(0, "div", 19);
     \u0275\u0275text(1);
     \u0275\u0275elementEnd();
   }
@@ -68016,7 +68176,7 @@ function ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_2_Condition
 function ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_2_For_4_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "li");
-    \u0275\u0275element(1, "app-requirement-display", 16);
+    \u0275\u0275element(1, "app-requirement-display", 18);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -68027,8 +68187,8 @@ function ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_2_For_4_Tem
 }
 function ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 12);
-    \u0275\u0275conditionalCreate(1, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_2_Conditional_1_Template, 2, 1, "div", 17);
+    \u0275\u0275elementStart(0, "div", 14);
+    \u0275\u0275conditionalCreate(1, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_2_Conditional_1_Template, 2, 1, "div", 19);
     \u0275\u0275elementStart(2, "ul");
     \u0275\u0275repeaterCreate(3, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_2_For_4_Template, 2, 2, "li", null, \u0275\u0275repeaterTrackByIndex);
     \u0275\u0275elementEnd()();
@@ -68056,7 +68216,7 @@ function ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_3_For_5_Con
 }
 function ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_3_For_5_Conditional_1_For_4_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "app-requirement-display", 16);
+    \u0275\u0275element(0, "app-requirement-display", 18);
   }
   if (rf & 2) {
     const child_r5 = \u0275\u0275nextContext().$implicit;
@@ -68079,7 +68239,7 @@ function ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_3_For_5_Con
 function ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_3_For_5_Conditional_1_For_4_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "li");
-    \u0275\u0275conditionalCreate(1, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_3_For_5_Conditional_1_For_4_Conditional_1_Template, 1, 2, "app-requirement-display", 16)(2, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_3_For_5_Conditional_1_For_4_Conditional_2_Template, 3, 3, "span");
+    \u0275\u0275conditionalCreate(1, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_3_For_5_Conditional_1_For_4_Conditional_1_Template, 1, 2, "app-requirement-display", 18)(2, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_3_For_5_Conditional_1_For_4_Conditional_2_Template, 3, 3, "span");
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -68091,10 +68251,10 @@ function ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_3_For_5_Con
 }
 function ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_3_For_5_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "span", 22);
+    \u0275\u0275elementStart(0, "span", 24);
     \u0275\u0275text(1);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(2, "ul", 23);
+    \u0275\u0275elementStart(2, "ul", 25);
     \u0275\u0275repeaterCreate(3, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_3_For_5_Conditional_1_For_4_Template, 3, 1, "li", null, \u0275\u0275repeaterTrackByIndex);
     \u0275\u0275elementEnd();
   }
@@ -68190,7 +68350,7 @@ function ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_3_Condition
 }
 function ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_3_Conditional_11_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 21)(1, "span", 19);
+    \u0275\u0275elementStart(0, "div", 23)(1, "span", 21);
     \u0275\u0275text(2);
     \u0275\u0275elementEnd();
     \u0275\u0275repeaterCreate(3, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_3_Conditional_11_For_4_Template, 4, 4, null, null, \u0275\u0275repeaterTrackByIndex);
@@ -68206,17 +68366,17 @@ function ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_3_Condition
 }
 function ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_3_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 13)(1, "div", 18)(2, "span", 19);
+    \u0275\u0275elementStart(0, "div", 15)(1, "div", 20)(2, "span", 21);
     \u0275\u0275text(3);
     \u0275\u0275elementEnd();
     \u0275\u0275repeaterCreate(4, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_3_For_5_Template, 3, 2, null, null, \u0275\u0275repeaterTrackByIndex);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(6, "div", 20)(7, "span", 19);
+    \u0275\u0275elementStart(6, "div", 22)(7, "span", 21);
     \u0275\u0275text(8);
     \u0275\u0275elementEnd();
     \u0275\u0275repeaterCreate(9, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_3_For_10_Template, 4, 4, null, null, \u0275\u0275repeaterTrackByIndex);
     \u0275\u0275elementEnd();
-    \u0275\u0275conditionalCreate(11, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_3_Conditional_11_Template, 5, 1, "div", 21);
+    \u0275\u0275conditionalCreate(11, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_3_Conditional_11_Template, 5, 1, "div", 23);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -68235,11 +68395,11 @@ function ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_3_Template(
 }
 function ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_4_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 14)(1, "span", 24);
+    \u0275\u0275elementStart(0, "div", 16)(1, "span", 26);
     \u0275\u0275text(2);
     \u0275\u0275pipe(3, "requirement");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(4, "span", 25);
+    \u0275\u0275elementStart(4, "span", 27);
     \u0275\u0275text(5);
     \u0275\u0275pipe(6, "requirement");
     \u0275\u0275elementEnd()();
@@ -68267,8 +68427,8 @@ function ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_5_Template(
 }
 function ReqDisplayComponent_Conditional_0_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "section", 11);
-    \u0275\u0275conditionalCreate(1, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_1_Template, 5, 0)(2, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_2_Template, 5, 3, "div", 12)(3, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_3_Template, 12, 3, "div", 13)(4, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_4_Template, 7, 9, "div", 14)(5, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_5_Template, 3, 3, "div");
+    \u0275\u0275elementStart(0, "section", 13);
+    \u0275\u0275conditionalCreate(1, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_1_Template, 5, 0)(2, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_2_Template, 5, 3, "div", 14)(3, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_3_Template, 12, 3, "div", 15)(4, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_4_Template, 7, 9, "div", 16)(5, ReqDisplayComponent_Conditional_0_Conditional_1_Conditional_5_Template, 3, 3, "div");
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -68364,14 +68524,14 @@ var ReqDisplayComponent = class _ReqDisplayComponent {
     };
   }
   static {
-    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _ReqDisplayComponent, selectors: [["app-requirement-display"]], inputs: { requirement: "requirement", showHeading: "showHeading", compact: "compact", depth: "depth" }, standalone: false, decls: 1, vars: 1, consts: [[1, "requirement-display", 3, "nested"], [1, "compact-group"], [1, "compact-stat", "stat-row", 3, "padding-left"], [1, "compact-leaf", 3, "padding-left"], [1, "compact-group-label", 3, "padding-left"], [3, "requirement", "showHeading", "compact", "depth"], [1, "compact-group-label"], [1, "compact-stat", "stat-row"], [1, "compact-label", "stat-label"], [1, "compact-operator", "stat-operator"], [1, "compact-leaf"], [1, "requirement-display"], [1, "requirement-group"], [1, "requirement-conditional"], [1, "requirement-stat", "stat-row"], [1, "top-level-requirements"], [3, "requirement", "showHeading"], [1, "group-label"], [1, "conditional-if"], [1, "conditional-prefix"], [1, "conditional-then"], [1, "conditional-else"], [1, "conditional-group-label"], [1, "conditional-group-list"], [1, "requirement-label", "stat-label"], [1, "requirement-operator", "stat-operator"]], template: function ReqDisplayComponent_Template(rf, ctx) {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _ReqDisplayComponent, selectors: [["app-requirement-display"]], inputs: { requirement: "requirement", showHeading: "showHeading", compact: "compact", depth: "depth" }, standalone: false, decls: 1, vars: 1, consts: [[1, "requirement-display", 3, "nested"], [1, "compact-group"], [1, "compact-stat", "stat-row", 3, "padding-left"], [1, "compact-leaf", 3, "padding-left"], [1, "compact-group-label", 3, "padding-left"], [3, "requirement", "showHeading", "compact", "depth"], [1, "compact-group-label"], [1, "compact-stat", "stat-row"], [1, "compact-label", "stat-label"], [1, "compact-operator", "stat-operator"], [1, "operator-symbol"], [1, "operator-value"], [1, "compact-leaf"], [1, "requirement-display"], [1, "requirement-group"], [1, "requirement-conditional"], [1, "requirement-stat", "stat-row"], [1, "top-level-requirements"], [3, "requirement", "showHeading"], [1, "group-label"], [1, "conditional-if"], [1, "conditional-prefix"], [1, "conditional-then"], [1, "conditional-else"], [1, "conditional-group-label"], [1, "conditional-group-list"], [1, "requirement-label", "stat-label"], [1, "requirement-operator", "stat-operator"]], template: function ReqDisplayComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275conditionalCreate(0, ReqDisplayComponent_Conditional_0_Template, 2, 1);
       }
       if (rf & 2) {
         \u0275\u0275conditional(ctx.requirement && !ctx.isEmpty ? 0 : -1);
       }
-    }, dependencies: [_ReqDisplayComponent, ReqPipe], styles: ["\n[_nghost-%COMP%] {\n  display: block;\n}\n.compact-group-label[_ngcontent-%COMP%], \n.compact-leaf[_ngcontent-%COMP%] {\n  white-space: normal;\n}\n.requirement-group[_ngcontent-%COMP%], \n.compact-group[_ngcontent-%COMP%] {\n  border-radius: 0.25rem;\n  transition: box-shadow 120ms ease-in-out;\n}\n.requirement-group[_ngcontent-%COMP%]:hover, \n.compact-group[_ngcontent-%COMP%]:hover {\n  box-shadow: 0 0 0.35rem 0.05rem rgba(0, 0, 0, 0.2);\n}\n.stat-row[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto;\n  gap: 0.5rem;\n  width: 100%;\n  box-sizing: border-box;\n}\n.stat-label[_ngcontent-%COMP%] {\n  min-width: 0;\n  white-space: normal;\n}\n.stat-operator[_ngcontent-%COMP%] {\n  text-align: right;\n  white-space: nowrap;\n}\n.requirement-display[_ngcontent-%COMP%] {\n  margin-block: 0.5rem;\n  white-space: pre-line;\n}\n.requirement-display.nested[_ngcontent-%COMP%] {\n  margin: 0;\n}\n.requirement-display[_ngcontent-%COMP%]   h4[_ngcontent-%COMP%] {\n  margin: 0 0 0.25rem;\n}\n.requirement-display[_ngcontent-%COMP%]   ul[_ngcontent-%COMP%] {\n  margin-block: 0;\n  padding-left: 1.25rem;\n}\n.requirement-display[_ngcontent-%COMP%]   ul.and-children[_ngcontent-%COMP%] {\n  list-style: none;\n  padding-left: 0;\n}\n.requirement-display[_ngcontent-%COMP%]   .requirement-group[_ngcontent-%COMP%]    > ul[_ngcontent-%COMP%] {\n  column-width: 8rem;\n  column-gap: 0.5rem;\n}\n.requirement-display[_ngcontent-%COMP%]   .requirement-group[_ngcontent-%COMP%]    > ul[_ngcontent-%COMP%]    > li[_ngcontent-%COMP%] {\n  break-inside: avoid;\n  margin-block-end: 0.25rem;\n}\n.requirement-display[_ngcontent-%COMP%]   .requirement-group[_ngcontent-%COMP%]    > ul[_ngcontent-%COMP%]    > li[_ngcontent-%COMP%]    > app-requirement-display[_ngcontent-%COMP%] {\n  width: fit-content;\n  max-width: 100%;\n}\n.requirement-display[_ngcontent-%COMP%]   .requirement-group[_ngcontent-%COMP%]    > ul.and-children[_ngcontent-%COMP%]    > li[_ngcontent-%COMP%] {\n  margin-block-end: 0;\n}\n.requirement-display[_ngcontent-%COMP%]   .requirement-group[_ngcontent-%COMP%]:has(> .group-label)    > ul[_ngcontent-%COMP%] {\n  column-width: 14rem;\n  column-gap: 0.75rem;\n}\n.requirement-display[_ngcontent-%COMP%]   .conditional-if[_ngcontent-%COMP%], \n.requirement-display[_ngcontent-%COMP%]   .conditional-then[_ngcontent-%COMP%], \n.requirement-display[_ngcontent-%COMP%]   .conditional-else[_ngcontent-%COMP%] {\n  display: block;\n}\n.requirement-display[_ngcontent-%COMP%]   .conditional-group-label[_ngcontent-%COMP%] {\n  margin-left: 0.25rem;\n}\n.requirement-display[_ngcontent-%COMP%]   .conditional-group-list[_ngcontent-%COMP%] {\n  margin-block: 0;\n  padding-left: 1.25rem;\n}\n.requirement-display[_ngcontent-%COMP%]   .conditional-group-list[_ngcontent-%COMP%]    > li[_ngcontent-%COMP%] {\n  break-inside: avoid;\n  margin-block-end: 0.25rem;\n}\n.requirement-display[_ngcontent-%COMP%]   .top-level-requirements[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr));\n  column-gap: 1.5rem;\n  row-gap: 0.25rem;\n  padding-left: 1.25rem;\n}\n.requirement-display[_ngcontent-%COMP%]   .top-level-requirements[_ngcontent-%COMP%]    > li[_ngcontent-%COMP%]:has(app-requirement-display .requirement-group) {\n  grid-column: 1/-1;\n}\n.requirement-stat[_ngcontent-%COMP%] {\n  grid-template-columns: 5.25rem max-content;\n  justify-content: start;\n  gap: 0.25rem;\n  width: fit-content;\n  max-width: 100%;\n}\n.requirement-label[_ngcontent-%COMP%] {\n  overflow-wrap: anywhere;\n}\n.group-label[_ngcontent-%COMP%] {\n  margin-bottom: 0.15rem;\n}\n/*# sourceMappingURL=requirement-display.component.css.map */"], changeDetection: 1 });
+    }, dependencies: [_ReqDisplayComponent, ReqPipe], styles: ["\n[_nghost-%COMP%] {\n  display: block;\n}\n.compact-group-label[_ngcontent-%COMP%], \n.compact-leaf[_ngcontent-%COMP%] {\n  white-space: normal;\n}\n.requirement-group[_ngcontent-%COMP%], \n.compact-group[_ngcontent-%COMP%] {\n  border-radius: 0.25rem;\n  transition: box-shadow 120ms ease-in-out;\n}\n.requirement-group[_ngcontent-%COMP%]:hover, \n.compact-group[_ngcontent-%COMP%]:hover {\n  box-shadow: 0 0 0.35rem 0.05rem rgba(0, 0, 0, 0.2);\n}\n.stat-row[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: var(--%NS%stat-label-column, minmax(0, 1fr)) var(--%NS%stat-operator-column, auto);\n  gap: 0.5rem;\n  width: 100%;\n  box-sizing: border-box;\n}\n.stat-label[_ngcontent-%COMP%] {\n  min-width: 0;\n  white-space: normal;\n}\n.stat-operator[_ngcontent-%COMP%] {\n  white-space: nowrap;\n  display: grid;\n  grid-template-columns: 2rem 2rem;\n  gap: 0;\n  text-align: right;\n  justify-content: right;\n}\n.operator-symbol[_ngcontent-%COMP%] {\n  text-align: right;\n}\n.operator-value[_ngcontent-%COMP%] {\n  text-align: left;\n}\n.requirement-display[_ngcontent-%COMP%] {\n  margin-block: 0.5rem;\n  white-space: pre-line;\n}\n.requirement-display.nested[_ngcontent-%COMP%] {\n  margin: 0;\n}\n.requirement-display[_ngcontent-%COMP%]   h4[_ngcontent-%COMP%] {\n  margin: 0 0 0.25rem;\n}\n.requirement-display[_ngcontent-%COMP%]   ul[_ngcontent-%COMP%] {\n  margin-block: 0;\n  padding-left: 1.25rem;\n}\n.requirement-display[_ngcontent-%COMP%]   ul.and-children[_ngcontent-%COMP%] {\n  list-style: none;\n  padding-left: 0;\n}\n.requirement-display[_ngcontent-%COMP%]   .requirement-group[_ngcontent-%COMP%]    > ul[_ngcontent-%COMP%] {\n  column-width: 8rem;\n  column-gap: 0.5rem;\n}\n.requirement-display[_ngcontent-%COMP%]   .requirement-group[_ngcontent-%COMP%]    > ul[_ngcontent-%COMP%]    > li[_ngcontent-%COMP%] {\n  break-inside: avoid;\n  margin-block-end: 0.25rem;\n}\n.requirement-display[_ngcontent-%COMP%]   .requirement-group[_ngcontent-%COMP%]    > ul[_ngcontent-%COMP%]    > li[_ngcontent-%COMP%]    > app-requirement-display[_ngcontent-%COMP%] {\n  width: fit-content;\n  max-width: 100%;\n}\n.requirement-display[_ngcontent-%COMP%]   .requirement-group[_ngcontent-%COMP%]    > ul.and-children[_ngcontent-%COMP%]    > li[_ngcontent-%COMP%] {\n  margin-block-end: 0;\n}\n.requirement-display[_ngcontent-%COMP%]   .requirement-group[_ngcontent-%COMP%]:has(> .group-label)    > ul[_ngcontent-%COMP%] {\n  column-width: 14rem;\n  column-gap: 0.75rem;\n}\n.requirement-display[_ngcontent-%COMP%]   .conditional-if[_ngcontent-%COMP%], \n.requirement-display[_ngcontent-%COMP%]   .conditional-then[_ngcontent-%COMP%], \n.requirement-display[_ngcontent-%COMP%]   .conditional-else[_ngcontent-%COMP%] {\n  display: block;\n}\n.requirement-display[_ngcontent-%COMP%]   .conditional-group-label[_ngcontent-%COMP%] {\n  margin-left: 0.25rem;\n}\n.requirement-display[_ngcontent-%COMP%]   .conditional-group-list[_ngcontent-%COMP%] {\n  margin-block: 0;\n  padding-left: 1.25rem;\n}\n.requirement-display[_ngcontent-%COMP%]   .conditional-group-list[_ngcontent-%COMP%]    > li[_ngcontent-%COMP%] {\n  break-inside: avoid;\n  margin-block-end: 0.25rem;\n}\n.requirement-display[_ngcontent-%COMP%]   .top-level-requirements[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr));\n  column-gap: 1.5rem;\n  row-gap: 0.25rem;\n  padding-left: 1.25rem;\n}\n.requirement-display[_ngcontent-%COMP%]   .top-level-requirements[_ngcontent-%COMP%]    > li[_ngcontent-%COMP%]:has(app-requirement-display .requirement-group) {\n  grid-column: 1/-1;\n}\n.requirement-stat[_ngcontent-%COMP%] {\n  grid-template-columns: minmax(0, max-content) max-content;\n  justify-content: start;\n  gap: 0.25rem;\n  width: fit-content;\n  max-width: 100%;\n}\n.requirement-label[_ngcontent-%COMP%] {\n  overflow-wrap: anywhere;\n}\n.group-label[_ngcontent-%COMP%] {\n  margin-bottom: 0.15rem;\n}\n/*# sourceMappingURL=requirement-display.component.css.map */"], changeDetection: 1 });
   }
 };
 (() => {
@@ -68395,7 +68555,7 @@ var ReqDisplayComponent = class _ReqDisplayComponent {
     } @else if (isStat) {\r
       <div class="compact-stat stat-row" [style.padding-left.rem]="depth * 0.75">\r
         <span class="compact-label stat-label">{{ requirement | requirement:'label' }}{{ ' ' }}</span>\r
-        <span class="compact-operator stat-operator">{{ requirement | requirement:'operator' }}</span>\r
+        <span class="compact-operator stat-operator"><span class="operator-symbol">{{ requirement | requirement:'operatorSymbol' }}</span>{{ ' ' }}<span class="operator-value">{{ requirement | requirement:'operatorValue' }}</span></span>\r
       </div>\r
     } @else {\r
       <div class="compact-leaf" [style.padding-left.rem]="depth * 0.75">{{ requirement | requirement }}</div>\r
@@ -68482,7 +68642,7 @@ var ReqDisplayComponent = class _ReqDisplayComponent {
     </section>\r
   }\r
 }\r
-`, styles: ["/* src/app/utils/reqs/requirement-display.component.scss */\n:host {\n  display: block;\n}\n.compact-group-label,\n.compact-leaf {\n  white-space: normal;\n}\n.requirement-group,\n.compact-group {\n  border-radius: 0.25rem;\n  transition: box-shadow 120ms ease-in-out;\n}\n.requirement-group:hover,\n.compact-group:hover {\n  box-shadow: 0 0 0.35rem 0.05rem rgba(0, 0, 0, 0.2);\n}\n.stat-row {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto;\n  gap: 0.5rem;\n  width: 100%;\n  box-sizing: border-box;\n}\n.stat-label {\n  min-width: 0;\n  white-space: normal;\n}\n.stat-operator {\n  text-align: right;\n  white-space: nowrap;\n}\n.requirement-display {\n  margin-block: 0.5rem;\n  white-space: pre-line;\n}\n.requirement-display.nested {\n  margin: 0;\n}\n.requirement-display h4 {\n  margin: 0 0 0.25rem;\n}\n.requirement-display ul {\n  margin-block: 0;\n  padding-left: 1.25rem;\n}\n.requirement-display ul.and-children {\n  list-style: none;\n  padding-left: 0;\n}\n.requirement-display .requirement-group > ul {\n  column-width: 8rem;\n  column-gap: 0.5rem;\n}\n.requirement-display .requirement-group > ul > li {\n  break-inside: avoid;\n  margin-block-end: 0.25rem;\n}\n.requirement-display .requirement-group > ul > li > app-requirement-display {\n  width: fit-content;\n  max-width: 100%;\n}\n.requirement-display .requirement-group > ul.and-children > li {\n  margin-block-end: 0;\n}\n.requirement-display .requirement-group:has(> .group-label) > ul {\n  column-width: 14rem;\n  column-gap: 0.75rem;\n}\n.requirement-display .conditional-if,\n.requirement-display .conditional-then,\n.requirement-display .conditional-else {\n  display: block;\n}\n.requirement-display .conditional-group-label {\n  margin-left: 0.25rem;\n}\n.requirement-display .conditional-group-list {\n  margin-block: 0;\n  padding-left: 1.25rem;\n}\n.requirement-display .conditional-group-list > li {\n  break-inside: avoid;\n  margin-block-end: 0.25rem;\n}\n.requirement-display .top-level-requirements {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr));\n  column-gap: 1.5rem;\n  row-gap: 0.25rem;\n  padding-left: 1.25rem;\n}\n.requirement-display .top-level-requirements > li:has(app-requirement-display .requirement-group) {\n  grid-column: 1/-1;\n}\n.requirement-stat {\n  grid-template-columns: 5.25rem max-content;\n  justify-content: start;\n  gap: 0.25rem;\n  width: fit-content;\n  max-width: 100%;\n}\n.requirement-label {\n  overflow-wrap: anywhere;\n}\n.group-label {\n  margin-bottom: 0.15rem;\n}\n/*# sourceMappingURL=requirement-display.component.css.map */\n"] }]
+`, styles: ["/* src/app/utils/reqs/requirement-display.component.scss */\n:host {\n  display: block;\n}\n.compact-group-label,\n.compact-leaf {\n  white-space: normal;\n}\n.requirement-group,\n.compact-group {\n  border-radius: 0.25rem;\n  transition: box-shadow 120ms ease-in-out;\n}\n.requirement-group:hover,\n.compact-group:hover {\n  box-shadow: 0 0 0.35rem 0.05rem rgba(0, 0, 0, 0.2);\n}\n.stat-row {\n  display: grid;\n  grid-template-columns: var(--stat-label-column, minmax(0, 1fr)) var(--stat-operator-column, auto);\n  gap: 0.5rem;\n  width: 100%;\n  box-sizing: border-box;\n}\n.stat-label {\n  min-width: 0;\n  white-space: normal;\n}\n.stat-operator {\n  white-space: nowrap;\n  display: grid;\n  grid-template-columns: 2rem 2rem;\n  gap: 0;\n  text-align: right;\n  justify-content: right;\n}\n.operator-symbol {\n  text-align: right;\n}\n.operator-value {\n  text-align: left;\n}\n.requirement-display {\n  margin-block: 0.5rem;\n  white-space: pre-line;\n}\n.requirement-display.nested {\n  margin: 0;\n}\n.requirement-display h4 {\n  margin: 0 0 0.25rem;\n}\n.requirement-display ul {\n  margin-block: 0;\n  padding-left: 1.25rem;\n}\n.requirement-display ul.and-children {\n  list-style: none;\n  padding-left: 0;\n}\n.requirement-display .requirement-group > ul {\n  column-width: 8rem;\n  column-gap: 0.5rem;\n}\n.requirement-display .requirement-group > ul > li {\n  break-inside: avoid;\n  margin-block-end: 0.25rem;\n}\n.requirement-display .requirement-group > ul > li > app-requirement-display {\n  width: fit-content;\n  max-width: 100%;\n}\n.requirement-display .requirement-group > ul.and-children > li {\n  margin-block-end: 0;\n}\n.requirement-display .requirement-group:has(> .group-label) > ul {\n  column-width: 14rem;\n  column-gap: 0.75rem;\n}\n.requirement-display .conditional-if,\n.requirement-display .conditional-then,\n.requirement-display .conditional-else {\n  display: block;\n}\n.requirement-display .conditional-group-label {\n  margin-left: 0.25rem;\n}\n.requirement-display .conditional-group-list {\n  margin-block: 0;\n  padding-left: 1.25rem;\n}\n.requirement-display .conditional-group-list > li {\n  break-inside: avoid;\n  margin-block-end: 0.25rem;\n}\n.requirement-display .top-level-requirements {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(24rem, 1fr));\n  column-gap: 1.5rem;\n  row-gap: 0.25rem;\n  padding-left: 1.25rem;\n}\n.requirement-display .top-level-requirements > li:has(app-requirement-display .requirement-group) {\n  grid-column: 1/-1;\n}\n.requirement-stat {\n  grid-template-columns: minmax(0, max-content) max-content;\n  justify-content: start;\n  gap: 0.25rem;\n  width: fit-content;\n  max-width: 100%;\n}\n.requirement-label {\n  overflow-wrap: anywhere;\n}\n.group-label {\n  margin-bottom: 0.15rem;\n}\n/*# sourceMappingURL=requirement-display.component.css.map */\n"] }]
   }], null, { requirement: [{
     type: Input
   }], showHeading: [{
@@ -70129,6 +70289,28 @@ function moduleEndYear(start, birth, module, option) {
     return birth + module.UntilAge;
   return start + (module?.Duration ?? 0) + (option?.DurationModifier ?? 0);
 }
+function repeatableOption(entry) {
+  return "AnyOf" in entry ? entry.AnyOf !== "attribute" && entry.AnyOf !== "trait" : kindOf(entry.Stat) === "skill";
+}
+function repeatedStage4Experience(entries, repeated) {
+  if (!repeated)
+    return [...entries];
+  return entries.flatMap((entry) => {
+    if ("Or" in entry) {
+      const options = entry.Or.filter((option) => kindOf(option.Stat) === "skill");
+      return options.length ? [__spreadProps(__spreadValues({}, entry), { Or: options })] : [];
+    }
+    if ("Pick" in entry) {
+      const options = entry.Pick.Options.filter(repeatableOption);
+      return options.length ? [__spreadProps(__spreadValues({}, entry), { Pick: __spreadProps(__spreadValues({}, entry.Pick), { Options: options }) })] : [];
+    }
+    if ("Set" in entry) {
+      const options = entry.Set.Options.filter(repeatableOption);
+      return options.length ? [__spreadProps(__spreadValues({}, entry), { Set: { Options: options } })] : [];
+    }
+    return kindOf(entry.Stat) === "skill" ? [entry] : [];
+  });
+}
 function moduleFits(module, start, birth, cutoff, context2, bindings) {
   const options = availableChoices(module.Options ?? [], context2, bindings);
   return options.length ? options.some((option) => moduleEndYear(start, birth, module, option) <= cutoff) : moduleEndYear(start, birth, module) <= cutoff;
@@ -70183,10 +70365,12 @@ var ModuleStageComponent = class _ModuleStageComponent extends StageComponent {
     return option ? this.optionEndsTooLate(option) : this.moduleEndsTooLate(module);
   }
   get moduleExperience() {
-    return this.cachedShown(`module:${this.currentModule?.Id}`, this.currentModule?.Experience ?? []);
+    const repeated = this.stage === 4 && !!this.currentModule && this.priorTags.includes(this.currentModule.Id);
+    return this.cachedShown(`module:${this.currentModule?.Id}:${repeated}`, repeatedStage4Experience(this.currentModule?.Experience ?? [], repeated));
   }
   get optionExperience() {
-    return this.cachedShown(`option:${this.currentModule?.Id}:${this.currentOption?.Id}`, this.currentOption?.Experience ?? []);
+    const repeated = this.stage === 4 && !!this.currentModule && this.priorTags.includes(this.currentModule.Id);
+    return this.cachedShown(`option:${this.currentModule?.Id}:${this.currentOption?.Id}:${repeated}`, repeatedStage4Experience(this.currentOption?.Experience ?? [], repeated));
   }
   get subtotal() {
     return experienceTotal(this.moduleExperience);
@@ -70381,7 +70565,7 @@ var ModuleStageComponent = class _ModuleStageComponent extends StageComponent {
         \u0275\u0275advance(2);
         \u0275\u0275conditional(ctx.currentModule ? 27 : -1);
       }
-    }, dependencies: [\u0275NgNoValidate, NgSelectOption, \u0275NgSelectMultipleOption, SelectControlValueAccessor, NgControlStatus, NgControlStatusGroup, NgModel, NgForm, ExpComponent, NewaffComponent, RandomLifeEventComponent, ReqDisplayComponent, CitationPipe], styles: ["\n.background-selection-row[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 0.75rem;\n}\n.background-selection-row[_ngcontent-%COMP%]    > span[_ngcontent-%COMP%] {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.75rem;\n}\n.background-selection-row[_ngcontent-%COMP%]    > span.incomplete[_ngcontent-%COMP%] {\n  flex: 0 0 100%;\n}\n.background-selection-row.child-labor-row[_ngcontent-%COMP%]    > span[_ngcontent-%COMP%] {\n  gap: 1.25rem;\n  padding-right: 0.75rem;\n}\n/*# sourceMappingURL=module-stage.component.css.map */"], changeDetection: 1 });
+    }, dependencies: [\u0275NgNoValidate, NgSelectOption, \u0275NgSelectMultipleOption, SelectControlValueAccessor, NgControlStatus, NgControlStatusGroup, NgModel, NgForm, ExpComponent, NewaffComponent, RandomLifeEventComponent, ReqDisplayComponent, CitationPipe], styles: ["\n.background-selection-row[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 0.75rem;\n}\n.background-selection-row[_ngcontent-%COMP%]    > span[_ngcontent-%COMP%] {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.75rem;\n}\n.background-selection-row[_ngcontent-%COMP%]    > span.incomplete[_ngcontent-%COMP%] {\n  flex: 0 0 100%;\n}\n/*# sourceMappingURL=module-stage.component.css.map */"], changeDetection: 1 });
   }
 };
 (() => {
@@ -70472,7 +70656,7 @@ var ModuleStageComponent = class _ModuleStageComponent extends StageComponent {
     </section>\r
   }\r
 </div>\r
-`, styles: ["/* src/app/chargen/stages/module-stage/module-stage.component.scss */\n.background-selection-row {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 0.75rem;\n}\n.background-selection-row > span {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.75rem;\n}\n.background-selection-row > span.incomplete {\n  flex: 0 0 100%;\n}\n.background-selection-row.child-labor-row > span {\n  gap: 1.25rem;\n  padding-right: 0.75rem;\n}\n/*# sourceMappingURL=module-stage.component.css.map */\n"] }]
+`, styles: ["/* src/app/chargen/stages/module-stage/module-stage.component.scss */\n.background-selection-row {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 0.75rem;\n}\n.background-selection-row > span {\n  display: inline-flex;\n  align-items: center;\n  gap: 0.75rem;\n}\n.background-selection-row > span.incomplete {\n  flex: 0 0 100%;\n}\n/*# sourceMappingURL=module-stage.component.css.map */\n"] }]
   }], null, { stage: [{
     type: Input,
     args: [{ required: true }]
@@ -70492,7 +70676,7 @@ var ModuleStageComponent = class _ModuleStageComponent extends StageComponent {
   }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(ModuleStageComponent, { className: "ModuleStageComponent", filePath: "app/chargen/stages/module-stage/module-stage.component.ts", lineNumber: 44 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(ModuleStageComponent, { className: "ModuleStageComponent", filePath: "app/chargen/stages/module-stage/module-stage.component.ts", lineNumber: 71 });
 })();
 
 // src/app/chargen/stages/stage3/stage3.component.ts
@@ -71650,7 +71834,7 @@ var Stage0Component = class _Stage0Component {
         \u0275\u0275advance();
         \u0275\u0275property("currentYear", ctx.startingYear);
       }
-    }, dependencies: [OrExpComponent, DefaultExpComponent, DefaultReqsComponent, NewaffComponent, StatPipe], styles: ["\nli[_ngcontent-%COMP%] {\n  padding: 1px, 2px;\n  min-height: 21px;\n}\nli[_ngcontent-%COMP%]   select[_ngcontent-%COMP%] {\n  padding-left: 0px;\n}\nli[_ngcontent-%COMP%]   input[_ngcontent-%COMP%] {\n  padding-left: 0px;\n  padding-right: 0px;\n}\n/*# sourceMappingURL=stage0.component.css.map */"], changeDetection: 1 });
+    }, dependencies: [OrExpComponent, DefaultExpComponent, DefaultReqsComponent, NewaffComponent, StatPipe], styles: ["\nli[_ngcontent-%COMP%] {\n  min-height: 21px;\n}\n/*# sourceMappingURL=stage0.component.css.map */"], changeDetection: 1 });
   }
 };
 (() => {
@@ -71695,7 +71879,7 @@ var Stage0Component = class _Stage0Component {
     (complete)="checkForComplete()"\r
     (affiliationChanged)="checkForComplete()" />\r
 </div>\r
-`, styles: ["/* src/app/chargen/stages/stage0/stage0.component.scss */\nli {\n  padding: 1px, 2px;\n  min-height: 21px;\n}\nli select {\n  padding-left: 0px;\n}\nli input {\n  padding-left: 0px;\n  padding-right: 0px;\n}\n/*# sourceMappingURL=stage0.component.css.map */\n"] }]
+`, styles: ["/* src/app/chargen/stages/stage0/stage0.component.scss */\nli {\n  min-height: 21px;\n}\n/*# sourceMappingURL=stage0.component.css.map */\n"] }]
   }], null, { startingYear: [{
     type: Input,
     args: [{ required: true }]
@@ -71752,19 +71936,19 @@ var _c011 = ["startYear"];
 var _c18 = ["startAge"];
 var _c24 = ["birthYear"];
 var _c33 = ["archtype"];
-function VitalsComponent_For_33_Template(rf, ctx) {
+function VitalsComponent_For_34_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "option", 19);
+    \u0275\u0275elementStart(0, "option", 20);
     \u0275\u0275text(1);
     \u0275\u0275pipe(2, "archtype");
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const archtype_r3 = ctx.$implicit;
-    const ctx_r3 = \u0275\u0275nextContext();
-    \u0275\u0275property("selected", archtype_r3 === ctx_r3.currentArchtype);
+    const archtype_r4 = ctx.$implicit;
+    const ctx_r4 = \u0275\u0275nextContext();
+    \u0275\u0275property("selected", archtype_r4 === ctx_r4.currentArchtype);
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(2, 2, archtype_r3));
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind1(2, 2, archtype_r4));
   }
 }
 var VitalsComponent = class _VitalsComponent {
@@ -71831,6 +72015,14 @@ var VitalsComponent = class _VitalsComponent {
     this.birthYearChanged.next(this.yearOfBirth);
     this.ref.detectChanges();
   }
+  targetExperienceChanged(input2) {
+    if (!Number.isFinite(input2.valueAsNumber))
+      return;
+    this.targetExperience = Math.max(input2.valueAsNumber, this.limits.MinimumTargetExperience);
+    input2.valueAsNumber = this.targetExperience;
+    this.characterChanged.emit(this.character);
+    this.ref.detectChanges();
+  }
   startYearChanged() {
     this.startingYear = this.startYear.nativeElement.valueAsNumber;
     this.startYear.nativeElement.valueAsNumber = this.startingYear;
@@ -71891,59 +72083,64 @@ var VitalsComponent = class _VitalsComponent {
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.birthYear = _t.first);
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.archtype = _t.first);
       }
-    }, inputs: { character: "character" }, outputs: { archtypeChanged: "archtypeChanged", characterChanged: "characterChanged", startingYearChanged: "startingYearChanged", birthYearChanged: "birthYearChanged" }, standalone: false, decls: 34, vars: 14, consts: [["name", ""], ["startYear", ""], ["startAge", ""], ["birthYear", ""], ["archtype", ""], [1, "wrapper"], ["for", "name"], ["id", "name", "type", "text", 3, "change", "value"], ["for", "startingYear"], ["id", "startingYear", "type", "number", 1, "num", 3, "change", "min", "max", "placeholder", "valueAsNumber"], ["for", "startingAge"], ["id", "startingAge", "type", "number", 1, "num", 3, "change", "min", "placeholder", "valueAsNumber"], ["for", "targetExperience"], ["id", "targetExperience", "type", "number", 1, "num", 3, "min", "placeholder", "valueAsNumber"], ["for", "birthYear"], ["id", "birthYear", "type", "number", 1, "num", 3, "change", "max", "min", "valueAsNumber"], ["for", "archtype"], ["name", "archtype", "id", "archtype", 3, "change"], ["hidden", "", "disabled", "", "selected", "", "value", ""], [1, "opt", 3, "selected"]], template: function VitalsComponent_Template(rf, ctx) {
+    }, inputs: { character: "character" }, outputs: { archtypeChanged: "archtypeChanged", characterChanged: "characterChanged", startingYearChanged: "startingYearChanged", birthYearChanged: "birthYearChanged" }, standalone: false, decls: 35, vars: 14, consts: [["name", ""], ["startYear", ""], ["startAge", ""], ["targetExperienceInput", ""], ["birthYear", ""], ["archtype", ""], [1, "wrapper"], ["for", "name"], ["id", "name", "type", "text", 3, "change", "value"], ["for", "startingYear"], ["id", "startingYear", "type", "number", 1, "num", 3, "change", "min", "max", "placeholder", "valueAsNumber"], ["for", "startingAge"], ["id", "startingAge", "type", "number", 1, "num", 3, "change", "min", "placeholder", "valueAsNumber"], ["for", "targetExperience"], ["id", "targetExperience", "type", "number", 1, "num", 3, "change", "min", "placeholder", "valueAsNumber"], ["for", "birthYear"], ["id", "birthYear", "type", "number", 1, "num", 3, "change", "max", "min", "valueAsNumber"], ["for", "archtype"], ["name", "archtype", "id", "archtype", 3, "change"], ["hidden", "", "disabled", "", "selected", "", "value", ""], [1, "opt", 3, "selected"]], template: function VitalsComponent_Template(rf, ctx) {
       if (rf & 1) {
         const _r1 = \u0275\u0275getCurrentView();
-        \u0275\u0275elementStart(0, "form")(1, "span", 5)(2, "label", 6);
+        \u0275\u0275elementStart(0, "form")(1, "span", 6)(2, "label", 7);
         \u0275\u0275text(3, "Name");
         \u0275\u0275elementEnd();
-        \u0275\u0275elementStart(4, "input", 7, 0);
+        \u0275\u0275elementStart(4, "input", 8, 0);
         \u0275\u0275listener("change", function VitalsComponent_Template_input_change_4_listener() {
           \u0275\u0275restoreView(_r1);
           const name_r2 = \u0275\u0275reference(5);
           return \u0275\u0275resetView(ctx.nameChanged(name_r2));
         });
         \u0275\u0275elementEnd()();
-        \u0275\u0275elementStart(6, "span", 5)(7, "label", 8);
+        \u0275\u0275elementStart(6, "span", 6)(7, "label", 9);
         \u0275\u0275text(8, "Starting Year");
         \u0275\u0275elementEnd();
-        \u0275\u0275elementStart(9, "input", 9, 1);
+        \u0275\u0275elementStart(9, "input", 10, 1);
         \u0275\u0275listener("change", function VitalsComponent_Template_input_change_9_listener() {
           return ctx.startYearChanged();
         });
         \u0275\u0275elementEnd()();
-        \u0275\u0275elementStart(11, "span", 5)(12, "label", 10);
+        \u0275\u0275elementStart(11, "span", 6)(12, "label", 11);
         \u0275\u0275text(13, "Starting Age");
         \u0275\u0275elementEnd();
-        \u0275\u0275elementStart(14, "input", 11, 2);
+        \u0275\u0275elementStart(14, "input", 12, 2);
         \u0275\u0275listener("change", function VitalsComponent_Template_input_change_14_listener() {
           return ctx.ageChanged();
         });
         \u0275\u0275elementEnd()();
-        \u0275\u0275elementStart(16, "span", 5)(17, "label", 12);
+        \u0275\u0275elementStart(16, "span", 6)(17, "label", 13);
         \u0275\u0275text(18, "Target Experience");
         \u0275\u0275elementEnd();
-        \u0275\u0275element(19, "input", 13);
+        \u0275\u0275elementStart(19, "input", 14, 3);
+        \u0275\u0275listener("change", function VitalsComponent_Template_input_change_19_listener() {
+          \u0275\u0275restoreView(_r1);
+          const targetExperienceInput_r3 = \u0275\u0275reference(20);
+          return \u0275\u0275resetView(ctx.targetExperienceChanged(targetExperienceInput_r3));
+        });
+        \u0275\u0275elementEnd()();
+        \u0275\u0275elementStart(21, "span", 6)(22, "label", 15);
+        \u0275\u0275text(23, "Birth Year");
         \u0275\u0275elementEnd();
-        \u0275\u0275elementStart(20, "span", 5)(21, "label", 14);
-        \u0275\u0275text(22, "Birth Year");
-        \u0275\u0275elementEnd();
-        \u0275\u0275elementStart(23, "input", 15, 3);
-        \u0275\u0275listener("change", function VitalsComponent_Template_input_change_23_listener() {
+        \u0275\u0275elementStart(24, "input", 16, 4);
+        \u0275\u0275listener("change", function VitalsComponent_Template_input_change_24_listener() {
           return ctx.yearOfBirthChanged();
         });
         \u0275\u0275elementEnd()();
-        \u0275\u0275elementStart(25, "span", 5)(26, "label", 16);
-        \u0275\u0275text(27, "Archtype");
+        \u0275\u0275elementStart(26, "span", 6)(27, "label", 17);
+        \u0275\u0275text(28, "Archtype");
         \u0275\u0275elementEnd();
-        \u0275\u0275elementStart(28, "select", 17, 4);
-        \u0275\u0275listener("change", function VitalsComponent_Template_select_change_28_listener() {
+        \u0275\u0275elementStart(29, "select", 18, 5);
+        \u0275\u0275listener("change", function VitalsComponent_Template_select_change_29_listener() {
           return ctx.currentArchtypeChanged();
         });
-        \u0275\u0275elementStart(30, "option", 18);
-        \u0275\u0275text(31, " -- select an option -- ");
+        \u0275\u0275elementStart(31, "option", 19);
+        \u0275\u0275text(32, " -- select an option -- ");
         \u0275\u0275elementEnd();
-        \u0275\u0275repeaterCreate(32, VitalsComponent_For_33_Template, 3, 4, "option", 19, \u0275\u0275repeaterTrackByIdentity);
+        \u0275\u0275repeaterCreate(33, VitalsComponent_For_34_Template, 3, 4, "option", 20, \u0275\u0275repeaterTrackByIdentity);
         \u0275\u0275elementEnd()()();
       }
       if (rf & 2) {
@@ -71955,18 +72152,18 @@ var VitalsComponent = class _VitalsComponent {
         \u0275\u0275property("min", ctx.limits.MinimumAge)("placeholder", ctx.limits.StartingAge)("valueAsNumber", ctx.startingAge);
         \u0275\u0275advance(5);
         \u0275\u0275property("min", ctx.limits.MinimumTargetExperience)("placeholder", ctx.limits.TargetExperience)("valueAsNumber", ctx.targetExperience);
-        \u0275\u0275advance(4);
+        \u0275\u0275advance(5);
         \u0275\u0275property("max", ctx.maxBirthYear)("min", ctx.limits.EarliestYear)("valueAsNumber", ctx.yearOfBirth);
         \u0275\u0275advance(9);
         \u0275\u0275repeater(ctx.archtypes);
       }
-    }, dependencies: [\u0275NgNoValidate, NgSelectOption, \u0275NgSelectMultipleOption, NgControlStatusGroup, NgForm, ArchtypePipe], styles: ["\n.wrapper[_ngcontent-%COMP%] {\n  display: inline-block;\n  white-space: nowrap;\n  width: 100%;\n}\n.wrapper.itemized[_ngcontent-%COMP%] {\n  padding-left: 5px;\n  word-wrap: break-word;\n  white-space: pre-line !important;\n  text-indent: -5px;\n  text-align: left;\n}\n.wrapper[_ngcontent-%COMP%]:has(select)   select[_ngcontent-%COMP%] {\n  margin: 6.4px;\n  padding: 1px, 2px;\n  min-height: 21px;\n  max-width: 90%;\n  text-align: left;\n  justify-self: left;\n}\n.wrapper[_ngcontent-%COMP%]   select[_ngcontent-%COMP%], \n.wrapper[_ngcontent-%COMP%]   input[_ngcontent-%COMP%] {\n  margin: auto, auto;\n  float: right;\n  text-align: right;\n}\n.wrapper[_ngcontent-%COMP%]   select.num[_ngcontent-%COMP%], \n.wrapper[_ngcontent-%COMP%]   input.num[_ngcontent-%COMP%] {\n  max-height: 1.5rem;\n  width: 4rem;\n  min-width: 3rem;\n  max-width: 5rem;\n}\n.wrapper[_ngcontent-%COMP%]   select#name[_ngcontent-%COMP%], \n.wrapper[_ngcontent-%COMP%]   input#name[_ngcontent-%COMP%] {\n  text-align: right;\n  max-width: 90%;\n  box-sizing: content-box;\n}\n.wrapper[_ngcontent-%COMP%]:has(> #name) {\n  display: flex;\n  align-items: center;\n  gap: 0.375rem;\n  box-sizing: border-box;\n  min-block-size: var(--%NS%summary-toggle-size, 0px);\n  padding-inline-end: calc(var(--%NS%summary-toggle-size, 0px) + 0.375rem);\n}\n.wrapper[_ngcontent-%COMP%]:has(> #name)    > #name[_ngcontent-%COMP%] {\n  flex: 1;\n  min-inline-size: 0;\n  text-align: start;\n}\n/*# sourceMappingURL=vitals.component.css.map */"], changeDetection: 1 });
+    }, dependencies: [\u0275NgNoValidate, NgSelectOption, \u0275NgSelectMultipleOption, NgControlStatusGroup, NgForm, ArchtypePipe], styles: ["\n.wrapper[_ngcontent-%COMP%] {\n  display: inline-block;\n  white-space: nowrap;\n  width: 100%;\n}\n.wrapper.itemized[_ngcontent-%COMP%] {\n  padding-left: 5px;\n  word-wrap: break-word;\n  white-space: pre-line !important;\n  text-indent: -5px;\n  text-align: left;\n}\n.wrapper[_ngcontent-%COMP%]:has(select)   select[_ngcontent-%COMP%] {\n  margin: 6.4px;\n  min-height: 21px;\n  max-width: 90%;\n  text-align: left;\n}\n.wrapper[_ngcontent-%COMP%]   select[_ngcontent-%COMP%], \n.wrapper[_ngcontent-%COMP%]   input[_ngcontent-%COMP%] {\n  float: right;\n  text-align: right;\n}\n.wrapper[_ngcontent-%COMP%]   select.num[_ngcontent-%COMP%], \n.wrapper[_ngcontent-%COMP%]   input.num[_ngcontent-%COMP%] {\n  max-height: 1.5rem;\n  width: 4rem;\n  min-width: 3rem;\n  max-width: 5rem;\n}\n.wrapper[_ngcontent-%COMP%]   select#name[_ngcontent-%COMP%], \n.wrapper[_ngcontent-%COMP%]   input#name[_ngcontent-%COMP%] {\n  text-align: right;\n  max-width: 90%;\n  box-sizing: content-box;\n}\n.wrapper[_ngcontent-%COMP%]:has(> #name) {\n  display: flex;\n  align-items: center;\n  gap: 0.375rem;\n  box-sizing: border-box;\n  min-block-size: var(--%NS%summary-toggle-size, 0px);\n  padding-inline-end: calc(var(--%NS%summary-toggle-size, 0px) + 0.375rem);\n}\n.wrapper[_ngcontent-%COMP%]:has(> #name)    > #name[_ngcontent-%COMP%] {\n  flex: 1;\n  min-inline-size: 0;\n  text-align: start;\n}\n/*# sourceMappingURL=vitals.component.css.map */"], changeDetection: 1 });
   }
 };
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(VitalsComponent, [{
     type: Component,
-    args: [{ selector: "app-vitals", changeDetection: ChangeDetectionStrategy.Eager, standalone: false, template: '<form>\r\n  <span class="wrapper"><label for="name">Name</label><input id="name" type="text" [value]="characterName" #name (change)="nameChanged(name)"/></span>\r\n  <span class="wrapper"><label for="startingYear">Starting Year</label><input id="startingYear" type="number" [min]="limits.EarliestYear + limits.MinimumAge" [max]="limits.LatestYear" [placeholder]="limits.StartingYear" [valueAsNumber]="startingYear" class="num" (change)="startYearChanged()" #startYear /></span>\r\n  <span class="wrapper"><label for="startingAge">Starting Age</label><input id="startingAge" type="number" [min]="limits.MinimumAge" [placeholder]="limits.StartingAge" [valueAsNumber]="startingAge" class="num" (change)="ageChanged()" #startAge/></span>\r\n  <span class="wrapper"><label for="targetExperience">Target Experience</label><input id="targetExperience" type="number" [min]="limits.MinimumTargetExperience" [placeholder]="limits.TargetExperience" [valueAsNumber]="targetExperience" class="num"/></span>\r\n  <span class="wrapper"><label for="birthYear">Birth Year</label><input id="birthYear" type="number" [max]="maxBirthYear" [min]="limits.EarliestYear" [valueAsNumber]="yearOfBirth" (change)="yearOfBirthChanged()" #birthYear class="num"></span>\r\n  <span class="wrapper"><label for="archtype">Archtype</label>\r\n  <select name="archtype" id="archtype" #archtype (change)="currentArchtypeChanged()">\r\n    <option hidden disabled selected value> -- select an option -- </option>\r\n    @for (archtype of archtypes; track archtype) {\r\n      <option class="opt" [selected]="archtype === currentArchtype">{{ archtype | archtype }}</option>\r\n    }\r\n  </select>\r\n</span>\r\n</form>\r\n', styles: ["/* src/app/chargen/character/vitals/vitals.component.scss */\n.wrapper {\n  display: inline-block;\n  white-space: nowrap;\n  width: 100%;\n}\n.wrapper.itemized {\n  padding-left: 5px;\n  word-wrap: break-word;\n  white-space: pre-line !important;\n  text-indent: -5px;\n  text-align: left;\n}\n.wrapper:has(select) select {\n  margin: 6.4px;\n  padding: 1px, 2px;\n  min-height: 21px;\n  max-width: 90%;\n  text-align: left;\n  justify-self: left;\n}\n.wrapper select,\n.wrapper input {\n  margin: auto, auto;\n  float: right;\n  text-align: right;\n}\n.wrapper select.num,\n.wrapper input.num {\n  max-height: 1.5rem;\n  width: 4rem;\n  min-width: 3rem;\n  max-width: 5rem;\n}\n.wrapper select#name,\n.wrapper input#name {\n  text-align: right;\n  max-width: 90%;\n  box-sizing: content-box;\n}\n.wrapper:has(> #name) {\n  display: flex;\n  align-items: center;\n  gap: 0.375rem;\n  box-sizing: border-box;\n  min-block-size: var(--summary-toggle-size, 0px);\n  padding-inline-end: calc(var(--summary-toggle-size, 0px) + 0.375rem);\n}\n.wrapper:has(> #name) > #name {\n  flex: 1;\n  min-inline-size: 0;\n  text-align: start;\n}\n/*# sourceMappingURL=vitals.component.css.map */\n"] }]
+    args: [{ selector: "app-vitals", changeDetection: ChangeDetectionStrategy.Eager, standalone: false, template: '<form>\r\n  <span class="wrapper"><label for="name">Name</label><input id="name" type="text" [value]="characterName" #name (change)="nameChanged(name)"/></span>\r\n  <span class="wrapper"><label for="startingYear">Starting Year</label><input id="startingYear" type="number" [min]="limits.EarliestYear + limits.MinimumAge" [max]="limits.LatestYear" [placeholder]="limits.StartingYear" [valueAsNumber]="startingYear" class="num" (change)="startYearChanged()" #startYear /></span>\r\n  <span class="wrapper"><label for="startingAge">Starting Age</label><input id="startingAge" type="number" [min]="limits.MinimumAge" [placeholder]="limits.StartingAge" [valueAsNumber]="startingAge" class="num" (change)="ageChanged()" #startAge/></span>\r\n  <span class="wrapper"><label for="targetExperience">Target Experience</label><input id="targetExperience" type="number" [min]="limits.MinimumTargetExperience" [placeholder]="limits.TargetExperience" [valueAsNumber]="targetExperience" class="num" (change)="targetExperienceChanged(targetExperienceInput)" #targetExperienceInput/></span>\r\n  <span class="wrapper"><label for="birthYear">Birth Year</label><input id="birthYear" type="number" [max]="maxBirthYear" [min]="limits.EarliestYear" [valueAsNumber]="yearOfBirth" (change)="yearOfBirthChanged()" #birthYear class="num"></span>\r\n  <span class="wrapper"><label for="archtype">Archtype</label>\r\n  <select name="archtype" id="archtype" #archtype (change)="currentArchtypeChanged()">\r\n    <option hidden disabled selected value> -- select an option -- </option>\r\n    @for (archtype of archtypes; track archtype) {\r\n      <option class="opt" [selected]="archtype === currentArchtype">{{ archtype | archtype }}</option>\r\n    }\r\n  </select>\r\n</span>\r\n</form>\r\n', styles: ["/* src/app/chargen/character/vitals/vitals.component.scss */\n.wrapper {\n  display: inline-block;\n  white-space: nowrap;\n  width: 100%;\n}\n.wrapper.itemized {\n  padding-left: 5px;\n  word-wrap: break-word;\n  white-space: pre-line !important;\n  text-indent: -5px;\n  text-align: left;\n}\n.wrapper:has(select) select {\n  margin: 6.4px;\n  min-height: 21px;\n  max-width: 90%;\n  text-align: left;\n}\n.wrapper select,\n.wrapper input {\n  float: right;\n  text-align: right;\n}\n.wrapper select.num,\n.wrapper input.num {\n  max-height: 1.5rem;\n  width: 4rem;\n  min-width: 3rem;\n  max-width: 5rem;\n}\n.wrapper select#name,\n.wrapper input#name {\n  text-align: right;\n  max-width: 90%;\n  box-sizing: content-box;\n}\n.wrapper:has(> #name) {\n  display: flex;\n  align-items: center;\n  gap: 0.375rem;\n  box-sizing: border-box;\n  min-block-size: var(--summary-toggle-size, 0px);\n  padding-inline-end: calc(var(--summary-toggle-size, 0px) + 0.375rem);\n}\n.wrapper:has(> #name) > #name {\n  flex: 1;\n  min-inline-size: 0;\n  text-align: start;\n}\n/*# sourceMappingURL=vitals.component.css.map */\n"] }]
   }], () => [], { character: [{
     type: Input,
     args: [{ required: true }]
@@ -71997,61 +72194,76 @@ var VitalsComponent = class _VitalsComponent {
 })();
 
 // src/app/chargen/stages/wrap-up-step/wrap-up-step.component.ts
-function WrapUpStepComponent_For_6_Template(rf, ctx) {
+var _forTrack08 = ($index, $item) => $item.attribute.Id;
+function WrapUpStepComponent_For_8_Conditional_11_For_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "app-requirement-display", 1);
+    \u0275\u0275elementStart(0, "div", 7);
+    \u0275\u0275element(1, "app-requirement-display", 8);
+    \u0275\u0275elementStart(2, "span", 9);
+    \u0275\u0275text(3);
+    \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
-    const areq_r1 = ctx.$implicit;
-    \u0275\u0275property("requirement", areq_r1)("showHeading", false)("compact", false);
+    const entry_r4 = ctx.$implicit;
+    \u0275\u0275advance();
+    \u0275\u0275classProp("incomplete", !entry_r4.met);
+    \u0275\u0275property("requirement", entry_r4.req)("showHeading", false)("compact", true);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(entry_r4.source);
+  }
+}
+function WrapUpStepComponent_For_8_Conditional_11_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 6);
+    \u0275\u0275repeaterCreate(1, WrapUpStepComponent_For_8_Conditional_11_For_2_Template, 4, 6, "div", 7, \u0275\u0275repeaterTrackByIndex);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const item_r2 = \u0275\u0275nextContext().$implicit;
+    \u0275\u0275advance();
+    \u0275\u0275repeater(item_r2.reqs);
   }
 }
 function WrapUpStepComponent_For_8_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275text(0);
-    \u0275\u0275pipe(1, "json");
+    const _r1 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 2)(1, "div", 3)(2, "strong");
+    \u0275\u0275text(3);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(4, "div", 4)(5, "span");
+    \u0275\u0275text(6);
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(7, "button", 5);
+    \u0275\u0275listener("click", function WrapUpStepComponent_For_8_Template_button_click_7_listener() {
+      const item_r2 = \u0275\u0275restoreView(_r1).$implicit;
+      const ctx_r2 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r2.decreaseAttribute(item_r2));
+    });
+    \u0275\u0275text(8, " - ");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(9, "button", 5);
+    \u0275\u0275listener("click", function WrapUpStepComponent_For_8_Template_button_click_9_listener() {
+      const item_r2 = \u0275\u0275restoreView(_r1).$implicit;
+      const ctx_r2 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r2.increaseAttribute(item_r2));
+    });
+    \u0275\u0275text(10, " + ");
+    \u0275\u0275elementEnd()()();
+    \u0275\u0275conditionalCreate(11, WrapUpStepComponent_For_8_Conditional_11_Template, 3, 0, "div", 6);
+    \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const aexp_r2 = ctx.$implicit;
-    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(1, 1, aexp_r2), " ");
-  }
-}
-function WrapUpStepComponent_For_13_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275element(0, "app-requirement-display", 1);
-  }
-  if (rf & 2) {
-    const sreq_r3 = ctx.$implicit;
-    \u0275\u0275property("requirement", sreq_r3)("showHeading", false)("compact", false);
-  }
-}
-function WrapUpStepComponent_For_15_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275text(0);
-    \u0275\u0275pipe(1, "json");
-  }
-  if (rf & 2) {
-    const sexp_r4 = ctx.$implicit;
-    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(1, 1, sexp_r4), " ");
-  }
-}
-function WrapUpStepComponent_For_20_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275element(0, "app-requirement-display", 1);
-  }
-  if (rf & 2) {
-    const treq_r5 = ctx.$implicit;
-    \u0275\u0275property("requirement", treq_r5)("showHeading", false)("compact", false);
-  }
-}
-function WrapUpStepComponent_For_22_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275text(0);
-    \u0275\u0275pipe(1, "json");
-  }
-  if (rf & 2) {
-    const texp_r6 = ctx.$implicit;
-    \u0275\u0275textInterpolate1(" ", \u0275\u0275pipeBind1(1, 1, texp_r6), " ");
+    const item_r2 = ctx.$implicit;
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate(item_r2.attribute.Label);
+    \u0275\u0275advance(3);
+    \u0275\u0275textInterpolate3("Level ", item_r2.level, " / ", item_r2.maxLevel, " (", item_r2.totalXp, " XP)");
+    \u0275\u0275advance();
+    \u0275\u0275property("disabled", !item_r2.canDecrease)("title", item_r2.excessXp > 0 ? "Optimize +" + item_r2.excessXp + " XP" : "Decrease Level (-100 XP)");
+    \u0275\u0275advance(2);
+    \u0275\u0275property("disabled", !item_r2.canIncrease)("title", item_r2.level < item_r2.minLevel ? "Raise to Minimum (+" + (item_r2.minLevel * 100 - item_r2.totalXp) + " XP)" : "Increase Level (+" + (100 - item_r2.excessXp) + " XP)");
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(item_r2.reqs.length > 0 ? 11 : -1);
   }
 }
 var REQ_TYPES = ["Stat", "Sum", "Tag", "And", "Or", "Not", "If"];
@@ -72086,33 +72298,209 @@ function hasStatKind(req, kind) {
     Sum: (r) => r.Sum.some((s) => ciEquals(s.Stat.split(":")[0], kind))
   });
 }
+function hasStat(req, statId) {
+  return anyReqMatches(req, {
+    Stat: (r) => r.Stat === statId,
+    Sum: (r) => r.Sum.some((s) => s.Stat === statId)
+  });
+}
 var WrapUpStepComponent = class _WrapUpStepComponent {
   constructor() {
+    this.Adjustments = [];
+    this.Tags = [];
+    this.xpPoolChange = new EventEmitter();
+    this.adjustmentsChange = new EventEmitter();
+    this.pendingAdjustments = /* @__PURE__ */ new Map();
     this.rules = inject2(RulesService);
     this.isAttReq = (req) => hasStatKind(req, "Attribute");
     this.isSkillReq = (req) => hasStatKind(req, "Skill");
     this.isTraitReq = (req) => hasStatKind(req, "Trait");
   }
+  ngOnChanges(changes) {
+    if (changes["BaseAwards"] || changes["Adjustments"]) {
+      this.pendingAdjustments.clear();
+    }
+  }
+  /** Effective ledger combining committed awards with pending click changes. */
+  get effectiveLedger() {
+    const ledger = new XpLedger(this.rules.catalog);
+    for (const award of this.effectiveAwards) {
+      ledger.add(award, award.Quantity);
+    }
+    return ledger;
+  }
+  get effectiveAwards() {
+    const awards = [...this.BaseAwards, ...this.Adjustments];
+    for (const [statId, delta] of this.pendingAdjustments) {
+      if (delta !== 0)
+        awards.push({ Stat: statId, Quantity: delta });
+    }
+    return awards;
+  }
+  get remainingXpPool() {
+    let spent = 0;
+    for (const delta of this.pendingAdjustments.values()) {
+      spent += delta;
+    }
+    return this.XpPool - spent;
+  }
+  get evalContext() {
+    return {
+      registry: this.rules.tags,
+      tags: this.Tags,
+      known: "all",
+      stats: {
+        catalog: this.rules.catalog,
+        totals: this.effectiveLedger.totals
+      }
+    };
+  }
+  get Attributes() {
+    return this.rules.catalog.statsOfKind("attribute");
+  }
+  /*private get Skills(): StatDefinition[] {
+    return this.rules.catalog.statsOfKind('skill');
+  }*/
+  /*private get Traits(): StatDefinition[] {
+    return this.rules.catalog.statsOfKind('trait');
+  }*/
   get ReqsForDisplay() {
-    return requirementsForDisplay(this.rules.catalog, this.Reqs);
+    const flatten2 = (entry) => "And" in entry.requirement ? entry.requirement.And.flatMap((requirement) => flatten2({ requirement, source: entry.source })) : [entry];
+    const sourced = this.Reqs.flatMap((entry) => flatten2("requirement" in entry ? entry : { requirement: entry, source: "" }));
+    const displayed = requirementsForDisplay(this.rules.catalog, sourced.map((entry) => entry.requirement));
+    return displayed.map((requirement) => ({
+      requirement,
+      source: sourced.find((entry) => JSON.stringify(entry.requirement) === JSON.stringify(requirement))?.source ?? ""
+    }));
   }
   get AttReqs() {
-    return this.ReqsForDisplay.filter(this.isAttReq);
+    return this.ReqsForDisplay.filter((entry) => this.isAttReq(entry.requirement));
   }
-  get SkillReqs() {
+  /*get SkillReqs(): Requirement[] {
     return this.ReqsForDisplay.filter(this.isSkillReq);
-  }
-  get TraitReqs() {
+  }*/
+  /*get TraitReqs(): Requirement[] {
     return this.ReqsForDisplay.filter(this.isTraitReq);
-  }
+  }*/
   get AttExps() {
-    return this.Exps.filter((exp) => ciEquals(exp.Stat.split(":")[0], "Attribute"));
+    return this.effectiveAwards.filter((exp) => ciEquals(exp.Stat.split(":")[0], "Attribute"));
   }
-  get SkillExps() {
-    return this.Exps.filter((exp) => ciEquals(exp.Stat.split(":")[0], "Skill"));
+  /*get SkillExps(): Award[] {
+    return this.effectiveAwards.filter((exp): exp is Award => ciEquals(exp.Stat.split(':')[0], 'Skill'));
+  }*/
+  /*get TraitExps(): Award[] {
+    return this.effectiveAwards.filter((exp): exp is Award => ciEquals(exp.Stat.split(':')[0], 'Trait'));
+  }*/
+  get AttributeSummaries() {
+    const ledger = this.effectiveLedger;
+    const context2 = this.evalContext;
+    const attReqs = this.AttReqs;
+    const attExps = this.AttExps;
+    const pool = this.remainingXpPool;
+    const activeReqs = attReqs.map((entry) => decideConditions(entry.requirement, context2));
+    return this.Attributes.map((attribute) => {
+      const ref = { Stat: attribute.Id };
+      const reqs = attReqs.filter((entry) => hasStat(entry.requirement, attribute.Id)).map((entry) => ({
+        req: entry.requirement,
+        source: entry.source,
+        met: evaluate(entry.requirement, context2) === true
+      }));
+      const exps = attExps.filter((exp) => exp.Stat === attribute.Id);
+      const totalXp = ledger.xp(ref);
+      const level = ledger.level(ref) ?? 0;
+      const maxLevel = ledger.maxAttributeLevel(attribute.Id);
+      const excessXp = ledger.excessXp(ref);
+      const reqMin = activeReqs.reduce((max, req) => Math.max(max, requiredMinLevel(req, attribute.Id)), 0);
+      const baseXp = this.BaseAwards.filter((award) => award.Stat === attribute.Id).reduce((total, award) => total + award.Quantity, 0);
+      const baseLevel = this.rules.catalog.level(attribute.Id, baseXp) ?? 0;
+      const minLevel = Math.max(1, baseLevel, reqMin);
+      const costToNextLevel = level < 1 ? 100 - totalXp : 100 - excessXp;
+      const costToMinimum = level < minLevel ? minLevel * 100 - totalXp : costToNextLevel;
+      const canIncrease = level < maxLevel && pool >= costToMinimum;
+      const canDecrease = level >= minLevel && (excessXp > 0 || level > minLevel);
+      return {
+        attribute,
+        reqs,
+        exps,
+        totalXp,
+        level,
+        minLevel,
+        maxLevel,
+        excessXp,
+        canIncrease,
+        canDecrease
+      };
+    });
   }
-  get TraitExps() {
-    return this.Exps.filter((exp) => ciEquals(exp.Stat.split(":")[0], "Trait"));
+  increaseAttribute(item) {
+    if (!item.canIncrease)
+      return;
+    const cost = item.level < item.minLevel ? item.minLevel * 100 - item.totalXp : item.level < 1 ? 100 - item.totalXp : 100 - item.excessXp;
+    const currentDelta = this.pendingAdjustments.get(item.attribute.Id) ?? 0;
+    this.pendingAdjustments.set(item.attribute.Id, currentDelta + cost);
+    this.emitChanges();
+  }
+  decreaseAttribute(item) {
+    if (!item.canDecrease)
+      return;
+    const refund = item.excessXp > 0 ? item.excessXp : 100;
+    const currentDelta = this.pendingAdjustments.get(item.attribute.Id) ?? 0;
+    this.pendingAdjustments.set(item.attribute.Id, currentDelta - refund);
+    this.emitChanges();
+  }
+  emitChanges() {
+    this.xpPoolChange.emit(this.remainingXpPool);
+    const changes = /* @__PURE__ */ new Map();
+    for (const award of this.Adjustments) {
+      changes.set(award.Stat, (changes.get(award.Stat) ?? 0) + award.Quantity);
+    }
+    for (const [statId, delta] of this.pendingAdjustments) {
+      changes.set(statId, (changes.get(statId) ?? 0) + delta);
+    }
+    const awards = [];
+    for (const [statId, delta] of changes) {
+      if (delta !== 0) {
+        awards.push({ Stat: statId, Quantity: delta });
+      }
+    }
+    this.adjustmentsChange.emit(awards);
+  }
+  /** True when at least one attribute is below its minLevel and enough XP exists to raise at least one level. */
+  get canFixMinimums() {
+    const pool = this.remainingXpPool;
+    return this.AttributeSummaries.some((item) => item.level < item.minLevel && pool >= (item.level < 1 ? 100 - item.totalXp : 100 - item.excessXp));
+  }
+  /** Total XP needed to raise all attributes currently below their minLevel. */
+  get minimumFixCost() {
+    return this.AttributeSummaries.reduce((total, item) => {
+      if (item.level >= item.minLevel)
+        return total;
+      const targetXp = item.minLevel * 100;
+      return total + Math.max(0, targetXp - item.totalXp);
+    }, 0);
+  }
+  /** Spends available XpPool to raise attributes up to their required minLevel. */
+  fixAttributeMinimums() {
+    let pool = this.remainingXpPool;
+    let changed2 = false;
+    for (const item of this.AttributeSummaries) {
+      if (item.level >= item.minLevel)
+        continue;
+      const targetXp = Math.min(item.minLevel, item.maxLevel) * 100;
+      const neededXp = Math.max(0, targetXp - item.totalXp);
+      if (neededXp === 0 || pool <= 0)
+        continue;
+      const affordableXp = pool >= neededXp ? neededXp : Math.floor((pool + item.excessXp) / 100) * 100 - item.excessXp;
+      if (affordableXp > 0) {
+        const currentDelta = this.pendingAdjustments.get(item.attribute.Id) ?? 0;
+        this.pendingAdjustments.set(item.attribute.Id, currentDelta + affordableXp);
+        pool -= affordableXp;
+        changed2 = true;
+      }
+    }
+    if (changed2) {
+      this.emitChanges();
+    }
   }
   static {
     this.\u0275fac = function WrapUpStepComponent_Factory(__ngFactoryType__) {
@@ -72120,67 +72508,128 @@ var WrapUpStepComponent = class _WrapUpStepComponent {
     };
   }
   static {
-    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _WrapUpStepComponent, selectors: [["app-wrap-up-step"]], inputs: { Reqs: "Reqs", Exps: "Exps" }, standalone: false, decls: 23, vars: 0, consts: [[1, "atts"], [1, "req-item", 3, "requirement", "showHeading", "compact"], [1, "skills"], [1, "traits"]], template: function WrapUpStepComponent_Template(rf, ctx) {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _WrapUpStepComponent, selectors: [["app-wrap-up-step"]], inputs: { Reqs: "Reqs", BaseAwards: "BaseAwards", Adjustments: "Adjustments", XpPool: "XpPool", Tags: "Tags" }, outputs: { xpPoolChange: "xpPoolChange", adjustmentsChange: "adjustmentsChange" }, standalone: false, features: [\u0275\u0275NgOnChangesFeature], decls: 9, vars: 1, consts: [[1, "xp-pool-banner"], [1, "atts"], [1, "attribute-row"], [1, "attribute-header"], [1, "attribute-controls"], ["type", "button", 3, "click", "disabled", "title"], [1, "attribute-reqs"], [1, "attribute-req-line"], [1, "req-item", 3, "requirement", "showHeading", "compact"], [1, "req-source"]], template: function WrapUpStepComponent_Template(rf, ctx) {
       if (rf & 1) {
-        \u0275\u0275elementStart(0, "p");
-        \u0275\u0275text(1, "Wrap-up Step, its a work in progress!");
+        \u0275\u0275elementStart(0, "div", 0)(1, "strong");
+        \u0275\u0275text(2, "Available XP Pool:");
         \u0275\u0275elementEnd();
-        \u0275\u0275elementStart(2, "h2");
-        \u0275\u0275text(3, "Attribute Requirments and Experience");
+        \u0275\u0275text(3);
         \u0275\u0275elementEnd();
-        \u0275\u0275elementStart(4, "div", 0);
-        \u0275\u0275repeaterCreate(5, WrapUpStepComponent_For_6_Template, 1, 3, "app-requirement-display", 1, \u0275\u0275repeaterTrackByIndex);
-        \u0275\u0275repeaterCreate(7, WrapUpStepComponent_For_8_Template, 2, 3, null, null, \u0275\u0275repeaterTrackByIndex);
+        \u0275\u0275elementStart(4, "h2");
+        \u0275\u0275text(5, "Attribute Requirements and Experience");
         \u0275\u0275elementEnd();
-        \u0275\u0275elementStart(9, "h2");
-        \u0275\u0275text(10, "Skill Requirments and Experience");
-        \u0275\u0275elementEnd();
-        \u0275\u0275elementStart(11, "div", 2);
-        \u0275\u0275repeaterCreate(12, WrapUpStepComponent_For_13_Template, 1, 3, "app-requirement-display", 1, \u0275\u0275repeaterTrackByIndex);
-        \u0275\u0275repeaterCreate(14, WrapUpStepComponent_For_15_Template, 2, 3, null, null, \u0275\u0275repeaterTrackByIndex);
-        \u0275\u0275elementEnd();
-        \u0275\u0275elementStart(16, "h2");
-        \u0275\u0275text(17, "Trait Requirments and Experience");
-        \u0275\u0275elementEnd();
-        \u0275\u0275elementStart(18, "div", 3);
-        \u0275\u0275repeaterCreate(19, WrapUpStepComponent_For_20_Template, 1, 3, "app-requirement-display", 1, \u0275\u0275repeaterTrackByIndex);
-        \u0275\u0275repeaterCreate(21, WrapUpStepComponent_For_22_Template, 2, 3, null, null, \u0275\u0275repeaterTrackByIndex);
+        \u0275\u0275elementStart(6, "div", 1);
+        \u0275\u0275repeaterCreate(7, WrapUpStepComponent_For_8_Template, 12, 9, "div", 2, _forTrack08);
         \u0275\u0275elementEnd();
       }
       if (rf & 2) {
-        \u0275\u0275advance(5);
-        \u0275\u0275repeater(ctx.AttReqs);
-        \u0275\u0275advance(2);
-        \u0275\u0275repeater(ctx.AttExps);
-        \u0275\u0275advance(5);
-        \u0275\u0275repeater(ctx.SkillReqs);
-        \u0275\u0275advance(2);
-        \u0275\u0275repeater(ctx.SkillExps);
-        \u0275\u0275advance(5);
-        \u0275\u0275repeater(ctx.TraitReqs);
-        \u0275\u0275advance(2);
-        \u0275\u0275repeater(ctx.TraitExps);
+        \u0275\u0275advance(3);
+        \u0275\u0275textInterpolate1(" ", ctx.remainingXpPool, " XP\n");
+        \u0275\u0275advance(4);
+        \u0275\u0275repeater(ctx.AttributeSummaries);
       }
-    }, dependencies: [ReqDisplayComponent, JsonPipe], styles: ["\n/*# sourceMappingURL=wrap-up-step.component.css.map */"] });
+    }, dependencies: [ReqDisplayComponent], styles: ["\n.atts[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n  gap: 0.75rem;\n}\n.attribute-row[_ngcontent-%COMP%] {\n  padding: 0.5rem 0.75rem;\n  border: 1px solid var(--%NS%border-color, #ccc);\n  border-radius: 4px;\n}\n.attribute-header[_ngcontent-%COMP%] {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n}\n.attribute-reqs[_ngcontent-%COMP%] {\n  margin-top: 0.5rem;\n  padding-left: 1rem;\n  --%NS%stat-label-column: 7rem;\n  --%NS%stat-operator-column: 4rem;\n  display: flex;\n  flex-direction: column;\n  gap: 0.25rem;\n}\n.attribute-req-line[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: 11.5rem minmax(0, 1fr);\n  gap: 1rem;\n  align-items: baseline;\n}\n.req-source[_ngcontent-%COMP%] {\n  color: #666;\n  white-space: nowrap;\n}\n.req-item.incomplete[_ngcontent-%COMP%] {\n  color: darkgray;\n  background-color: transparent !important;\n}\n.req-item.incomplete[_ngcontent-%COMP%]     * {\n  color: darkgray;\n  background-color: transparent !important;\n}\n.xp-pool-banner[_ngcontent-%COMP%] {\n  margin-bottom: 1rem;\n  padding: 0.5rem 0.75rem;\n  background-color: var(--%NS%surface-alt, #f4f4f4);\n  border-radius: 4px;\n}\n.attribute-controls[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n}\n.attribute-controls[_ngcontent-%COMP%]   button[_ngcontent-%COMP%] {\n  min-width: 1.75rem;\n  cursor: pointer;\n}\n.attribute-controls[_ngcontent-%COMP%]   button[_ngcontent-%COMP%]:disabled {\n  opacity: 0.4;\n  cursor: not-allowed;\n}\n/*# sourceMappingURL=wrap-up-step.component.css.map */"] });
   }
 };
 (() => {
   (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(WrapUpStepComponent, [{
     type: Component,
-    args: [{ selector: "app-wrap-up-step", standalone: false, template: '<p>Wrap-up Step, its a work in progress!</p>\r\n\r\n<h2>Attribute Requirments and Experience</h2>\r\n<div class="atts">\r\n    @for (areq of AttReqs; track $index) {\r\n        <app-requirement-display class="req-item" [requirement]="areq" [showHeading]="false" [compact]="false" />\r\n    }\r\n\r\n    @for(aexp of AttExps; track $index) {\r\n        {{ aexp | json}}\r\n    }\r\n</div>\r\n\r\n<h2>Skill Requirments and Experience</h2>\r\n<div class="skills">\r\n    @for (sreq of SkillReqs; track $index) {\r\n        <app-requirement-display class="req-item" [requirement]="sreq" [showHeading]="false" [compact]="false" />\r\n    }\r\n\r\n    @for (sexp of SkillExps; track $index) {\r\n        {{ sexp | json }}\r\n    }\r\n</div>\r\n\r\n<h2>Trait Requirments and Experience</h2>\r\n<div class="traits">\r\n    @for (treq of TraitReqs; track $index) {\r\n        <app-requirement-display class="req-item" [requirement]="treq" [showHeading]="false" [compact]="false" />\r\n    }\r\n\r\n    @for (texp of TraitExps; track $index) {\r\n        {{ texp | json }}\r\n    }\r\n</div>', styles: ["/* src/app/chargen/stages/wrap-up-step/wrap-up-step.component.scss */\n/*# sourceMappingURL=wrap-up-step.component.css.map */\n"] }]
+    args: [{ selector: "app-wrap-up-step", standalone: false, template: `<div class="xp-pool-banner">\r
+  <strong>Available XP Pool:</strong> {{ remainingXpPool }} XP\r
+</div>\r
+\r
+<h2>Attribute Requirements and Experience</h2>\r
+<div class="atts">\r
+  @for (item of AttributeSummaries; track item.attribute.Id) {\r
+    <div class="attribute-row">\r
+      <div class="attribute-header">\r
+        <strong>{{ item.attribute.Label }}</strong>\r
+\r
+        <div class="attribute-controls">\r
+          <span>Level {{ item.level }} / {{ item.maxLevel }} ({{ item.totalXp }} XP)</span>\r
+\r
+          <button\r
+            type="button"\r
+            (click)="decreaseAttribute(item)"\r
+            [disabled]="!item.canDecrease"\r
+            [title]="item.excessXp > 0 ? 'Optimize +' + item.excessXp + ' XP' : 'Decrease Level (-100 XP)'"\r
+          >\r
+            -\r
+          </button>\r
+\r
+          <button\r
+            type="button"\r
+            (click)="increaseAttribute(item)"\r
+            [disabled]="!item.canIncrease"\r
+            [title]="item.level < item.minLevel\r
+              ? 'Raise to Minimum (+' + (item.minLevel * 100 - item.totalXp) + ' XP)'\r
+              : 'Increase Level (+' + (100 - item.excessXp) + ' XP)'"\r
+          >\r
+            +\r
+          </button>\r
+        </div>\r
+      </div>\r
+\r
+      @if (item.reqs.length > 0) {\r
+        <div class="attribute-reqs">\r
+          @for (entry of item.reqs; track $index) {\r
+            <div class="attribute-req-line">\r
+              <app-requirement-display\r
+                class="req-item"\r
+                [class.incomplete]="!entry.met"\r
+                [requirement]="entry.req"\r
+                [showHeading]="false"\r
+                [compact]="true"\r
+              />\r
+              <span class="req-source">{{ entry.source }}</span>\r
+            </div>\r
+          }\r
+        </div>\r
+      }\r
+    </div>\r
+  }\r
+</div>\r
+`, styles: ["/* src/app/chargen/stages/wrap-up-step/wrap-up-step.component.scss */\n.atts {\n  display: flex;\n  flex-direction: column;\n  gap: 0.75rem;\n}\n.attribute-row {\n  padding: 0.5rem 0.75rem;\n  border: 1px solid var(--border-color, #ccc);\n  border-radius: 4px;\n}\n.attribute-header {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n}\n.attribute-reqs {\n  margin-top: 0.5rem;\n  padding-left: 1rem;\n  --stat-label-column: 7rem;\n  --stat-operator-column: 4rem;\n  display: flex;\n  flex-direction: column;\n  gap: 0.25rem;\n}\n.attribute-req-line {\n  display: grid;\n  grid-template-columns: 11.5rem minmax(0, 1fr);\n  gap: 1rem;\n  align-items: baseline;\n}\n.req-source {\n  color: #666;\n  white-space: nowrap;\n}\n.req-item.incomplete {\n  color: darkgray;\n  background-color: transparent !important;\n}\n.req-item.incomplete ::ng-deep * {\n  color: darkgray;\n  background-color: transparent !important;\n}\n.xp-pool-banner {\n  margin-bottom: 1rem;\n  padding: 0.5rem 0.75rem;\n  background-color: var(--surface-alt, #f4f4f4);\n  border-radius: 4px;\n}\n.attribute-controls {\n  display: flex;\n  align-items: center;\n  gap: 0.5rem;\n}\n.attribute-controls button {\n  min-width: 1.75rem;\n  cursor: pointer;\n}\n.attribute-controls button:disabled {\n  opacity: 0.4;\n  cursor: not-allowed;\n}\n/*# sourceMappingURL=wrap-up-step.component.css.map */\n"] }]
   }], null, { Reqs: [{
     type: Input,
     args: [{ required: true }]
-  }], Exps: [{
+  }], BaseAwards: [{
     type: Input,
     args: [{ required: true }]
+  }], Adjustments: [{
+    type: Input
+  }], XpPool: [{
+    type: Input,
+    args: [{ required: true }]
+  }], Tags: [{
+    type: Input
+  }], xpPoolChange: [{
+    type: Output
+  }], adjustmentsChange: [{
+    type: Output
   }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(WrapUpStepComponent, { className: "WrapUpStepComponent", filePath: "app/chargen/stages/wrap-up-step/wrap-up-step.component.ts", lineNumber: 73 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(WrapUpStepComponent, { className: "WrapUpStepComponent", filePath: "app/chargen/stages/wrap-up-step/wrap-up-step.component.ts", lineNumber: 107 });
 })();
 function ciEquals(a, b) {
   return typeof a === "string" && typeof b === "string" ? a.localeCompare(b, void 0, { sensitivity: "accent" }) === 0 : a === b;
+}
+function requiredMinLevel(req, statId) {
+  if ("Stat" in req && req.Stat === statId && "Level" in req) {
+    if (req.Op === ">=" || req.Op === "=")
+      return req.Level;
+    if (req.Op === ">")
+      return req.Level + 1;
+    return 0;
+  }
+  if ("And" in req) {
+    return req.And.reduce((max, child) => Math.max(max, requiredMinLevel(child, statId)), 0);
+  }
+  if ("Or" in req && (req.Count ?? 1) === 1 && req.Or.length > 0) {
+    return req.Or.reduce((min, child) => Math.min(min, requiredMinLevel(child, statId)), Infinity);
+  }
+  return 0;
 }
 
 // src/app/chargen/character/reveal-scroll.directive.ts
@@ -72294,7 +72743,7 @@ var _c4 = ["itemizedExp"];
 var _c5 = ["itemizedReqs"];
 var _c6 = ["wrapUpStep"];
 var _c7 = ["realLife"];
-var _forTrack08 = ($index, $item) => $item.id;
+var _forTrack09 = ($index, $item) => $item.id;
 function CharacterComponent_Conditional_19_For_1_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "span", 29)(1, "span", 30);
@@ -72435,7 +72884,7 @@ function CharacterComponent_Conditional_31_Conditional_4_Conditional_7_Template(
 function CharacterComponent_Conditional_31_Conditional_4_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div", 35);
-    \u0275\u0275repeaterCreate(1, CharacterComponent_Conditional_31_Conditional_4_For_2_Template, 2, 1, null, null, _forTrack08);
+    \u0275\u0275repeaterCreate(1, CharacterComponent_Conditional_31_Conditional_4_For_2_Template, 2, 1, null, null, _forTrack09);
     \u0275\u0275elementStart(3, "span", 36);
     \u0275\u0275conditionalCreate(4, CharacterComponent_Conditional_31_Conditional_4_Conditional_4_Template, 1, 1, "input", 37);
     \u0275\u0275conditionalCreate(5, CharacterComponent_Conditional_31_Conditional_4_Conditional_5_Template, 1, 1, "input", 38);
@@ -72487,32 +72936,50 @@ function CharacterComponent_Conditional_31_Template(rf, ctx) {
     \u0275\u0275conditional(stageTwo_r11.isComplete || ctx_r1.RealLife.length > 0 ? 4 : -1);
   }
 }
-function CharacterComponent_Conditional_32_Template(rf, ctx) {
+function CharacterComponent_Conditional_32_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 27);
-    \u0275\u0275element(1, "app-wrap-up-step", 47, 7);
+    const _r15 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "app-wrap-up-step", 48, 7);
+    \u0275\u0275listener("adjustmentsChange", function CharacterComponent_Conditional_32_Conditional_1_Template_app_wrap_up_step_adjustmentsChange_0_listener($event) {
+      \u0275\u0275restoreView(_r15);
+      const ctx_r1 = \u0275\u0275nextContext(2);
+      return \u0275\u0275resetView(ctx_r1.onWrapUpAdjustments($event));
+    });
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
+    const wrapUp_r16 = ctx;
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275property("Reqs", ctx_r1.sourcedReqs)("BaseAwards", wrapUp_r16.baseAwards)("Adjustments", wrapUp_r16.adjustments)("XpPool", wrapUp_r16.xpPool);
+  }
+}
+function CharacterComponent_Conditional_32_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 27);
+    \u0275\u0275conditionalCreate(1, CharacterComponent_Conditional_32_Conditional_1_Template, 2, 4, "app-wrap-up-step", 47);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    let tmp_5_0;
     const ctx_r1 = \u0275\u0275nextContext();
     \u0275\u0275advance();
-    \u0275\u0275property("Reqs", ctx_r1.ReqsForDisplay)("Exps", ctx_r1.Experience);
+    \u0275\u0275conditional((tmp_5_0 = ctx_r1.wrapUpState) ? 1 : -1, tmp_5_0);
   }
 }
 function CharacterComponent_Conditional_33_Template(rf, ctx) {
   if (rf & 1) {
-    const _r15 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 28)(1, "button", 48);
+    const _r17 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 28)(1, "button", 49);
     \u0275\u0275listener("click", function CharacterComponent_Conditional_33_Template_button_click_1_listener() {
-      \u0275\u0275restoreView(_r15);
+      \u0275\u0275restoreView(_r17);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.selectRiverTab("stages"));
     });
     \u0275\u0275text(2, " Life Path ");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "button", 48);
+    \u0275\u0275elementStart(3, "button", 49);
     \u0275\u0275listener("click", function CharacterComponent_Conditional_33_Template_button_click_3_listener() {
-      \u0275\u0275restoreView(_r15);
+      \u0275\u0275restoreView(_r17);
       const ctx_r1 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r1.selectRiverTab("wrapup"));
     });
@@ -72536,6 +73003,7 @@ var CharacterComponent = class _CharacterComponent {
     this.wrapupOpened = false;
     this.selectedRiverTab = "stages";
     this.nextId = 0;
+    this.wrapUpAdjustments = [];
     this.ref = inject2(ChangeDetectorRef);
     this.rules = inject2(RulesService);
   }
@@ -72585,12 +73053,24 @@ var CharacterComponent = class _CharacterComponent {
     }
     return held;
   }
-  get awards() {
+  get baseAwards() {
     return [
       ...this.stageZero?.experience ?? [],
       ...this.affiliationExperience,
       ...this.stages.flatMap((stage) => stage.experience)
     ];
+  }
+  get awards() {
+    const baseAwards = this.baseAwards;
+    const signature = JSON.stringify(baseAwards);
+    if (this.wrapUpBaseSignature !== void 0 && signature !== this.wrapUpBaseSignature) {
+      this.wrapUpAdjustments = [];
+    }
+    this.wrapUpBaseSignature = signature;
+    return [...baseAwards, ...this.wrapUpAdjustments];
+  }
+  onWrapUpAdjustments(adjustments) {
+    this.wrapUpAdjustments = adjustments.map((award) => __spreadValues({}, award));
   }
   /** The character's XP in every stat. */
   get ledger() {
@@ -72642,8 +73122,8 @@ var CharacterComponent = class _CharacterComponent {
     return lifeEventModifiers(this.rules.lifeEventModifiers(year), context2, this.TotalExp - this.lifeEventExperience);
   }
   /* ---------- requirements ---------- */
-  /** Everything the character must still meet, with conditions its XP decides applied. */
-  get Reqs() {
+  /** Everything the character must still meet, retaining its originating stage. */
+  get sourcedReqs() {
     const defaults = this.rules.files.defaults.Prereq;
     const context2 = {
       registry: this.rules.tags,
@@ -72652,11 +73132,15 @@ var CharacterComponent = class _CharacterComponent {
       stats: { catalog: this.rules.catalog, totals: this.ledger.totals }
     };
     return [
-      ...defaults ? [defaults] : [],
-      ...this.stageZero?.reqs ?? [],
-      ...this.stageZero?.affReqs ?? [],
-      ...this.stages.flatMap((stage) => stage.reqs)
-    ].map((requirement) => decideConditions(requirement, context2)).filter((requirement) => !isSatisfied(requirement));
+      ...defaults ? [{ requirement: defaults, source: "Character defaults" }] : [],
+      ...(this.stageZero?.reqs ?? []).map((requirement) => ({ requirement, source: this.stageZero.title })),
+      ...(this.stageZero?.affReqs ?? []).map((requirement) => ({ requirement, source: this.stageZero.title })),
+      ...this.stages.flatMap((stage) => stage.reqs.map((requirement) => ({ requirement, source: stage.title })))
+    ].map((entry) => __spreadProps(__spreadValues({}, entry), { requirement: decideConditions(entry.requirement, context2) })).filter((entry) => !isSatisfied(entry.requirement));
+  }
+  /** Everything the character must still meet, with conditions its XP decides applied. */
+  get Reqs() {
+    return this.sourcedReqs.map((entry) => entry.requirement);
   }
   get ReqsForDisplay() {
     return requirementsForDisplay(this.rules.catalog, this.Reqs);
@@ -72801,6 +73285,22 @@ var CharacterComponent = class _CharacterComponent {
     this.selectedRiverTab = tab;
     this.ref.detectChanges();
   }
+  // Inside CharacterComponent:
+  get wrapUpState() {
+    const baseAwards = resolveOpposedTraits(this.rules.catalog, this.baseAwards).awards;
+    const { awards: resolvedAwards, refundedXp } = resolveOpposedTraits(
+      this.rules.catalog,
+      this.awards
+      // your existing list of character Award entries
+    );
+    const ledger = new XpLedger(this.rules.catalog);
+    for (const award of resolvedAwards) {
+      ledger.add(award, award.Quantity);
+    }
+    const startingXp = this.vitals?.targetExperience ?? this.rules.vitals.TargetExperience;
+    const xpPool = startingXp - ledger.total + refundedXp;
+    return { baseAwards, adjustments: this.wrapUpAdjustments, xpPool };
+  }
   static {
     this.\u0275fac = function CharacterComponent_Factory(__ngFactoryType__) {
       return new (__ngFactoryType__ || _CharacterComponent)();
@@ -72822,7 +73322,7 @@ var CharacterComponent = class _CharacterComponent {
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.wrapUpStep = _t.first);
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.realLife = _t);
       }
-    }, inputs: { character: "character" }, standalone: false, decls: 34, vars: 15, consts: [["vitals", ""], ["itemizedExp", ""], ["itemizedReqs", ""], ["stageZero", ""], ["stageOne", ""], ["stageTwo", ""], ["realLife", ""], ["wrapUpStep", ""], [1, "row"], [1, "leftside", "column"], ["type", "button", "aria-label", "Character summary", "aria-controls", "character-summary-panel", 1, "panel-toggle", 3, "click"], ["aria-hidden", "true"], ["id", "character-summary-panel", 1, "summary-panel", 3, "hidden"], [1, "character-summary"], [3, "character"], [1, "river-exp-total"], [1, "river-exp-value"], [1, "summary-toggle", "experience-toggle"], ["for", "showExp"], ["type", "checkbox", "id", "showExp", "name", "showExp", "checked", "", 3, "change"], [1, "reqs"], [1, "summary-toggle", "req-toggle"], ["for", "showReqs"], ["type", "checkbox", "id", "showReqs", "name", "showReqs", "checked", "", 3, "change"], [1, "main", "column"], ["appRevealScroll", "", 1, "river-stages", 3, "hidden"], [3, "startingYear", "archtype"], ["role", "tabpanel", 1, "river-wrapup"], ["role", "tablist", 1, "river-tabs"], [1, "wrapper", "itemized", "experience-item"], [1, "experience-label"], [1, "experience-amount"], [1, "req-item", 3, "requirement", "showHeading", "compact"], ["data-reveal-section", "", 3, "stage", "startingYear", "birthYear", "endingYear", "hidden", "affiliation", "lifeEventModifiers"], ["data-reveal-section", "", 3, "selectionChanged", "stage", "startingYear", "birthYear", "endingYear", "hidden", "affiliation", "priorTags", "lifeEventModifiers"], [1, "real-life", 3, "hidden"], ["data-reveal-section", "", 1, "real-life-controls"], ["type", "button", "title", "Wrapup", "value", "Wrapup", 3, "disabled"], ["type", "button", "title", "AddStage3", "value", "Add Stage 3", 3, "disabled"], ["type", "button", "title", "AddStage4", "value", "Add Stage 4", 3, "disabled"], ["type", "button", "title", "Remove", "value", "Remove Latest"], ["data-reveal-section", "", 3, "startingYear", "endingYear", "birthYear", "affiliation", "priorTags", "lifeEventModifiers"], ["data-reveal-section", "", 3, "stage", "startingYear", "endingYear", "birthYear", "affiliation", "priorTags", "lifeEventModifiers"], ["type", "button", "title", "Wrapup", "value", "Wrapup", 3, "click", "disabled"], ["type", "button", "title", "AddStage3", "value", "Add Stage 3", 3, "click", "disabled"], ["type", "button", "title", "AddStage4", "value", "Add Stage 4", 3, "click", "disabled"], ["type", "button", "title", "Remove", "value", "Remove Latest", 3, "click"], [3, "Reqs", "Exps"], ["type", "button", "role", "tab", 1, "river-tab", 3, "click"]], template: function CharacterComponent_Template(rf, ctx) {
+    }, inputs: { character: "character" }, standalone: false, decls: 34, vars: 15, consts: [["vitals", ""], ["itemizedExp", ""], ["itemizedReqs", ""], ["stageZero", ""], ["stageOne", ""], ["stageTwo", ""], ["realLife", ""], ["wrapUpStep", ""], [1, "row"], [1, "leftside", "column"], ["type", "button", "aria-label", "Character summary", "aria-controls", "character-summary-panel", 1, "panel-toggle", 3, "click"], ["aria-hidden", "true"], ["id", "character-summary-panel", 1, "summary-panel", 3, "hidden"], [1, "character-summary"], [3, "character"], [1, "river-exp-total"], [1, "river-exp-value"], [1, "summary-toggle", "experience-toggle"], ["for", "showExp"], ["type", "checkbox", "id", "showExp", "name", "showExp", "checked", "", 3, "change"], [1, "reqs"], [1, "summary-toggle", "req-toggle"], ["for", "showReqs"], ["type", "checkbox", "id", "showReqs", "name", "showReqs", "checked", "", 3, "change"], [1, "main", "column"], ["appRevealScroll", "", 1, "river-stages", 3, "hidden"], [3, "startingYear", "archtype"], ["role", "tabpanel", 1, "river-wrapup"], ["role", "tablist", 1, "river-tabs"], [1, "wrapper", "itemized", "experience-item"], [1, "experience-label"], [1, "experience-amount"], [1, "req-item", 3, "requirement", "showHeading", "compact"], ["data-reveal-section", "", 3, "stage", "startingYear", "birthYear", "endingYear", "hidden", "affiliation", "lifeEventModifiers"], ["data-reveal-section", "", 3, "selectionChanged", "stage", "startingYear", "birthYear", "endingYear", "hidden", "affiliation", "priorTags", "lifeEventModifiers"], [1, "real-life", 3, "hidden"], ["data-reveal-section", "", 1, "real-life-controls"], ["type", "button", "title", "Wrapup", "value", "Wrapup", 3, "disabled"], ["type", "button", "title", "AddStage3", "value", "Add Stage 3", 3, "disabled"], ["type", "button", "title", "AddStage4", "value", "Add Stage 4", 3, "disabled"], ["type", "button", "title", "Remove", "value", "Remove Latest"], ["data-reveal-section", "", 3, "startingYear", "endingYear", "birthYear", "affiliation", "priorTags", "lifeEventModifiers"], ["data-reveal-section", "", 3, "stage", "startingYear", "endingYear", "birthYear", "affiliation", "priorTags", "lifeEventModifiers"], ["type", "button", "title", "Wrapup", "value", "Wrapup", 3, "click", "disabled"], ["type", "button", "title", "AddStage3", "value", "Add Stage 3", 3, "click", "disabled"], ["type", "button", "title", "AddStage4", "value", "Add Stage 4", 3, "click", "disabled"], ["type", "button", "title", "Remove", "value", "Remove Latest", 3, "click"], [3, "Reqs", "BaseAwards", "Adjustments", "XpPool"], [3, "adjustmentsChange", "Reqs", "BaseAwards", "Adjustments", "XpPool"], ["type", "button", "role", "tab", 1, "river-tab", 3, "click"]], template: function CharacterComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275elementStart(0, "div", 8)(1, "div", 9)(2, "button", 10);
         \u0275\u0275listener("click", function CharacterComponent_Template_button_click_2_listener() {
@@ -72863,15 +73363,15 @@ var CharacterComponent = class _CharacterComponent {
         \u0275\u0275element(29, "app-stage0", 26, 3);
         \u0275\u0275conditionalCreate(31, CharacterComponent_Conditional_31_Template, 5, 16);
         \u0275\u0275elementEnd();
-        \u0275\u0275conditionalCreate(32, CharacterComponent_Conditional_32_Template, 3, 2, "div", 27);
+        \u0275\u0275conditionalCreate(32, CharacterComponent_Conditional_32_Template, 2, 1, "div", 27);
         \u0275\u0275conditionalCreate(33, CharacterComponent_Conditional_33_Template, 5, 6, "div", 28);
         \u0275\u0275elementEnd()();
       }
       if (rf & 2) {
         let tmp_15_0;
         const vitals_r6 = \u0275\u0275reference(8);
-        const itemizedExp_r16 = \u0275\u0275reference(18);
-        const itemizedReqs_r17 = \u0275\u0275reference(25);
+        const itemizedExp_r18 = \u0275\u0275reference(18);
+        const itemizedReqs_r19 = \u0275\u0275reference(25);
         const stageZero_r14 = \u0275\u0275reference(30);
         \u0275\u0275advance();
         \u0275\u0275classProp("collapsed", !ctx.summaryExpanded);
@@ -72886,9 +73386,9 @@ var CharacterComponent = class _CharacterComponent {
         \u0275\u0275advance(6);
         \u0275\u0275textInterpolate(ctx.TotalExp);
         \u0275\u0275advance(6);
-        \u0275\u0275conditional(itemizedExp_r16.value === "on" ? 19 : -1);
+        \u0275\u0275conditional(itemizedExp_r18.value === "on" ? 19 : -1);
         \u0275\u0275advance(7);
-        \u0275\u0275conditional(itemizedReqs_r17.value === "on" ? 26 : -1);
+        \u0275\u0275conditional(itemizedReqs_r19.value === "on" ? 26 : -1);
         \u0275\u0275advance(2);
         \u0275\u0275property("hidden", ctx.activeRiverTab !== "stages");
         \u0275\u0275advance();
@@ -72900,7 +73400,7 @@ var CharacterComponent = class _CharacterComponent {
         \u0275\u0275advance();
         \u0275\u0275conditional(ctx.hasWrapupTab ? 33 : -1);
       }
-    }, dependencies: [RevealScrollDirective, Stage0Component, ModuleStageComponent, Stage3Component, VitalsComponent, ReqDisplayComponent, WrapUpStepComponent, ExpPipe], styles: ['\n.wrapper[_ngcontent-%COMP%] {\n  display: inline-block;\n  white-space: nowrap;\n  width: 100%;\n}\n.wrapper.itemized[_ngcontent-%COMP%] {\n  padding-left: 5px;\n  word-wrap: break-word;\n  white-space: pre-line !important;\n  text-indent: -5px;\n  text-align: left;\n}\n.wrapper[_ngcontent-%COMP%]:has(select)   select[_ngcontent-%COMP%] {\n  margin: 6.4px;\n  padding: 1px, 2px;\n  min-height: 21px;\n  max-width: 90%;\n  text-align: left;\n  justify-self: left;\n}\n.wrapper[_ngcontent-%COMP%]   select[_ngcontent-%COMP%], \n.wrapper[_ngcontent-%COMP%]   input[_ngcontent-%COMP%] {\n  margin: auto, auto;\n  float: right;\n  text-align: right;\n}\n.wrapper[_ngcontent-%COMP%]   select.num[_ngcontent-%COMP%], \n.wrapper[_ngcontent-%COMP%]   input.num[_ngcontent-%COMP%] {\n  max-height: 1.5rem;\n  width: 4rem;\n  min-width: 3rem;\n  max-width: 5rem;\n}\n.wrapper[_ngcontent-%COMP%]   select#name[_ngcontent-%COMP%], \n.wrapper[_ngcontent-%COMP%]   input#name[_ngcontent-%COMP%] {\n  text-align: right;\n  max-width: 90%;\n  box-sizing: content-box;\n}\n.row[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: minmax(14rem, 15vw) minmax(0, 1fr);\n  align-items: start;\n  width: 100%;\n  box-sizing: border-box;\n}\n.leftside[_ngcontent-%COMP%] {\n  --%NS%summary-toggle-size: 1.75rem;\n  --%NS%sidebar-padding: 10px;\n  display: flex;\n  flex-direction: column;\n  position: sticky;\n  top: 0.5rem;\n  width: auto;\n  height: calc(100vh - 1rem);\n  max-height: calc(100vh - 1rem);\n  overflow-y: auto;\n  box-sizing: border-box;\n  margin: 0.5rem;\n  padding: var(--%NS%sidebar-padding);\n  background-color: lightgray;\n}\n.leftside.collapsed[_ngcontent-%COMP%] {\n  width: max-content;\n  padding: 0;\n}\n.leftside[_ngcontent-%COMP%]    > .panel-toggle[_ngcontent-%COMP%] {\n  inline-size: var(--%NS%summary-toggle-size);\n  block-size: var(--%NS%summary-toggle-size);\n}\n.leftside[_ngcontent-%COMP%]:not(.collapsed)    > .panel-toggle[_ngcontent-%COMP%] {\n  position: absolute;\n  inset-block-start: var(--%NS%sidebar-padding);\n  inset-inline-end: var(--%NS%sidebar-padding);\n}\n.summary-panel[_ngcontent-%COMP%]:not([hidden]) {\n  display: flex;\n  flex: 1 0 auto;\n  flex-direction: column;\n}\n.main[_ngcontent-%COMP%] {\n  min-width: 0;\n}\n.main[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column-reverse;\n}\n.river-stages[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n}\n.real-life[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: inherit;\n}\n.river-stages[hidden][_ngcontent-%COMP%], \n.real-life[hidden][_ngcontent-%COMP%] {\n  display: none;\n}\n.character-summary[_ngcontent-%COMP%] {\n  flex: 0 0 auto;\n}\n.character-summary[_ngcontent-%COMP%]   h4[_ngcontent-%COMP%] {\n  margin-bottom: 0.35rem;\n}\n.character-summary[_ngcontent-%COMP%]   .river-exp-total[_ngcontent-%COMP%] {\n  grid-template-columns: minmax(0, 1fr) auto;\n  width: 100%;\n}\n.wrapper.itemized.experience-item[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto;\n  gap: 0.5rem;\n  box-sizing: border-box;\n  padding-left: 5px;\n  text-indent: 0;\n}\n.experience-amount[_ngcontent-%COMP%] {\n  text-align: right;\n  white-space: nowrap;\n}\n.experience-label[_ngcontent-%COMP%] {\n  min-width: 0;\n  padding-left: 0.75em;\n  text-indent: -0.75em;\n  white-space: normal;\n}\n.reqs[_ngcontent-%COMP%] {\n  flex: 1 0 auto;\n  width: calc(100% + 20px);\n  margin-inline: -10px;\n  margin-bottom: -10px;\n  box-sizing: border-box;\n  background-color: #bdbdbd;\n}\n.summary-toggle[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: flex-start;\n  gap: 0.4rem;\n  padding-block: 2px;\n}\n.summary-toggle[_ngcontent-%COMP%]::before {\n  content: "";\n  flex: 0 0 13px;\n}\n.summary-toggle[_ngcontent-%COMP%]   input[_ngcontent-%COMP%], \n.summary-toggle[_ngcontent-%COMP%]   label[_ngcontent-%COMP%] {\n  margin: 0;\n}\n.summary-toggle[_ngcontent-%COMP%]   label[_ngcontent-%COMP%] {\n  flex: 0 0 5.5rem;\n}\n.req-toggle[_ngcontent-%COMP%] {\n  width: 100%;\n  box-sizing: border-box;\n  padding-inline: 10px;\n}\napp-requirement-display.req-item[_ngcontent-%COMP%] {\n  display: block;\n  width: 100%;\n  box-sizing: border-box;\n  padding-left: 15px;\n  padding-right: 10px;\n}\n.opt[_ngcontent-%COMP%] {\n  text-align-last: right;\n}\n@media screen and (width > 760px) {\n  .row[_ngcontent-%COMP%]:has(> .leftside.collapsed) {\n    grid-template-columns: max-content minmax(0, 1fr);\n  }\n}\n@media screen and (max-width: 760px) {\n  .row[_ngcontent-%COMP%] {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .leftside[_ngcontent-%COMP%] {\n    grid-row: 2;\n    position: static;\n    height: auto;\n    max-height: none;\n    overflow: visible;\n  }\n  .reqs[_ngcontent-%COMP%] {\n    flex: 0 0 auto;\n  }\n  .main[_ngcontent-%COMP%] {\n    grid-row: 1;\n  }\n}\n.river-tabs[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: flex-end;\n  gap: 0.25rem;\n  border-bottom: 2px solid #999;\n  margin-bottom: 1rem;\n  padding-top: 0.25rem;\n}\n.river-tab[_ngcontent-%COMP%] {\n  background: #e0e0e0;\n  border: 1px solid #999;\n  border-bottom: none;\n  border-radius: 4px 4px 0 0;\n  padding: 0.35rem 0.85rem;\n  font: inherit;\n  color: #333;\n  cursor: pointer;\n}\n.river-tab[_ngcontent-%COMP%]:hover:not(.active) {\n  background: #ececec;\n}\n.river-tab.active[_ngcontent-%COMP%] {\n  background: #fff;\n  color: #000;\n  font-weight: 600;\n  border-color: #999;\n  margin-bottom: -2px;\n  padding-bottom: calc(0.35rem + 2px);\n}\n/*# sourceMappingURL=character.component.css.map */'], changeDetection: 1 });
+    }, dependencies: [RevealScrollDirective, Stage0Component, ModuleStageComponent, Stage3Component, VitalsComponent, ReqDisplayComponent, WrapUpStepComponent, ExpPipe], styles: ['\n.wrapper[_ngcontent-%COMP%] {\n  display: inline-block;\n  white-space: nowrap;\n  width: 100%;\n}\n.wrapper.itemized[_ngcontent-%COMP%] {\n  padding-left: 5px;\n  word-wrap: break-word;\n  white-space: pre-line !important;\n  text-indent: -5px;\n  text-align: left;\n}\n.row[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: minmax(14rem, 15vw) minmax(0, 1fr);\n  align-items: start;\n  width: 100%;\n  box-sizing: border-box;\n}\n.leftside[_ngcontent-%COMP%] {\n  --%NS%summary-toggle-size: 1.75rem;\n  --%NS%sidebar-padding: 10px;\n  display: flex;\n  flex-direction: column;\n  position: sticky;\n  top: 0.5rem;\n  width: auto;\n  height: calc(100vh - 1rem);\n  max-height: calc(100vh - 1rem);\n  overflow-y: auto;\n  box-sizing: border-box;\n  margin: 0.5rem;\n  padding: var(--%NS%sidebar-padding);\n  background-color: lightgray;\n}\n.leftside.collapsed[_ngcontent-%COMP%] {\n  width: max-content;\n  padding: 0;\n}\n.leftside[_ngcontent-%COMP%]    > .panel-toggle[_ngcontent-%COMP%] {\n  inline-size: var(--%NS%summary-toggle-size);\n  block-size: var(--%NS%summary-toggle-size);\n}\n.leftside[_ngcontent-%COMP%]:not(.collapsed)    > .panel-toggle[_ngcontent-%COMP%] {\n  position: absolute;\n  inset-block-start: var(--%NS%sidebar-padding);\n  inset-inline-end: var(--%NS%sidebar-padding);\n}\n.summary-panel[_ngcontent-%COMP%]:not([hidden]) {\n  display: flex;\n  flex: 1 0 auto;\n  flex-direction: column;\n}\n.main[_ngcontent-%COMP%] {\n  min-width: 0;\n}\n.main[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column-reverse;\n}\n.river-stages[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n}\n.real-life[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: inherit;\n}\n.river-stages[hidden][_ngcontent-%COMP%], \n.real-life[hidden][_ngcontent-%COMP%] {\n  display: none;\n}\n.character-summary[_ngcontent-%COMP%] {\n  flex: 0 0 auto;\n}\n.character-summary[_ngcontent-%COMP%]   h4[_ngcontent-%COMP%] {\n  margin-bottom: 0.35rem;\n}\n.character-summary[_ngcontent-%COMP%]   .river-exp-total[_ngcontent-%COMP%] {\n  grid-template-columns: minmax(0, 1fr) auto;\n  width: 100%;\n}\n.wrapper.itemized.experience-item[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto;\n  gap: 0.5rem;\n  box-sizing: border-box;\n  padding-left: 5px;\n  text-indent: 0;\n}\n.experience-amount[_ngcontent-%COMP%] {\n  text-align: right;\n  white-space: nowrap;\n}\n.experience-label[_ngcontent-%COMP%] {\n  min-width: 0;\n  padding-left: 0.75em;\n  text-indent: -0.75em;\n  white-space: normal;\n}\n.reqs[_ngcontent-%COMP%] {\n  flex: 1 0 auto;\n  width: calc(100% + 20px);\n  margin-inline: -10px;\n  margin-bottom: -10px;\n  box-sizing: border-box;\n  background-color: #bdbdbd;\n}\n.summary-toggle[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: flex-start;\n  gap: 0.4rem;\n  padding-block: 2px;\n}\n.summary-toggle[_ngcontent-%COMP%]::before {\n  content: "";\n  flex: 0 0 13px;\n}\n.summary-toggle[_ngcontent-%COMP%]   input[_ngcontent-%COMP%], \n.summary-toggle[_ngcontent-%COMP%]   label[_ngcontent-%COMP%] {\n  margin: 0;\n}\n.summary-toggle[_ngcontent-%COMP%]   label[_ngcontent-%COMP%] {\n  flex: 0 0 5.5rem;\n}\n.req-toggle[_ngcontent-%COMP%] {\n  width: 100%;\n  box-sizing: border-box;\n  padding-inline: 10px;\n}\napp-requirement-display.req-item[_ngcontent-%COMP%] {\n  display: block;\n  width: 100%;\n  box-sizing: border-box;\n  padding-left: 15px;\n  padding-right: 10px;\n}\n@media screen and (width > 760px) {\n  .row[_ngcontent-%COMP%]:has(> .leftside.collapsed) {\n    grid-template-columns: max-content minmax(0, 1fr);\n  }\n}\n@media screen and (max-width: 760px) {\n  .row[_ngcontent-%COMP%] {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .leftside[_ngcontent-%COMP%] {\n    grid-row: 2;\n    position: static;\n    height: auto;\n    max-height: none;\n    overflow: visible;\n  }\n  .reqs[_ngcontent-%COMP%] {\n    flex: 0 0 auto;\n  }\n  .main[_ngcontent-%COMP%] {\n    grid-row: 1;\n  }\n}\n.river-tabs[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: flex-end;\n  gap: 0.25rem;\n  border-bottom: 2px solid #999;\n  margin-bottom: 1rem;\n  padding-top: 0.25rem;\n}\n.river-tab[_ngcontent-%COMP%] {\n  background: #e0e0e0;\n  border: 1px solid #999;\n  border-bottom: none;\n  border-radius: 4px 4px 0 0;\n  padding: 0.35rem 0.85rem;\n  font: inherit;\n  color: #333;\n  cursor: pointer;\n}\n.river-tab[_ngcontent-%COMP%]:hover:not(.active) {\n  background: #ececec;\n}\n.river-tab.active[_ngcontent-%COMP%] {\n  background: #fff;\n  color: #000;\n  font-weight: 600;\n  border-color: #999;\n  margin-bottom: -2px;\n  padding-bottom: calc(0.35rem + 2px);\n}\n/*# sourceMappingURL=character.component.css.map */'], changeDetection: 1 });
   }
 };
 (() => {
@@ -72996,7 +73496,16 @@ var CharacterComponent = class _CharacterComponent {
 \r
     @if (hasWrapupTab && activeRiverTab === 'wrapup') {\r
       <div class="river-wrapup" role="tabpanel">\r
-        <app-wrap-up-step #wrapUpStep [Reqs]="ReqsForDisplay" [Exps]="Experience" />\r
+            @if (wrapUpState; as wrapUp) {\r
+              <app-wrap-up-step\r
+                #wrapUpStep\r
+                [Reqs]="sourcedReqs"\r
+                [BaseAwards]="wrapUp.baseAwards"\r
+                [Adjustments]="wrapUp.adjustments"\r
+                [XpPool]="wrapUp.xpPool"\r
+                (adjustmentsChange)="onWrapUpAdjustments($event)"\r
+              />\r
+            }\r
       </div>\r
     }\r
 \r
@@ -73015,7 +73524,7 @@ var CharacterComponent = class _CharacterComponent {
 \r
   </div>\r
 </div>\r
-`, styles: ['/* src/app/chargen/character/character.component.scss */\n.wrapper {\n  display: inline-block;\n  white-space: nowrap;\n  width: 100%;\n}\n.wrapper.itemized {\n  padding-left: 5px;\n  word-wrap: break-word;\n  white-space: pre-line !important;\n  text-indent: -5px;\n  text-align: left;\n}\n.wrapper:has(select) select {\n  margin: 6.4px;\n  padding: 1px, 2px;\n  min-height: 21px;\n  max-width: 90%;\n  text-align: left;\n  justify-self: left;\n}\n.wrapper select,\n.wrapper input {\n  margin: auto, auto;\n  float: right;\n  text-align: right;\n}\n.wrapper select.num,\n.wrapper input.num {\n  max-height: 1.5rem;\n  width: 4rem;\n  min-width: 3rem;\n  max-width: 5rem;\n}\n.wrapper select#name,\n.wrapper input#name {\n  text-align: right;\n  max-width: 90%;\n  box-sizing: content-box;\n}\n.row {\n  display: grid;\n  grid-template-columns: minmax(14rem, 15vw) minmax(0, 1fr);\n  align-items: start;\n  width: 100%;\n  box-sizing: border-box;\n}\n.leftside {\n  --summary-toggle-size: 1.75rem;\n  --sidebar-padding: 10px;\n  display: flex;\n  flex-direction: column;\n  position: sticky;\n  top: 0.5rem;\n  width: auto;\n  height: calc(100vh - 1rem);\n  max-height: calc(100vh - 1rem);\n  overflow-y: auto;\n  box-sizing: border-box;\n  margin: 0.5rem;\n  padding: var(--sidebar-padding);\n  background-color: lightgray;\n}\n.leftside.collapsed {\n  width: max-content;\n  padding: 0;\n}\n.leftside > .panel-toggle {\n  inline-size: var(--summary-toggle-size);\n  block-size: var(--summary-toggle-size);\n}\n.leftside:not(.collapsed) > .panel-toggle {\n  position: absolute;\n  inset-block-start: var(--sidebar-padding);\n  inset-inline-end: var(--sidebar-padding);\n}\n.summary-panel:not([hidden]) {\n  display: flex;\n  flex: 1 0 auto;\n  flex-direction: column;\n}\n.main {\n  min-width: 0;\n}\n.main {\n  display: flex;\n  flex-direction: column-reverse;\n}\n.river-stages {\n  display: flex;\n  flex-direction: column;\n}\n.real-life {\n  display: flex;\n  flex-direction: inherit;\n}\n.river-stages[hidden],\n.real-life[hidden] {\n  display: none;\n}\n.character-summary {\n  flex: 0 0 auto;\n}\n.character-summary h4 {\n  margin-bottom: 0.35rem;\n}\n.character-summary .river-exp-total {\n  grid-template-columns: minmax(0, 1fr) auto;\n  width: 100%;\n}\n.wrapper.itemized.experience-item {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto;\n  gap: 0.5rem;\n  box-sizing: border-box;\n  padding-left: 5px;\n  text-indent: 0;\n}\n.experience-amount {\n  text-align: right;\n  white-space: nowrap;\n}\n.experience-label {\n  min-width: 0;\n  padding-left: 0.75em;\n  text-indent: -0.75em;\n  white-space: normal;\n}\n.reqs {\n  flex: 1 0 auto;\n  width: calc(100% + 20px);\n  margin-inline: -10px;\n  margin-bottom: -10px;\n  box-sizing: border-box;\n  background-color: #bdbdbd;\n}\n.summary-toggle {\n  display: flex;\n  align-items: center;\n  justify-content: flex-start;\n  gap: 0.4rem;\n  padding-block: 2px;\n}\n.summary-toggle::before {\n  content: "";\n  flex: 0 0 13px;\n}\n.summary-toggle input,\n.summary-toggle label {\n  margin: 0;\n}\n.summary-toggle label {\n  flex: 0 0 5.5rem;\n}\n.req-toggle {\n  width: 100%;\n  box-sizing: border-box;\n  padding-inline: 10px;\n}\napp-requirement-display.req-item {\n  display: block;\n  width: 100%;\n  box-sizing: border-box;\n  padding-left: 15px;\n  padding-right: 10px;\n}\n.opt {\n  text-align-last: right;\n}\n@media screen and (width > 760px) {\n  .row:has(> .leftside.collapsed) {\n    grid-template-columns: max-content minmax(0, 1fr);\n  }\n}\n@media screen and (max-width: 760px) {\n  .row {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .leftside {\n    grid-row: 2;\n    position: static;\n    height: auto;\n    max-height: none;\n    overflow: visible;\n  }\n  .reqs {\n    flex: 0 0 auto;\n  }\n  .main {\n    grid-row: 1;\n  }\n}\n.river-tabs {\n  display: flex;\n  align-items: flex-end;\n  gap: 0.25rem;\n  border-bottom: 2px solid #999;\n  margin-bottom: 1rem;\n  padding-top: 0.25rem;\n}\n.river-tab {\n  background: #e0e0e0;\n  border: 1px solid #999;\n  border-bottom: none;\n  border-radius: 4px 4px 0 0;\n  padding: 0.35rem 0.85rem;\n  font: inherit;\n  color: #333;\n  cursor: pointer;\n}\n.river-tab:hover:not(.active) {\n  background: #ececec;\n}\n.river-tab.active {\n  background: #fff;\n  color: #000;\n  font-weight: 600;\n  border-color: #999;\n  margin-bottom: -2px;\n  padding-bottom: calc(0.35rem + 2px);\n}\n/*# sourceMappingURL=character.component.css.map */\n'] }]
+`, styles: ['/* src/app/chargen/character/character.component.scss */\n.wrapper {\n  display: inline-block;\n  white-space: nowrap;\n  width: 100%;\n}\n.wrapper.itemized {\n  padding-left: 5px;\n  word-wrap: break-word;\n  white-space: pre-line !important;\n  text-indent: -5px;\n  text-align: left;\n}\n.row {\n  display: grid;\n  grid-template-columns: minmax(14rem, 15vw) minmax(0, 1fr);\n  align-items: start;\n  width: 100%;\n  box-sizing: border-box;\n}\n.leftside {\n  --summary-toggle-size: 1.75rem;\n  --sidebar-padding: 10px;\n  display: flex;\n  flex-direction: column;\n  position: sticky;\n  top: 0.5rem;\n  width: auto;\n  height: calc(100vh - 1rem);\n  max-height: calc(100vh - 1rem);\n  overflow-y: auto;\n  box-sizing: border-box;\n  margin: 0.5rem;\n  padding: var(--sidebar-padding);\n  background-color: lightgray;\n}\n.leftside.collapsed {\n  width: max-content;\n  padding: 0;\n}\n.leftside > .panel-toggle {\n  inline-size: var(--summary-toggle-size);\n  block-size: var(--summary-toggle-size);\n}\n.leftside:not(.collapsed) > .panel-toggle {\n  position: absolute;\n  inset-block-start: var(--sidebar-padding);\n  inset-inline-end: var(--sidebar-padding);\n}\n.summary-panel:not([hidden]) {\n  display: flex;\n  flex: 1 0 auto;\n  flex-direction: column;\n}\n.main {\n  min-width: 0;\n}\n.main {\n  display: flex;\n  flex-direction: column-reverse;\n}\n.river-stages {\n  display: flex;\n  flex-direction: column;\n}\n.real-life {\n  display: flex;\n  flex-direction: inherit;\n}\n.river-stages[hidden],\n.real-life[hidden] {\n  display: none;\n}\n.character-summary {\n  flex: 0 0 auto;\n}\n.character-summary h4 {\n  margin-bottom: 0.35rem;\n}\n.character-summary .river-exp-total {\n  grid-template-columns: minmax(0, 1fr) auto;\n  width: 100%;\n}\n.wrapper.itemized.experience-item {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto;\n  gap: 0.5rem;\n  box-sizing: border-box;\n  padding-left: 5px;\n  text-indent: 0;\n}\n.experience-amount {\n  text-align: right;\n  white-space: nowrap;\n}\n.experience-label {\n  min-width: 0;\n  padding-left: 0.75em;\n  text-indent: -0.75em;\n  white-space: normal;\n}\n.reqs {\n  flex: 1 0 auto;\n  width: calc(100% + 20px);\n  margin-inline: -10px;\n  margin-bottom: -10px;\n  box-sizing: border-box;\n  background-color: #bdbdbd;\n}\n.summary-toggle {\n  display: flex;\n  align-items: center;\n  justify-content: flex-start;\n  gap: 0.4rem;\n  padding-block: 2px;\n}\n.summary-toggle::before {\n  content: "";\n  flex: 0 0 13px;\n}\n.summary-toggle input,\n.summary-toggle label {\n  margin: 0;\n}\n.summary-toggle label {\n  flex: 0 0 5.5rem;\n}\n.req-toggle {\n  width: 100%;\n  box-sizing: border-box;\n  padding-inline: 10px;\n}\napp-requirement-display.req-item {\n  display: block;\n  width: 100%;\n  box-sizing: border-box;\n  padding-left: 15px;\n  padding-right: 10px;\n}\n@media screen and (width > 760px) {\n  .row:has(> .leftside.collapsed) {\n    grid-template-columns: max-content minmax(0, 1fr);\n  }\n}\n@media screen and (max-width: 760px) {\n  .row {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .leftside {\n    grid-row: 2;\n    position: static;\n    height: auto;\n    max-height: none;\n    overflow: visible;\n  }\n  .reqs {\n    flex: 0 0 auto;\n  }\n  .main {\n    grid-row: 1;\n  }\n}\n.river-tabs {\n  display: flex;\n  align-items: flex-end;\n  gap: 0.25rem;\n  border-bottom: 2px solid #999;\n  margin-bottom: 1rem;\n  padding-top: 0.25rem;\n}\n.river-tab {\n  background: #e0e0e0;\n  border: 1px solid #999;\n  border-bottom: none;\n  border-radius: 4px 4px 0 0;\n  padding: 0.35rem 0.85rem;\n  font: inherit;\n  color: #333;\n  cursor: pointer;\n}\n.river-tab:hover:not(.active) {\n  background: #ececec;\n}\n.river-tab.active {\n  background: #fff;\n  color: #000;\n  font-weight: 600;\n  border-color: #999;\n  margin-bottom: -2px;\n  padding-bottom: calc(0.35rem + 2px);\n}\n/*# sourceMappingURL=character.component.css.map */\n'] }]
   }], null, { character: [{
     type: Input,
     args: [{ required: true }]
@@ -73233,7 +73742,7 @@ var AppComponent = class _AppComponent {
         \u0275\u0275advance();
         \u0275\u0275conditional(ctx.character ? 13 : -1);
       }
-    }, dependencies: [CharacterComponent], styles: ['\n.column[_ngcontent-%COMP%] {\n  float: left;\n  padding: 10px;\n}\n.row[_ngcontent-%COMP%]:after {\n  content: "";\n  display: table;\n  clear: both;\n}\n.underconstruction[_ngcontent-%COMP%] {\n  display: flow-root;\n  background-color: darkgray;\n  padding: 0.125em;\n}\n.underconstruction[_ngcontent-%COMP%]   .panel-toggle[_ngcontent-%COMP%] {\n  float: right;\n}\n/*# sourceMappingURL=app.component.css.map */'], changeDetection: 1 });
+    }, dependencies: [CharacterComponent], styles: ["\n.underconstruction[_ngcontent-%COMP%] {\n  display: flow-root;\n  background-color: darkgray;\n  padding: 0.125em;\n}\n.underconstruction[_ngcontent-%COMP%]   .panel-toggle[_ngcontent-%COMP%] {\n  float: right;\n}\n/*# sourceMappingURL=app.component.css.map */"], changeDetection: 1 });
   }
 };
 (() => {
@@ -73277,7 +73786,7 @@ var AppComponent = class _AppComponent {
     [character] = "character">\r
   </app-character>\r
 }\r
-`, styles: ['/* src/app/app.component.scss */\n.column {\n  float: left;\n  padding: 10px;\n}\n.row:after {\n  content: "";\n  display: table;\n  clear: both;\n}\n.underconstruction {\n  display: flow-root;\n  background-color: darkgray;\n  padding: 0.125em;\n}\n.underconstruction .panel-toggle {\n  float: right;\n}\n/*# sourceMappingURL=app.component.css.map */\n'] }]
+`, styles: ["/* src/app/app.component.scss */\n.underconstruction {\n  display: flow-root;\n  background-color: darkgray;\n  padding: 0.125em;\n}\n.underconstruction .panel-toggle {\n  float: right;\n}\n/*# sourceMappingURL=app.component.css.map */\n"] }]
   }], null, { char: [{
     type: ViewChild,
     args: ["char"]
@@ -73356,5 +73865,5 @@ var AppModule = class _AppModule {
 
 // src/main.ts
 platformBrowser().bootstrapModule(AppModule).catch((err) => console.error(err));
-//# debugId=45f8d70e-dbd2-5abd-abe9-fb813031a346
+//# debugId=d695a306-029e-5b06-815c-fb47e65db1c6
 //# sourceMappingURL=main.js.map

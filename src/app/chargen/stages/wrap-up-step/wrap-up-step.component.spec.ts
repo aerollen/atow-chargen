@@ -44,6 +44,38 @@ describe('WrapUpStepComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Might');
   });
 
+  it('renders each attribute experience amount with its provenance', () => {
+    fixture.componentRef.setInput('BaseAwards', [{
+      Stat: 'attribute:might', Quantity: 125, source: 'Stage 1 - Early Childhood'
+    }]);
+    fixture.detectChanges();
+
+    const line = fixture.nativeElement.querySelector('.attribute-exp-line') as HTMLElement;
+    expect(line.children[0].className).toBe('exp-source');
+    expect(line.children[1].className).toBe('exp-amount');
+    expect(line.querySelector('.exp-number')?.textContent?.trim()).toBe('+125');
+    expect(line.querySelector('.exp-unit')?.textContent?.trim()).toBe('EXP');
+    expect(line.querySelector('.exp-source')?.textContent?.trim()).toBe('Stage 1 - Early Childhood');
+  });
+
+  it('combines experience entries by provenance and removes zero totals', () => {
+    fixture.componentRef.setInput('BaseAwards', [
+      { Stat: 'attribute:might', Quantity: 100, source: 'optimization' },
+      { Stat: 'attribute:might', Quantity: -100, source: 'optimization' },
+      { Stat: 'attribute:might', Quantity: 125, source: 'requirements' },
+      { Stat: 'attribute:might', Quantity: -25, source: 'requirements' },
+      { Stat: 'attribute:might', Quantity: 50, source: 'Wrap-up adjustment' },
+      { Stat: 'attribute:might', Quantity: 25, source: 'Wrap-up adjustment' }
+    ]);
+    fixture.detectChanges();
+
+    const lines = [...fixture.nativeElement.querySelectorAll('.attribute-exp-line')] as HTMLElement[];
+    expect(lines.map(line => [
+      line.querySelector('.exp-source')?.textContent?.trim(),
+      line.querySelector('.exp-number')?.textContent?.trim()
+    ])).toEqual([['requirements', '+100'], ['Wrap-up adjustment', '+75']]);
+  });
+
   it('renders the source after each requirement operator', () => {
     fixture.componentRef.setInput('Reqs', [{
       requirement: { And: [{ Stat: 'attribute:might', Op: '>=', Level: 1 }] },
@@ -52,9 +84,25 @@ describe('WrapUpStepComponent', () => {
     fixture.detectChanges();
 
     const line = fixture.nativeElement.querySelector('.attribute-req-line') as HTMLElement;
-    expect(line.textContent).toContain('Might');
+    expect(line.querySelector('.compact-label.stat-label')).toBeNull();
     expect(line.textContent).toContain('>= 1');
     expect(line.textContent).toContain('Stage 1 - Small Years');
+  });
+
+  it('renders requirements in the attribute header without repeating the attribute label', () => {
+    fixture.componentRef.setInput('Reqs', [{
+      requirement: { Stat: 'attribute:might', Op: '>=', Level: 1 },
+      source: 'Stage 1 - Small Years'
+    }]);
+    fixture.detectChanges();
+
+    const row = fixture.nativeElement.querySelector('.attribute-row') as HTMLElement;
+    const header = row.querySelector('.attribute-header') as HTMLElement;
+    expect(header.querySelector('.attribute-reqs')).toBeTruthy();
+    expect(header.querySelector('.compact-label.stat-label')).toBeNull();
+    expect(header.textContent).toContain('>= 1');
+    expect(header.textContent).toContain('Stage 1 - Small Years');
+    expect(row.querySelector('.attribute-header + .attribute-reqs')).toBeNull();
   });
 
   it('uses only XP above level zero when calculating the first attribute increase', () => {
@@ -79,11 +127,17 @@ describe('WrapUpStepComponent', () => {
     fixture.componentRef.setInput('XpPool', 0);
     fixture.detectChanges();
 
-    component.decreaseAttribute(component.AttributeSummaries.find(item => item.attribute.Id === 'attribute:might')!);
+    (fixture.nativeElement.querySelector('.attribute-row button:first-of-type') as HTMLButtonElement).click();
+    fixture.detectChanges();
 
     expect(component.remainingXpPool).toBe(25);
     expect(pool).toHaveBeenLastCalledWith(25);
-    expect(adjustments).toHaveBeenLastCalledWith([{ Stat: 'attribute:might', Quantity: -25 }]);
+    expect(adjustments).toHaveBeenLastCalledWith([{
+      Stat: 'attribute:might', Quantity: -25, source: 'optimization'
+    }]);
+    expect(component.AttributeSummaries.find(item => item.attribute.Id === 'attribute:might')?.exps)
+      .toContainEqual({ Stat: 'attribute:might', Quantity: -25, source: 'optimization' });
+    expect(fixture.nativeElement.textContent).toContain('optimization');
   });
 
   it('updates the attribute and XP pool when the increment and decrement buttons are clicked', () => {
@@ -113,6 +167,8 @@ describe('WrapUpStepComponent', () => {
   });
 
   it('raises an attribute to its minimum requirement with one increment click', () => {
+    const adjustments = vi.fn();
+    component.adjustmentsChange.subscribe(adjustments);
     fixture.componentRef.setInput('Reqs', [{ Stat: 'attribute:might', Op: '>=', Level: 2 }]);
     fixture.componentRef.setInput('BaseAwards', []);
     fixture.componentRef.setInput('XpPool', 200);
@@ -126,6 +182,9 @@ describe('WrapUpStepComponent', () => {
     expect(might.level).toBe(2);
     expect(might.totalXp).toBe(200);
     expect(component.remainingXpPool).toBe(0);
+    expect(adjustments).toHaveBeenLastCalledWith([
+      { Stat: 'attribute:might', Quantity: 200, source: 'requirements' }
+    ]);
   });
 
   it('disables decrement when reducing would leave the attribute below its minimum', () => {

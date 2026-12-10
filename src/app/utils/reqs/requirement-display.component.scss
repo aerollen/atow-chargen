@@ -30,6 +30,10 @@
   white-space: normal;
 }
 
+.compact-stat.no-compact-label {
+  grid-template-columns: var(--stat-operator-column, auto);
+}
+
 .stat-operator {
   white-space: nowrap;
   display: grid;

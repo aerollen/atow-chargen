@@ -14,8 +14,10 @@
         }
       </div>
     } @else if (isStat) {
-      <div class="compact-stat stat-row" [style.padding-left.rem]="depth * 0.75">
-        <span class="compact-label stat-label">{{ requirement | requirement:'label' }}{{ ' ' }}</span>
+      <div class="compact-stat stat-row" [class.no-compact-label]="!showCompactLabel" [style.padding-left.rem]="depth * 0.75">
+        @if (showCompactLabel) {
+          <span class="compact-label stat-label">{{ requirement | requirement:'label' }}{{ ' ' }}</span>
+        }
         <span class="compact-operator stat-operator"><span class="operator-symbol">{{ requirement | requirement:'operatorSymbol' }}</span>{{ ' ' }}<span class="operator-value">{{ requirement | requirement:'operatorValue' }}</span></span>
       </div>
     } @else {

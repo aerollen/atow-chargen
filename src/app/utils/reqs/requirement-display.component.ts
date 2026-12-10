@@ -13,6 +13,7 @@ export class ReqDisplayComponent {
   @Input() requirement?: Requirement;
   @Input() showHeading = true;
   @Input() compact = false;
+  @Input() showCompactLabel = true;
   @Input() depth = 0;
 
   /** Nothing to show: no requirement, or one that asks for nothing. */

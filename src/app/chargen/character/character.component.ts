@@ -17,7 +17,7 @@ import { schoolCanStart } from '../stages/stage3/stage3.component';
 import { Stage0Component } from '../stages/stage0/stage0.component';
 import { VitalsComponent } from './vitals/vitals.component';
 import { SAVED_FORMAT, SAVED_VERSION, SavedCharacter, within } from '../../character/saved';
-import { SourcedRequirement, WrapUpStepComponent } from '../stages/wrap-up-step/wrap-up-step.component';
+import { SourcedAward, SourcedRequirement, WrapUpStepComponent } from '../stages/wrap-up-step/wrap-up-step.component';
 
 /** A stage added after childhood, education (3) or a life module (4), following the stage before it. */
 export type RealLifeStage = { id: number, stage: 3 | 4, previous: StageComponent };
@@ -54,7 +54,7 @@ export class CharacterComponent implements AfterViewInit {
   private nextId = 0;
   private ledgerCache?: { key: string, ledger: XpLedger };
   private experienceCache?: { ledger: XpLedger, experience: Award[] };
-  private wrapUpAdjustments: Award[] = [];
+  private wrapUpAdjustments: SourcedAward[] = [];
   private wrapUpBaseSignature?: string;
 
   private readonly ref = inject(ChangeDetectorRef);
@@ -115,11 +115,17 @@ export class CharacterComponent implements AfterViewInit {
     return held;
   }
 
-  private get baseAwards(): Award[] {
+  private get baseAwards(): SourcedAward[] {
+    return this.sourcedBaseAwards;
+  }
+
+  private get sourcedBaseAwards(): SourcedAward[] {
+    const source = (awards: Award[], provenance: string): SourcedAward[] =>
+      awards.map(award => ({ ...award, source: provenance }));
     return [
-      ...(this.stageZero?.experience ?? []),
-      ...this.affiliationExperience,
-      ...this.stages.flatMap(stage => stage.experience)
+      ...source(this.stageZero?.experience ?? [], this.stageZero?.title ?? 'Character defaults'),
+      ...source(this.affiliationExperience, this.stageZero?.title ?? 'Affiliation experience'),
+      ...this.stages.flatMap(stage => source(stage.experience, stage.title))
     ];
   }
 
@@ -133,7 +139,7 @@ export class CharacterComponent implements AfterViewInit {
     return [...baseAwards, ...this.wrapUpAdjustments];
   }
 
-  onWrapUpAdjustments(adjustments: Award[]): void {
+  onWrapUpAdjustments(adjustments: SourcedAward[]): void {
     this.wrapUpAdjustments = adjustments.map(award => ({ ...award }));
   }
 
@@ -384,8 +390,10 @@ export class CharacterComponent implements AfterViewInit {
 
 
   // Inside CharacterComponent:
-  get wrapUpState(): { baseAwards: Award[]; adjustments: Award[]; xpPool: number } {
-    const baseAwards = resolveOpposedTraits(this.rules.catalog, this.baseAwards).awards;
+  get wrapUpState(): { baseAwards: SourcedAward[]; adjustments: SourcedAward[]; xpPool: number } {
+    const baseAwards = resolveOpposedTraits(this.rules.catalog, this.baseAwards).awards.map(award =>
+      'source' in award ? award as SourcedAward : { ...award, source: 'Wrap-up adjustment' }
+    );
     const { awards: resolvedAwards, refundedXp } = resolveOpposedTraits(
       this.rules.catalog,
       this.awards // your existing list of character Award entries

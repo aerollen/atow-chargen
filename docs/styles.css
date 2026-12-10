@@ -32,6 +32,10 @@ label {
   box-sizing: border-box;
   max-width: 100%;
 }
+app-exp {
+  display: block;
+  min-width: 0;
+}
 .river-exp-total {
   grid-template-columns: minmax(0, max-content) max-content;
   width: fit-content;
@@ -40,14 +44,16 @@ label {
 }
 .river-exp-row {
   grid-template-columns: minmax(0, var(--river-exp-label-width, max-content)) 5.25rem;
-  width: fit-content;
-}
-.river-exp-row.incomplete {
   width: 100%;
+}
+.river-exp-list > li {
+  width: 100%;
+  box-sizing: border-box;
 }
 .river-exp-row .river-exp-label :is(input, select) {
   max-width: 100%;
   box-sizing: border-box;
+  margin: 0;
 }
 .river-exp-list {
   columns: var(--river-exp-column-width, 24rem);
@@ -61,6 +67,12 @@ label {
 .river-exp-label {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+.river-exp-row > .river-exp-label {
+  display: block;
+}
+.river-exp-row .river-exp-label label {
+  margin-block: 0;
 }
 .river-exp-value {
   text-align: right;

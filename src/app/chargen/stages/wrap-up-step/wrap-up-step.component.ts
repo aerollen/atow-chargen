@@ -84,10 +84,14 @@ export interface SourcedRequirement {
   source: string;
 }
 
+export interface SourcedAward extends Award {
+  source: string;
+}
+
 export interface AttributeSummary {
   attribute: StatDefinition;
   reqs: AttributeReqStatus[];
-  exps: Award[];
+  exps: SourcedAward[];
   totalXp: number;
   level: number;
   minLevel: number;
@@ -105,21 +109,25 @@ export interface AttributeSummary {
 })
 /* So this isn't exactly a life stage its more wraping up details about the character to be ready to commit to a game */
 export class WrapUpStepComponent {
-  @Input({ required: true }) Reqs!: Requirement[] | SourcedRequirement[];
-  @Input({ required: true }) BaseAwards!: Award[];
-  @Input() Adjustments: Award[] = [];
+  @Input({ required: true }) Reqs!: SourcedRequirement[];
+  @Input({ required: true }) BaseAwards!: SourcedAward[];
+  @Input() Adjustments: SourcedAward[] = [];
   @Input({ required: true }) XpPool!: number;
   @Input() Tags: readonly TagId[] = [];
 
   @Output() xpPoolChange = new EventEmitter<number>();
-  @Output() adjustmentsChange = new EventEmitter<Award[]>();
+  @Output() adjustmentsChange = new EventEmitter<SourcedAward[]>();
 
   /** Net XP added or reclaimed during wrap-up per attribute. */
   private pendingAdjustments = new Map<StatId, number>();
+  private optimizationAdjustments = new Map<StatId, number>();
+  private requirementAdjustments = new Map<StatId, number>();
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['BaseAwards'] || changes['Adjustments']) {
       this.pendingAdjustments.clear();
+      this.optimizationAdjustments.clear();
+      this.requirementAdjustments.clear();
     }
   }
 
@@ -133,11 +141,37 @@ export class WrapUpStepComponent {
   }
 
   private get effectiveAwards(): Award[] {
-    const awards = [...this.BaseAwards, ...this.Adjustments];
+    const awards = this.BaseAwards.map(award => {
+      const { source: _source, ...base } = award as SourcedAward;
+      return base;
+    });
+    awards.push(...this.Adjustments);
     for (const [statId, delta] of this.pendingAdjustments) {
       if (delta !== 0) awards.push({ Stat: statId, Quantity: delta });
     }
     return awards;
+  }
+
+  private get sourcedAwards(): SourcedAward[] {
+    const optimization = [...this.optimizationAdjustments.entries()]
+      .filter(([, quantity]) => quantity !== 0)
+      .map(([Stat, Quantity]) => ({ Stat, Quantity, source: 'optimization' }));
+    const optimizationByStat = new Map(this.optimizationAdjustments);
+    return [
+      ...this.BaseAwards,
+      ...this.Adjustments,
+      ...[...this.pendingAdjustments.entries()]
+        .map(([Stat, Quantity]) => ({
+          Stat,
+          Quantity: Quantity - (optimizationByStat.get(Stat) ?? 0) - (this.requirementAdjustments.get(Stat) ?? 0),
+          source: 'Wrap-up adjustment'
+        }))
+        .filter(({ Quantity }) => Quantity !== 0),
+      ...[...this.requirementAdjustments.entries()]
+        .filter(([, Quantity]) => Quantity !== 0)
+        .map(([Stat, Quantity]) => ({ Stat, Quantity, source: 'requirements' })),
+      ...optimization
+    ];
   }
 
   get remainingXpPool(): number {
@@ -221,7 +255,7 @@ export class WrapUpStepComponent {
     const ledger = this.effectiveLedger;
     const context = this.evalContext;
     const attReqs = this.AttReqs;
-    const attExps = this.AttExps;
+    const attExps = this.sourcedAwards.filter((exp): exp is SourcedAward => ciEquals(exp.Stat.split(':')[0], 'Attribute'));
     const pool = this.remainingXpPool;
 
     // Resolve If branches once so only active requirements set minimum floors
@@ -237,7 +271,15 @@ export class WrapUpStepComponent {
           met: evaluate(entry.requirement, context) === true,
         }));
 
-      const exps = attExps.filter((exp) => exp.Stat === attribute.Id);
+      const expsBySource = new Map<string, SourcedAward>();
+      for (const exp of attExps) {
+        if (exp.Stat !== attribute.Id) continue;
+        const existing = expsBySource.get(exp.source);
+        expsBySource.set(exp.source, existing
+          ? { ...existing, Quantity: existing.Quantity + exp.Quantity }
+          : { ...exp });
+      }
+      const exps = [...expsBySource.values()].filter(exp => exp.Quantity !== 0);
       const totalXp = ledger.xp(ref);
       const level = ledger.level(ref) ?? 0;
       const maxLevel = ledger.maxAttributeLevel(attribute.Id);
@@ -282,6 +324,10 @@ export class WrapUpStepComponent {
       : item.level < 1 ? 100 - item.totalXp : 100 - item.excessXp;
     const currentDelta = this.pendingAdjustments.get(item.attribute.Id) ?? 0;
     this.pendingAdjustments.set(item.attribute.Id, currentDelta + cost);
+    if (item.level < item.minLevel) {
+      const currentRequirement = this.requirementAdjustments.get(item.attribute.Id) ?? 0;
+      this.requirementAdjustments.set(item.attribute.Id, currentRequirement + cost);
+    }
     this.emitChanges();
   }
 
@@ -291,23 +337,22 @@ export class WrapUpStepComponent {
     const refund = item.excessXp > 0 ? item.excessXp : 100;
     const currentDelta = this.pendingAdjustments.get(item.attribute.Id) ?? 0;
     this.pendingAdjustments.set(item.attribute.Id, currentDelta - refund);
+    const currentOptimization = this.optimizationAdjustments.get(item.attribute.Id) ?? 0;
+    this.optimizationAdjustments.set(item.attribute.Id, currentOptimization - refund);
     this.emitChanges();
   }
 
   private emitChanges(): void {
     this.xpPoolChange.emit(this.remainingXpPool);
     const changes = new Map<StatId, number>();
-    for (const award of this.Adjustments) {
-      changes.set(award.Stat, (changes.get(award.Stat) ?? 0) + award.Quantity);
-    }
+    const awards: SourcedAward[] = [...this.Adjustments];
     for (const [statId, delta] of this.pendingAdjustments) {
-      changes.set(statId, (changes.get(statId) ?? 0) + delta);
-    }
-    const awards: Award[] = [];
-    for (const [statId, delta] of changes) {
-      if (delta !== 0) {
-        awards.push({ Stat: statId, Quantity: delta });
-      }
+      const optimization = this.optimizationAdjustments.get(statId) ?? 0;
+      const requirements = this.requirementAdjustments.get(statId) ?? 0;
+      const adjustment = delta - optimization - requirements;
+      if (adjustment !== 0) awards.push({ Stat: statId, Quantity: adjustment, source: 'Wrap-up adjustment' });
+      if (requirements !== 0) awards.push({ Stat: statId, Quantity: requirements, source: 'requirements' });
+      if (optimization !== 0) awards.push({ Stat: statId, Quantity: optimization, source: 'optimization' });
     }
     this.adjustmentsChange.emit(awards);
   }
@@ -350,6 +395,8 @@ export class WrapUpStepComponent {
       if (affordableXp > 0) {
         const currentDelta = this.pendingAdjustments.get(item.attribute.Id) ?? 0;
         this.pendingAdjustments.set(item.attribute.Id, currentDelta + affordableXp);
+        const currentRequirement = this.requirementAdjustments.get(item.attribute.Id) ?? 0;
+        this.requirementAdjustments.set(item.attribute.Id, currentRequirement + affordableXp);
         pool -= affordableXp;
         changed = true;
       }
