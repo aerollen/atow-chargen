@@ -114,6 +114,17 @@ describe('ModuleStageComponent', () => {
     expect(component.grantedTags).toEqual(['module-4:job', 'stage:4']);
   });
 
+  it('does not repeat attribute or trait XP from a repeated Stage 4 module', async () => {
+    await create(4, { priorTags: ['module-4:job', 'stage:4'] });
+    await chooseText(fixture, '#bkg4', 'Job');
+    await chooseText(fixture, '#bkgopt4', 'Night shift');
+
+    expect(component.moduleExperience).toEqual([
+      { Stat: 'skill:craft', Params: { subskill: 'wood' }, Quantity: 30 }
+    ]);
+    expect(component.optionExperience).toEqual([]);
+  });
+
   it('says when another module is picked', async () => {
     await create(1);
     let changes = 0;

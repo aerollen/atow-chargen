@@ -2,8 +2,9 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, In
 import { Observable, Subscription } from 'rxjs';
 import { EvaluationContext, evaluate } from '../../../rules-engine/evaluate';
 import { Award, Bindings, experienceTotal } from '../../../rules-engine/experience';
-import { Experience, Requirement } from '../../../rules-engine/rules-data';
+import { Experience, OptionEntry, Requirement } from '../../../rules-engine/rules-data';
 import { Module, ModuleOption } from '../../../rules-engine/rules';
+import { kindOf } from '../../../rules-engine/catalog';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId } from '../../../rules-engine/tags/tags';
 import { Year } from '../../../rules-engine/year';
@@ -21,6 +22,32 @@ export function availableModules(
 function moduleEndYear(start: number, birth: number, module?: Module, option?: ModuleOption): number {
   if (module?.UntilAge !== undefined) return birth + module.UntilAge;
   return start + (module?.Duration ?? 0) + (option?.DurationModifier ?? 0);
+}
+
+function repeatableOption(entry: OptionEntry): boolean {
+  return 'AnyOf' in entry
+    ? entry.AnyOf !== 'attribute' && entry.AnyOf !== 'trait'
+    : kindOf(entry.Stat) === 'skill';
+}
+
+/** Repeated Stage 4 modules repeat Skills, but not Attributes or Traits. */
+export function repeatedStage4Experience(entries: readonly Experience[], repeated: boolean): Experience[] {
+  if (!repeated) return [...entries];
+  return entries.flatMap((entry): Experience[] => {
+    if ('Or' in entry) {
+      const options = entry.Or.filter(option => kindOf(option.Stat) === 'skill');
+      return options.length ? [{ ...entry, Or: options }] : [];
+    }
+    if ('Pick' in entry) {
+      const options = entry.Pick.Options.filter(repeatableOption);
+      return options.length ? [{ ...entry, Pick: { ...entry.Pick, Options: options } }] : [];
+    }
+    if ('Set' in entry) {
+      const options = entry.Set.Options.filter(repeatableOption);
+      return options.length ? [{ ...entry, Set: { Options: options } }] : [];
+    }
+    return kindOf(entry.Stat) === 'skill' ? [entry] : [];
+  });
 }
 
 export function moduleFits(
@@ -110,11 +137,13 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   }
 
   get moduleExperience(): Experience[] {
-    return this.cachedShown(`module:${this.currentModule?.Id}`, this.currentModule?.Experience ?? []);
+    const repeated = this.stage === 4 && !!this.currentModule && this.priorTags.includes(this.currentModule.Id);
+    return this.cachedShown(`module:${this.currentModule?.Id}:${repeated}`, repeatedStage4Experience(this.currentModule?.Experience ?? [], repeated));
   }
 
   get optionExperience(): Experience[] {
-    return this.cachedShown(`option:${this.currentModule?.Id}:${this.currentOption?.Id}`, this.currentOption?.Experience ?? []);
+    const repeated = this.stage === 4 && !!this.currentModule && this.priorTags.includes(this.currentModule.Id);
+    return this.cachedShown(`option:${this.currentModule?.Id}:${this.currentOption?.Id}:${repeated}`, repeatedStage4Experience(this.currentOption?.Experience ?? [], repeated));
   }
 
   get subtotal(): number {
