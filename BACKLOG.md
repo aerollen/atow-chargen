@@ -1,5 +1,15 @@
 # Backlog
 
+## Add new traits during wrap-up
+
+**Status:** Deferred.
+
+- Provide a catalog-backed picker for traits not already listed, including required parameters.
+- Validate trait-specific purchase restrictions, prerequisites, valid levels, maximums, and available EXP.
+- Persist purchases and support undo without affecting other trait instances.
+- Keep optional negative-trait acquisition separate from optimization and enforce its 10% starting-EXP allowance.
+
+
 ## Skill specialties
 
 **Status:** Deferred; out of scope for the current rules-engine work.

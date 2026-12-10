@@ -38,7 +38,7 @@ describe('trait instance wrap-up', () => {
     component.decreaseTrait(strength);
     expect(component.remainingXpPool).toBe(150);
     expect(emit).toHaveBeenLastCalledWith(expect.arrayContaining([
-      { Stat: 'trait:exceptional-attribute', Params: { attribute: 'attribute:strength' }, Quantity: -150, source: 'optimization' }
+      { Stat: 'trait:exceptional-attribute', Params: { attribute: 'attribute:strength' }, Quantity: -150, source: 'Optimization' }
     ]));
     const enemy = component.TraitSummaries.find(item => item.totalXp === -125)!;
     component.decreaseTrait(enemy);
@@ -121,7 +121,7 @@ describe('trait instance wrap-up', () => {
     const b = component.TraitSummaries.find(item => item.ref.Params?.['identity'] === 'B')!;
     expect(a).toMatchObject({ minLevel: -1, increaseXp: 125, canIncrease: true });
     expect(b.reqs).toHaveLength(0);
-    expect(b.canIncrease).toBe(false);
+    expect(b.canIncrease).toBe(true);
     component.increaseTrait(a);
     expect(component.TraitSummaries.map(item => item.totalXp)).toEqual([-100, -100]);
     expect(component.remainingXpPool).toBe(0);

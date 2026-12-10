@@ -103,12 +103,15 @@ export interface AttributeSummary extends StatSummary {
 }
 
 export interface TraitSummary extends StatSummary {
+  undoXp: number;
+  increaseDisabledReason?: string;
   trait: StatDefinition;
   reqs: AttributeReqStatus[];
   exps: SourcedAward[];
 }
 
 export interface SkillSummary extends StatSummary {
+  undoXp: number;
   reqs: AttributeReqStatus[];
   exps: SourcedAward[];
 }
@@ -154,7 +157,20 @@ export class WrapUpStepComponent implements OnChanges {
   private get effectiveAwards(): Award[] { return this.effectiveState.awards; }
   private get sourcedAwards(): SourcedAward[] { return groupAwardsBySource(this.rules.catalog, this.effectiveState.awards).sort(compareSources); }
   private get rawSourcedAwards(): SourcedAward[] {
-    return [...this.BaseAwards, ...this.Adjustments, ...this.pendingAdjustments];
+    return [...this.BaseAwards, ...this.normalizedAdjustments];
+  }
+
+  private get normalizedAdjustments(): SourcedAward[] {
+    const awards = [...this.Adjustments, ...this.pendingAdjustments];
+    const isOpposing = (award: SourcedAward) => award.source === 'Wrap-up adjustment' || ciEquals(award.source, optimization);
+    const opposing = awards.filter(isOpposing);
+    const net = groupAwardsBySource(this.rules.catalog, opposing.map(award => ({ ...award, source: 'Wrap-up adjustment' })))
+      .filter(award => award.Quantity !== 0)
+      .map(award => ({ ...award, source: award.Quantity < 0 ? optimization : 'Wrap-up adjustment' }));
+    return groupAwardsBySource(this.rules.catalog, [
+      ...awards.filter(award => !isOpposing(award)),
+      ...net
+    ]);
   }
 
   private previewChange(ref: StatRef, quantity: number): XpLedger {
@@ -259,16 +275,38 @@ export class WrapUpStepComponent implements OnChanges {
       const requested = Math.max(baseline, ...requirements.map(({ requirement }) => minimumLevel(decideConditions(requirement, context), ref, baseline)));
       const minLevel = catalog.levelAtLeast(ref, requested) ?? Infinity;
       const level = ledger.level(ref) ?? 0;
-      const increaseXp = (catalog.xpAtLevel(ref, minLevel) ?? Infinity) - totalXp;
+      const increaseTarget = catalog.levelAtLeast(ref, Math.max(minLevel, level + 1)) ?? Infinity;
+      const increaseXp = (catalog.xpAtLevel(ref, increaseTarget) ?? Infinity) - totalXp;
       const increaseCost = this.changeCost(ref, increaseXp);
+      let increaseDisabledReason: string | undefined;
+      if (!Number.isFinite(increaseTarget)) {
+        increaseDisabledReason = Number.isFinite(minLevel) ? 'Maximum level' : 'Required level is unavailable';
+      } else if (!Number.isFinite(increaseCost) || increaseXp <= 0) {
+        increaseDisabledReason = 'No available increase';
+      } else if (!this.preservesRequirements(this.previewChange(ref, increaseXp))) {
+        increaseDisabledReason = 'Would break a satisfied requirement';
+      } else if (increaseCost > this.remainingXpPool) {
+        increaseDisabledReason = `Insufficient EXP: requires ${increaseCost} EXP`;
+      }
       const excessXp = ledger.excessXp(ref);
       const optimized = excessXp > 0 ? this.previewChange(ref, -excessXp) : ledger;
+      const key = catalog.key(ref);
+      const purchasedXp = this.normalizedAdjustments
+        .filter(award => catalog.key(award) === key && award.source === 'Wrap-up adjustment')
+        .reduce((sum, award) => sum + award.Quantity, 0);
+      const previousLevel = Math.max(0, ...(catalog.validLevels(ref) ?? []).filter(value => value < level));
+      const undoTarget = Math.max(totalXp - purchasedXp, catalog.xpAtLevel(ref, previousLevel) ?? 0);
+      const afterUndo = this.previewChange(ref, undoTarget - totalXp);
+      const preservesOtherLevels = ledger.all.every(({ Ref }) => catalog.key(Ref) === key ||
+        (afterUndo.level(Ref) ?? -Infinity) >= (ledger.level(Ref) ?? -Infinity));
+      const undoXp = purchasedXp > 0 && preservesOtherLevels && this.preservesRequirements(afterUndo)
+        ? totalXp - undoTarget : 0;
       return [{ ...catalog.instance(ref), trait,
         reqs: relevant.map(({ requirement, source }) => ({ req: requirement, source, met: evaluate(requirement, context) === true })),
         exps: this.sourcedAwards.filter(award => catalog.key(award) === catalog.key(ref)),
-        totalXp, level, minLevel, excessXp, increaseXp, increaseCost, increaseTarget: minLevel,
-        canIncrease: level < minLevel && increaseXp > 0 && increaseCost <= this.remainingXpPool,
-        canDecrease: (level >= minLevel || totalXp < 0 && minLevel === 0) && excessXp > 0 &&
+        totalXp, level, minLevel, excessXp, undoXp, increaseXp, increaseCost, increaseTarget, increaseDisabledReason,
+        canIncrease: increaseDisabledReason === undefined,
+        canDecrease: undoXp > 0 || (level >= minLevel || totalXp < 0 && minLevel === 0) && excessXp > 0 &&
           this.preservesRequirements(optimized) && this.preservesLevels(optimized)
       }];
     });
@@ -350,12 +388,13 @@ export class WrapUpStepComponent implements OnChanges {
     const attribute = 'attribute' in item ? item : undefined;
     const level = attribute
       ? `Level ${attribute.effectiveLevel} / ${attribute.effectiveMax}`
-      : `Level ${item.level}`;
+      : item.ref.Stat.startsWith('skill:') && item.level === -1 ? 'Untrained' : `Level ${item.level}`;
     const increaseAction = item.level < item.minLevel
       ? (attribute ? 'Raise to Minimum' : 'Match Requirements')
       : 'Increase Level';
     const atMaximum = attribute ? item.level >= attribute.maxLevel : !('trait' in item) && item.level >= 10;
-    const decreaseTitle = item.excessXp > 0
+    const decreaseTitle = 'undoXp' in item && item.undoXp > 0
+      ? `Undo increase (+${item.undoXp} EXP refund)` : item.excessXp > 0
       ? `Optimize +${item.excessXp} XP`
       : attribute ? 'Decrease Level (-100 XP)' : 'No excess XP';
     return {
@@ -367,7 +406,9 @@ export class WrapUpStepComponent implements OnChanges {
       modifierSource: attribute?.modifier ? attribute.modifierSource : undefined,
       canIncrease: item.canIncrease,
       canDecrease: item.canDecrease,
-      increaseTitle: atMaximum ? 'Maximum level' : Number.isFinite(item.increaseCost)
+      increaseTitle: 'trait' in item
+        ? item.increaseDisabledReason ?? `${increaseAction} (+${item.increaseCost} EXP)`
+        : atMaximum ? 'Maximum level' : Number.isFinite(item.increaseCost)
         ? `${increaseAction} (+${item.increaseCost} XP)` : 'No available increase',
       decreaseTitle,
     };
@@ -380,11 +421,15 @@ export class WrapUpStepComponent implements OnChanges {
     if (!current) return;
 
     if (direction === 'increase' && current.canIncrease) {
-      const source = 'trait' in current || current.level < current.minLevel ? 'requirements' : 'Wrap-up adjustment';
+      const source = current.level < current.minLevel ? requirements : 'Wrap-up adjustment';
       this.applyAdjustment(current.ref, current.increaseXp, source);
     } else if (direction === 'decrease' && current.canDecrease) {
+      if ('undoXp' in current && current.undoXp > 0) {
+        this.applyAdjustment(current.ref, -current.undoXp, 'Wrap-up adjustment');
+        return;
+      }
       const refund = 'attribute' in current && !current.excessXp ? 100 : current.excessXp;
-      this.applyAdjustment(current.ref, -refund, 'optimization');
+      this.applyAdjustment(current.ref, -refund, optimization);
     }
   }
 
@@ -440,10 +485,17 @@ export class WrapUpStepComponent implements OnChanges {
       const excessXp = ledger.excessXp(ref);
       const optimized = excessXp > 0 ? this.previewChange(ref, -excessXp) : ledger;
       const exps = this.sourcedAwards.filter(award => catalog.key(award) === key);
+      const purchasedXp = this.normalizedAdjustments
+        .filter(award => catalog.key(award) === key && award.source === 'Wrap-up adjustment')
+        .reduce((sum, award) => sum + award.Quantity, 0);
+      // Reconstruct one increase, retaining any partial progress that preceded wrap-up.
+      const undoTarget = Math.max(totalXp - purchasedXp, thresholds[level - 1] ?? 0);
+      const undoXp = purchasedXp > 0 && this.preservesRequirements(this.previewChange(ref, undoTarget - totalXp))
+        ? totalXp - undoTarget : 0;
       return [{ ...catalog.instance(ref), reqs,
-        exps, totalXp, level, minLevel, excessXp, increaseCost, increaseXp, increaseTarget: target,
+        exps, totalXp, level, minLevel, excessXp, undoXp, increaseCost, increaseXp, increaseTarget: target,
         canIncrease: level < 10 && increaseCost > 0 && increaseCost <= this.remainingXpPool,
-        canDecrease: level >= minLevel && excessXp > 0 && this.preservesLevels(optimized) && this.preservesRequirements(optimized) }];
+        canDecrease: undoXp > 0 || level >= minLevel && excessXp > 0 && this.preservesLevels(optimized) && this.preservesRequirements(optimized) }];
     }).sort((a, b) => a.label.localeCompare(b.label));
   }
 
@@ -468,7 +520,7 @@ export class WrapUpStepComponent implements OnChanges {
 
   private emitChanges(): void {
     this.xpPoolChange.emit(this.remainingXpPool);
-    this.adjustmentsChange.emit(groupAwardsBySource(this.rules.catalog, [...this.Adjustments, ...this.pendingAdjustments]));
+    this.adjustmentsChange.emit(this.normalizedAdjustments);
   }
 
   /** True when at least one attribute is below its minLevel and enough XP exists to raise at least one level. */
