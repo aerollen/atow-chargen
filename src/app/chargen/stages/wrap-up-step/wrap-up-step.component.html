@@ -4,172 +4,21 @@
 
 <h2><button class="panel-toggle" type="button" aria-label="Attribute section" aria-controls="wrapup-attributes" [attr.aria-expanded]="!collapsedSections.has('attributes')" (click)="toggleSection('attributes')">{{ collapsedSections.has('attributes') ? '▸' : '▾' }}</button>Attribute Requirements and Experience</h2>
 <div class="atts" id="wrapup-attributes" [hidden]="collapsedSections.has('attributes')">
-  @for (item of AttributeSummaries; track item.attribute.Id) {
-    <div class="attribute-row" [class.collapsed]="collapsedRows.has(item.attribute.Id)">
-      <button class="panel-toggle row-toggle" type="button" [attr.aria-label]="item.attribute.Label + ' experience'" [attr.aria-expanded]="!collapsedRows.has(item.attribute.Id)" (click)="toggleRow(item.attribute.Id)">{{ collapsedRows.has(item.attribute.Id) ? '▸' : '▾' }}</button>
-      <div class="attribute-header">
-        <strong>@for (part of labelParts(item.attribute.Label); track $index) {<span class="label-part">{{ part }}</span><wbr>}</strong>
-
-        <div class="attribute-details">
-          @if (item.reqs.length > 0) {
-            <div class="attribute-reqs">
-              @for (entry of item.reqs; track $index) {
-                <div class="attribute-req-line">
-                  <app-requirement-display
-                    class="req-item"
-                    [class.incomplete]="!entry.met"
-                    [requirement]="entry.req"
-                    [showHeading]="false"
-                    [compact]="true"
-                    [showCompactLabel]="false"
-                  />
-                  <span class="req-source">{{ entry.source }}</span>
-                </div>
-              }
-            </div>
-          }
-
-          @if (item.exps.length > 0) {
-            <div class="attribute-exps">
-              @for (entry of item.exps; track $index) {
-                <div class="attribute-exp-line">
-                  <span class="exp-source">{{ entry.source }}</span>
-                  <span class="exp-amount">
-                    <span class="exp-number">{{ entry.Quantity > 0 ? '+' : '' }}{{ entry.Quantity }}</span>
-                    <span class="exp-unit">EXP</span>
-                  </span>
-                </div>
-              }
-            </div>
-          }
-        </div>
-
-        <div class="attribute-controls">
-          @for (problem of item.problems; track $index) { <span class="incomplete">{{ problem }}</span> }
-          <span>Level {{ item.effectiveLevel }} ({{ item.level }}{{ item.modifier >= 0 ? '+' : '' }}{{ item.modifier }}) / {{ item.effectiveMax }} ({{ item.totalXp }} XP)
-          @if (item.modifier !== 0) {<span class="modifier-source">{{ item.modifierSource }}</span>}</span>
-
-          <button
-            type="button"
-            (click)="decreaseAttribute(item)"
-            [disabled]="!item.canDecrease"
-            [title]="item.excessXp > 0 ? 'Optimize +' + item.excessXp + ' XP' : 'Decrease Level (-100 XP)'"
-          >
-            -
-          </button>
-
-          <button
-            type="button"
-            (click)="increaseAttribute(item)"
-            [disabled]="!item.canIncrease"
-            [title]="item.level < item.minLevel
-              ? 'Raise to Minimum (+' + (item.minLevel * 100 - item.totalXp) + ' XP)'
-              : 'Increase Level (+' + (100 - item.excessXp) + ' XP)'"
-          >
-            +
-          </button>
-        </div>
-      </div>
-    </div>
+  @for (item of AttributeSummaries; track item.key) {
+    <app-wrap-up-stat-row [row]="statRow(item)" (adjustment)="adjustRow($event)" />
   }
 </div>
 
 <h2><button class="panel-toggle" type="button" aria-label="Skill section" aria-controls="wrapup-skills" [attr.aria-expanded]="!collapsedSections.has('skills')" (click)="toggleSection('skills')">{{ collapsedSections.has('skills') ? '▸' : '▾' }}</button>Skill Requirements and Experience</h2>
 <div class="atts" id="wrapup-skills" [hidden]="collapsedSections.has('skills')">
   @for (item of SkillSummaries; track item.key) {
-    <div class="attribute-row" [class.collapsed]="collapsedRows.has(item.key)">
-      <button class="panel-toggle row-toggle" type="button" [attr.aria-label]="item.label + ' experience'" [attr.aria-expanded]="!collapsedRows.has(item.key)" (click)="toggleRow(item.key)">{{ collapsedRows.has(item.key) ? '▸' : '▾' }}</button>
-      <div class="attribute-header skill-header">
-        <strong>@for (part of labelParts(item.label); track $index) {<span class="label-part">{{ part }}</span><wbr>}</strong>
-        <div class="attribute-details">
-          <div class="attribute-reqs">
-            @for (entry of item.reqs; track $index) {
-              <div class="attribute-req-line">
-                <app-requirement-display class="req-item" [class.incomplete]="!entry.met"
-                  [requirement]="entry.req" [showHeading]="false" [compact]="true" [showCompactLabel]="false" />
-                <span class="req-source">{{ entry.source }}</span>
-              </div>
-            } @empty {
-              <div class="attribute-req-line" aria-hidden="true"></div>
-            }
-          </div>
-          <div class="attribute-exps">
-            @for (entry of item.exps; track $index) {
-              <div class="attribute-exp-line">
-                <span class="exp-source">{{ entry.source }}</span>
-                <span class="exp-amount">
-                  <span class="exp-number">{{ entry.Quantity > 0 ? '+' : '' }}{{ entry.Quantity }}</span>
-                  <span class="exp-unit">EXP</span>
-                </span>
-              </div>
-            }
-          </div>
-        </div>
-        <div class="attribute-controls">
-          <span>{{ item.level < 0 ? 'Untrained' : 'Level ' + item.level }} ({{ item.totalXp }} XP)</span>
-          <button type="button" (click)="decreaseSkill(item)" [disabled]="!item.canDecrease"
-            [title]="'Optimize +' + item.excessXp + ' XP'">-</button>
-          <button type="button" (click)="increaseSkill(item)" [disabled]="!item.canIncrease"
-            [title]="item.level >= 10 ? 'Maximum level' : (item.level < item.minLevel ? 'Match Requirements (+' : 'Increase Level (+') + item.increaseCost + ' XP)'">+</button>
-        </div>
-      </div>
-    </div>
+    <app-wrap-up-stat-row [row]="statRow(item)" (adjustment)="adjustRow($event)" />
   }
 </div>
 
 <h2><button class="panel-toggle" type="button" aria-label="Trait section" aria-controls="wrapup-traits" [attr.aria-expanded]="!collapsedSections.has('traits')" (click)="toggleSection('traits')">{{ collapsedSections.has('traits') ? '▸' : '▾' }}</button>Trait Requirements and Experience</h2>
 <div class="atts" id="wrapup-traits" [hidden]="collapsedSections.has('traits')">
   @for (item of TraitSummaries; track item.key) {
-    <div class="attribute-row" [class.collapsed]="collapsedRows.has(item.key)">
-      <button class="panel-toggle row-toggle" type="button" [attr.aria-label]="item.label + ' experience'" [attr.aria-expanded]="!collapsedRows.has(item.key)" (click)="toggleRow(item.key)">{{ collapsedRows.has(item.key) ? '▸' : '▾' }}</button>
-      <div class="attribute-header trait-header">
-        <strong>@for (part of labelParts(item.label); track $index) {<span class="label-part">{{ part }}</span><wbr>}</strong>
-
-        <div class="attribute-details">
-          @if (item.reqs.length > 0) {
-            <div class="attribute-reqs">
-              @for (entry of item.reqs; track $index) {
-                <div class="attribute-req-line">
-                  <app-requirement-display
-                    class="req-item"
-                    [class.incomplete]="!entry.met"
-                    [requirement]="entry.req"
-                    [showHeading]="false"
-                    [compact]="true"
-                    [showCompactLabel]="false"
-                  />
-                  <span class="req-source">{{ entry.source }}</span>
-                </div>
-              }
-            </div>
-          } @else {
-            <div class="attribute-reqs" aria-hidden="true">
-              <div class="attribute-req-line"></div>
-            </div>
-          }
-
-          @if (item.exps.length > 0) {
-            <div class="attribute-exps">
-              @for (entry of item.exps; track $index) {
-                <div class="attribute-exp-line">
-                  <span class="exp-source">{{ entry.source }}</span>
-                  <span class="exp-amount">
-                    <span class="exp-number">{{ entry.Quantity > 0 ? '+' : '' }}{{ entry.Quantity }}</span>
-                    <span class="exp-unit">EXP</span>
-                  </span>
-                </div>
-              }
-            </div>
-          }
-        </div>
-        <div class="trait-controls">
-          <span>Level {{ item.level }} ({{ item.totalXp }} XP)</span>
-          <button type="button" (click)="decreaseTrait(item)" [disabled]="!item.canDecrease"
-            [title]="item.excessXp > 0 ? 'Optimize +' + item.excessXp + ' XP' : 'Optimize (-100 XP)'">-</button>
-          <button type="button" (click)="increaseTrait(item)" [disabled]="!item.canIncrease"
-            [title]="'Match Requirements (+' + item.increaseCost + ' XP)'">+</button>
-        </div>
-      </div>
-    </div>
+    <app-wrap-up-stat-row [row]="statRow(item)" (adjustment)="adjustRow($event)" />
   }
 </div>

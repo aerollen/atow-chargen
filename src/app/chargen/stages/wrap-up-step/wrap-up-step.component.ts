@@ -8,6 +8,7 @@ import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId } from '../../../rules-engine/tags/tags';
 import { XpLedger, matches } from '../../../rules-engine/xp';
 import { requirementsForDisplay } from '../../../utils/reqs/requirements';
+import type { WrapUpStatRow, WrapUpStatRowChange } from './wrap-up-stat-row.component';
 
 type ReqType = 'Stat' | 'Sum' | 'And' | 'Or' | 'Not' | 'If' | 'Tag';
 type ReqByType<K extends ReqType> = Extract<Requirement, Record<K, unknown>>;
@@ -124,23 +125,9 @@ const optimization: string = 'Optimization';
 /* So this isn't exactly a life stage its more wraping up details about the character to be ready to commit to a game */
 export class WrapUpStepComponent implements OnChanges {
   readonly collapsedSections = new Set<string>();
-  readonly collapsedRows = new Set<string>();
-
   toggleSection(key: string): void {
-    this.toggleCollapsed(this.collapsedSections, key);
-  }
-
-  toggleRow(key: string): void {
-    this.toggleCollapsed(this.collapsedRows, key);
-  }
-
-  private toggleCollapsed(set: Set<string>, key: string): void {
-    if (set.has(key)) set.delete(key);
-    else set.add(key);
-  }
-
-  labelParts(label: string): string[] {
-    return label.match(/[^/]+\/?|\//g) ?? [label];
+    if (this.collapsedSections.has(key)) this.collapsedSections.delete(key);
+    else this.collapsedSections.add(key);
   }
   @Input({ required: true }) Reqs!: SourcedRequirement[];
   @Input({ required: true }) BaseAwards!: SourcedAward[];
@@ -352,30 +339,65 @@ export class WrapUpStepComponent implements OnChanges {
   }
 
   increase(item: AttributeSummary | TraitSummary | SkillSummary): void {
-    if ('attribute' in item) this.increaseAttribute(item);
-    else if ('trait' in item) this.increaseTrait(item);
-    else this.increaseSkill(item);
+    this.adjustRow({ key: item.key, direction: 'increase' });
   }
 
   decrease(item: AttributeSummary | TraitSummary | SkillSummary): void {
-    if ('attribute' in item) this.decreaseAttribute(item);
-    else if ('trait' in item) this.decreaseTrait(item);
-    else this.decreaseSkill(item);
+    this.adjustRow({ key: item.key, direction: 'decrease' });
+  }
+
+  statRow(item: AttributeSummary | TraitSummary | SkillSummary): WrapUpStatRow {
+    const attribute = 'attribute' in item ? item : undefined;
+    const level = attribute
+      ? `Level ${attribute.effectiveLevel} (${attribute.level}${attribute.modifier >= 0 ? '+' : ''}${attribute.modifier}) / ${attribute.effectiveMax}`
+      : item.level < 0 && !('trait' in item) ? 'Untrained' : `Level ${item.level}`;
+    const increaseAction = item.level < item.minLevel
+      ? (attribute ? 'Raise to Minimum' : 'Match Requirements')
+      : 'Increase Level';
+    const atMaximum = attribute ? item.level >= attribute.maxLevel : !('trait' in item) && item.level >= 10;
+    const decreaseTitle = item.excessXp > 0
+      ? `Optimize +${item.excessXp} XP`
+      : attribute ? 'Decrease Level (-100 XP)' : 'No excess XP';
+    return {
+      key: item.key,
+      label: attribute?.attribute.Label ?? item.label,
+      reqs: item.reqs,
+      exps: item.exps,
+      levelText: `${level} (${item.totalXp} XP)`,
+      modifierSource: attribute?.modifier ? attribute.modifierSource : undefined,
+      canIncrease: item.canIncrease,
+      canDecrease: item.canDecrease,
+      increaseTitle: atMaximum ? 'Maximum level' : Number.isFinite(item.increaseCost)
+        ? `${increaseAction} (+${item.increaseCost} XP)` : 'No available increase',
+      decreaseTitle,
+    };
+  }
+
+  adjustRow({ key, direction }: WrapUpStatRowChange): void {
+    const summaries = key.startsWith('attribute:') ? this.AttributeSummaries
+      : key.startsWith('trait:') ? this.TraitSummaries : this.SkillSummaries;
+    const current = summaries.find(item => item.key === key);
+    if (!current) return;
+
+    if (direction === 'increase' && current.canIncrease) {
+      const source = 'trait' in current || current.level < current.minLevel ? 'requirements' : 'Wrap-up adjustment';
+      this.applyAdjustment(current.ref, current.increaseXp, source);
+    } else if (direction === 'decrease' && current.canDecrease) {
+      const refund = 'attribute' in current && !current.excessXp ? 100 : current.excessXp;
+      this.applyAdjustment(current.ref, -refund, 'optimization');
+    }
   }
 
   increaseAttribute(item: AttributeSummary): void {
-    const current = this.AttributeSummaries.find(summary => summary.key === item.key);
-    if (current?.canIncrease) this.applyAdjustment(current.ref, current.increaseXp, current.level < current.minLevel ? requirements : 'Wrap-up adjustment');
+    this.increase(item);
   }
 
   decreaseAttribute(item: AttributeSummary): void {
-    const current = this.AttributeSummaries.find(summary => summary.key === item.key);
-    if (current?.canDecrease) this.applyAdjustment(current.ref, -(current.excessXp > 0 ? current.excessXp : 100), optimization);
+    this.decrease(item);
   }
 
   increaseTrait(item: TraitSummary): void {
-    const current = this.TraitSummaries.find(summary => summary.key === item.key);
-    if (current?.canIncrease) this.applyAdjustment(current.ref, current.increaseXp, requirements);
+    this.increase(item);
   }
 
   get SkillSummaries(): SkillSummary[] {
@@ -426,19 +448,15 @@ export class WrapUpStepComponent implements OnChanges {
   }
 
   increaseSkill(item: SkillSummary): void {
-    const current = this.SkillSummaries.find(summary => summary.key === item.key);
-    if (current?.canIncrease) this.applyAdjustment(current.ref, current.increaseXp,
-      current.level < current.minLevel ? requirements : 'Wrap-up adjustment');
+    this.increase(item);
   }
 
   decreaseSkill(item: SkillSummary): void {
-    const current = this.SkillSummaries.find(summary => summary.key === item.key);
-    if (current?.canDecrease) this.applyAdjustment(current.ref, -current.excessXp, optimization);
+    this.decrease(item);
   }
 
   decreaseTrait(item: TraitSummary): void {
-    const current = this.TraitSummaries.find(summary => summary.key === item.key);
-    if (current?.canDecrease) this.applyAdjustment(current.ref, -current.excessXp, optimization);
+    this.decrease(item);
   }
 
   private applyAdjustment(ref: StatRef, quantity: number, source: string): void {

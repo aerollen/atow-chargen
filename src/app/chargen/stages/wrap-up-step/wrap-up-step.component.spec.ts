@@ -5,11 +5,12 @@ import { ReqPipe } from '../../../utils/requirement.pipe';
 import { provideTestRules, testRules } from '../../../rules-engine/testing/fixtures';
 import { Award } from '../../../rules-engine/experience';
 import { WrapUpStepComponent } from './wrap-up-step.component';
+import { WrapUpStatRowComponent } from './wrap-up-stat-row.component';
 import { bundledRules } from '../../../rules-engine/rules-files';
 
 describe('WrapUpStepComponent with core trait rules', () => {
   it('uses effective requirements, translated ceilings and a visible birth-source breakdown', async () => {
-    await TestBed.configureTestingModule({ declarations: [WrapUpStepComponent, ReqDisplayComponent, ReqPipe], providers: [provideTestRules(bundledRules)] }).compileComponents();
+    await TestBed.configureTestingModule({ declarations: [WrapUpStepComponent, WrapUpStatRowComponent, ReqDisplayComponent, ReqPipe], providers: [provideTestRules(bundledRules)] }).compileComponents();
     const fixture = TestBed.createComponent(WrapUpStepComponent);
     const component = fixture.componentInstance;
     fixture.componentRef.setInput('Reqs', [{ requirement: { Stat: 'attribute:strength', Op: '>=', Level: 8 }, source: 'Stage 2' }]);
@@ -33,7 +34,7 @@ describe('WrapUpStepComponent with core trait rules', () => {
   it.each([[100, false], [101, true]] as const)(
     'accounts for removing Illiterate when buying Language 4 with %s XP', async (pool, affordable) => {
       await TestBed.configureTestingModule({
-        declarations: [WrapUpStepComponent, ReqDisplayComponent, ReqPipe],
+        declarations: [WrapUpStepComponent, WrapUpStatRowComponent, ReqDisplayComponent, ReqPipe],
         providers: [provideTestRules(bundledRules)],
       }).compileComponents();
       const fixture = TestBed.createComponent(WrapUpStepComponent);
@@ -63,7 +64,7 @@ describe('WrapUpStepComponent with core trait rules', () => {
     ['trait:bloodmark', -125, -200, -2, 75],
   ] as const)('optimizes partial %s and refunds its XP', async (Stat, Quantity, totalXp, level, refund) => {
     await TestBed.configureTestingModule({
-      declarations: [WrapUpStepComponent, ReqDisplayComponent, ReqPipe],
+      declarations: [WrapUpStepComponent, WrapUpStatRowComponent, ReqDisplayComponent, ReqPipe],
       providers: [provideTestRules(bundledRules)],
     }).compileComponents();
     const fixture = TestBed.createComponent(WrapUpStepComponent);
@@ -88,7 +89,7 @@ describe('WrapUpStepComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [WrapUpStepComponent, ReqDisplayComponent, ReqPipe],
+      declarations: [WrapUpStepComponent, WrapUpStatRowComponent, ReqDisplayComponent, ReqPipe],
       providers: [provideTestRules()],
     }).compileComponents();
 
@@ -117,7 +118,12 @@ describe('WrapUpStepComponent', () => {
     const summaries = () => [...component.AttributeSummaries, ...component.TraitSummaries, ...component.SkillSummaries];
     const before = summaries().find(item => item.ref.Stat === Stat)!;
     expect(before).toMatchObject({ increaseTarget: target, increaseCost: threshold - Quantity, canIncrease: true, canDecrease: false });
-    component.increase(before);
+    const increase = fixture.nativeElement.querySelector(
+      `app-wrap-up-stat-row button[aria-label="Increase ${before.label}"]`
+    ) as HTMLButtonElement;
+    expect(increase.disabled).toBe(false);
+    increase.click();
+    fixture.detectChanges();
     expect(summaries().find(item => item.ref.Stat === Stat)).toMatchObject({ level: target, totalXp: threshold });
     expect(component.remainingXpPool).toBe(0);
     component.increase(before); // A stale row must not spend the same XP twice.
@@ -147,9 +153,16 @@ describe('WrapUpStepComponent', () => {
     fixture.componentRef.setInput('BaseAwards', base);
     fixture.detectChanges();
     const emit = vi.spyOn(component.adjustmentsChange, 'emit');
-    component.decrease(component.AttributeSummaries[0]);
-    component.decrease(component.TraitSummaries[0]);
-    component.decrease(component.SkillSummaries[0]);
+    for (const section of ['attributes', 'traits', 'skills']) {
+      const row = fixture.nativeElement.querySelector(
+        `#wrapup-${section} app-wrap-up-stat-row`
+      ) as HTMLElement;
+      expect(row).not.toBeNull();
+      const refund = row.querySelector('.attribute-controls button') as HTMLButtonElement;
+      expect(refund.disabled).toBe(false);
+      refund.click();
+      fixture.detectChanges();
+    }
     expect(component.remainingXpPool).toBe(577);
     const persisted = emit.mock.lastCall![0];
     expect(persisted).toEqual(expect.arrayContaining([
@@ -169,8 +182,8 @@ describe('WrapUpStepComponent', () => {
   it('does not remove an attained trait level on a second optimization click', () => {
     fixture.componentRef.setInput('BaseAwards', [{ Stat: 'trait:fortune', Quantity: 145, source: 'Stage 1' }]);
     fixture.detectChanges();
-    const row = fixture.nativeElement.querySelector('.trait-header') as HTMLElement;
-    const button = row.querySelector('.trait-controls button') as HTMLButtonElement;
+    const row = fixture.nativeElement.querySelector('#wrapup-traits .attribute-header') as HTMLElement;
+    const button = row.querySelector('.attribute-controls button') as HTMLButtonElement;
     button.click();
     fixture.detectChanges();
     expect(component.TraitSummaries[0]).toMatchObject({ totalXp: 100, level: 1, canDecrease: false });
@@ -178,7 +191,7 @@ describe('WrapUpStepComponent', () => {
     button.click();
     fixture.detectChanges();
     expect(component.TraitSummaries[0]).toMatchObject({ totalXp: 100, level: 1 });
-    expect(fixture.nativeElement.querySelector('.trait-header strong')?.textContent).toBe('Fortune');
+    expect(fixture.nativeElement.querySelector('#wrapup-traits .attribute-header strong')?.textContent).toBe('Fortune');
     expect(component.remainingXpPool).toBe(545);
   });
 
@@ -322,7 +335,13 @@ describe('WrapUpStepComponent', () => {
       .map(source => source.textContent?.trim())
       .find(Boolean)).toBe('Stage 1');
     expect(traitRow.querySelector('.exp-number')?.textContent?.trim()).toBe('+25');
-    expect(traitRow.querySelector('.attribute-controls')).toBeNull();
+    expect(traitRow.querySelector('.req-item.incomplete')).not.toBeNull();
+    const refund = traitRow.querySelector('.attribute-controls button') as HTMLButtonElement;
+    expect(refund.disabled).toBe(true);
+    const adjustments = vi.fn();
+    component.adjustmentsChange.subscribe(adjustments);
+    refund.click();
+    expect(adjustments).not.toHaveBeenCalled();
     const traitDetails = traitRow.querySelector('.attribute-details') as HTMLElement;
     expect([...traitDetails.children].map(child => child.className)).toEqual([
       'attribute-reqs',
@@ -350,8 +369,8 @@ describe('WrapUpStepComponent', () => {
     const traitRow = [...fixture.nativeElement.querySelectorAll('.attribute-row')]
       .find(row => row.querySelector('strong')?.textContent?.trim() === 'Fortune') as HTMLElement;
     expect(traitRow.querySelector('.attribute-req-line')?.textContent?.trim()).toBe('');
-    expect(traitRow.querySelector('.trait-controls')?.textContent).toContain('Level 1');
-    expect(traitRow.querySelectorAll('.trait-controls button')).toHaveLength(2);
+    expect(traitRow.querySelector('.attribute-controls')?.textContent).toContain('Level 1');
+    expect(traitRow.querySelectorAll('.attribute-controls button')).toHaveLength(2);
   });
 
   it('renders the source after each requirement operator', () => {

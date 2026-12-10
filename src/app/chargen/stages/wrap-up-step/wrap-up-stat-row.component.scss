@@ -1,0 +1,196 @@
+.attribute-row {
+  position: relative;
+  padding: 0.5rem 0.75rem 0.5rem 3rem;
+  border: 1px solid var(--border-color, #ccc);
+  border-radius: 4px;
+}
+
+.attribute-header {
+  --attribute-label-column: 19rem;
+  --attribute-operator-column: 4rem;
+  --attribute-detail-prefix-column: 7rem;
+  --attribute-controls-column: 15rem;
+  display: grid;
+  grid-template-columns: var(--attribute-label-column) var(--attribute-operator-column) minmax(0, 1fr) var(--attribute-controls-column);
+  align-items: start;
+}
+
+.attribute-header > strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.3125rem;
+}
+
+.label-part {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.row-toggle {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  min-width: 1.3125rem;
+  min-height: 1.3125rem;
+  width: 1.3125rem;
+  height: 1.3125rem;
+  padding: 0;
+}
+
+.attribute-row.collapsed .attribute-exps {
+  display: none;
+}
+
+.attribute-details {
+  min-width: 0;
+  grid-column: 2 / 4;
+  grid-row: 1;
+  display: contents;
+  gap: 0.25rem;
+}
+
+.attribute-reqs {
+  grid-column: 2 / 4;
+  grid-row: 1;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.attribute-exps {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin-top: 0.25rem;
+  margin-left: -2.25rem;
+  padding-left: 2.25rem;
+  border-top: 1px solid #ccc;
+  padding-top: 0.375rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.attribute-exp-line {
+  display: grid;
+  grid-template-columns: calc(var(--attribute-label-column) + var(--attribute-detail-prefix-column)) minmax(0, 1fr) var(--attribute-detail-prefix-column) var(--attribute-controls-column);
+  align-items: baseline;
+}
+
+.exp-amount {
+  grid-column: 3;
+  display: grid;
+  grid-template-columns: 4.5rem 2.5rem;
+  white-space: nowrap;
+}
+
+.exp-number {
+  text-align: right;
+  padding-right: 0.25rem;
+}
+
+.exp-unit {
+  text-align: left;
+}
+
+.exp-source {
+  grid-column: 2;
+  color: #666;
+  white-space: nowrap;
+}
+
+.attribute-req-line {
+  min-height: 1.125rem;
+  display: grid;
+  grid-template-columns: var(--attribute-detail-prefix-column) minmax(0, 1fr);
+  align-items: baseline;
+}
+
+.attribute-req-line app-requirement-display {
+  --stat-operator-column: var(--attribute-operator-column);
+}
+
+.attribute-controls {
+  grid-column: 4;
+  grid-row: 1;
+  align-self: start;
+}
+
+.req-source {
+  grid-column: 2;
+  color: #666;
+  white-space: nowrap;
+}
+
+.req-item.incomplete {
+  color: darkgray;
+  background-color: transparent !important;
+
+  ::ng-deep * {
+    color: darkgray;
+    background-color: transparent !important;
+  }
+}
+
+.attribute-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.75rem 1.75rem;
+  align-items: center;
+  gap: 0.5rem;
+
+  .level-status {
+    min-width: 0;
+    line-height: 1.3125rem;
+    overflow-wrap: anywhere;
+  }
+
+  button {
+    min-width: 1.75rem;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
+}
+
+@container (max-width: 60rem) {
+  .attribute-header {
+    --attribute-label-column: 10rem;
+  }
+
+  .exp-source,
+  .req-source {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@container (max-width: 42rem) {
+  .attribute-header {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
+    column-gap: 0.5rem;
+  }
+
+  .attribute-controls {
+    grid-column: 2;
+  }
+
+  .attribute-reqs {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-top: 0.25rem;
+  }
+
+  .attribute-exp-line {
+    grid-template-columns: 0 minmax(0, 1fr) 7rem;
+  }
+
+  .attribute-exps {
+    grid-row: 3;
+  }
+
+  .attribute-req-line {
+    grid-template-columns: 4rem minmax(0, 1fr);
+  }
+}
