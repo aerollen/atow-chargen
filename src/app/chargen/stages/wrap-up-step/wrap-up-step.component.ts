@@ -365,7 +365,6 @@ export class WrapUpStepComponent implements OnChanges {
       exps: item.exps,
       levelText: `${level} (${item.totalXp} XP)`,
       modifierSource: attribute?.modifier ? attribute.modifierSource : undefined,
-      problems: attribute?.problems,
       canIncrease: item.canIncrease,
       canDecrease: item.canDecrease,
       increaseTitle: atMaximum ? 'Maximum level' : Number.isFinite(item.increaseCost)

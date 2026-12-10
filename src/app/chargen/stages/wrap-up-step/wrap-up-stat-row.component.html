@@ -32,7 +32,6 @@
     </div>
     <div class="attribute-controls">
       <div class="level-status">
-        @for (problem of row.problems; track $index) { <div class="incomplete">{{ problem }}</div> }
         {{ row.levelText }}
         @if (row.modifierSource) { <span class="modifier-source">{{ row.modifierSource }}</span> }
       </div>

@@ -8,7 +8,6 @@ export interface WrapUpStatRow {
   exps: readonly { source: string; Quantity: number }[];
   levelText: string;
   modifierSource?: string;
-  problems?: readonly string[];
   canIncrease: boolean;
   canDecrease: boolean;
   increaseTitle: string;
