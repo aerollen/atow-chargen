@@ -1,0 +1,47 @@
+<div class="attribute-row" [class.collapsed]="collapsed()">
+  <button class="panel-toggle row-toggle" type="button"
+    [attr.aria-label]="row.label + ' experience'" [attr.aria-expanded]="!collapsed()"
+    (click)="collapsed.set(!collapsed())">{{ collapsed() ? '▸' : '▾' }}</button>
+  <div class="attribute-header">
+    <strong>@for (part of labelParts(row.label); track $index) {<span class="label-part">{{ part }}</span><wbr>}</strong>
+    <div class="attribute-details">
+      <div class="attribute-reqs">
+        @for (entry of row.reqs; track $index) {
+          <div class="attribute-req-line">
+            <app-requirement-display class="req-item" [class.incomplete]="!entry.met"
+              [requirement]="entry.req" [showHeading]="false" [compact]="true" [showCompactLabel]="false" />
+            <span class="req-source">{{ entry.source }}</span>
+          </div>
+        } @empty {
+          <div class="attribute-req-line" aria-hidden="true"></div>
+        }
+      </div>
+      @if (row.exps.length) {
+        <div class="attribute-exps">
+          @for (entry of row.exps; track $index) {
+            <div class="attribute-exp-line">
+              <span class="exp-source">{{ entry.source }}</span>
+              <span class="exp-amount">
+                <span class="exp-number">{{ entry.Quantity > 0 ? '+' : '' }}{{ entry.Quantity }}</span>
+                <span class="exp-unit">EXP</span>
+              </span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+    <div class="attribute-controls">
+      <div class="level-status">
+        @for (problem of row.problems; track $index) { <div class="incomplete">{{ problem }}</div> }
+        {{ row.levelText }}
+        @if (row.modifierSource) { <span class="modifier-source">{{ row.modifierSource }}</span> }
+      </div>
+      <button type="button" [disabled]="!row.canDecrease" [title]="row.decreaseTitle"
+        [attr.aria-label]="'Decrease ' + row.label"
+        (click)="adjustment.emit({ key: row.key, direction: 'decrease' })">-</button>
+      <button type="button" [disabled]="!row.canIncrease" [title]="row.increaseTitle"
+        [attr.aria-label]="'Increase ' + row.label"
+        (click)="adjustment.emit({ key: row.key, direction: 'increase' })">+</button>
+    </div>
+  </div>
+</div>

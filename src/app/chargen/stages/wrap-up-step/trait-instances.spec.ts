@@ -5,11 +5,12 @@ import { provideTestRules } from '../../../rules-engine/testing/fixtures';
 import { ReqDisplayComponent } from '../../../utils/reqs/requirement-display.component';
 import { ReqPipe } from '../../../utils/requirement.pipe';
 import { WrapUpStepComponent } from './wrap-up-step.component';
+import { WrapUpStatRowComponent } from './wrap-up-stat-row.component';
 
 describe('trait instance wrap-up', () => {
   async function setup() {
     await TestBed.configureTestingModule({
-      declarations: [WrapUpStepComponent, ReqDisplayComponent, ReqPipe],
+      declarations: [WrapUpStepComponent, WrapUpStatRowComponent, ReqDisplayComponent, ReqPipe],
       providers: [provideTestRules(bundledRules)],
     }).compileComponents();
     const fixture = TestBed.createComponent(WrapUpStepComponent);
