@@ -101,6 +101,18 @@ export interface AttributeSummary {
   canDecrease: boolean;
 }
 
+export interface TraitSummary {
+  trait: StatDefinition;
+  reqs: AttributeReqStatus[];
+  exps: SourcedAward[];
+  totalXp: number;
+  level: number;
+  minLevel: number;
+  excessXp: number;
+  canIncrease: boolean;
+  canDecrease: boolean;
+}
+
 @Component({
   selector: 'app-wrap-up-step',
   styleUrl: './wrap-up-step.component.scss',
@@ -204,9 +216,9 @@ export class WrapUpStepComponent {
     return this.rules.catalog.statsOfKind('skill');
   }*/
 
-  /*private get Traits(): StatDefinition[] {
+  private get Traits(): StatDefinition[] {
     return this.rules.catalog.statsOfKind('trait');
-  }*/
+  }
 
   private get ReqsForDisplay(): SourcedRequirement[] {
     const flatten = (entry: SourcedRequirement): SourcedRequirement[] =>
@@ -235,9 +247,9 @@ export class WrapUpStepComponent {
     return this.ReqsForDisplay.filter(this.isSkillReq);
   }*/
 
-  /*get TraitReqs(): Requirement[] {
-    return this.ReqsForDisplay.filter(this.isTraitReq);
-  }*/
+  get TraitReqs(): SourcedRequirement[] {
+    return this.ReqsForDisplay.filter(entry => this.isTraitReq(entry.requirement));
+  }
 
   get AttExps(): Award[] {
     return this.effectiveAwards.filter((exp): exp is Award => ciEquals(exp.Stat.split(':')[0], 'Attribute'));
@@ -247,9 +259,50 @@ export class WrapUpStepComponent {
     return this.effectiveAwards.filter((exp): exp is Award => ciEquals(exp.Stat.split(':')[0], 'Skill'));
   }*/
 
-  /*get TraitExps(): Award[] {
-    return this.effectiveAwards.filter((exp): exp is Award => ciEquals(exp.Stat.split(':')[0], 'Trait'));
-  }*/
+  get TraitExps(): SourcedAward[] {
+    return this.sourcedAwards.filter((exp): exp is SourcedAward => ciEquals(exp.Stat.split(':')[0], 'Trait'));
+  }
+
+  get TraitSummaries(): TraitSummary[] {
+    const ledger = this.effectiveLedger;
+    const traitReqs = this.TraitReqs;
+    const traitExps = this.TraitExps;
+    return this.Traits.filter(trait => ledger.xp({ Stat: trait.Id }) !== 0).map(trait => {
+      const ref: StatRef = { Stat: trait.Id };
+      const reqs = traitReqs
+        .filter(entry => hasStat(entry.requirement, trait.Id))
+        .map(entry => ({
+          req: entry.requirement,
+          source: entry.source,
+          met: evaluate(entry.requirement, this.evalContext) === true,
+        }));
+      const expsBySource = new Map<string, SourcedAward>();
+      for (const exp of traitExps) {
+        if (exp.Stat !== trait.Id) continue;
+        const existing = expsBySource.get(exp.source);
+        expsBySource.set(exp.source, existing
+          ? { ...existing, Quantity: existing.Quantity + exp.Quantity }
+          : { ...exp });
+      }
+      return {
+        trait,
+        reqs,
+        exps: [...expsBySource.values()].filter(exp => exp.Quantity !== 0),
+        totalXp: ledger.xp(ref),
+        level: ledger.level(ref) ?? 0,
+        minLevel: traitReqs
+          .filter(entry => hasStat(entry.requirement, trait.Id))
+          .reduce((max, entry) => Math.max(max, requiredMinLevel(entry.requirement, trait.Id)), 0),
+        excessXp: ledger.excessXp(ref),
+        canIncrease: false,
+        canDecrease: false,
+      };
+    }).map(item => ({
+      ...item,
+      canIncrease: item.level < item.minLevel && this.remainingXpPool >= item.minLevel * 100 - item.totalXp,
+      canDecrease: item.level >= item.minLevel && (item.excessXp > 0 || item.level > item.minLevel),
+    }));
+  }
 
   get AttributeSummaries(): AttributeSummary[] {
     const ledger = this.effectiveLedger;
@@ -339,6 +392,34 @@ export class WrapUpStepComponent {
     this.pendingAdjustments.set(item.attribute.Id, currentDelta - refund);
     const currentOptimization = this.optimizationAdjustments.get(item.attribute.Id) ?? 0;
     this.optimizationAdjustments.set(item.attribute.Id, currentOptimization - refund);
+    this.emitChanges();
+  }
+
+  increaseTrait(item: TraitSummary): void {
+    if (!item.canIncrease) return;
+    this.applyIncrease(item.trait.Id, item.minLevel * 100 - item.totalXp, true);
+  }
+
+  decreaseTrait(item: TraitSummary): void {
+    if (!item.canDecrease) return;
+    this.applyDecrease(item.trait.Id, item.excessXp > 0 ? item.excessXp : 100);
+  }
+
+  private applyIncrease(statId: StatId, cost: number, isRequirement: boolean): void {
+    const currentDelta = this.pendingAdjustments.get(statId) ?? 0;
+    this.pendingAdjustments.set(statId, currentDelta + cost);
+    if (isRequirement) {
+      const currentRequirement = this.requirementAdjustments.get(statId) ?? 0;
+      this.requirementAdjustments.set(statId, currentRequirement + cost);
+    }
+    this.emitChanges();
+  }
+
+  private applyDecrease(statId: StatId, refund: number): void {
+    const currentDelta = this.pendingAdjustments.get(statId) ?? 0;
+    this.pendingAdjustments.set(statId, currentDelta - refund);
+    const currentOptimization = this.optimizationAdjustments.get(statId) ?? 0;
+    this.optimizationAdjustments.set(statId, currentOptimization - refund);
     this.emitChanges();
   }
 

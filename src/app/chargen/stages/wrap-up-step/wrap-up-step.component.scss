@@ -1,4 +1,5 @@
 .atts {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -11,15 +12,23 @@
 }
 
 .attribute-header {
-  --attribute-label-column: 7rem;
+  --attribute-label-column: 14rem;
   --attribute-operator-column: 4rem;
   --attribute-detail-prefix-column: 7rem;
+  --attribute-controls-column: 15rem;
   display: grid;
-  grid-template-columns: var(--attribute-label-column) var(--attribute-operator-column) minmax(12rem, 1fr) auto;
+  grid-template-columns: var(--attribute-label-column) var(--attribute-operator-column) minmax(0, 1fr) var(--attribute-controls-column);
   align-items: start;
 }
 
+.attribute-header > strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.3125rem;
+}
+
 .attribute-details {
+  min-width: 0;
   grid-column: 2 / 4;
   grid-row: 1;
   display: flex;
@@ -66,6 +75,7 @@
 }
 
 .attribute-req-line {
+  min-height: 1.125rem;
   display: grid;
   grid-template-columns: var(--attribute-detail-prefix-column) minmax(0, 1fr);
   align-items: baseline;
@@ -75,10 +85,28 @@
   --stat-operator-column: var(--attribute-operator-column);
 }
 
-.attribute-controls {
+.attribute-controls,
+.trait-controls {
   grid-column: 4;
   grid-row: 1;
   align-self: start;
+}
+
+.trait-controls {
+  grid-column: 4;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+
+  > span {
+    white-space: nowrap;
+  }
+
+  button {
+    min-width: 1.75rem;
+    cursor: pointer;
+  }
 }
 
 .req-source {
@@ -104,10 +132,18 @@
   border-radius: 4px;
 }
 
-.attribute-controls {
-  display: flex;
+.attribute-controls,
+.trait-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.75rem 1.75rem;
   align-items: center;
   gap: 0.5rem;
+
+  > span {
+    min-width: 0;
+    line-height: 1.3125rem;
+    overflow-wrap: anywhere;
+  }
 
   button {
     min-width: 1.75rem;
@@ -117,5 +153,44 @@
       opacity: 0.4;
       cursor: not-allowed;
     }
+  }
+}
+
+@container (max-width: 60rem) {
+  .attribute-header {
+    --attribute-label-column: 10rem;
+  }
+
+  .exp-source,
+  .req-source,
+  .trait-controls > span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@container (max-width: 42rem) {
+  .attribute-header {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
+    column-gap: 0.5rem;
+  }
+
+  .attribute-controls,
+  .trait-controls {
+    grid-column: 2;
+  }
+
+  .attribute-details {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-top: 0.25rem;
+  }
+
+  .attribute-exp-line {
+    grid-template-columns: 0 minmax(0, 1fr) 7rem;
+  }
+
+  .attribute-req-line {
+    grid-template-columns: 4rem minmax(0, 1fr);
   }
 }

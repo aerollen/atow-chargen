@@ -70,3 +70,59 @@
     </div>
   }
 </div>
+
+<h2>Trait Requirements and Experience</h2>
+<div class="atts">
+  @for (item of TraitSummaries; track item.trait.Id) {
+    <div class="attribute-row">
+      <div class="attribute-header trait-header">
+        <strong>{{ item.trait.Label }}</strong>
+
+        <div class="attribute-details">
+          @if (item.reqs.length > 0) {
+            <div class="attribute-reqs">
+              @for (entry of item.reqs; track $index) {
+                <div class="attribute-req-line">
+                  <app-requirement-display
+                    class="req-item"
+                    [class.incomplete]="!entry.met"
+                    [requirement]="entry.req"
+                    [showHeading]="false"
+                    [compact]="true"
+                    [showCompactLabel]="false"
+                  />
+                  <span class="req-source">{{ entry.source }}</span>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="attribute-reqs" aria-hidden="true">
+              <div class="attribute-req-line"></div>
+            </div>
+          }
+
+          @if (item.exps.length > 0) {
+            <div class="attribute-exps">
+              @for (entry of item.exps; track $index) {
+                <div class="attribute-exp-line">
+                  <span class="exp-source">{{ entry.source }}</span>
+                  <span class="exp-amount">
+                    <span class="exp-number">{{ entry.Quantity > 0 ? '+' : '' }}{{ entry.Quantity }}</span>
+                    <span class="exp-unit">EXP</span>
+                  </span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+        <div class="trait-controls">
+          <span>Level {{ item.level }}</span>
+          <button type="button" (click)="decreaseTrait(item)" [disabled]="!item.canDecrease"
+            [title]="item.excessXp > 0 ? 'Optimize +' + item.excessXp + ' XP' : 'Optimize (-100 XP)'">-</button>
+          <button type="button" (click)="increaseTrait(item)" [disabled]="!item.canIncrease"
+            [title]="'Match Requirements (+' + (item.minLevel * 100 - item.totalXp) + ' XP)'">+</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

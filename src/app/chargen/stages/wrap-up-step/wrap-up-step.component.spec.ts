@@ -76,6 +76,56 @@ describe('WrapUpStepComponent', () => {
     ])).toEqual([['requirements', '+100'], ['Wrap-up adjustment', '+75']]);
   });
 
+  it('renders trait requirements and experience with provenance', () => {
+    fixture.componentRef.setInput('Reqs', [{
+      requirement: { Stat: 'trait:fortune', Op: '>=', Level: 1 },
+      source: 'Stage 2'
+    }]);
+    fixture.componentRef.setInput('BaseAwards', [{
+      Stat: 'trait:fortune', Quantity: 25, source: 'Stage 1'
+    }]);
+    fixture.detectChanges();
+
+    const traitRow = [...fixture.nativeElement.querySelectorAll('.attribute-row')]
+      .find(row => row.querySelector('strong')?.textContent?.trim() === 'Fortune') as HTMLElement;
+    expect(traitRow).toBeTruthy();
+    expect(traitRow.querySelector('.req-source')?.textContent?.trim()).toBe('Stage 2');
+    expect([...traitRow.querySelectorAll('.exp-source')]
+      .map(source => source.textContent?.trim())
+      .find(Boolean)).toBe('Stage 1');
+    expect(traitRow.querySelector('.exp-number')?.textContent?.trim()).toBe('+25');
+    expect(traitRow.querySelector('.attribute-controls')).toBeNull();
+    const traitDetails = traitRow.querySelector('.attribute-details') as HTMLElement;
+    expect([...traitDetails.children].map(child => child.className)).toEqual([
+      'attribute-reqs',
+      'attribute-exps'
+    ]);
+  });
+
+  it('excludes traits with zero total experience', () => {
+    fixture.componentRef.setInput('BaseAwards', [{
+      Stat: 'trait:fortune', Quantity: 25, source: 'Stage 1'
+    }]);
+    fixture.detectChanges();
+
+    const traitRows = [...fixture.nativeElement.querySelectorAll('.attribute-row')]
+      .filter(row => row.querySelector('strong')?.textContent?.trim() === 'Alternative ID');
+    expect(traitRows).toHaveLength(0);
+  });
+
+  it('renders an empty requirement row and trait level controls', () => {
+    fixture.componentRef.setInput('BaseAwards', [{
+      Stat: 'trait:fortune', Quantity: 125, source: 'Stage 1'
+    }]);
+    fixture.detectChanges();
+
+    const traitRow = [...fixture.nativeElement.querySelectorAll('.attribute-row')]
+      .find(row => row.querySelector('strong')?.textContent?.trim() === 'Fortune') as HTMLElement;
+    expect(traitRow.querySelector('.attribute-req-line')?.textContent?.trim()).toBe('');
+    expect(traitRow.querySelector('.trait-controls')?.textContent).toContain('Level 1');
+    expect(traitRow.querySelectorAll('.trait-controls button')).toHaveLength(2);
+  });
+
   it('renders the source after each requirement operator', () => {
     fixture.componentRef.setInput('Reqs', [{
       requirement: { And: [{ Stat: 'attribute:might', Op: '>=', Level: 1 }] },
