@@ -30,6 +30,98 @@ describe('WrapUpStepComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('does not remove an attained trait level on a second optimization click', () => {
+    fixture.componentRef.setInput('BaseAwards', [{ Stat: 'trait:fortune', Quantity: 145, source: 'Stage 1' }]);
+    fixture.detectChanges();
+    const row = fixture.nativeElement.querySelector('.trait-header') as HTMLElement;
+    const button = row.querySelector('.trait-controls button') as HTMLButtonElement;
+    button.click();
+    fixture.detectChanges();
+    expect(component.TraitSummaries[0]).toMatchObject({ totalXp: 100, level: 1, canDecrease: false });
+    expect(button.disabled).toBe(true);
+    button.click();
+    fixture.detectChanges();
+    expect(component.TraitSummaries[0]).toMatchObject({ totalXp: 100, level: 1 });
+    expect(fixture.nativeElement.querySelector('.trait-header strong')?.textContent).toBe('Fortune');
+    expect(component.remainingXpPool).toBe(545);
+  });
+
+  it('toggles sections and rows without changing XP', () => {
+    const section = fixture.nativeElement.querySelector('button[aria-controls="wrapup-attributes"]') as HTMLButtonElement;
+    section.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#wrapup-attributes').hidden).toBe(true);
+    section.click();
+    fixture.detectChanges();
+    const row = fixture.nativeElement.querySelector('.attribute-row') as HTMLElement;
+    const toggle = row.querySelector('.row-toggle') as HTMLButtonElement;
+    toggle.click();
+    fixture.detectChanges();
+    expect(row.classList.contains('collapsed')).toBe(true);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(component.remainingXpPool).toBe(500);
+  });
+
+  it('orders requirement and experience provenance chronologically for every stat kind', () => {
+    const sources = ['Wrap-up adjustment', 'Stage 10 - Later', 'Stage 2 - First', 'Stage 0 - Introduction', 'Character defaults', 'Stage 2 - Second', 'optimization'];
+    const expected = ['Character defaults', 'Stage 0 - Introduction', 'Stage 2 - First', 'Stage 2 - Second', 'Stage 10 - Later', 'Wrap-up adjustment', 'optimization'];
+    const stats = ['attribute:might', 'trait:fortune', 'skill:running'] as const;
+    fixture.componentRef.setInput('BaseAwards', stats.flatMap(Stat => sources.map(source => ({ Stat, Quantity: 10, source }))));
+    fixture.componentRef.setInput('Reqs', stats.flatMap(Stat => sources.map((source, index) => ({
+      requirement: { Or: [{ Stat, Op: '>=' as const, Level: index }] }, source
+    }))));
+    fixture.detectChanges();
+    const summaries = [component.AttributeSummaries.find(item => item.attribute.Id === 'attribute:might')!,
+      component.TraitSummaries[0], component.SkillSummaries[0]];
+    for (const summary of summaries) {
+      expect(summary.exps.map(entry => entry.source)).toEqual(expected);
+      expect(summary.reqs.map(entry => entry.source)).toEqual(expected);
+    }
+  });
+
+  it('optimizes and raises separate skill variants using discounted thresholds', () => {
+    fixture.componentRef.setInput('BaseAwards', [
+      { Stat: 'trait:fast-learner', Quantity: 100, source: 'Stage 1' },
+      { Stat: 'skill:craft', Params: { subskill: 'wood' }, Quantity: 27, source: 'Stage 1' },
+      { Stat: 'skill:craft', Params: { subskill: 'metal' }, Quantity: 20, source: 'Stage 2' }
+    ]);
+    fixture.detectChanges();
+    const emit = vi.spyOn(component.adjustmentsChange, 'emit');
+    const wood = component.SkillSummaries.find(item => item.ref.Params?.['subskill'] === 'wood')!;
+    expect(wood).toMatchObject({ level: 1, excessXp: 3, increaseCost: 13 });
+    component.decreaseSkill(wood);
+    expect(component.SkillSummaries.find(item => item.key === wood.key)?.totalXp).toBe(24);
+    expect(emit).toHaveBeenLastCalledWith(expect.arrayContaining([
+      { Stat: 'skill:craft', Params: { subskill: 'wood' }, Quantity: -3, source: 'optimization' }
+    ]));
+    component.increaseSkill(component.SkillSummaries.find(item => item.key === wood.key)!);
+    expect(component.SkillSummaries.find(item => item.key === wood.key)?.level).toBe(2);
+    expect(component.SkillSummaries.find(item => item.ref.Params?.['subskill'] === 'metal')?.totalXp).toBe(20);
+  });
+
+  it.each([
+    ['trait:fast-learner', 'skill:running', 16],
+    ['trait:slow-learner', 'skill:running', 24],
+    ['trait:tech-empathy', 'skill:technician', 18],
+    ['trait:gremlins', 'skill:technician', 22]
+  ] as const)('uses %s when matching skill requirements', (trait, skill, threshold) => {
+    fixture.componentRef.setInput('BaseAwards', [
+      { Stat: trait, Quantity: 100, source: 'Stage 1' },
+      { Stat: skill, Quantity: 5, source: 'Stage 1' }
+    ]);
+    fixture.componentRef.setInput('Reqs', [{ requirement: { Stat: skill, Op: '>=', Level: 0 }, source: 'Stage 2' }]);
+    fixture.detectChanges();
+    const emit = vi.spyOn(component.adjustmentsChange, 'emit');
+    const item = component.SkillSummaries.find(item => item.ref.Stat === skill)!;
+    expect(item.increaseCost).toBe(threshold - 5);
+    expect(item.canDecrease).toBe(false);
+    component.increaseSkill(item);
+    expect(component.SkillSummaries.find(item => item.ref.Stat === skill)?.level).toBe(0);
+    expect(emit).toHaveBeenLastCalledWith(expect.arrayContaining([
+      expect.objectContaining({ Stat: skill, Quantity: threshold - 5, source: 'requirements' })
+    ]));
+  });
+
   it('summarizes attributes and renders the available pool', () => {
     fixture.componentRef.setInput('BaseAwards', awards(
       { Stat: 'attribute:might', Quantity: 125 },
@@ -177,7 +269,7 @@ describe('WrapUpStepComponent', () => {
     fixture.componentRef.setInput('XpPool', 0);
     fixture.detectChanges();
 
-    (fixture.nativeElement.querySelector('.attribute-row button:first-of-type') as HTMLButtonElement).click();
+    (fixture.nativeElement.querySelector('.attribute-controls button:first-of-type') as HTMLButtonElement).click();
     fixture.detectChanges();
 
     expect(component.remainingXpPool).toBe(25);
@@ -196,7 +288,7 @@ describe('WrapUpStepComponent', () => {
     fixture.detectChanges();
 
     const row = fixture.nativeElement.querySelector('.attribute-row') as HTMLElement;
-    const [decrement, increment] = row.querySelectorAll('button');
+    const [decrement, increment] = row.querySelectorAll('.attribute-controls button');
 
     (increment as HTMLButtonElement).click();
     fixture.detectChanges();
@@ -210,7 +302,7 @@ describe('WrapUpStepComponent', () => {
     fixture.detectChanges();
     expect(component.AttributeSummaries.find(item => item.attribute.Id === 'attribute:might')?.totalXp).toBe(200);
 
-    (fixture.nativeElement.querySelector('.attribute-row button:first-of-type') as HTMLButtonElement).click();
+    (fixture.nativeElement.querySelector('.attribute-controls button:first-of-type') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(component.AttributeSummaries.find(item => item.attribute.Id === 'attribute:might')?.totalXp).toBe(100);
     expect(component.remainingXpPool).toBe(100);
@@ -244,7 +336,7 @@ describe('WrapUpStepComponent', () => {
     fixture.detectChanges();
 
     const might = component.AttributeSummaries.find(item => item.attribute.Id === 'attribute:might')!;
-    const decrement = fixture.nativeElement.querySelector('.attribute-row button:first-of-type') as HTMLButtonElement;
+    const decrement = fixture.nativeElement.querySelector('.attribute-controls button:first-of-type') as HTMLButtonElement;
     expect(might.level).toBe(1);
     expect(might.canDecrease).toBe(false);
     expect(decrement.disabled).toBe(true);
@@ -274,8 +366,8 @@ describe('WrapUpStepComponent', () => {
         fixture.componentRef.setInput('XpPool', 0);
         fixture.detectChanges();
 
-        const sourceDecrement = rowFor(source.Label).querySelector('button:first-of-type') as HTMLButtonElement;
-        const targetDecrement = rowFor(target.Label).querySelector('button:first-of-type') as HTMLButtonElement;
+    const sourceDecrement = rowFor(source.Label).querySelector('.attribute-controls button:first-of-type') as HTMLButtonElement;
+    const targetDecrement = rowFor(target.Label).querySelector('.attribute-controls button:first-of-type') as HTMLButtonElement;
         expect(sourceDecrement.disabled, `${source.Label} should be optimizable`).toBe(false);
         expect(targetDecrement.disabled, `${target.Label} should not be optimizable`).toBe(true);
 
@@ -287,7 +379,7 @@ describe('WrapUpStepComponent', () => {
         fixture.componentRef.setInput('BaseAwards', baseAwards);
         fixture.componentRef.setInput('Adjustments', awards({ Stat: source.Id, Quantity: -75 }));
         fixture.detectChanges();
-        const updatedTargetDecrement = rowFor(target.Label).querySelector('button:first-of-type') as HTMLButtonElement;
+    const updatedTargetDecrement = rowFor(target.Label).querySelector('.attribute-controls button:first-of-type') as HTMLButtonElement;
         expect(updatedTargetDecrement.disabled, `${source.Label} must not enable ${target.Label} after persistence`).toBe(true);
       }
     }

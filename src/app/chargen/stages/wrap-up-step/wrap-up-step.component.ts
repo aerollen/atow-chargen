@@ -1,11 +1,11 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
-import { StatDefinition, StatId, StatRef } from '../../../rules-engine/catalog';
+import { StatDefinition, StatId, StatRef, isResolved } from '../../../rules-engine/catalog';
 import { Award } from '../../../rules-engine/experience';
 import { EvaluationContext, decideConditions, evaluate } from '../../../rules-engine/evaluate';
 import { Requirement } from '../../../rules-engine/rules-data';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId } from '../../../rules-engine/tags/tags';
-import { XpLedger } from '../../../rules-engine/xp';
+import { XpLedger, matches } from '../../../rules-engine/xp';
 import { requirementsForDisplay } from '../../../utils/reqs/requirements';
 
 type ReqType = 'Stat' | 'Sum' | 'And' | 'Or' | 'Not' | 'If' | 'Tag';
@@ -113,6 +113,21 @@ export interface TraitSummary {
   canDecrease: boolean;
 }
 
+export interface SkillSummary {
+  ref: StatRef;
+  key: string;
+  label: string;
+  reqs: AttributeReqStatus[];
+  exps: SourcedAward[];
+  totalXp: number;
+  level: number;
+  minLevel: number;
+  excessXp: number;
+  increaseCost: number;
+  canIncrease: boolean;
+  canDecrease: boolean;
+}
+
 @Component({
   selector: 'app-wrap-up-step',
   styleUrl: './wrap-up-step.component.scss',
@@ -121,6 +136,25 @@ export interface TraitSummary {
 })
 /* So this isn't exactly a life stage its more wraping up details about the character to be ready to commit to a game */
 export class WrapUpStepComponent {
+  readonly collapsedSections = new Set<string>();
+  readonly collapsedRows = new Set<string>();
+
+  toggleSection(key: string): void {
+    this.toggleCollapsed(this.collapsedSections, key);
+  }
+
+  toggleRow(key: string): void {
+    this.toggleCollapsed(this.collapsedRows, key);
+  }
+
+  private toggleCollapsed(set: Set<string>, key: string): void {
+    if (set.has(key)) set.delete(key);
+    else set.add(key);
+  }
+
+  labelParts(label: string): string[] {
+    return label.match(/[^/]+\/?|\//g) ?? [label];
+  }
   @Input({ required: true }) Reqs!: SourcedRequirement[];
   @Input({ required: true }) BaseAwards!: SourcedAward[];
   @Input() Adjustments: SourcedAward[] = [];
@@ -134,10 +168,12 @@ export class WrapUpStepComponent {
   private pendingAdjustments = new Map<StatId, number>();
   private optimizationAdjustments = new Map<StatId, number>();
   private requirementAdjustments = new Map<StatId, number>();
+  private skillAdjustments: SourcedAward[] = [];
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['BaseAwards'] || changes['Adjustments']) {
       this.pendingAdjustments.clear();
+      this.skillAdjustments = [];
       this.optimizationAdjustments.clear();
       this.requirementAdjustments.clear();
     }
@@ -158,6 +194,7 @@ export class WrapUpStepComponent {
       return base;
     });
     awards.push(...this.Adjustments);
+    awards.push(...this.skillAdjustments);
     for (const [statId, delta] of this.pendingAdjustments) {
       if (delta !== 0) awards.push({ Stat: statId, Quantity: delta });
     }
@@ -172,6 +209,7 @@ export class WrapUpStepComponent {
     return [
       ...this.BaseAwards,
       ...this.Adjustments,
+      ...this.skillAdjustments,
       ...[...this.pendingAdjustments.entries()]
         .map(([Stat, Quantity]) => ({
           Stat,
@@ -183,7 +221,7 @@ export class WrapUpStepComponent {
         .filter(([, Quantity]) => Quantity !== 0)
         .map(([Stat, Quantity]) => ({ Stat, Quantity, source: 'requirements' })),
       ...optimization
-    ];
+    ].sort(compareSources);
   }
 
   get remainingXpPool(): number {
@@ -191,7 +229,7 @@ export class WrapUpStepComponent {
     for (const delta of this.pendingAdjustments.values()) {
       spent += delta;
     }
-    return this.XpPool - spent;
+    return this.XpPool - spent - this.skillAdjustments.reduce((sum, award) => sum + award.Quantity, 0);
   }
 
   private readonly rules = inject(RulesService);
@@ -232,7 +270,7 @@ export class WrapUpStepComponent {
     return displayed.map(requirement => ({
       requirement,
       source: sourced.find(entry => JSON.stringify(entry.requirement) === JSON.stringify(requirement))?.source ?? ''
-    }));
+    })).sort(compareSources);
   }
 
   readonly isAttReq = (req: Requirement): boolean => hasStatKind(req, 'Attribute');
@@ -300,7 +338,7 @@ export class WrapUpStepComponent {
     }).map(item => ({
       ...item,
       canIncrease: item.level < item.minLevel && this.remainingXpPool >= item.minLevel * 100 - item.totalXp,
-      canDecrease: item.level >= item.minLevel && (item.excessXp > 0 || item.level > item.minLevel),
+      canDecrease: item.level >= item.minLevel && item.excessXp > 0,
     }));
   }
 
@@ -400,9 +438,74 @@ export class WrapUpStepComponent {
     this.applyIncrease(item.trait.Id, item.minLevel * 100 - item.totalXp, true);
   }
 
-  decreaseTrait(item: TraitSummary): void {
+  get SkillSummaries(): SkillSummary[] {
+    const ledger = this.effectiveLedger;
+    const catalog = this.rules.catalog;
+    const context = this.evalContext;
+    const requirements = this.ReqsForDisplay.filter(entry => this.isSkillReq(entry.requirement));
+    const refs = new Map(ledger.all.filter(entry => entry.Ref.Stat.startsWith('skill:'))
+      .map(entry => [catalog.key(entry.Ref), entry.Ref]));
+    for (const entry of requirements) {
+      const collect = (req: Requirement): void => {
+        if ('Stat' in req && req.Stat.startsWith('skill:') && isResolved(req)) refs.set(catalog.key(req), req);
+        if ('And' in req) req.And.forEach(collect);
+      };
+      collect(decideConditions(entry.requirement, context));
+    }
+    return [...refs].flatMap(([key, ref]) => {
+      const relevant = (req: Requirement): boolean => {
+        if ('Stat' in req) return matches(req, ref);
+        if ('And' in req) return req.And.some(relevant);
+        if ('Or' in req) return req.Or.some(relevant);
+        return false;
+      };
+      const floor = (req: Requirement): number => {
+        if ('Stat' in req) return matches(req, ref) ? requiredMinLevel(req, ref.Stat) : -1;
+        if ('And' in req) return Math.max(-1, ...req.And.map(floor));
+        if ('Or' in req && (req.Count ?? 1) === 1) return Math.min(...req.Or.map(floor));
+        return -1;
+      };
+      const reqs = requirements.filter(entry => relevant(decideConditions(entry.requirement, context)))
+        .map(entry => ({ req: entry.requirement, source: entry.source, met: evaluate(entry.requirement, context) === true }));
+      const totalXp = ledger.xp(ref);
+      if (totalXp === 0 && reqs.length === 0) return [];
+      const level = ledger.level(ref) ?? -1;
+      const minLevel = Math.max(-1, ...requirements.map(entry => floor(decideConditions(entry.requirement, context))));
+      const thresholds = ledger.skillThresholds(ref.Stat);
+      const target = level < minLevel ? minLevel : level + 1;
+      const increaseCost = (thresholds[target] ?? Infinity) - totalXp;
+      const excessXp = ledger.excessXp(ref);
+      const bySource = new Map<string, SourcedAward>();
+      for (const award of this.sourcedAwards.filter(award => catalog.key(award) === key)) {
+        const previous = bySource.get(award.source);
+        bySource.set(award.source, { ...award, Quantity: (previous?.Quantity ?? 0) + award.Quantity });
+      }
+      return [{ ref, key, label: catalog.label(ref), reqs,
+        exps: [...bySource.values()].filter(award => award.Quantity !== 0), totalXp, level, minLevel, excessXp, increaseCost,
+        canIncrease: level < 10 && increaseCost > 0 && increaseCost <= this.remainingXpPool,
+        canDecrease: level >= minLevel && excessXp > 0 }];
+    }).sort((a, b) => a.label.localeCompare(b.label));
+  }
+
+  increaseSkill(item: SkillSummary): void {
+    if (!item.canIncrease) return;
+    if (!isResolved(item.ref)) return;
+    this.skillAdjustments.push({ Stat: item.ref.Stat, Params: item.ref.Params as Record<string, string> | undefined, Quantity: item.increaseCost,
+      source: item.level < item.minLevel ? 'requirements' : 'Wrap-up adjustment' });
+    this.emitChanges();
+  }
+
+  decreaseSkill(item: SkillSummary): void {
     if (!item.canDecrease) return;
-    this.applyDecrease(item.trait.Id, item.excessXp > 0 ? item.excessXp : 100);
+    if (!isResolved(item.ref)) return;
+    this.skillAdjustments.push({ Stat: item.ref.Stat, Params: item.ref.Params as Record<string, string> | undefined, Quantity: -item.excessXp, source: 'optimization' });
+    this.emitChanges();
+  }
+
+  decreaseTrait(item: TraitSummary): void {
+    const current = this.TraitSummaries.find(summary => summary.trait.Id === item.trait.Id);
+    if (!current?.canDecrease) return;
+    this.applyDecrease(current.trait.Id, current.excessXp);
   }
 
   private applyIncrease(statId: StatId, cost: number, isRequirement: boolean): void {
@@ -426,7 +529,7 @@ export class WrapUpStepComponent {
   private emitChanges(): void {
     this.xpPoolChange.emit(this.remainingXpPool);
     const changes = new Map<StatId, number>();
-    const awards: SourcedAward[] = [...this.Adjustments];
+    const awards: SourcedAward[] = [...this.Adjustments, ...this.skillAdjustments];
     for (const [statId, delta] of this.pendingAdjustments) {
       const optimization = this.optimizationAdjustments.get(statId) ?? 0;
       const requirements = this.requirementAdjustments.get(statId) ?? 0;
@@ -493,6 +596,18 @@ function ciEquals(a: string, b: string): boolean {
   return typeof a === 'string' && typeof b === 'string'
     ? a.localeCompare(b, undefined, { sensitivity: 'accent' }) === 0
     : a === b;
+}
+
+/** Stable sort: defaults, numeric life stages, then later non-stage sources. */
+function compareSources(a: { source: string }, b: { source: string }): number {
+  const rank = (source: string): number => {
+    if (/^character defaults$/i.test(source ?? '')) return -1;
+    const stage = /\bstage\s+(\d+)\b/i.exec(source ?? '');
+    return stage ? Number(stage[1]) : Infinity;
+  };
+  const left = rank(a.source);
+  const right = rank(b.source);
+  return left === right ? 0 : left < right ? -1 : 1;
 }
 
 function requiredMinLevel(req: Requirement, statId: StatId): number {
