@@ -360,12 +360,26 @@ export function rulesSchemas(files: RulesFiles): Record<string, JsonSchema> {
     ]
   };
   const labelledList = (pattern: string) => array(closed({ Id: { type: 'string', pattern }, Label: text }, ['Id', 'Label']));
+  const ratingProperties = {
+    Attributes: array({ enum: files.catalog.Stats.filter(stat => stat.Id.startsWith('attribute:')).map(stat => stat.Id) },
+      { minItems: 1, maxItems: 2, uniqueItems: true }),
+    Complexity: closed({
+      ActionType: { enum: ['Simple', 'Complex'] },
+      TrainingLevel: { enum: ['Basic', 'Advanced'] }
+    }, ['ActionType', 'TrainingLevel'])
+  };
+  const skillRating = closed(ratingProperties, ['Attributes', 'Complexity']);
+  const levels = array(integer, { minItems: 1, uniqueItems: true });
 
   return {
     [SHARED_SCHEMA]: { $schema: DRAFT, $comment: GENERATED, title: 'Shared definitions for the rule files', $defs: definitions(files) },
     [RULE_FILES.catalog]: file('Stat catalog', {
       Kinds: array(closed({ Id: kindId, Label: text, Progression: progression, Params: params }, ['Id', 'Label'])),
-      Stats: array(closed({ Id: { type: 'string', pattern: NAMESPACED }, Label: text, Params: params }, ['Id', 'Label'])),
+      Stats: array(closed({ Id: { type: 'string', pattern: NAMESPACED }, Label: text, Params: params,
+        Levels: levels,
+        Skill: closed({ ...ratingProperties, AdvancedTier: skillRating }, ['Attributes', 'Complexity']),
+        LevelsBySkill: closed({ Basic: levels, Advanced: levels, Tiered: levels }, ['Basic', 'Advanced', 'Tiered'])
+      }, ['Id', 'Label'])),
       Bindings: array(closed({ Id: kindId, Label: text }, ['Id', 'Label']))
     }, ['Kinds', 'Stats']),
     [RULE_FILES.books]: file('Books', { Books: labelledList(NAMESPACED) }, ['Books']),

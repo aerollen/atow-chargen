@@ -19,6 +19,28 @@ describe('rule file schemas', () => {
     }
   });
 
+  it('validates skill ratings and skill-dependent trait costs', () => {
+    const parser = new RulesParser(rulesSchemas(bundledRules));
+    const check = (extra: object) => parser.problems('catalog', {
+      ...bundledRules.catalog,
+      Stats: [{ Id: 'skill:example', Label: 'Example', ...extra }]
+    });
+    const complexity = { ActionType: 'Complex', TrainingLevel: 'Basic' };
+    expect(check({ Skill: { Attributes: ['attribute:intelligence'], Complexity: complexity } })).toEqual([]);
+    expect(check({ Skill: { Attributes: ['attribute:unknown'], Complexity: complexity } })).not.toEqual([]);
+    const rating = (Complexity: object | string) => check({ Skill: { Attributes: ['attribute:intelligence'], Complexity } });
+    expect(rating('CB')).not.toEqual([]);
+    expect(rating({ ActionType: 'Fast', TrainingLevel: 'Basic' })).not.toEqual([]);
+    expect(rating({ ActionType: 'Simple', TrainingLevel: 'Expert' })).not.toEqual([]);
+    expect(rating({ ActionType: 'Simple' })).not.toEqual([]);
+    expect(rating({ TrainingLevel: 'Advanced' })).not.toEqual([]);
+    expect(check({ Skill: { Attributes: ['attribute:intelligence'], Complexity: complexity,
+      AdvancedTier: { Attributes: ['attribute:intelligence', 'attribute:dexterity'],
+        Complexity: { ActionType: 'Complex', TrainingLevel: 'Advanced' } } } })).toEqual([]);
+    expect(check({ LevelsBySkill: { Basic: [3], Advanced: [5], Tiered: [5] } })).toEqual([]);
+    expect(check({ LevelsBySkill: { Basic: [3], Advanced: [5] } })).not.toEqual([]);
+  });
+
   describe('flag mistakes in', () => {
     const parser = new RulesParser(rulesSchemas(testRulesFiles));
     const { Vitals, Stages } = testRulesFiles.defaults;

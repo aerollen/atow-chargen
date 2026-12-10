@@ -1,6 +1,7 @@
 import { Catalog, StatRef } from './catalog';
 import { Comparison, Requirement } from './rules-data';
 import { TagId, TagRegistry, tagNamespace } from './tags/tags';
+import { statLevel } from './xp';
 
 /** true, false, or undefined when what the character has done so far can't decide it. */
 export type Tri = boolean | undefined;
@@ -54,7 +55,7 @@ export function evaluate(requirement: Requirement, context: EvaluationContext): 
     const { catalog, totals } = context.stats;
     const found = totals(ref);
     const xp = found.length ? found : [0];
-    const result = xp.map(value => catalog.level(ref.Stat, value));
+    const result = xp.map(value => statLevel(catalog, totals, ref, value));
     return result.every(level => level !== undefined) ? result as number[] : undefined;
   };
 
