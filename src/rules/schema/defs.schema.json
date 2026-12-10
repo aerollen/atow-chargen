@@ -187,7 +187,11 @@
         "school:military-academy",
         "school:military-enlistment",
         "school:family-training",
-        "school:officer-candidate-school"
+        "school:officer-candidate-school",
+        "phenotype:normal-human",
+        "phenotype:aerospace",
+        "phenotype:elemental",
+        "phenotype:mechwarrior"
       ],
       "enumDescriptions": [
         "Clan",
@@ -371,7 +375,11 @@
         "school:military-academy",
         "school:military-enlistment",
         "school:family-training",
-        "school:officer-candidate-school"
+        "school:officer-candidate-school",
+        "phenotype:normal-human",
+        "phenotype:aerospace",
+        "phenotype:elemental",
+        "phenotype:mechwarrior"
       ]
     },
     "StatId": {
@@ -634,9 +642,11 @@
     },
     "BindingId": {
       "enum": [
+        "attribute",
         "affiliation"
       ],
       "enumDescriptions": [
+        "Selected effect attribute",
         "The affiliation's sub-skill"
       ]
     },
@@ -2327,16 +2337,16 @@
                     "anyOf": [
                       {
                         "enum": [
+                          "normal-human",
                           "aerospace",
                           "elemental",
-                          "mechwarrior",
-                          "normal-human"
+                          "mechwarrior"
                         ],
                         "enumDescriptions": [
-                          "Aerospace",
-                          "Elemental",
-                          "MechWarrior",
-                          "Normal Human"
+                          "phenotype:normal-human",
+                          "phenotype:aerospace",
+                          "phenotype:elemental",
+                          "phenotype:mechwarrior"
                         ]
                       },
                       {
@@ -2445,8 +2455,249 @@
       "properties": {},
       "unevaluatedProperties": false
     },
+    "AttributeBounds": {
+      "type": "object",
+      "properties": {
+        "Modifier": {
+          "type": "integer"
+        },
+        "Minimum": {
+          "type": "integer"
+        },
+        "Maximum": {
+          "type": "integer"
+        },
+        "PurchasedMinimum": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "Modifier",
+        "Minimum",
+        "Maximum"
+      ],
+      "additionalProperties": false
+    },
+    "PhenotypeAttributes": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "attribute:strength",
+          "attribute:body",
+          "attribute:dexterity",
+          "attribute:reflexes",
+          "attribute:intelligence",
+          "attribute:willpower",
+          "attribute:charisma",
+          "attribute:edge"
+        ]
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/AttributeBounds"
+      }
+    },
+    "PhenotypeInfo": {
+      "type": "object",
+      "properties": {
+        "Label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "Citation": {
+          "$ref": "#/$defs/Citation"
+        },
+        "Eligibility": {
+          "$ref": "#/$defs/Requirement"
+        },
+        "Attributes": {
+          "$ref": "#/$defs/PhenotypeAttributes"
+        },
+        "Variants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "When": {
+                "$ref": "#/$defs/Requirement"
+              },
+              "Attributes": {
+                "$ref": "#/$defs/PhenotypeAttributes"
+              }
+            },
+            "required": [
+              "When",
+              "Attributes"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "PhenotypeEntity": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string",
+          "pattern": "^phenotype:"
+        },
+        "Timeline": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
+                  "Add": {
+                    "$ref": "#/$defs/PhenotypeInfo",
+                    "required": [
+                      "Label",
+                      "Attributes"
+                    ],
+                    "description": "Available from this year, with at least Label, Attributes."
+                  }
+                },
+                "required": [
+                  "From",
+                  "Add"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
+                  "Remove": {
+                    "const": true,
+                    "description": "Unavailable from this year until a later Add brings it back."
+                  }
+                },
+                "required": [
+                  "From",
+                  "Remove"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
+                  "Set": {
+                    "$ref": "#/$defs/PhenotypeInfo",
+                    "description": "Keys that change from this year on."
+                  },
+                  "Unset": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "Citation",
+                        "Eligibility",
+                        "Variants"
+                      ]
+                    },
+                    "uniqueItems": true,
+                    "description": "Optional keys dropped from this year on."
+                  }
+                },
+                "required": [
+                  "From"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "minItems": 1,
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "From": {
+                  "type": "integer",
+                  "description": "The in-game year from which this applies."
+                },
+                "Add": {
+                  "$ref": "#/$defs/PhenotypeInfo",
+                  "required": [
+                    "Label",
+                    "Attributes"
+                  ],
+                  "description": "Available from this year, with at least Label, Attributes."
+                }
+              },
+              "required": [
+                "From",
+                "Add"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "Changes by year. The first event is an Add."
+        }
+      },
+      "required": [
+        "Id",
+        "Timeline"
+      ],
+      "additionalProperties": false
+    },
+    "AttributeEffect": {
+      "type": "object",
+      "properties": {
+        "Citation": {
+          "$ref": "#/$defs/Citation"
+        },
+        "Attribute": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "object",
+              "properties": {
+                "Param": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "Param"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "Modifier": {
+          "type": "integer"
+        },
+        "MaximumAdjustment": {
+          "type": "integer"
+        },
+        "When": {
+          "$ref": "#/$defs/Requirement"
+        }
+      },
+      "required": [
+        "Attribute",
+        "When"
+      ],
+      "additionalProperties": false
+    },
     "Requirement": {
       "anyOf": [
+        {
+          "$ref": "#/$defs/PresenceRequirement"
+        },
         {
           "$ref": "#/$defs/StatRequirement"
         },
@@ -2469,6 +2720,27 @@
           "$ref": "#/$defs/If"
         }
       ]
+    },
+    "PresenceRequirement": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/StatRefBase"
+        }
+      ],
+      "properties": {
+        "Present": {
+          "type": "boolean"
+        },
+        "Strict": {
+          "type": "boolean",
+          "description": "Must still hold at the end of character creation, not only when chosen."
+        }
+      },
+      "required": [
+        "Present"
+      ],
+      "unevaluatedProperties": false
     },
     "StatRequirement": {
       "type": "object",

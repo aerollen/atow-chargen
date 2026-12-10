@@ -1,5 +1,7 @@
 import { Catalog, ParamValue, StatId, StatRef, isBinding, isChoice } from './catalog';
-import type { StatTotals } from './evaluate';
+import { evaluate, StatTotals } from './evaluate';
+import { BirthContext, resolvePhenotype, selectedPhenotype } from './phenotypes';
+import { TagRegistry } from './tags/tags';
 
 // Purchasing table (core rules): Fast/Slow Learner modify costs by 20%.
 const LEARNING_MODIFIERS: readonly [StatId, number, StatId?][] = [
@@ -31,13 +33,6 @@ export function statLevel(catalog: Catalog, totals: StatTotals, ref: StatRef, xp
   const thresholds = skillThresholds(catalog, totals, ref.Stat);
   return thresholds.length ? thresholds.filter(threshold => xp >= threshold).length - 1 : undefined;
 }
-
-const PHENOTYPE_CAPS: Record<string, Partial<Record<StatId, number>>> = {
-  'normal-human': { 'attribute:charisma': 9, 'attribute:edge': 9 },
-  aerospace: { 'attribute:strength': 7, 'attribute:body': 7, 'attribute:dexterity': 9, 'attribute:reflexes': 9, 'attribute:intelligence': 9 },
-  elemental: { 'attribute:strength': 9, 'attribute:body': 9, 'attribute:dexterity': 7, 'attribute:willpower': 9 },
-  mechwarrior: { 'attribute:dexterity': 9, 'attribute:reflexes': 9, 'attribute:charisma': 9 },
-};
 
 /** Replaces `{ Bind }` parameters with the values the character's choices supply. Unknown bindings stay. */
 export function resolveBindings(ref: StatRef, bindings: Readonly<Record<string, string>>): StatRef {
@@ -73,10 +68,10 @@ export function matches(ref: StatRef, stored: StatRef): boolean {
 export class XpLedger {
   private readonly entries = new Map<string, { Ref: StatRef, Xp: number }>();
 
-  constructor(private readonly catalog: Catalog) {}
+  constructor(private readonly catalog: Catalog, readonly birth?: BirthContext) {}
 
-  static fromAwards(catalog: Catalog, awards: readonly (StatRef & { Quantity: number })[]): XpLedger {
-    const ledger = new XpLedger(catalog);
+  static fromAwards(catalog: Catalog, awards: readonly (StatRef & { Quantity: number })[], birth?: BirthContext): XpLedger {
+    const ledger = new XpLedger(catalog, birth);
     awards.forEach(award => ledger.add(award, award.Quantity));
     return ledger;
   }
@@ -95,7 +90,12 @@ export class XpLedger {
 
   /** Every stat with XP, in the order first added. */
   get all(): readonly { Ref: StatRef, Xp: number }[] {
-    return [...this.entries.values()];
+    const entries = [...this.entries.values()];
+    const rules = this.catalog.data.Phenotypes;
+    if (rules && !entries.some(entry => entry.Ref.Stat === rules.Selection.Stat)) entries.push({
+      Ref: { Stat: rules.Selection.Stat, Params: { [rules.Selection.Param]: rules.Default.replace(/^phenotype:/, '') } }, Xp: 0
+    });
+    return entries;
   }
 
   get total(): number {
@@ -107,7 +107,7 @@ export class XpLedger {
 
   /** The level of a stat, including learning traits and Illiterate skill costs. */
   level(ref: StatRef): number | undefined {
-    return statLevel(this.catalog, this.totals, ref, this.xp(ref));
+    return ref.Stat.startsWith('attribute:') ? this.attributeState(ref.Stat).effective : statLevel(this.catalog, this.totals, ref, this.xp(ref));
   }
 
   /** Catalog skill thresholds adjusted for learning traits. */
@@ -128,28 +128,52 @@ export class XpLedger {
     }
 
     if (ref.Stat.startsWith('attribute:')) {
-      const maxLevel = this.maxAttributeLevel(ref.Stat);
-      const effectiveLevel = Math.min(currentLevel, maxLevel);
-      return totalXp - Math.max(1, effectiveLevel) * 100;
+      const state = this.attributeState(ref.Stat);
+      return totalXp - Math.max(state.purchasedMin, Math.min(state.purchased, state.purchasedMax)) * 100;
     }
 
     return totalXp - this.catalog.optimizationTargetXp(ref, totalXp);
   }
 
-  /** Maximum allowed level for an attribute, accounting for Phenotype and Exceptional Attribute (+1). */
-  maxAttributeLevel(attributeId: StatId): number {
-    // Phenotype costs 0 XP; presence, not its level, selects the cap table.
-    const phenotype = this.all.find(entry => entry.Ref.Stat === 'trait:phenotype')?.Ref.Params?.['phenotype'];
-    const caps = PHENOTYPE_CAPS[typeof phenotype === 'string' ? phenotype : 'normal-human'];
-    const baseMax = caps?.[attributeId] ?? 8;
-    return baseMax + (this.hasExceptionalAttribute(attributeId) ? 1 : 0);
+  get phenotype() {
+    const refs = this.all.map(entry => entry.Ref);
+    const result = resolvePhenotype(this.catalog, selectedPhenotype(this.catalog, refs), this.birth);
+    const selection = this.catalog.data.Phenotypes?.Selection;
+    if (selection && new Set(refs.filter(ref => ref.Stat === selection.Stat).map(ref => ref.Params?.[selection.Param])).size > 1) result.problems.push('Multiple birth phenotypes selected');
+    return result;
   }
 
-  private hasExceptionalAttribute(attributeId: StatId): boolean {
-    const traitXp = this.xp({
-      Stat: 'trait:exceptional-attribute',
-      Params: { attribute: attributeId },
-    });
-    return (this.catalog.level('trait:exceptional-attribute', traitXp) ?? 0) > 0;
+  attributeState(attributeId: StatId) {
+    const phenotype = this.phenotype;
+    const bounds = phenotype.attributes[attributeId];
+    let modifier = bounds?.Modifier ?? 0;
+    const purchased = this.catalog.level(attributeId, this.xp({ Stat: attributeId })) ?? 0;
+    let adjustment = 0;
+    for (const { Ref } of this.all) {
+      for (const effect of this.catalog.stat(Ref.Stat)?.AttributeEffects ?? []) {
+        const target = typeof effect.Attribute === 'string' ? effect.Attribute : Ref.Params?.[effect.Attribute.Param];
+        if (target !== attributeId) continue;
+        const condition = effect.When;
+        const context = { registry: new TagRegistry([]), tags: [], known: 'all' as const, stats: { catalog: this.catalog, totals: (ref: StatRef) => this.totals(resolveBindings(ref, Object.fromEntries(Object.entries(Ref.Params ?? {}).filter((pair): pair is [string, string] => typeof pair[1] === 'string')))) } };
+        if (evaluate(condition, context) === true) {
+          adjustment += effect.MaximumAdjustment ?? 0;
+          modifier += effect.Modifier ?? 0;
+        }
+      }
+    }
+    const effectiveMin = bounds?.Minimum ?? 1;
+    const effectiveMax = (bounds?.Maximum ?? Infinity) + adjustment;
+    const purchasedMin = Math.max(bounds?.PurchasedMinimum ?? 1, effectiveMin - modifier);
+    const purchasedMax = effectiveMax - modifier;
+    const problems = [...phenotype.problems];
+    if (purchasedMin > purchasedMax) problems.push(attributeId + ': impossible effective bounds');
+    if (purchased < purchasedMin) problems.push(attributeId + ': below effective minimum ' + effectiveMin);
+    if (this.xp({ Stat: attributeId }) > (this.catalog.xpAtLevel({ Stat: attributeId }, purchasedMax) ?? Infinity)) problems.push(attributeId + ': above effective maximum ' + effectiveMax + '; correct the purchased allocation');
+    return { purchasedXp: this.xp({ Stat: attributeId }), purchased, modifier, effective: purchased + modifier, effectiveMin, effectiveMax,
+      purchasedMin, purchasedMax,
+      source: phenotype.label, problems };
   }
+
+  /** Maximum effective score, not the purchased XP ceiling. */
+  maxAttributeLevel(attributeId: StatId): number { return this.attributeState(attributeId).effectiveMax; }
 }

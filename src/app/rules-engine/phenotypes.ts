@@ -1,0 +1,63 @@
+import type { Catalog, StatId, StatRef } from './catalog';
+import { evaluate, EvaluationContext } from './evaluate';
+import type { Citation, Requirement, TimelineEntity } from './rules-data';
+import { at } from './timeline';
+import { Year } from './year';
+
+export type AttributeBounds = { Modifier: number, Minimum: number, Maximum: number, PurchasedMinimum?: number };
+export type AttributeEffect = { Citation?: Citation, Attribute: StatId | { Param: string }, Modifier?: number, MaximumAdjustment?: number, When: Requirement };
+export type PhenotypeInfo = {
+  Label: string, Citation?: Citation, Eligibility?: Requirement,
+  Attributes: Partial<Record<StatId, AttributeBounds>>,
+  Variants?: { When: Requirement, Attributes: Partial<Record<StatId, AttributeBounds>> }[]
+};
+export type PhenotypeRules = { Default: string, Selection: { Stat: StatId, Param: string }, Entities: TimelineEntity<PhenotypeInfo>[] };
+export type BirthContext = { year: number, context: EvaluationContext };
+export type PhenotypeResolution = { id: string, label: string, from?: number, birthYear: number, attributes: Partial<Record<StatId, AttributeBounds>>, problems: string[], citation?: Citation };
+
+/** Only birth facts enter this path. Current affiliation/campaign year never do. */
+export function resolvePhenotype(catalog: Catalog, selected?: string, birth?: BirthContext): PhenotypeResolution {
+  const rules = catalog.data.Phenotypes;
+  const value = selected ?? rules?.Default ?? '';
+  const id = value.includes(':') ? value : `phenotype:${value}`;
+  const entity = rules?.Entities.find(entity => entity.Id === id);
+  // Context-free ledgers are retained for catalog tools/legacy callers, not character resolution.
+  const year = birth?.year ?? entity?.Timeline[0]?.From ?? 0;
+  const info = entity && at(entity.Timeline, year as Year);
+  const defaultEntity = rules?.Entities.find(entry => entry.Id === rules.Default || entry.Id === 'phenotype:' + rules.Default);
+  const defaultInfo = defaultEntity && at(defaultEntity.Timeline, year as Year);
+  const result: PhenotypeResolution = {
+    id, label: info?.Label ?? id, birthYear: year,
+    from: entity?.Timeline.filter(event => event.From <= year).at(-1)?.From,
+    attributes: { ...defaultInfo?.Attributes, ...info?.Attributes }, problems: [], citation: info?.Citation
+  };
+  if (!rules) return result;
+  if (!info) { result.problems.push(`${id}: unavailable at birth in ${year} (missing historical definition)`); return result; }
+  // Eligibility may inspect purchased birth traits, never phenotype-adjusted attributes.
+  if (!defaultInfo) result.problems.push('Missing default phenotype definition at birth in ' + year);
+  const context = birth && { ...birth.context, stats: birth.context.stats && { ...birth.context.stats, level: undefined } };
+  if (info.Eligibility && context) {
+    const eligible = evaluate(info.Eligibility, context);
+    if (eligible !== true) result.problems.push(eligible === false ? id + ': birth origin is not eligible' : id + ': birth eligibility unresolved');
+  }
+  const variants = (info.Variants ?? []).filter(variant => context && evaluate(variant.When, context) === true);
+  if (variants.length > 1) result.problems.push(`${id}: ambiguous overlapping birth variants`);
+  else if (variants.length === 1) Object.assign(result.attributes, variants[0].Attributes);
+  for (const [attribute, bounds] of Object.entries(result.attributes)) {
+    if (!catalog.statsOfKind('attribute').some(stat => stat.Id === attribute)) result.problems.push(`${id}: invalid attribute '${attribute}'`);
+    if (!bounds || impossibleBounds(bounds))
+      result.problems.push(`${id}: impossible bounds for ${attribute}`);
+  }
+  return result;
+}
+
+/** Effective bounds must leave at least one legal purchased score. */
+export function impossibleBounds(bounds: AttributeBounds): boolean {
+  return bounds.Minimum > bounds.Maximum || Math.max(bounds.PurchasedMinimum ?? 1, bounds.Minimum - bounds.Modifier) > bounds.Maximum - bounds.Modifier;
+}
+
+export function selectedPhenotype(catalog: Catalog, refs: readonly StatRef[]): string | undefined {
+  const selection = catalog.data.Phenotypes?.Selection;
+  const values = selection ? refs.filter(ref => ref.Stat === selection.Stat).map(ref => ref.Params?.[selection.Param]).filter(value => typeof value === 'string') : [];
+  return values[0];
+}

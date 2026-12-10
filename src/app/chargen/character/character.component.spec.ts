@@ -11,6 +11,46 @@ import { CharacterComponent } from './character.component';
 import { SavedCharacter, parseSavedCharacter } from '../../character/saved';
 
 describe('CharacterComponent resolved core experience', () => {
+  it('retains raw purchases when phenotype and cap-trait rules are edited', () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const component = TestBed.createComponent(CharacterComponent).componentInstance;
+    const raw: SourcedAward[] = [{ Stat: 'trait:phenotype', Params: { phenotype: 'elemental' }, Quantity: 0, source: 'Birth' }, { Stat: 'attribute:strength', Quantity: 600, source: 'Stage 1' }, { Stat: 'trait:exceptional-attribute', Params: { attribute: 'attribute:strength' }, Quantity: 199, source: 'Stage 1' }];
+    vi.spyOn(component as unknown as { baseAwards: SourcedAward[] }, 'baseAwards', 'get').mockReturnValue(raw);
+    component.onWrapUpAdjustments([{ Stat: 'attribute:strength', Quantity: 75, source: 'Wrap-up adjustment' }]);
+    expect(component.ledger.attributeState('attribute:strength')).toMatchObject({ effective: 8, effectiveMax: 9 });
+    raw[2].Quantity = 200;
+    expect(component.ledger.attributeState('attribute:strength')).toMatchObject({ effective: 8, effectiveMax: 10 });
+    raw[0].Params = { phenotype: 'aerospace' };
+    expect(component.ledger.attributeState('attribute:strength')).toMatchObject({ purchased: 6, effective: 5, effectiveMax: 8 });
+    expect(component.ledger.xp({ Stat: 'attribute:strength' })).toBe(675);
+  });
+  it('keeps biology birth-bound across campaign and later affiliation edits, but resolves birth edits', () => {
+    const files = structuredClone(bundledRules);
+    files.catalog.Phenotypes!.Entities.push({ Id: 'phenotype:custom', Timeline: [
+      { From: 3000, Add: { Label: 'Custom', Eligibility: { Tag: 'location:clan' }, Attributes: { 'attribute:strength': { Modifier: 1, Minimum: 1, Maximum: 8 } } } },
+      { From: 3060, Set: { Attributes: { 'attribute:strength': { Modifier: 2, Minimum: 1, Maximum: 9 } } } },
+      { From: 3070, Remove: true }
+    ] });
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(files)] });
+    const component = TestBed.createComponent(CharacterComponent).componentInstance;
+    const vitals = { yearOfBirth: 3059, startingYear: 3075 };
+    const origin = { currentAffiliation: { primary: { Id: 'affiliation:clan-wolf', Tags: ['location:clan'] } }, experience: [] };
+    const stageOne = { currentAffiliation: origin.currentAffiliation, grantedTags: [], experience: [] };
+    Object.assign(component, { vitals, stageZero: origin, stageOne });
+    const raw: SourcedAward[] = [{ Stat: 'trait:phenotype', Params: { phenotype: 'custom' }, Quantity: 0, source: 'Birth' }, { Stat: 'attribute:strength', Quantity: 600, source: 'Stage 1' }];
+    vi.spyOn(component as unknown as { baseAwards: SourcedAward[] }, 'baseAwards', 'get').mockReturnValue(raw);
+    component.onWrapUpAdjustments([{ Stat: 'attribute:strength', Quantity: 25, source: 'Wrap-up adjustment' }]);
+    expect(component.ledger.level({ Stat: 'attribute:strength' })).toBe(7);
+    vitals.startingYear = 3090;
+    stageOne.currentAffiliation = { primary: { Id: 'affiliation:other', Tags: [] } };
+    expect(component.ledger.level({ Stat: 'attribute:strength' })).toBe(7);
+    expect(component.ledger.phenotype.problems).toEqual([]);
+    vitals.yearOfBirth = 3060;
+    expect(component.ledger.level({ Stat: 'attribute:strength' })).toBe(8);
+    expect(component.ledger.xp({ Stat: 'attribute:strength' })).toBe(625);
+    origin.currentAffiliation.primary.Tags = [];
+    expect(component.ledger.phenotype.problems.join()).toContain('not eligible');
+  });
   it('shares resolved Illiterate state across the ledger and wrap-up and can restore it', async () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const fixture = TestBed.createComponent(CharacterComponent);
@@ -275,6 +315,19 @@ describe('CharacterComponent', () => {
   });
 
   describe('saving and loading', () => {
+    it('persists raw wrap-up XP adjustments without duplicating them on reload', async () => {
+      await finishChildhood();
+      component.onWrapUpAdjustments([{ Stat: 'attribute:might', Quantity: 125, source: 'Wrap-up adjustment' }]);
+      fixture.detectChanges();
+      await settle(fixture);
+      const saved = component.snapshot()!;
+      const parsed = parseSavedCharacter(JSON.stringify(saved));
+      if (!('character' in parsed)) throw new Error(parsed.problems.join());
+      const { loaded, problems } = await load(parsed.character);
+      expect(problems).toEqual([]);
+      expect(loaded.TotalExp).toBe(component.TotalExp);
+      expect(loaded.snapshot()).toEqual(saved);
+    });
     const load = async (saved: SavedCharacter) => {
       const second = TestBed.createComponent(CharacterComponent);
       second.componentRef.setInput('character', new Character({ Option: Option.Create }));
@@ -352,5 +405,39 @@ describe('CharacterComponent', () => {
       ]);
       expect(loaded.stageOne?.hasSelection).toBe(false);
     });
+  });
+});
+
+ describe('Character birth phenotype persistence', () => {
+  it('reloads raw purchased XP and zero-XP identity without applying the modifier or refund twice', async () => {
+    const files = structuredClone(testWorld);
+    files.catalog.Stats.push({ Id: 'trait:phenotype', Label: 'Phenotype', Levels: [0], Params: { phenotype: { Entities: 'phenotypes' } } });
+    files.catalog.Phenotypes = { Default: 'human', Selection: { Stat: 'trait:phenotype', Param: 'phenotype' }, Entities: [
+      { Id: 'phenotype:human', Timeline: [{ From: 0, Add: { Label: 'Human', Attributes: { 'attribute:might': { Modifier: 0, Minimum: 1, Maximum: 8 } } } }] },
+      { Id: 'phenotype:custom', Timeline: [{ From: 0, Add: { Label: 'Custom', Attributes: { 'attribute:might': { Modifier: 2, Minimum: 1, Maximum: 9 } } } }] }
+    ] };
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(files)] });
+    const first = TestBed.createComponent(CharacterComponent);
+    first.componentRef.setInput('character', new Character({ Option: Option.Create }));
+    await settle(first);
+    await chooseText(first, 'app-stage0 #aff', 'North');
+    await chooseText(first, 'app-stage0 #subaff', 'Coast');
+    await chooseText(first, 'app-stage0 li.lang select', 'Northern');
+    await chooseText(first, '#birth-phenotype', 'Custom');
+    first.componentInstance.onWrapUpAdjustments([{ Stat: 'attribute:might', Quantity: 75, source: 'Wrap-up adjustment' }]);
+    await settle(first);
+    const saved = first.componentInstance.snapshot()!;
+    expect(saved.stage0.phenotype).toBe('custom');
+    expect(saved.adjustments).toEqual([{ Stat: 'attribute:might', Quantity: 75, source: 'Wrap-up adjustment' }]);
+    const parsed = parseSavedCharacter(JSON.stringify(saved));
+    if (!('character' in parsed)) throw new Error(parsed.problems.join());
+    const second = TestBed.createComponent(CharacterComponent);
+    second.componentRef.setInput('character', new Character({ Option: Option.Create }));
+    await settle(second);
+    expect(second.componentInstance.restore(parsed.character)).toEqual([]);
+    await settle(second);
+    expect(second.componentInstance.snapshot()).toMatchObject({ stage0: saved.stage0, adjustments: saved.adjustments });
+    expect(second.componentInstance.ledger.attributeState('attribute:might')).toMatchObject({ purchased: 2, modifier: 2, effective: 4 });
+    expect(second.componentInstance.wrapUpState.xpPool).toBe(first.componentInstance.wrapUpState.xpPool);
   });
 });

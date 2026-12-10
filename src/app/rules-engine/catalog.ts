@@ -7,6 +7,7 @@
  * an id and a label, and each parameter has a domain that is a closed list of
  * options, free text, or a reference to another stat of some kind.
  */
+import type { PhenotypeRules, AttributeEffect } from './phenotypes';
 
 /** A namespaced stat id whose namespace is the stat's kind, such as `skill:craft`. */
 export type StatId = `${string}:${string}`;
@@ -34,6 +35,7 @@ export type ParamDomain = ParamDomainBase & (
   | { Options: ParamOption[] }
   | { Open: true }
   | { Ref: string }
+  | { Entities: 'phenotypes' }
 );
 
 /**
@@ -51,6 +53,7 @@ export type KindDefinition = {
 };
 
 export type StatDefinition = {
+  AttributeEffects?: AttributeEffect[],
   Id: StatId,
   Label: string,
   /** Valid signed TP levels; 0 also represents absence. Omit for unrestricted progression. */
@@ -75,6 +78,7 @@ export type SkillRating = {
 export type BindingDefinition = { Id: string, Label: string };
 
 export type CatalogData = {
+  Phenotypes?: PhenotypeRules,
   Kinds: KindDefinition[],
   Stats: StatDefinition[],
   Bindings?: BindingDefinition[]
@@ -109,14 +113,24 @@ export function isResolved(ref: StatRef): boolean {
   return Object.values(ref.Params ?? {}).every(value => typeof value === 'string');
 }
 
+/** Parameter identities come from entities, including withdrawn historical choices. */
+export function phenotypeOptions(data: CatalogData): ParamOption[] {
+  return (data.Phenotypes?.Entities ?? []).map(entity => ({ Id: entity.Id.replace(/^phenotype:/, ''),
+    Label: entity.Timeline.flatMap(event => 'Add' in event ? [event.Add.Label] : []).find(Boolean) ?? entity.Id }));
+}
+
 export class Catalog {
   private readonly kinds = new Map<string, KindDefinition>();
   private readonly stats = new Map<StatId, StatDefinition>();
   private readonly bindings = new Map<string, BindingDefinition>();
 
-  constructor(data: CatalogData) {
+  constructor(readonly data: CatalogData) {
     data.Kinds.forEach(kind => this.kinds.set(kind.Id, kind));
-    data.Stats.forEach(stat => this.stats.set(stat.Id, stat));
+    data.Stats.forEach(stat => {
+      const selection = data.Phenotypes?.Selection;
+      const domain = selection && stat.Id === selection.Stat ? stat.Params?.[selection.Param] : undefined;
+      this.stats.set(stat.Id, domain && selection ? { ...stat, Params: { ...stat.Params, [selection.Param]: { ...domain, Options: phenotypeOptions(data) } } } : stat);
+    });
     (data.Bindings ?? []).forEach(binding => this.bindings.set(binding.Id, binding));
   }
 

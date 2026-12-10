@@ -7,6 +7,7 @@
     </button>
     <div id="character-summary-panel" class="summary-panel" [hidden]="!summaryExpanded">
       <div class="character-summary">
+        @for (problem of ledger.phenotype.problems; track $index) { <p class="incomplete">{{ problem }}</p> }
         <app-vitals #vitals [character]="character" />
         <h4 class="river-exp-total"><span>Total Exp </span><span class="river-exp-value">{{ TotalExp }}</span></h4>
         <div class="summary-toggle experience-toggle">
@@ -18,6 +19,9 @@
         @for (exp of Experience; track $index) {
         <span class="wrapper itemized experience-item">
           <span class="experience-label">{{ exp | exp:'label' }}</span>
+          @if (exp.Stat.startsWith('attribute:')) {
+            <span>{{ ledger.level(exp) }} ({{ ledger.attributeState(exp.Stat).purchased }}{{ ledger.attributeState(exp.Stat).modifier >= 0 ? '+' : '' }}{{ ledger.attributeState(exp.Stat).modifier }})</span>
+          }
           <span class="experience-amount">{{ exp | exp:'amount' }}</span>
         </span>
         }
@@ -40,7 +44,7 @@
   <!-- Stages are in the order they happen, so each binds to the ones before it; the column shows the latest first. -->
   <div class="main column">
     <div class="river-stages" appRevealScroll [hidden]="activeRiverTab !== 'stages'">
-      <app-stage0 #stageZero [startingYear]="vitals.yearOfBirth" [archtype]="vitals.currentArchtype" />
+      <app-stage0 #stageZero [legacyPhenotype]="legacyPhenotype" [startingYear]="vitals.yearOfBirth" [archtype]="vitals.currentArchtype" />
       @if (stageZero.currentAffiliation; as affiliation) {
         <app-module-stage #stageOne data-reveal-section [stage]="1" [startingYear]="vitals.birthYearChanged" [birthYear]="vitals.yearOfBirth"
           [endingYear]="vitals.startingYear"
@@ -89,7 +93,7 @@
     @if (hasWrapupTab && activeRiverTab === 'wrapup') {
       <div class="river-wrapup" role="tabpanel">
             @if (wrapUpState; as wrapUp) {
-              <app-wrap-up-step
+              <app-wrap-up-step [Birth]="birthContext"
                 #wrapUpStep
                 [Reqs]="sourcedReqs"
                 [BaseAwards]="wrapUp.baseAwards"

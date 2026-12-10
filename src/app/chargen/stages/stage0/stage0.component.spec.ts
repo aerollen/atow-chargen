@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { AppModule } from '../../../app.module';
 import { provideTestRules } from '../../../rules-engine/testing/fixtures';
 import { choose, chooseText, one, optionTexts } from '../../../testing/dom';
+import { bundledRules } from '../../../rules-engine/rules-files';
 import { Stage0Component } from './stage0.component';
 
 describe('Stage0Component', () => {
@@ -60,5 +61,30 @@ describe('Stage0Component', () => {
   it('adds the language XP to the default subtotal', async () => {
     await chooseNorthCoast();
     expect(one(fixture, 'app-stage0-default-exp .river-exp-value').textContent).toBe('45');
+  });
+});
+
+ describe('Stage0 birth phenotype', () => {
+  it('offers data-defined birth choices and revalidates historical revisions after birth edits', () => {
+    const files = structuredClone(bundledRules);
+    files.catalog.Phenotypes!.Entities.push({ Id: 'phenotype:custom', Timeline: [
+      { From: 3050, Add: { Label: 'Custom', Attributes: { 'attribute:strength': { Modifier: 1, Minimum: 1, Maximum: 8 } } } },
+      { From: 3060, Remove: true }
+    ] });
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(files)] });
+    const fixture = TestBed.createComponent(Stage0Component);
+    fixture.componentRef.setInput('startingYear', 3059);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    expect(component.phenotypeOptions.some(option => option.Id === 'custom')).toBe(true);
+    component.selectedPhenotype = 'custom';
+    expect(component.phenotypeProblems).toEqual([]);
+    const saved = component.snapshot();
+    expect(saved.phenotype).toBe('custom');
+    fixture.componentRef.setInput('startingYear', 3060);
+    fixture.detectChanges();
+    expect(component.phenotypeOptions.some(option => option.Id === 'custom')).toBe(false);
+    expect(component.phenotypeProblems.join()).toContain('unavailable');
+    expect(component.selectedPhenotype).toBe('custom');
   });
 });

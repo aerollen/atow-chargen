@@ -1,9 +1,12 @@
-import { StatRef } from './catalog';
+import { isResolved, StatRef } from './catalog';
 import { ArchetypeId, Citation, Experience, FieldSkill, OptionEntry, Requirement, TimelineEntity } from './rules-data';
 import { Rules } from './rules';
 import { REQUIRED_KEYS } from './schema';
 import { TagId } from './tags/tags';
 import { checkTimeline, eventInfo } from './timeline';
+import { impossibleBounds, resolvePhenotype } from './phenotypes';
+import { evaluate } from './evaluate';
+import { matches } from './xp';
 
 /**
  * Every problem in the rule data that a person editing the files could make:
@@ -85,6 +88,99 @@ export function validateRules(rules: Rules): string[] {
     if (ids.has(id)) problems.push(`${id}: id is used twice`);
     ids.add(id);
   };
+
+  const phenotypeRules = files.catalog.Phenotypes;
+  if (phenotypeRules) {
+    if (!phenotypeRules.Entities.some(entity => entity.Id === `phenotype:${phenotypeRules.Default}` || entity.Id === phenotypeRules.Default)) problems.push('Missing default phenotype definition');
+    const birthRequirement = (req: Requirement, where: string) => {
+      requirement(req, where);
+      const inspect = (node: Requirement): void => {
+        if ('Sum' in node || 'Stat' in node && (!node.Stat.startsWith('trait:') || node.Stat === phenotypeRules.Selection.Stat)) problems.push(`${where}: birth conditions must not depend on adjusted stats`);
+        if ('Stat' in node && !isResolved(node)) problems.push(where + ': birth conditions need concrete trait instances');
+        if ('And' in node) node.And.forEach(inspect);
+        if ('Or' in node) node.Or.forEach(inspect);
+        if ('Not' in node) inspect(node.Not);
+        if ('If' in node) [...node.If, ...node.Then, ...(node.Else ?? [])].forEach(inspect);
+      };
+      inspect(req);
+    };
+    for (const entity of phenotypeRules.Entities) {
+      unique(entity.Id);
+      problems.push(...checkTimeline(entity.Timeline, ['Label', 'Attributes'], entity.Id));
+      for (const { from, set } of sets(entity)) {
+        citation(set.Citation, entity.Id);
+        if (set.Eligibility) birthRequirement(set.Eligibility, entity.Id);
+        const variants = set.Variants ?? [];
+        variants.forEach(variant => birthRequirement(variant.When, entity.Id));
+        // Sample each expression's finite decision boundaries; evaluate with the shared evaluator.
+        const tags = new Map<TagId, number>();
+        const stats = new Map<string, { ref: StatRef, values: Set<number> }>();
+        const collect = (req: Requirement): void => {
+          if ('Tag' in req) tags.set(req.Tag, Math.max(tags.get(req.Tag) ?? 1, req.Count ?? 1));
+          if ('Stat' in req) {
+            const key = rules.catalog.key(req);
+            const axis = stats.get(key) ?? { ref: req, values: new Set([0]) };
+            const levels = rules.catalog.validLevels(req) ?? [];
+            const boundary = 'Exp' in req ? req.Exp : 'Level' in req ? rules.catalog.xpAtLevel(req, req.Level) : undefined;
+            for (const value of [...levels.map(level => rules.catalog.xpAtLevel(req, level)), boundary]) {
+              if (value !== undefined) [value - 1, value, value + 1].forEach(xp => axis.values.add(xp));
+            }
+            stats.set(key, axis);
+          }
+          if ('And' in req) req.And.forEach(collect);
+          if ('Or' in req) req.Or.forEach(collect);
+          if ('Not' in req) collect(req.Not);
+          if ('If' in req) [...req.If, ...req.Then, ...(req.Else ?? [])].forEach(collect);
+        };
+        variants.forEach(variant => collect(variant.When));
+        const facts = [...tags];
+        const axes = [...stats.values()];
+        let overlap = false;
+        const inspectStats = (index: number, held: TagId[], assignments: { ref: StatRef, xp: number }[]): void => {
+          if (overlap) return;
+          if (index < axes.length) {
+            const axis = axes[index];
+            inspectStats(index + 1, held, assignments); // Presence and an explicit zero purchase differ.
+            for (const xp of axis.values) inspectStats(index + 1, held, [...assignments, { ref: axis.ref, xp }]);
+            return;
+          }
+          const context = { registry: rules.tags, tags: held, known: 'all' as const,
+            stats: { catalog: rules.catalog, totals: (ref: StatRef) => assignments.filter(entry => matches(ref, entry.ref)).map(entry => entry.xp) } };
+          if (variants.filter(variant => evaluate(variant.When, context) === true).length > 1) overlap = true;
+        };
+        const inspect = (index: number, held: TagId[]): void => {
+          if (overlap) return;
+          if (index < facts.length) {
+            const [tag, count] = facts[index];
+            for (let n = 0; n <= count; n++) inspect(index + 1, [...held, ...Array<TagId>(n).fill(tag)]);
+            return;
+          }
+          const counts = rules.tags.count(held);
+          if (rules.tags.exclusiveGroups.some(group => group.Tags.filter(tag => counts.has(tag)).length > 1)) return;
+          inspectStats(0, held, []);
+        };
+        inspect(0, []);
+        if (overlap) problems.push(`${entity.Id} (${from}): overlapping birth variants`);
+        problems.push(...resolvePhenotype(rules.catalog, entity.Id, { year: from, context: { registry: rules.tags, tags: [], known: 'all' } }).problems.filter(problem => !problem.includes('not eligible') && !problem.includes('eligibility unresolved')));
+        for (const variant of variants) {
+          for (const [id, bounds] of Object.entries(variant.Attributes)) {
+            if (!rules.catalog.statsOfKind('attribute').some(stat => stat.Id === id)) problems.push(`${entity.Id}: invalid attribute '${id}'`);
+            if (bounds && impossibleBounds(bounds)) problems.push(`${entity.Id}: impossible bounds for ${id}`);
+          }
+        }
+      }
+    }
+    for (const definition of files.catalog.Stats) for (const effect of definition.AttributeEffects ?? []) {
+      citation(effect.Citation, definition.Id);
+      requirement(effect.When, definition.Id);
+      if (typeof effect.Attribute === 'string') {
+        if (!rules.catalog.statsOfKind('attribute').some(stat => stat.Id === effect.Attribute)) problems.push(`${definition.Id}: invalid attribute effect target`);
+      } else {
+        const domain = rules.catalog.param(definition.Id, effect.Attribute.Param);
+        if (!domain || !('Ref' in domain) || domain.Ref !== 'attribute') problems.push(definition.Id + ': attribute effect requires an attribute parameter');
+      }
+    }
+  }
 
   for (const entity of files.affiliations.Affiliations) {
     unique(entity.Id);

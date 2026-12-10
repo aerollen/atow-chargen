@@ -8,6 +8,28 @@ import { WrapUpStepComponent } from './wrap-up-step.component';
 import { bundledRules } from '../../../rules-engine/rules-files';
 
 describe('WrapUpStepComponent with core trait rules', () => {
+  it('uses effective requirements, translated ceilings and a visible birth-source breakdown', async () => {
+    await TestBed.configureTestingModule({ declarations: [WrapUpStepComponent, ReqDisplayComponent, ReqPipe], providers: [provideTestRules(bundledRules)] }).compileComponents();
+    const fixture = TestBed.createComponent(WrapUpStepComponent);
+    const component = fixture.componentInstance;
+    fixture.componentRef.setInput('Reqs', [{ requirement: { Stat: 'attribute:strength', Op: '>=', Level: 8 }, source: 'Stage 2' }]);
+    fixture.componentRef.setInput('BaseAwards', [{ Stat: 'trait:phenotype', Params: { phenotype: 'elemental' }, Quantity: 0, source: 'Birth' }, { Stat: 'attribute:strength', Quantity: 600, source: 'Stage 1' }]);
+    fixture.componentRef.setInput('XpPool', 500);
+    fixture.detectChanges();
+    const row = () => component.AttributeSummaries.find(item => item.ref.Stat === 'attribute:strength')!;
+    expect(row()).toMatchObject({ level: 6, effectiveLevel: 8, minLevel: 6, maxLevel: 7, canDecrease: false });
+    expect(row().reqs[0].met).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain('8 (6+2)');
+    component.increase(row());
+    expect(row()).toMatchObject({ totalXp: 700, effectiveLevel: 9, canIncrease: false });
+    fixture.componentRef.setInput('BaseAwards', [{ Stat: 'trait:phenotype', Params: { phenotype: 'elemental' }, Quantity: 0, source: 'Birth' }, { Stat: 'attribute:strength', Quantity: 950, source: 'Stage 1' }]);
+    fixture.detectChanges();
+    const overcap = row();
+    component.decrease(overcap);
+    component.decrease(overcap); // A stale row cannot refund the same correction twice.
+    expect(row()).toMatchObject({ totalXp: 700, effectiveLevel: 9, canIncrease: false });
+    expect(component.remainingXpPool).toBe(750);
+  });
   it.each([[100, false], [101, true]] as const)(
     'accounts for removing Illiterate when buying Language 4 with %s XP', async (pool, affordable) => {
       await TestBed.configureTestingModule({

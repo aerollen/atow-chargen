@@ -31,6 +31,15 @@
     }
   </app-stage0-default-exp>
 
+  @if (phenotypeOptions.length || selectedPhenotype) {
+    <label for="birth-phenotype">Birth phenotype</label>
+    <select id="birth-phenotype" [ngModel]="selectedPhenotype ?? legacyPhenotype ?? ''" (ngModelChange)="selectedPhenotype = $event || undefined; checkForComplete()">
+      <option value="">{{ defaultPhenotypeLabel }} (default)</option>
+      @for (option of phenotypeOptions; track option.Id) { <option [value]="option.Id">{{ option.Label }}</option> }
+      @if (selectedPhenotype && phenotypeProblems.length) { <option [value]="selectedPhenotype">{{ selectedPhenotype }} (invalid birth context)</option> }
+    </select>
+    @for (problem of phenotypeProblems; track $index) { <p class="incomplete">{{ problem }}</p> }
+  }
   <app-newaff #aff
     [currentYear]="startingYear"
     (changed)="checkForComplete()"

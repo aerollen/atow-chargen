@@ -12,6 +12,12 @@ export class ReqPipe implements PipeTransform {
   private readonly rules = inject(RulesService);
 
   transform(requirement: Requirement, part?: 'label' | 'operator' | 'operatorSymbol' | 'operatorValue'): string {
+    if ('Present' in requirement) {
+      const presence = requirement.Present ? 'present' : 'absent';
+      if (part === 'label') return this.label(requirement);
+      if (part === 'operatorSymbol') return '';
+      return part ? presence : this.label(requirement) + ' ' + presence;
+    }
     if (part) {
       if ('Stat' in requirement || 'Sum' in requirement) {
         if (part === 'label') return this.label(requirement);
@@ -45,7 +51,7 @@ export class ReqPipe implements PipeTransform {
 
   private operator(requirement: Requirement): string {
     if ('Sum' in requirement) return `${requirement.Op} ${this.operatorValue(requirement)}`;
-    if (!('Stat' in requirement)) return '';
+    if (!('Stat' in requirement) || 'Present' in requirement) return '';
     return `${requirement.Op} ${this.operatorValue(requirement)}`;
   }
 

@@ -3,9 +3,10 @@
  * bindings, finding the parameters a player still has to choose, offering the
  * values a parameter can take, and turning a finished choice into an award.
  */
-import { Catalog, ParamDomain, ParamOption, StatId, StatRef, isBinding, isChoice } from './catalog';
+import { Catalog, ParamDomain, ParamOption, StatId, StatRef, isBinding, isChoice, phenotypeOptions } from './catalog';
 import { EvaluationContext, evaluate } from './evaluate';
 import { Experience, FieldSkill, OptionEntry, Requirement } from './rules-data';
+import { BirthContext } from './phenotypes';
 import { resolveBindings, XpLedger } from './xp';
 
 /** XP the character gets in one stat. Every parameter has a value. */
@@ -109,6 +110,7 @@ export function openParams(catalog: Catalog, ref: StatRef): OpenParam[] {
 /** Every value to offer for a parameter, or undefined when it takes free text. */
 export function paramOptions(catalog: Catalog, domain: ParamDomain): ParamOption[] | undefined {
   if ('Options' in domain) return domain.Options;
+  if ('Entities' in domain) return phenotypeOptions(catalog.data);
   if ('Ref' in domain) return catalog.statsOfKind(domain.Ref).map(stat => ({ Id: stat.Id, Label: stat.Label }));
   return undefined;
 }
@@ -273,15 +275,15 @@ function withAwardTotal<T extends Award>(awards: readonly T[], target: number): 
 export type ResolvedExperience<T extends Award = Award> = OpposedResolutionResult<T> & { ledger: XpLedger };
 
 /** Canonical resolved state for display, prerequisites, previews and pool accounting. */
-export function resolveExperience<T extends Award>(catalog: Catalog, raw: readonly T[]): ResolvedExperience<T> {
+export function resolveExperience<T extends Award>(catalog: Catalog, raw: readonly T[], birth?: BirthContext): ResolvedExperience<T> {
   const result = resolveOpposedTraits(catalog, raw);
-  return { ...result, ledger: XpLedger.fromAwards(catalog, result.awards) };
+  return { ...result, ledger: XpLedger.fromAwards(catalog, result.awards, birth) };
 }
 
-export function previewExperience(catalog: Catalog, raw: readonly Award[], change: Award):
+export function previewExperience(catalog: Catalog, raw: readonly Award[], change: Award, birth?: BirthContext):
   { state: ResolvedExperience, poolCost: number } {
-  const before = resolveExperience(catalog, raw);
-  const state = resolveExperience(catalog, [...raw, change]);
+  const before = resolveExperience(catalog, raw, birth);
+  const state = resolveExperience(catalog, [...raw, change], birth);
   return { state, poolCost: state.ledger.total - before.ledger.total };
 }
 
@@ -293,5 +295,5 @@ export function groupAwardsBySource<T extends Award & { source?: string }>(catal
     const previous = groups.get(key);
     groups.set(key, { ...(previous ?? award), Quantity: (previous?.Quantity ?? 0) + award.Quantity });
   }
-  return [...groups.values()].filter(award => award.Quantity !== 0);
+  return [...groups.values()].filter(award => award.Quantity !== 0 || catalog.validLevels(award)?.includes(0));
 }

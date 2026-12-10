@@ -476,7 +476,7 @@
             "Prereq": {
               "And": [
                 {"Tag":"location:clan"},
-                {"Stat":"trait:phenotype","Op":">","Level":0},
+                {"Stat":"trait:phenotype","Present":true},
                 {"Stat":"trait:trueborn","Op":">","Level":0}
               ]
             },
@@ -1502,9 +1502,9 @@
                 {"Tag":"location:clan"},
                 {
                   "Or": [
-                    {"Stat":"trait:phenotype","Params":{"phenotype":"aerospace"},"Op":">","Level":0},
-                    {"Stat":"trait:phenotype","Params":{"phenotype":"elemental"},"Op":">","Level":0},
-                    {"Stat":"trait:phenotype","Params":{"phenotype":"mechwarrior"},"Op":">","Level":0}
+                    {"Stat":"trait:phenotype","Params":{"phenotype":"aerospace"},"Present":true},
+                    {"Stat":"trait:phenotype","Params":{"phenotype":"elemental"},"Present":true},
+                    {"Stat":"trait:phenotype","Params":{"phenotype":"mechwarrior"},"Present":true}
                   ]
                 },
                 {"Stat":"attribute:body","Op":">=","Level":3},
@@ -1549,7 +1549,7 @@
                 "Label": "Aerospace",
                 "Prereq": {
                   "And": [
-                    {"Stat":"trait:phenotype","Params":{"phenotype":"aerospace"},"Op":">","Level":0},
+                    {"Stat":"trait:phenotype","Params":{"phenotype":"aerospace"},"Present":true},
                     {"Stat":"attribute:dexterity","Op":">=","Level":5},
                     {"Stat":"attribute:reflexes","Op":">=","Level":5},
                     {"Stat":"attribute:willpower","Op":">=","Level":4}
@@ -1597,7 +1597,7 @@
                 "Label": "Elemental",
                 "Prereq": {
                   "And": [
-                    {"Stat":"trait:phenotype","Params":{"phenotype":"elemental"},"Op":">","Level":0},
+                    {"Stat":"trait:phenotype","Params":{"phenotype":"elemental"},"Present":true},
                     {"Stat":"attribute:body","Op":">=","Level":5},
                     {"Stat":"attribute:dexterity","Op":">=","Level":3},
                     {"Stat":"attribute:reflexes","Op":">=","Level":3},
@@ -1644,7 +1644,7 @@
                 "Label": "Elemental (Advanced)",
                 "Prereq": {
                   "And": [
-                    {"Stat":"trait:phenotype","Params":{"phenotype":"elemental"},"Op":">","Level":0},
+                    {"Stat":"trait:phenotype","Params":{"phenotype":"elemental"},"Present":true},
                     {"Or":[{"Tag":"affiliation:clan-ghost-bear"},{"Tag":"affiliation:clan-hells-horses"}]},
                     {"Stat":"attribute:body","Op":">=","Level":6},
                     {"Stat":"attribute:dexterity","Op":">=","Level":4},
@@ -1699,7 +1699,7 @@
                 "Label": "MechWarrior",
                 "Prereq": {
                   "And": [
-                    {"Stat":"trait:phenotype","Params":{"phenotype":"mechwarrior"},"Op":">","Level":0},
+                    {"Stat":"trait:phenotype","Params":{"phenotype":"mechwarrior"},"Present":true},
                     {"Stat":"attribute:body","Op":">=","Level":4},
                     {"Stat":"attribute:dexterity","Op":">=","Level":3},
                     {"Stat":"attribute:reflexes","Op":">=","Level":4},
@@ -1748,7 +1748,7 @@
                 "Label": "ProtoMech",
                 "Prereq": {
                   "And": [
-                    {"Stat":"trait:phenotype","Params":{"phenotype":"aerospace"},"Op":">","Level":0},
+                    {"Stat":"trait:phenotype","Params":{"phenotype":"aerospace"},"Present":true},
                     {"Stat":"attribute:dexterity","Op":">=","Level":3},
                     {"Stat":"attribute:reflexes","Op":">=","Level":4},
                     {"Stat":"attribute:willpower","Op":">=","Level":4},
@@ -1806,7 +1806,7 @@
                 "Prereq": {
                   "And": [
                     {"Tag":"affiliation:clan-blood-spirit"},
-                    {"Stat":"trait:phenotype","Params":{"phenotype":"aerospace"},"Op":">","Level":0},
+                    {"Stat":"trait:phenotype","Params":{"phenotype":"aerospace"},"Present":true},
                     {"Stat":"attribute:dexterity","Op":">=","Level":3},
                     {"Stat":"attribute:reflexes","Op":">=","Level":4},
                     {"Stat":"attribute:willpower","Op":">=","Level":4},
@@ -4171,7 +4171,7 @@
                 },
                 {"Tag":"location:clan"},
                 {"Tag":"field:clan-warrior-caste"},
-                {"Stat":"trait:phenotype","Params":{"phenotype":"aerospace"},"Op":">","Level":0},
+                {"Stat":"trait:phenotype","Params":{"phenotype":"aerospace"},"Present":true},
                 {"Stat":"trait:implant","Op":">","Level":0},
                 {"Not":{"Stat":"trait:combat-paralysis","Op":">","Level":0}},
                 {"Not":{"Stat":"trait:glass-jaw","Op":">","Level":0}},

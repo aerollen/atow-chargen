@@ -5,7 +5,7 @@ import { Requirement, StatRequirement } from '../../rules-engine/rules-data';
 type Bound = { key: string, unit: 'Level' | 'Exp', direction: 'lower' | 'upper', value: number, strict: boolean };
 
 function isStat(requirement: Requirement): requirement is StatRequirement {
-  return 'Stat' in requirement;
+  return 'Stat' in requirement && 'Op' in requirement;
 }
 
 function bound(catalog: Catalog, requirement: Requirement): Bound | undefined {

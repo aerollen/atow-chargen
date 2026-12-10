@@ -4,6 +4,7 @@ import { kindOf } from '../../rules-engine/catalog';
 import { EvaluationContext, decideConditions, isSatisfied } from '../../rules-engine/evaluate';
 import { Award, resolveExperience, toAward } from '../../rules-engine/experience';
 import { SuggestedModifier, lifeEventModifiers } from '../../rules-engine/life-events';
+import { BirthContext, selectedPhenotype } from '../../rules-engine/phenotypes';
 import { Requirement } from '../../rules-engine/rules-data';
 import { RulesService } from '../../rules-engine/rules.service';
 import { TagId } from '../../rules-engine/tags/tags';
@@ -122,16 +123,21 @@ export class CharacterComponent implements AfterViewInit {
   private get sourcedBaseAwards(): SourcedAward[] {
     const source = (awards: Award[], provenance: string): SourcedAward[] =>
       awards.map(award => ({ ...award, source: provenance }));
-    return [
+    const awards = [
       ...source(this.stageZero?.experience ?? [], this.stageZero?.title ?? 'Character defaults'),
       ...source(this.affiliationExperience, this.stageZero?.title ?? 'Affiliation experience'),
       ...this.stages.flatMap(stage => source(stage.experience, stage.title))
     ];
+    const selection = this.rules.catalog.data.Phenotypes?.Selection;
+    // An explicit step-0 choice supersedes the legacy zero-XP module picker.
+    return selection && this.stageZero?.selectedPhenotype
+      ? [...awards.filter(award => award.Stat !== selection.Stat), ...source(this.stageZero.phenotypeAward, this.stageZero.title)] : awards;
   }
 
   private get awards(): Award[] {
     const baseAwards = this.baseAwards;
-    const signature = JSON.stringify(baseAwards);
+    const selection = this.rules.catalog.data.Phenotypes?.Selection;
+    const signature = JSON.stringify(baseAwards.filter(award => award.Stat !== selection?.Stat && !this.rules.catalog.stat(award.Stat)?.AttributeEffects));
     if (this.wrapUpBaseSignature !== undefined && signature !== this.wrapUpBaseSignature) {
       this.wrapUpAdjustments = [];
     }
@@ -141,14 +147,26 @@ export class CharacterComponent implements AfterViewInit {
 
   onWrapUpAdjustments(adjustments: SourcedAward[]): void {
     this.wrapUpAdjustments = adjustments.map(award => ({ ...award }));
+    this.ref.markForCheck();
+  }
+
+  get legacyPhenotype(): string | undefined {
+    return selectedPhenotype(this.rules.catalog, this.stageOne?.experience ?? []);
+  }
+
+  get birthContext(): BirthContext | undefined {
+    if (!this.vitals) return undefined;
+    return { year: this.vitals.yearOfBirth, context: { registry: this.rules.tags,
+      tags: [...affiliationTags(this.stageZero?.currentAffiliation), ...(this.stageOne?.grantedTags ?? [])], known: 'all',
+      stats: { catalog: this.rules.catalog, totals: XpLedger.fromAwards(this.rules.catalog, [...(this.stageZero?.experience ?? []), ...(this.stageOne?.experience ?? [])]).totals } } };
   }
 
   /** The character's XP in every stat. */
   get ledger(): XpLedger {
     const awards = this.awards;
-    const key = JSON.stringify(awards);
+    const key = JSON.stringify([awards, this.birthContext?.year, this.birthContext?.context.tags]);
     if (this.ledgerCache?.key !== key) {
-      const { ledger } = resolveExperience(this.rules.catalog, awards);
+      const { ledger } = resolveExperience(this.rules.catalog, awards, this.birthContext);
       this.ledgerCache = { key, ledger };
     }
     return this.ledgerCache.ledger;
@@ -166,7 +184,7 @@ export class CharacterComponent implements AfterViewInit {
       const stats = this.rules.catalog.allStats.map(stat => stat.Id);
       const experience = ledger.all
         .map((entry, index) => ({ entry, index }))
-        .filter(({ entry }) => entry.Xp !== 0)
+        .filter(({ entry }) => entry.Xp !== 0 || this.rules.catalog.validLevels(entry.Ref)?.includes(0))
         .sort((left, right) =>
           kinds.indexOf(kindOf(left.entry.Ref.Stat)) - kinds.indexOf(kindOf(right.entry.Ref.Stat)) ||
           stats.indexOf(left.entry.Ref.Stat) - stats.indexOf(right.entry.Ref.Stat) ||
@@ -214,7 +232,7 @@ export class CharacterComponent implements AfterViewInit {
       registry: this.rules.tags,
       tags: [...this.grantedTags, ...affiliationTags(this.currentAffiliation)],
       known: 'all',
-      stats: { catalog: this.rules.catalog, totals: this.ledger.totals }
+      stats: { catalog: this.rules.catalog, totals: this.ledger.totals, level: ref => this.ledger.level(ref) }
     };
     return [
       ...(defaults ? [{ requirement: defaults, source: 'Character defaults' }] : []),
@@ -305,7 +323,8 @@ export class CharacterComponent implements AfterViewInit {
       version: SAVED_VERSION,
       vitals: this.vitals.snapshot(),
       stage0: this.stageZero.snapshot(),
-      stages: this.stages.map(stage => stage.snapshot())
+      stages: this.stages.map(stage => stage.snapshot()),
+      ...(this.wrapUpAdjustments.length ? { adjustments: this.wrapUpAdjustments } : {})
     };
   }
 
@@ -343,6 +362,14 @@ export class CharacterComponent implements AfterViewInit {
       }
       previous = target;
     }
+    const selection = this.rules.catalog.data.Phenotypes?.Selection;
+    this.wrapUpBaseSignature = JSON.stringify(this.baseAwards.filter(award => award.Stat !== selection?.Stat && !this.rules.catalog.stat(award.Stat)?.AttributeEffects));
+    this.wrapUpAdjustments = (saved.adjustments ?? []).filter(award => {
+      const issues = this.rules.catalog.validate(award, 'Wrap-up');
+      problems.push(...issues);
+      return !issues.length;
+    });
+    this.ref.markForCheck();
     return problems;
   }
 
@@ -361,7 +388,7 @@ export class CharacterComponent implements AfterViewInit {
   }
 
   get readyForWrapupStep(): boolean {
-    if (!this.vitals || !this.stageZero?.isComplete || !this.stageOne || !this.stageTwo) return false;
+    if (!this.vitals || !this.stageZero?.isComplete || !this.stageOne || !this.stageTwo || this.ledger.phenotype.problems.length) return false;
     const cutoff = this.vitals.startingYear;
     if (!this.stages.every(stage => stage.isComplete && !this.stageOverruns(stage, cutoff))) return false;
     if (this.canAddRealLifeStage) return false;

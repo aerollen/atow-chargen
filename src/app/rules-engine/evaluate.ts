@@ -21,7 +21,7 @@ export type EvaluationContext = {
    */
   known: ReadonlySet<string> | 'all',
   /** When given, stat requirements are decided from the character's current XP; otherwise they are unknown. */
-  stats?: { catalog: Catalog, totals: StatTotals }
+  stats?: { catalog: Catalog, totals: StatTotals, level?: (ref: StatRef) => number | undefined }
 };
 
 export function requiredMatches(requirement: Requirement): number {
@@ -55,7 +55,7 @@ export function evaluate(requirement: Requirement, context: EvaluationContext): 
     const { catalog, totals } = context.stats;
     const found = totals(ref);
     const xp = found.length ? found : [0];
-    const result = xp.map(value => statLevel(catalog, totals, ref, value));
+    const result = xp.map(value => context.stats?.level ? context.stats.level(ref) : statLevel(catalog, totals, ref, value));
     return result.every(level => level !== undefined) ? result as number[] : undefined;
   };
 
@@ -98,6 +98,7 @@ export function evaluate(requirement: Requirement, context: EvaluationContext): 
       return compare(total, current.Op, current.Level);
     }
     if (!context.stats) return undefined;
+    if ('Present' in current) return (context.stats.totals(current).length > 0) === current.Present;
     if ('Exp' in current) {
       const found = context.stats.totals(current);
       return (found.length ? found : [0]).some(xp => compare(xp, current.Op, current.Exp));

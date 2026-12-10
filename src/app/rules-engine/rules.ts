@@ -59,6 +59,7 @@ export class Rules {
     define(files.modules.Modules);
     define(files.fields.Fields);
     define(files.schools.Schools);
+    define(files.catalog.Phenotypes?.Entities ?? []);
   }
 
   get levels(): readonly SchoolLevelDefinition[] {

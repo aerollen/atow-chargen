@@ -1,0 +1,112 @@
+import { Catalog } from './catalog';
+import { bundledRules } from './rules-files';
+import { XpLedger } from './xp';
+import { evaluate } from './evaluate';
+import { TagRegistry } from './tags/tags';
+import { resolvePhenotype } from './phenotypes';
+import { validateRules } from './validate';
+import { Rules } from './rules';
+import { groupAwardsBySource, previewExperience, resolveExperience } from './experience';
+
+describe('birth-bound phenotypes', () => {
+  const catalog = new Catalog(bundledRules.catalog);
+  const str = { Stat: 'attribute:strength' as const };
+  it('treats the data-defined default as present and restricts core Clan phenotypes to trueborn births', () => {
+    const rules = new Rules(bundledRules);
+    const human = new XpLedger(catalog);
+    expect(human.totals({ Stat: 'trait:phenotype', Params: { phenotype: 'normal-human' } })).toEqual([0]);
+    const context = { registry: rules.tags, tags: ['location:clan'] as const, known: 'all' as const, stats: { catalog, totals: human.totals } };
+    expect(resolvePhenotype(catalog, 'elemental', { year: 3059, context }).problems.join()).toContain('not eligible');
+    const trueborn = new XpLedger(catalog).add({ Stat: 'trait:trueborn' }, 200);
+    expect(resolvePhenotype(catalog, 'elemental', { year: 3059, context: { ...context, stats: { catalog, totals: trueborn.totals } } }).problems).toEqual([]);
+    expect(resolvePhenotype(catalog, 'normal-human', { year: 3059, context: { ...context, stats: { catalog, totals: trueborn.totals } } }).problems.join()).toContain('not eligible');
+  });
+  it('separates purchased scores, modifiers and selected fully paid maximum adjustments', () => {
+    const ledger = new XpLedger(catalog).add({ Stat: 'trait:phenotype', Params: { phenotype: 'elemental' } }, 0).add(str, 600);
+    expect(ledger.attributeState(str.Stat)).toMatchObject({ purchased: 6, modifier: 2, effective: 8, effectiveMax: 9, purchasedMax: 7 });
+    ledger.add({ Stat: 'trait:exceptional-attribute', Params: { attribute: str.Stat } }, 199);
+    expect(ledger.attributeState(str.Stat).effectiveMax).toBe(9);
+    ledger.add({ Stat: 'trait:exceptional-attribute', Params: { attribute: str.Stat } }, 1);
+    expect(ledger.attributeState(str.Stat)).toMatchObject({ effectiveMax: 10, purchasedMax: 8 });
+    expect(ledger.attributeState('attribute:body').effectiveMax).toBe(9);
+    expect(evaluate({ ...str, Op: '>=', Level: 8 }, { registry: new TagRegistry([]), tags: [], known: 'all', stats: { catalog, totals: ledger.totals, level: ref => ledger.level(ref) } })).toBe(true);
+    expect(evaluate({ Stat: 'trait:phenotype', Present: true }, { registry: new TagRegistry([]), tags: [], known: 'all', stats: { catalog, totals: ledger.totals } })).toBe(true);
+  });
+  it('uses birth revisions and preserves withdrawn historical definitions', () => {
+    const data = structuredClone(bundledRules.catalog);
+    data.Phenotypes!.Entities.push({ Id: 'phenotype:custom', Timeline: [
+      { From: 3000, Add: { Label: 'Custom', Attributes: { 'attribute:strength': { Modifier: 1, Maximum: 8, Minimum: 1 } } } },
+      { From: 3060, Set: { Attributes: { 'attribute:strength': { Modifier: 2, Maximum: 9, Minimum: 1 } } } },
+      { From: 3070, Remove: true }
+    ] });
+    const custom = new Catalog(data);
+    const birth = (year: number) => ({ year, context: { registry: new TagRegistry([]), tags: [], known: 'all' as const } });
+    expect(resolvePhenotype(custom, 'custom', birth(3059)).attributes[str.Stat]!.Modifier).toBe(1);
+    expect(resolvePhenotype(custom, 'custom', birth(3060)).attributes[str.Stat]!.Modifier).toBe(2);
+    expect(resolvePhenotype(custom, 'custom', birth(3075)).problems.join()).toContain('unavailable');
+    expect(resolvePhenotype(custom, 'custom', birth(3059)).problems).toEqual([]);
+  });
+  it('diagnoses overlapping compound birth variants and invalid bounds in rule validation', () => {
+    const files = structuredClone(bundledRules);
+    const info = files.catalog.Phenotypes!.Entities[0].Timeline[0];
+    if (!('Add' in info)) throw new Error('fixture');
+    info.Add.Variants = [
+      { When: { Tag: 'location:clan' }, Attributes: {} },
+      { When: { And: [{ Tag: 'location:clan' }, { Not: { Tag: 'upbringing:privileged' } }] }, Attributes: {} }
+    ];
+    info.Add.Attributes['attribute:strength'] = { Modifier: 20, Minimum: 1, Maximum: 8 };
+    info.Add.Attributes['attribute:missing'] = { Modifier: 0, Minimum: 1, Maximum: 8 };
+    const problems = validateRules(new Rules(files)).join();
+    expect(problems).toContain('overlap');
+    expect(problems).toContain('impossible');
+    expect(problems).toContain('invalid attribute');
+  });
+  it('detects overlapping birth-trait variants using the existing requirement evaluator', () => {
+    const files = structuredClone(bundledRules);
+    const first = files.catalog.Phenotypes!.Entities[0].Timeline[0];
+    if (!('Add' in first)) throw new Error('fixture');
+    first.Add.Variants = [
+      { When: { Stat: 'trait:trueborn', Op: '>=', Exp: 200 }, Attributes: {} },
+      { When: { And: [{ Stat: 'trait:trueborn', Op: '=', Level: 2 }, { Tag: 'location:clan' }] }, Attributes: {} }
+    ];
+    expect(validateRules(new Rules(files)).join()).toContain('overlap');
+  });
+  it('keeps zero-XP identity through grouping and uses signed over-cap correction once', () => {
+    const raw = [{ Stat: 'trait:phenotype' as const, Params: { phenotype: 'elemental' }, Quantity: 0, source: 'Birth' }, { ...str, Quantity: 950, source: 'Stage 1' }];
+    expect(groupAwardsBySource(catalog, raw)[0].Quantity).toBe(0);
+    const before = resolveExperience(catalog, raw);
+    expect(before.ledger.attributeState(str.Stat).effective).toBe(11);
+    expect(before.ledger.excessXp(str)).toBe(250);
+    const preview = previewExperience(catalog, raw, { ...str, Quantity: -250 });
+    expect(preview.poolCost).toBe(-250);
+    expect(preview.state.ledger.level(str)).toBe(9);
+    expect(resolveExperience(catalog, [...raw, { ...str, Quantity: -250, source: 'optimization' }]).ledger.total).toBe(preview.state.ledger.total);
+  });
+  it('translates negative modifiers to purchased minima without discarding partial XP', () => {
+    const ledger = new XpLedger(catalog).add({ Stat: 'trait:phenotype', Params: { phenotype: 'aerospace' } }, 0).add(str, 225);
+    expect(ledger.attributeState(str.Stat)).toMatchObject({ purchased: 2, effective: 1, purchasedMin: 2, purchasedMax: 8 });
+    expect(ledger.excessXp(str)).toBe(25);
+  });
+  it('resolves compound birth affiliation variants and data corrections without persisted scores', () => {
+    const files = structuredClone(bundledRules);
+    files.catalog.Phenotypes!.Entities.push({ Id: 'phenotype:custom', Timeline: [{ From: 3000, Add: {
+      Label: 'Custom', Attributes: {}, Variants: [
+        { When: { And: [{ Tag: 'location:clan' }, { Tag: 'upbringing:privileged' }] }, Attributes: { 'attribute:strength': { Modifier: 2, Minimum: 1, Maximum: 9 } } },
+        { When: { And: [{ Tag: 'location:clan' }, { Not: { Tag: 'upbringing:privileged' } }] }, Attributes: { 'attribute:strength': { Modifier: 1, Minimum: 1, Maximum: 8 } } }
+      ]
+    } }] });
+    const rules = new Rules(files);
+    expect(validateRules(rules)).toEqual([]);
+    expect(rules.catalog.validate({ Stat: 'trait:phenotype', Params: { phenotype: 'custom' } }, 'test')).toEqual([]);
+    const birth = { year: 3059, context: { registry: rules.tags, tags: ['location:clan', 'upbringing:privileged'] as const, known: 'all' as const } };
+    const raw = [{ Stat: 'trait:phenotype' as const, Params: { phenotype: 'custom' }, Quantity: 0 }, { ...str, Quantity: 600 }];
+    expect(resolveExperience(rules.catalog, raw, birth).ledger.level(str)).toBe(8);
+    expect(resolveExperience(rules.catalog, raw, { ...birth, context: { ...birth.context, tags: ['location:clan'] } }).ledger.level(str)).toBe(7);
+    const saved = JSON.stringify(raw);
+    const event = files.catalog.Phenotypes!.Entities.at(-1)!.Timeline[0];
+    if (!('Add' in event)) throw new Error('fixture');
+    event.Add.Variants![0].Attributes[str.Stat]!.Modifier = 3;
+    expect(resolveExperience(new Catalog(files.catalog), JSON.parse(saved), birth).ledger.level(str)).toBe(9);
+    expect(JSON.stringify(raw)).toBe(saved);
+  });
+});

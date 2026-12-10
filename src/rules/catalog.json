@@ -1,4 +1,316 @@
 {
+  "Phenotypes": {
+  "Default": "normal-human",
+  "Selection": {
+    "Stat": "trait:phenotype",
+    "Param": "phenotype"
+  },
+  "Entities": [
+    {
+      "Id": "phenotype:normal-human",
+      "Timeline": [
+        {
+          "From": 0,
+          "Add": {
+            "Label": "Normal Human",
+            "Citation": {
+              "Book": "book:a-time-of-war",
+              "Page": 122
+            },
+            "Attributes": {
+              "attribute:strength": {
+                "Modifier": 0,
+                "Minimum": 1,
+                "Maximum": 8,
+                "PurchasedMinimum": 1
+              },
+              "attribute:body": {
+                "Modifier": 0,
+                "Minimum": 1,
+                "Maximum": 8,
+                "PurchasedMinimum": 1
+              },
+              "attribute:dexterity": {
+                "Modifier": 0,
+                "Minimum": 1,
+                "Maximum": 8,
+                "PurchasedMinimum": 1
+              },
+              "attribute:reflexes": {
+                "Modifier": 0,
+                "Minimum": 1,
+                "Maximum": 8,
+                "PurchasedMinimum": 1
+              },
+              "attribute:intelligence": {
+                "Modifier": 0,
+                "Minimum": 1,
+                "Maximum": 8,
+                "PurchasedMinimum": 1
+              },
+              "attribute:willpower": {
+                "Modifier": 0,
+                "Minimum": 1,
+                "Maximum": 8,
+                "PurchasedMinimum": 1
+              },
+              "attribute:charisma": {
+                "Modifier": 0,
+                "Minimum": 1,
+                "Maximum": 9,
+                "PurchasedMinimum": 1
+              },
+              "attribute:edge": {
+                "Modifier": 0,
+                "Minimum": 1,
+                "Maximum": 9,
+                "PurchasedMinimum": 1
+              }
+            },
+            "Eligibility": {
+              "Not": {
+                "Stat": "trait:trueborn",
+                "Op": ">=",
+                "Exp": 200
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Id": "phenotype:aerospace",
+      "Timeline": [
+        {
+          "From": 2819,
+          "Add": {
+            "Label": "Aerospace",
+            "Citation": {
+              "Book": "book:a-time-of-war",
+              "Page": 122
+            },
+            "Eligibility": {
+              "And": [
+                {
+                  "Tag": "location:clan"
+                },
+                {
+                  "Stat": "trait:trueborn",
+                  "Op": ">=",
+                  "Exp": 200
+                }
+              ]
+            },
+            "Attributes": {
+              "attribute:strength": {
+                "Modifier": -1,
+                "Minimum": 1,
+                "Maximum": 7,
+                "PurchasedMinimum": 1
+              },
+              "attribute:body": {
+                "Modifier": -1,
+                "Minimum": 1,
+                "Maximum": 7,
+                "PurchasedMinimum": 1
+              },
+              "attribute:dexterity": {
+                "Modifier": 2,
+                "Minimum": 1,
+                "Maximum": 9,
+                "PurchasedMinimum": 1
+              },
+              "attribute:reflexes": {
+                "Modifier": 2,
+                "Minimum": 1,
+                "Maximum": 9,
+                "PurchasedMinimum": 1
+              },
+              "attribute:intelligence": {
+                "Modifier": 0,
+                "Minimum": 1,
+                "Maximum": 9,
+                "PurchasedMinimum": 1
+              },
+              "attribute:willpower": {
+                "Modifier": 0,
+                "Minimum": 1,
+                "Maximum": 8,
+                "PurchasedMinimum": 1
+              },
+              "attribute:charisma": {
+                "Modifier": 0,
+                "Minimum": 1,
+                "Maximum": 8,
+                "PurchasedMinimum": 1
+              },
+              "attribute:edge": {
+                "Modifier": 0,
+                "Minimum": 1,
+                "Maximum": 8,
+                "PurchasedMinimum": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Id": "phenotype:elemental",
+      "Timeline": [
+        {
+          "From": 2819,
+          "Add": {
+            "Label": "Elemental",
+            "Citation": {
+              "Book": "book:a-time-of-war",
+              "Page": 122
+            },
+            "Eligibility": {
+              "And": [
+                {
+                  "Tag": "location:clan"
+                },
+                {
+                  "Stat": "trait:trueborn",
+                  "Op": ">=",
+                  "Exp": 200
+                }
+              ]
+            },
+            "Attributes": {
+              "attribute:strength": {
+                "Modifier": 2,
+                "Minimum": 1,
+                "Maximum": 9,
+                "PurchasedMinimum": 1
+              },
+              "attribute:body": {
+                "Modifier": 1,
+                "Minimum": 1,
+                "Maximum": 9,
+                "PurchasedMinimum": 1
+              },
+              "attribute:dexterity": {
+                "Modifier": -1,
+                "Minimum": 1,
+                "Maximum": 7,
+                "PurchasedMinimum": 1
+              },
+              "attribute:reflexes": {
+                "Modifier": 0,
+                "Minimum": 1,
+                "Maximum": 8,
+                "PurchasedMinimum": 1
+              },
+              "attribute:intelligence": {
+                "Modifier": 0,
+                "Minimum": 1,
+                "Maximum": 8,
+                "PurchasedMinimum": 1
+              },
+              "attribute:willpower": {
+                "Modifier": 0,
+                "Minimum": 1,
+                "Maximum": 9,
+                "PurchasedMinimum": 1
+              },
+              "attribute:charisma": {
+                "Modifier": 0,
+                "Minimum": 1,
+                "Maximum": 8,
+                "PurchasedMinimum": 1
+              },
+              "attribute:edge": {
+                "Modifier": 0,
+                "Minimum": 1,
+                "Maximum": 8,
+                "PurchasedMinimum": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Id": "phenotype:mechwarrior",
+      "Timeline": [
+        {
+          "From": 2819,
+          "Add": {
+            "Label": "MechWarrior",
+            "Citation": {
+              "Book": "book:a-time-of-war",
+              "Page": 122
+            },
+            "Eligibility": {
+              "And": [
+                {
+                  "Tag": "location:clan"
+                },
+                {
+                  "Stat": "trait:trueborn",
+                  "Op": ">=",
+                  "Exp": 200
+                }
+              ]
+            },
+            "Attributes": {
+              "attribute:strength": {
+                "Modifier": 0,
+                "Minimum": 1,
+                "Maximum": 8,
+                "PurchasedMinimum": 1
+              },
+              "attribute:body": {
+                "Modifier": 0,
+                "Minimum": 1,
+                "Maximum": 8,
+                "PurchasedMinimum": 1
+              },
+              "attribute:dexterity": {
+                "Modifier": 1,
+                "Minimum": 1,
+                "Maximum": 9,
+                "PurchasedMinimum": 1
+              },
+              "attribute:reflexes": {
+                "Modifier": 1,
+                "Minimum": 1,
+                "Maximum": 9,
+                "PurchasedMinimum": 1
+              },
+              "attribute:intelligence": {
+                "Modifier": 0,
+                "Minimum": 1,
+                "Maximum": 8,
+                "PurchasedMinimum": 1
+              },
+              "attribute:willpower": {
+                "Modifier": 0,
+                "Minimum": 1,
+                "Maximum": 8,
+                "PurchasedMinimum": 1
+              },
+              "attribute:charisma": {
+                "Modifier": 0,
+                "Minimum": 1,
+                "Maximum": 9,
+                "PurchasedMinimum": 1
+              },
+              "attribute:edge": {
+                "Modifier": 0,
+                "Minimum": 1,
+                "Maximum": 8,
+                "PurchasedMinimum": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+},
   "Kinds": [
     {"Id":"attribute","Label":"Attribute","Progression":{"PerLevel":100}},
     {
@@ -312,6 +624,7 @@
     {"Id":"trait:connections","Label":"Connections","Levels":[1,2,3,4,5,6,7,8,9,10]},
     {
       "Id": "trait:exceptional-attribute",
+      "AttributeEffects": [{"Citation":{"Book":"book:a-time-of-war","Page":116},"Attribute":{"Param":"attribute"},"MaximumAdjustment":1,"When":{"Stat":"trait:exceptional-attribute","Params":{"attribute":{"Bind":"attribute"}},"Op":">=","Exp":200}}],
       "Label": "Exceptional Attribute","Levels":[2],
       "Params": {"attribute":{"Label":"Attribute","Required":true,"Ref":"attribute"}}
     },
@@ -332,16 +645,14 @@
     {"Id":"trait:patient","Label":"Patient","Levels":[1]},
     {
       "Id": "trait:phenotype",
-      "Label": "Phenotype","Levels":[0],
+      "Label": "Phenotype",
+      "Levels": [
+        0
+      ],
       "Params": {
         "phenotype": {
           "Label": "Phenotype",
-          "Options": [
-            {"Id":"aerospace","Label":"Aerospace"},
-            {"Id":"elemental","Label":"Elemental"},
-            {"Id":"mechwarrior","Label":"MechWarrior"},
-            {"Id":"normal-human","Label":"Normal Human"}
-          ]
+          "Entities": "phenotypes"
         }
       }
     },
@@ -389,5 +700,5 @@
     {"Id":"trait:mutation","Label":"Mutation","Levels":[-5,-4,-3,-2,-1,1,2,3]},
     {"Id":"trait:dependent","Label":"Dependent","Levels":[-2,-1]}
   ],
-  "Bindings": [{"Id":"affiliation","Label":"The affiliation's sub-skill"}]
+  "Bindings": [{"Id":"attribute","Label":"Selected effect attribute"},{"Id":"affiliation","Label":"The affiliation's sub-skill"}]
 }

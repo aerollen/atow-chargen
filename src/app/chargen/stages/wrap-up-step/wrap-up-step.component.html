@@ -45,7 +45,9 @@
         </div>
 
         <div class="attribute-controls">
-          <span>Level {{ item.level }} / {{ item.maxLevel }} ({{ item.totalXp }} XP)</span>
+          @for (problem of item.problems; track $index) { <span class="incomplete">{{ problem }}</span> }
+          <span>Level {{ item.effectiveLevel }} ({{ item.level }}{{ item.modifier >= 0 ? '+' : '' }}{{ item.modifier }}) / {{ item.effectiveMax }} ({{ item.totalXp }} XP)
+          @if (item.modifier !== 0) {<span class="modifier-source">{{ item.modifierSource }}</span>}</span>
 
           <button
             type="button"

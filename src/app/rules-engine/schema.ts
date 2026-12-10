@@ -97,7 +97,8 @@ function knownTags(files: RulesFiles): { Id: string, Label?: string }[] {
     ...labelled(files.affiliations.Subaffiliations),
     ...labelled(files.modules.Modules),
     ...labelled(files.fields.Fields),
-    ...labelled(files.schools.Schools)
+    ...labelled(files.schools.Schools),
+    ...labelled(files.catalog.Phenotypes?.Entities ?? [])
   ];
   const seen = new Set<string>();
   return all.filter(entry => !seen.has(entry.Id) && seen.add(entry.Id));
@@ -128,7 +129,9 @@ function statParams(files: RulesFiles): JsonSchema[] {
 
   for (const stat of catalog.Stats) {
     const kind = catalog.Kinds.find(entry => entry.Id === kindOf(stat.Id));
-    const params = [...Object.entries(stat.Params ?? {}), ...Object.entries(kind?.Params ?? {})];
+    const selection = catalog.Phenotypes?.Selection;
+    const params = [...Object.entries(stat.Params ?? {}), ...Object.entries(kind?.Params ?? {})].map(([name, domain]): [string, ParamDomain] =>
+      selection && stat.Id === selection.Stat && name === selection.Param ? [name, { ...domain, Options: (catalog.Phenotypes?.Entities ?? []).map(entity => ({ Id: entity.Id.replace(/^phenotype:/, ''), Label: entity.Id })) }] : [name, domain]);
     const required = params.filter(([, domain]) => domain.Required).map(([name]) => name);
     const schema = closed(
       Object.fromEntries(params.map(([name, domain]) => [name, paramValue(domain, statsOfKind)])),
@@ -253,9 +256,15 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
     },
     StatRef: extending('StatRefBase', {}),
 
+    AttributeBounds: closed({ Modifier: integer, Minimum: integer, Maximum: integer, PurchasedMinimum: integer }, ['Modifier', 'Minimum', 'Maximum']),
+    PhenotypeAttributes: { type: 'object', propertyNames: { enum: files.catalog.Stats.filter(stat => stat.Id.startsWith('attribute:')).map(stat => stat.Id) }, additionalProperties: def('AttributeBounds') },
+    PhenotypeInfo: closed({ Label: text, Citation: def('Citation'), Eligibility: def('Requirement'), Attributes: def('PhenotypeAttributes'), Variants: array(closed({ When: def('Requirement'), Attributes: def('PhenotypeAttributes') }, ['When', 'Attributes'])) }),
+    PhenotypeEntity: closed({ Id: { type: 'string', pattern: '^phenotype:' }, Timeline: timeline('PhenotypeInfo', ['Label','Citation','Eligibility','Attributes','Variants'], ['Label','Attributes']) }, ['Id','Timeline']),
+    AttributeEffect: closed({ Citation: def('Citation'), Attribute: { anyOf: [text, closed({ Param: text }, ['Param'])] }, Modifier: integer, MaximumAdjustment: integer, When: def('Requirement') }, ['Attribute','When']),
     Requirement: {
-      anyOf: ['StatRequirement', 'SumRequirement', 'TagRequirement', 'And', 'Or', 'Not', 'If'].map(def)
+      anyOf: ['PresenceRequirement', 'StatRequirement', 'SumRequirement', 'TagRequirement', 'And', 'Or', 'Not', 'If'].map(def)
     },
+    PresenceRequirement: extending('StatRefBase', { Present: { type: 'boolean' }, ...strict }, ['Present']),
     StatRequirement: extending('StatRefBase', {
       Op: def('Comparison'),
       Level: integer,
@@ -348,9 +357,10 @@ export function rulesSchemas(files: RulesFiles): Record<string, JsonSchema> {
       Hidden: { type: 'boolean', description: "Leave the value out of the stat's label." },
       Options: array(closed({ Id: text, Label: text }, ['Id', 'Label']), { minItems: 1 }),
       Open: { const: true, description: 'Free text.' },
+      Entities: { const: 'phenotypes' },
       Ref: { ...shared('Kind'), description: 'A stat of this kind.' }
     }),
-    oneOf: [{ required: ['Options'] }, { required: ['Open'] }, { required: ['Ref'] }]
+    oneOf: [{ required: ['Options'] }, { required: ['Open'] }, { required: ['Ref'] }, { required: ['Entities'] }]
   };
   const params: JsonSchema = { type: 'object', additionalProperties: paramDomain };
   const progression: JsonSchema = {
@@ -374,8 +384,10 @@ export function rulesSchemas(files: RulesFiles): Record<string, JsonSchema> {
   return {
     [SHARED_SCHEMA]: { $schema: DRAFT, $comment: GENERATED, title: 'Shared definitions for the rule files', $defs: definitions(files) },
     [RULE_FILES.catalog]: file('Stat catalog', {
+      Phenotypes: closed({ Default: text, Selection: closed({ Stat: text, Param: text }, ['Stat','Param']), Entities: array(shared('PhenotypeEntity')) }, ['Default','Selection','Entities']),
       Kinds: array(closed({ Id: kindId, Label: text, Progression: progression, Params: params }, ['Id', 'Label'])),
       Stats: array(closed({ Id: { type: 'string', pattern: NAMESPACED }, Label: text, Params: params,
+        AttributeEffects: array(shared('AttributeEffect')),
         Levels: levels,
         Skill: closed({ ...ratingProperties, AdvancedTier: skillRating }, ['Attributes', 'Complexity']),
         LevelsBySkill: closed({ Basic: levels, Advanced: levels, Tiered: levels }, ['Basic', 'Advanced', 'Tiered'])

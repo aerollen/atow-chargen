@@ -19,6 +19,7 @@ export type SumRequirement = { Sum: StatRef[], Op: Comparison, Level: number };
 export type TagRequirement = { Tag: TagId, Count?: number };
 
 type RequirementNode =
+  | (StatRef & { Present: boolean })
   | StatRequirement
   | SumRequirement
   | TagRequirement

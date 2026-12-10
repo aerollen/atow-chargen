@@ -4,6 +4,45 @@
   "title": "Stat catalog",
   "type": "object",
   "properties": {
+    "Phenotypes": {
+      "type": "object",
+      "properties": {
+        "Default": {
+          "type": "string",
+          "minLength": 1
+        },
+        "Selection": {
+          "type": "object",
+          "properties": {
+            "Stat": {
+              "type": "string",
+              "minLength": 1
+            },
+            "Param": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "Stat",
+            "Param"
+          ],
+          "additionalProperties": false
+        },
+        "Entities": {
+          "type": "array",
+          "items": {
+            "$ref": "defs.schema.json#/$defs/PhenotypeEntity"
+          }
+        }
+      },
+      "required": [
+        "Default",
+        "Selection",
+        "Entities"
+      ],
+      "additionalProperties": false
+    },
     "Kinds": {
       "type": "array",
       "items": {
@@ -103,6 +142,9 @@
                   "const": true,
                   "description": "Free text."
                 },
+                "Entities": {
+                  "const": "phenotypes"
+                },
                 "Ref": {
                   "$ref": "defs.schema.json#/$defs/Kind",
                   "description": "A stat of this kind."
@@ -123,6 +165,11 @@
                 {
                   "required": [
                     "Ref"
+                  ]
+                },
+                {
+                  "required": [
+                    "Entities"
                   ]
                 }
               ]
@@ -200,6 +247,9 @@
                   "const": true,
                   "description": "Free text."
                 },
+                "Entities": {
+                  "const": "phenotypes"
+                },
                 "Ref": {
                   "$ref": "defs.schema.json#/$defs/Kind",
                   "description": "A stat of this kind."
@@ -221,8 +271,19 @@
                   "required": [
                     "Ref"
                   ]
+                },
+                {
+                  "required": [
+                    "Entities"
+                  ]
                 }
               ]
+            }
+          },
+          "AttributeEffects": {
+            "type": "array",
+            "items": {
+              "$ref": "defs.schema.json#/$defs/AttributeEffect"
             }
           },
           "Levels": {

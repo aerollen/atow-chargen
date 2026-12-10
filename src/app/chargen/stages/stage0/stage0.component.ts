@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output, ViewChild, inject } from '@angular/core';
+import { resolvePhenotype } from '../../../rules-engine/phenotypes';
 import { StatRef } from '../../../rules-engine/catalog';
 import { Award } from '../../../rules-engine/experience';
 import { ArchetypeId, Requirement } from '../../../rules-engine/rules-data';
@@ -33,6 +34,33 @@ export class Stage0Component {
   @ViewChild('langsel') langsel?: OrExpComponent;
 
   visible = true;
+  /** Undefined preserves legacy stage-1 selections; new explicit choices are birth facts. */
+  selectedPhenotype?: string;
+  @Input() legacyPhenotype?: string;
+
+  get defaultPhenotypeLabel(): string {
+    return resolvePhenotype(this.rules.catalog).label;
+  }
+
+  get phenotypeOptions() {
+    return (this.rules.catalog.data.Phenotypes?.Entities ?? []).flatMap(entity => {
+      const resolved = resolvePhenotype(this.rules.catalog, entity.Id, this.phenotypeBirth);
+      return resolved.problems.some(problem => !problem.includes('eligibility unresolved')) ? [] : [{ Id: entity.Id.replace(/^phenotype:/, ''), Label: resolved.label }];
+    });
+  }
+
+  private get phenotypeBirth() {
+    return { year: this.startingYear, context: { registry: this.rules.tags, tags: this.grantedTags, known: 'all' as const } };
+  }
+
+  get phenotypeProblems(): string[] {
+    return resolvePhenotype(this.rules.catalog, this.selectedPhenotype ?? this.legacyPhenotype, this.phenotypeBirth).problems.filter(problem => !problem.includes('eligibility unresolved'));
+  }
+
+  get phenotypeAward(): Award[] {
+    const selection = this.rules.catalog.data.Phenotypes?.Selection;
+    return selection && this.selectedPhenotype ? [{ Stat: selection.Stat, Params: { [selection.Param]: this.selectedPhenotype }, Quantity: 0 }] : [];
+  }
 
   private readonly rules = inject(RulesService);
   private readonly ref = inject(ChangeDetectorRef);
@@ -67,11 +95,11 @@ export class Stage0Component {
   }
 
   get isComplete(): boolean {
-    return !!this.language && (this.aff?.isComplete ?? false);
+    return !!this.language && (this.aff?.isComplete ?? false) && !this.phenotypeProblems.length;
   }
 
   get experience(): Award[] {
-    return [...(this.language ? [this.language] : []), ...(this.default?.defaultExperience ?? [])];
+    return [...this.phenotypeAward, ...(this.language ? [this.language] : []), ...(this.default?.defaultExperience ?? [])];
   }
 
   get affiliationExperience(): Award[] {
@@ -89,14 +117,17 @@ export class Stage0Component {
   snapshot(): SavedStage0 {
     return {
       affiliation: this.aff?.snapshot() ?? { experience: EMPTY_EXPERIENCE, subaffiliationExperience: EMPTY_EXPERIENCE },
-      language: this.langsel?.snapshot() ?? {}
+      language: this.langsel?.snapshot() ?? {},
+      ...(this.selectedPhenotype ? { phenotype: this.selectedPhenotype } : {})
     };
   }
 
   restore(saved: SavedStage0, report: Report): void {
+    this.selectedPhenotype = saved.phenotype;
     this.aff?.restore(saved.affiliation, report);
     this.ref.detectChanges();
     this.langsel?.restore(saved.language, report);
+    this.phenotypeProblems.forEach(report);
     this.checkForComplete();
   }
 
