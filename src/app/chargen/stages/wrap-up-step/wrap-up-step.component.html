@@ -117,11 +117,11 @@
 
 <h2><button class="panel-toggle" type="button" aria-label="Trait section" aria-controls="wrapup-traits" [attr.aria-expanded]="!collapsedSections.has('traits')" (click)="toggleSection('traits')">{{ collapsedSections.has('traits') ? '▸' : '▾' }}</button>Trait Requirements and Experience</h2>
 <div class="atts" id="wrapup-traits" [hidden]="collapsedSections.has('traits')">
-  @for (item of TraitSummaries; track item.trait.Id) {
-    <div class="attribute-row" [class.collapsed]="collapsedRows.has(item.trait.Id)">
-      <button class="panel-toggle row-toggle" type="button" [attr.aria-label]="item.trait.Label + ' experience'" [attr.aria-expanded]="!collapsedRows.has(item.trait.Id)" (click)="toggleRow(item.trait.Id)">{{ collapsedRows.has(item.trait.Id) ? '▸' : '▾' }}</button>
+  @for (item of TraitSummaries; track item.key) {
+    <div class="attribute-row" [class.collapsed]="collapsedRows.has(item.key)">
+      <button class="panel-toggle row-toggle" type="button" [attr.aria-label]="item.label + ' experience'" [attr.aria-expanded]="!collapsedRows.has(item.key)" (click)="toggleRow(item.key)">{{ collapsedRows.has(item.key) ? '▸' : '▾' }}</button>
       <div class="attribute-header trait-header">
-        <strong>@for (part of labelParts(item.trait.Label); track $index) {<span class="label-part">{{ part }}</span><wbr>}</strong>
+        <strong>@for (part of labelParts(item.label); track $index) {<span class="label-part">{{ part }}</span><wbr>}</strong>
 
         <div class="attribute-details">
           @if (item.reqs.length > 0) {
@@ -165,7 +165,7 @@
           <button type="button" (click)="decreaseTrait(item)" [disabled]="!item.canDecrease"
             [title]="item.excessXp > 0 ? 'Optimize +' + item.excessXp + ' XP' : 'Optimize (-100 XP)'">-</button>
           <button type="button" (click)="increaseTrait(item)" [disabled]="!item.canIncrease"
-            [title]="'Match Requirements (+' + (item.minLevel * 100 - item.totalXp) + ' XP)'">+</button>
+            [title]="'Match Requirements (+' + item.increaseCost + ' XP)'">+</button>
         </div>
       </div>
     </div>

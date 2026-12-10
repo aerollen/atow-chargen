@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
-import { StatDefinition, StatId, StatRef, isResolved } from '../../../rules-engine/catalog';
-import { Award } from '../../../rules-engine/experience';
+import { StatDefinition, StatId, StatRef, StatInstance, isResolved } from '../../../rules-engine/catalog';
+import { Award, resolveExperience, previewExperience, groupAwardsBySource, toAward } from '../../../rules-engine/experience';
 import { EvaluationContext, decideConditions, evaluate } from '../../../rules-engine/evaluate';
 import { Requirement } from '../../../rules-engine/rules-data';
 import { RulesService } from '../../../rules-engine/rules.service';
@@ -101,7 +101,9 @@ export interface AttributeSummary {
   canDecrease: boolean;
 }
 
-export interface TraitSummary {
+export interface TraitSummary extends StatInstance {
+  increaseXp: number;
+  increaseCost: number;
   trait: StatDefinition;
   reqs: AttributeReqStatus[];
   exps: SourcedAward[];
@@ -113,10 +115,7 @@ export interface TraitSummary {
   canDecrease: boolean;
 }
 
-export interface SkillSummary {
-  ref: StatRef;
-  key: string;
-  label: string;
+export interface SkillSummary extends StatInstance {
   reqs: AttributeReqStatus[];
   exps: SourcedAward[];
   totalXp: number;
@@ -124,6 +123,7 @@ export interface SkillSummary {
   minLevel: number;
   excessXp: number;
   increaseCost: number;
+  increaseXp: number;
   canIncrease: boolean;
   canDecrease: boolean;
 }
@@ -135,7 +135,7 @@ export interface SkillSummary {
   standalone: false
 })
 /* So this isn't exactly a life stage its more wraping up details about the character to be ready to commit to a game */
-export class WrapUpStepComponent {
+export class WrapUpStepComponent implements OnChanges {
   readonly collapsedSections = new Set<string>();
   readonly collapsedRows = new Set<string>();
 
@@ -164,72 +164,50 @@ export class WrapUpStepComponent {
   @Output() xpPoolChange = new EventEmitter<number>();
   @Output() adjustmentsChange = new EventEmitter<SourcedAward[]>();
 
-  /** Net XP added or reclaimed during wrap-up per attribute. */
-  private pendingAdjustments = new Map<StatId, number>();
-  private optimizationAdjustments = new Map<StatId, number>();
-  private requirementAdjustments = new Map<StatId, number>();
-  private skillAdjustments: SourcedAward[] = [];
+  /** One reference-aware stream for all pending changes, retaining their provenance. */
+  private pendingAdjustments: SourcedAward[] = [];
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['BaseAwards'] || changes['Adjustments']) {
-      this.pendingAdjustments.clear();
-      this.skillAdjustments = [];
-      this.optimizationAdjustments.clear();
-      this.requirementAdjustments.clear();
-    }
+    if (changes['BaseAwards'] || changes['Adjustments']) this.pendingAdjustments = [];
   }
 
-  /** Effective ledger combining committed awards with pending click changes. */
-  private get effectiveLedger(): XpLedger {
-    const ledger = new XpLedger(this.rules.catalog);
-    for (const award of this.effectiveAwards) {
-      ledger.add(award, award.Quantity);
-    }
-    return ledger;
+  private get effectiveState() {
+    return resolveExperience(this.rules.catalog, this.rawSourcedAwards);
   }
 
-  private get effectiveAwards(): Award[] {
-    const awards = this.BaseAwards.map(award => {
-      const { source: _source, ...base } = award as SourcedAward;
-      return base;
+  private get effectiveLedger(): XpLedger { return this.effectiveState.ledger; }
+  private get effectiveAwards(): Award[] { return this.effectiveState.awards; }
+  private get sourcedAwards(): SourcedAward[] { return groupAwardsBySource(this.rules.catalog, this.effectiveState.awards).sort(compareSources); }
+  private get rawSourcedAwards(): SourcedAward[] {
+    return [...this.BaseAwards, ...this.Adjustments, ...this.pendingAdjustments];
+  }
+
+  private previewChange(ref: StatRef, quantity: number): XpLedger {
+    const change = toAward(this.rules.catalog, ref, quantity);
+    return change ? previewExperience(this.rules.catalog, this.rawSourcedAwards, change).state.ledger : this.effectiveLedger;
+  }
+
+  private changeCost(ref: StatRef, quantity: number): number {
+    const change = Number.isFinite(quantity) && toAward(this.rules.catalog, ref, quantity);
+    return change ? previewExperience(this.rules.catalog, this.rawSourcedAwards, change).poolCost : Infinity;
+  }
+
+  private preservesRequirements(after: XpLedger): boolean {
+    const before = this.evalContext;
+    const context = { ...before, stats: { catalog: this.rules.catalog, totals: after.totals } };
+    return this.Reqs.every(({ requirement }) => evaluate(requirement, before) !== true || evaluate(requirement, context) === true);
+  }
+
+  private preservesLevels(after: XpLedger): boolean {
+    return this.effectiveLedger.all.every(({ Ref }) => {
+      const level = this.effectiveLedger.level(Ref);
+      return level === undefined || level <= 0 && Ref.Stat.startsWith('trait:') || (after.level(Ref) ?? -1) >= level;
     });
-    awards.push(...this.Adjustments);
-    awards.push(...this.skillAdjustments);
-    for (const [statId, delta] of this.pendingAdjustments) {
-      if (delta !== 0) awards.push({ Stat: statId, Quantity: delta });
-    }
-    return awards;
-  }
-
-  private get sourcedAwards(): SourcedAward[] {
-    const optimization = [...this.optimizationAdjustments.entries()]
-      .filter(([, quantity]) => quantity !== 0)
-      .map(([Stat, Quantity]) => ({ Stat, Quantity, source: 'optimization' }));
-    const optimizationByStat = new Map(this.optimizationAdjustments);
-    return [
-      ...this.BaseAwards,
-      ...this.Adjustments,
-      ...this.skillAdjustments,
-      ...[...this.pendingAdjustments.entries()]
-        .map(([Stat, Quantity]) => ({
-          Stat,
-          Quantity: Quantity - (optimizationByStat.get(Stat) ?? 0) - (this.requirementAdjustments.get(Stat) ?? 0),
-          source: 'Wrap-up adjustment'
-        }))
-        .filter(({ Quantity }) => Quantity !== 0),
-      ...[...this.requirementAdjustments.entries()]
-        .filter(([, Quantity]) => Quantity !== 0)
-        .map(([Stat, Quantity]) => ({ Stat, Quantity, source: 'requirements' })),
-      ...optimization
-    ].sort(compareSources);
   }
 
   get remainingXpPool(): number {
-    let spent = 0;
-    for (const delta of this.pendingAdjustments.values()) {
-      spent += delta;
-    }
-    return this.XpPool - spent - this.skillAdjustments.reduce((sum, award) => sum + award.Quantity, 0);
+    const committed = resolveExperience(this.rules.catalog, [...this.BaseAwards, ...this.Adjustments]);
+    return this.XpPool - (this.effectiveLedger.total - committed.ledger.total);
   }
 
   private readonly rules = inject(RulesService);
@@ -248,14 +226,6 @@ export class WrapUpStepComponent {
 
   private get Attributes(): StatDefinition[] {
     return this.rules.catalog.statsOfKind('attribute');
-  }
-
-  /*private get Skills(): StatDefinition[] {
-    return this.rules.catalog.statsOfKind('skill');
-  }*/
-
-  private get Traits(): StatDefinition[] {
-    return this.rules.catalog.statsOfKind('trait');
   }
 
   private get ReqsForDisplay(): SourcedRequirement[] {
@@ -281,10 +251,6 @@ export class WrapUpStepComponent {
     return this.ReqsForDisplay.filter(entry => this.isAttReq(entry.requirement));
   }
 
-  /*get SkillReqs(): Requirement[] {
-    return this.ReqsForDisplay.filter(this.isSkillReq);
-  }*/
-
   get TraitReqs(): SourcedRequirement[] {
     return this.ReqsForDisplay.filter(entry => this.isTraitReq(entry.requirement));
   }
@@ -293,53 +259,42 @@ export class WrapUpStepComponent {
     return this.effectiveAwards.filter((exp): exp is Award => ciEquals(exp.Stat.split(':')[0], 'Attribute'));
   }
 
-  /*get SkillExps(): Award[] {
-    return this.effectiveAwards.filter((exp): exp is Award => ciEquals(exp.Stat.split(':')[0], 'Skill'));
-  }*/
-
   get TraitExps(): SourcedAward[] {
     return this.sourcedAwards.filter((exp): exp is SourcedAward => ciEquals(exp.Stat.split(':')[0], 'Trait'));
   }
 
   get TraitSummaries(): TraitSummary[] {
+    const catalog = this.rules.catalog;
     const ledger = this.effectiveLedger;
-    const traitReqs = this.TraitReqs;
-    const traitExps = this.TraitExps;
-    return this.Traits.filter(trait => ledger.xp({ Stat: trait.Id }) !== 0).map(trait => {
-      const ref: StatRef = { Stat: trait.Id };
-      const reqs = traitReqs
-        .filter(entry => hasStat(entry.requirement, trait.Id))
-        .map(entry => ({
-          req: entry.requirement,
-          source: entry.source,
-          met: evaluate(entry.requirement, this.evalContext) === true,
-        }));
-      const expsBySource = new Map<string, SourcedAward>();
-      for (const exp of traitExps) {
-        if (exp.Stat !== trait.Id) continue;
-        const existing = expsBySource.get(exp.source);
-        expsBySource.set(exp.source, existing
-          ? { ...existing, Quantity: existing.Quantity + exp.Quantity }
-          : { ...exp });
-      }
-      return {
-        trait,
-        reqs,
-        exps: [...expsBySource.values()].filter(exp => exp.Quantity !== 0),
-        totalXp: ledger.xp(ref),
-        level: ledger.level(ref) ?? 0,
-        minLevel: traitReqs
-          .filter(entry => hasStat(entry.requirement, trait.Id))
-          .reduce((max, entry) => Math.max(max, requiredMinLevel(entry.requirement, trait.Id)), 0),
-        excessXp: ledger.excessXp(ref),
-        canIncrease: false,
-        canDecrease: false,
-      };
-    }).map(item => ({
-      ...item,
-      canIncrease: item.level < item.minLevel && this.remainingXpPool >= item.minLevel * 100 - item.totalXp,
-      canDecrease: item.level >= item.minLevel && item.excessXp > 0,
-    }));
+    const context = this.evalContext;
+    const requirements = this.TraitReqs;
+    const refs = new Map(ledger.all.filter(({ Ref }) => Ref.Stat.startsWith('trait:')).map(({ Ref }) => [catalog.key(Ref), Ref]));
+    for (const { requirement } of requirements) {
+      collectRefs(decideConditions(requirement, context), 'trait:', refs, catalog);
+    }
+    return [...refs.values()].flatMap(ref => {
+      const trait = catalog.stat(ref.Stat);
+      if (!trait) return [];
+      const relevant = requirements.filter(({ requirement }) => requirementMatches(decideConditions(requirement, context), ref));
+      const totalXp = ledger.xp(ref);
+      if (!totalXp && !relevant.length) return [];
+      const baseline = Math.min(0, ...(catalog.validLevels(ref) ?? []));
+      const requested = Math.max(baseline, ...requirements.map(({ requirement }) => minimumLevel(decideConditions(requirement, context), ref, baseline)));
+      const minLevel = catalog.levelAtLeast(ref, requested) ?? Infinity;
+      const level = ledger.level(ref) ?? 0;
+      const increaseXp = (catalog.xpAtLevel(ref, minLevel) ?? Infinity) - totalXp;
+      const increaseCost = this.changeCost(ref, increaseXp);
+      const excessXp = ledger.excessXp(ref);
+      const optimized = excessXp > 0 ? this.previewChange(ref, -excessXp) : ledger;
+      return [{ ...catalog.instance(ref), trait,
+        reqs: relevant.map(({ requirement, source }) => ({ req: requirement, source, met: evaluate(requirement, context) === true })),
+        exps: this.sourcedAwards.filter(award => catalog.key(award) === catalog.key(ref)),
+        totalXp, level, minLevel, excessXp, increaseXp, increaseCost,
+        canIncrease: level < minLevel && increaseXp > 0 && increaseCost <= this.remainingXpPool,
+        canDecrease: (level >= minLevel || totalXp < 0 && minLevel === 0) && excessXp > 0 &&
+          this.preservesRequirements(optimized) && this.preservesLevels(optimized)
+      }];
+    });
   }
 
   get AttributeSummaries(): AttributeSummary[] {
@@ -362,15 +317,7 @@ export class WrapUpStepComponent {
           met: evaluate(entry.requirement, context) === true,
         }));
 
-      const expsBySource = new Map<string, SourcedAward>();
-      for (const exp of attExps) {
-        if (exp.Stat !== attribute.Id) continue;
-        const existing = expsBySource.get(exp.source);
-        expsBySource.set(exp.source, existing
-          ? { ...existing, Quantity: existing.Quantity + exp.Quantity }
-          : { ...exp });
-      }
-      const exps = [...expsBySource.values()].filter(exp => exp.Quantity !== 0);
+      const exps = attExps.filter(exp => exp.Stat === attribute.Id);
       const totalXp = ledger.xp(ref);
       const level = ledger.level(ref) ?? 0;
       const maxLevel = ledger.maxAttributeLevel(attribute.Id);
@@ -388,7 +335,7 @@ export class WrapUpStepComponent {
 
       const costToNextLevel = level < 1 ? 100 - totalXp : 100 - excessXp;
       const costToMinimum = level < minLevel ? minLevel * 100 - totalXp : costToNextLevel;
-      const canIncrease = level < maxLevel && pool >= costToMinimum;
+      const canIncrease = level < maxLevel && pool >= this.changeCost(ref, costToMinimum);
 
       // Only optimize excess XP once the minimum is met, or lower full levels above it.
       const canDecrease = level >= minLevel && (excessXp > 0 || level > minLevel);
@@ -410,32 +357,19 @@ export class WrapUpStepComponent {
 
   increaseAttribute(item: AttributeSummary): void {
     if (!item.canIncrease) return;
-    const cost = item.level < item.minLevel
-      ? item.minLevel * 100 - item.totalXp
+    const cost = item.level < item.minLevel ? item.minLevel * 100 - item.totalXp
       : item.level < 1 ? 100 - item.totalXp : 100 - item.excessXp;
-    const currentDelta = this.pendingAdjustments.get(item.attribute.Id) ?? 0;
-    this.pendingAdjustments.set(item.attribute.Id, currentDelta + cost);
-    if (item.level < item.minLevel) {
-      const currentRequirement = this.requirementAdjustments.get(item.attribute.Id) ?? 0;
-      this.requirementAdjustments.set(item.attribute.Id, currentRequirement + cost);
-    }
-    this.emitChanges();
+    this.applyAdjustment({ Stat: item.attribute.Id }, cost, item.level < item.minLevel ? 'requirements' : 'Wrap-up adjustment');
   }
 
   decreaseAttribute(item: AttributeSummary): void {
     if (!item.canDecrease) return;
-    // First reclaim partial excess XP (optimization); otherwise remove 100 XP (1 level)
-    const refund = item.excessXp > 0 ? item.excessXp : 100;
-    const currentDelta = this.pendingAdjustments.get(item.attribute.Id) ?? 0;
-    this.pendingAdjustments.set(item.attribute.Id, currentDelta - refund);
-    const currentOptimization = this.optimizationAdjustments.get(item.attribute.Id) ?? 0;
-    this.optimizationAdjustments.set(item.attribute.Id, currentOptimization - refund);
-    this.emitChanges();
+    this.applyAdjustment({ Stat: item.attribute.Id }, -(item.excessXp > 0 ? item.excessXp : 100), 'optimization');
   }
 
   increaseTrait(item: TraitSummary): void {
-    if (!item.canIncrease) return;
-    this.applyIncrease(item.trait.Id, item.minLevel * 100 - item.totalXp, true);
+    const current = this.TraitSummaries.find(summary => summary.key === item.key);
+    if (current?.canIncrease) this.applyAdjustment(current.ref, current.increaseXp, 'requirements');
   }
 
   get SkillSummaries(): SkillSummary[] {
@@ -473,74 +407,46 @@ export class WrapUpStepComponent {
       const minLevel = Math.max(-1, ...requirements.map(entry => floor(decideConditions(entry.requirement, context))));
       const thresholds = ledger.skillThresholds(ref.Stat);
       const target = level < minLevel ? minLevel : level + 1;
-      const increaseCost = (thresholds[target] ?? Infinity) - totalXp;
+      const increaseXp = (thresholds[target] ?? Infinity) - totalXp;
+      const increaseCost = this.changeCost(ref, increaseXp);
       const excessXp = ledger.excessXp(ref);
-      const bySource = new Map<string, SourcedAward>();
-      for (const award of this.sourcedAwards.filter(award => catalog.key(award) === key)) {
-        const previous = bySource.get(award.source);
-        bySource.set(award.source, { ...award, Quantity: (previous?.Quantity ?? 0) + award.Quantity });
-      }
-      return [{ ref, key, label: catalog.label(ref), reqs,
-        exps: [...bySource.values()].filter(award => award.Quantity !== 0), totalXp, level, minLevel, excessXp, increaseCost,
+      const optimized = excessXp > 0 ? this.previewChange(ref, -excessXp) : ledger;
+      const exps = this.sourcedAwards.filter(award => catalog.key(award) === key);
+      return [{ ...catalog.instance(ref), reqs,
+        exps, totalXp, level, minLevel, excessXp, increaseCost, increaseXp,
         canIncrease: level < 10 && increaseCost > 0 && increaseCost <= this.remainingXpPool,
-        canDecrease: level >= minLevel && excessXp > 0 }];
+        canDecrease: level >= minLevel && excessXp > 0 && this.preservesLevels(optimized) && this.preservesRequirements(optimized) }];
     }).sort((a, b) => a.label.localeCompare(b.label));
   }
 
   increaseSkill(item: SkillSummary): void {
-    if (!item.canIncrease) return;
-    if (!isResolved(item.ref)) return;
-    this.skillAdjustments.push({ Stat: item.ref.Stat, Params: item.ref.Params as Record<string, string> | undefined, Quantity: item.increaseCost,
-      source: item.level < item.minLevel ? 'requirements' : 'Wrap-up adjustment' });
-    this.emitChanges();
+    const current = this.SkillSummaries.find(summary => summary.key === item.key);
+    if (current?.canIncrease) this.applyAdjustment(current.ref, current.increaseXp,
+      current.level < current.minLevel ? 'requirements' : 'Wrap-up adjustment');
   }
 
   decreaseSkill(item: SkillSummary): void {
-    if (!item.canDecrease) return;
-    if (!isResolved(item.ref)) return;
-    this.skillAdjustments.push({ Stat: item.ref.Stat, Params: item.ref.Params as Record<string, string> | undefined, Quantity: -item.excessXp, source: 'optimization' });
-    this.emitChanges();
+    const current = this.SkillSummaries.find(summary => summary.key === item.key);
+    if (current?.canDecrease) this.applyAdjustment(current.ref, -current.excessXp, 'optimization');
   }
 
   decreaseTrait(item: TraitSummary): void {
-    const current = this.TraitSummaries.find(summary => summary.trait.Id === item.trait.Id);
-    if (!current?.canDecrease) return;
-    this.applyDecrease(current.trait.Id, current.excessXp);
+    const current = this.TraitSummaries.find(summary => summary.key === item.key);
+    if (current?.canDecrease) this.applyAdjustment(current.ref, -current.excessXp, 'optimization');
   }
 
-  private applyIncrease(statId: StatId, cost: number, isRequirement: boolean): void {
-    const currentDelta = this.pendingAdjustments.get(statId) ?? 0;
-    this.pendingAdjustments.set(statId, currentDelta + cost);
-    if (isRequirement) {
-      const currentRequirement = this.requirementAdjustments.get(statId) ?? 0;
-      this.requirementAdjustments.set(statId, currentRequirement + cost);
-    }
-    this.emitChanges();
-  }
-
-  private applyDecrease(statId: StatId, refund: number): void {
-    const currentDelta = this.pendingAdjustments.get(statId) ?? 0;
-    this.pendingAdjustments.set(statId, currentDelta - refund);
-    const currentOptimization = this.optimizationAdjustments.get(statId) ?? 0;
-    this.optimizationAdjustments.set(statId, currentOptimization - refund);
+  private applyAdjustment(ref: StatRef, quantity: number, source: string): void {
+    const award = Number.isFinite(quantity) && toAward(this.rules.catalog, ref, quantity);
+    if (!award || !quantity || this.changeCost(ref, quantity) > this.remainingXpPool) return;
+    this.pendingAdjustments.push({ ...award, source });
     this.emitChanges();
   }
 
   private emitChanges(): void {
     this.xpPoolChange.emit(this.remainingXpPool);
-    const changes = new Map<StatId, number>();
-    const awards: SourcedAward[] = [...this.Adjustments, ...this.skillAdjustments];
-    for (const [statId, delta] of this.pendingAdjustments) {
-      const optimization = this.optimizationAdjustments.get(statId) ?? 0;
-      const requirements = this.requirementAdjustments.get(statId) ?? 0;
-      const adjustment = delta - optimization - requirements;
-      if (adjustment !== 0) awards.push({ Stat: statId, Quantity: adjustment, source: 'Wrap-up adjustment' });
-      if (requirements !== 0) awards.push({ Stat: statId, Quantity: requirements, source: 'requirements' });
-      if (optimization !== 0) awards.push({ Stat: statId, Quantity: optimization, source: 'optimization' });
-    }
-    this.adjustmentsChange.emit(awards);
+    this.adjustmentsChange.emit(groupAwardsBySource(this.rules.catalog, [...this.Adjustments, ...this.pendingAdjustments]));
   }
-  
+
   /** True when at least one attribute is below its minLevel and enough XP exists to raise at least one level. */
   get canFixMinimums(): boolean {
     const pool = this.remainingXpPool;
@@ -577,10 +483,8 @@ export class WrapUpStepComponent {
           : Math.floor((pool + item.excessXp) / 100) * 100 - item.excessXp;
 
       if (affordableXp > 0) {
-        const currentDelta = this.pendingAdjustments.get(item.attribute.Id) ?? 0;
-        this.pendingAdjustments.set(item.attribute.Id, currentDelta + affordableXp);
-        const currentRequirement = this.requirementAdjustments.get(item.attribute.Id) ?? 0;
-        this.requirementAdjustments.set(item.attribute.Id, currentRequirement + affordableXp);
+        const award = toAward(this.rules.catalog, { Stat: item.attribute.Id }, affordableXp)!;
+        this.pendingAdjustments.push({ ...award, source: 'requirements' });
         pool -= affordableXp;
         changed = true;
       }
@@ -627,4 +531,30 @@ function requiredMinLevel(req: Requirement, statId: StatId): number {
   }
 
   return 0;
+}
+
+/** Match a requirement to a full instance rather than just its stat id. */
+function requirementMatches(req: Requirement, ref: StatRef): boolean {
+  if ('Stat' in req) return matches(req, ref);
+  if ('Sum' in req) return req.Sum.some(value => matches(value, ref));
+  if ('And' in req) return req.And.some(child => requirementMatches(child, ref));
+  if ('Or' in req) return req.Or.some(child => requirementMatches(child, ref));
+  if ('Not' in req) return requirementMatches(req.Not, ref);
+  return false;
+}
+
+function minimumLevel(req: Requirement, ref: StatRef, fallback = 0): number {
+  if ('Stat' in req && matches(req, ref) && 'Level' in req) {
+    if (req.Op === '>=' || req.Op === '=') return req.Level;
+    if (req.Op === '>') return req.Level + 1;
+  }
+  if ('And' in req) return Math.max(fallback, ...req.And.map(child => minimumLevel(child, ref, fallback)));
+  if ('Or' in req && (req.Count ?? 1) === 1 && req.Or.length) return Math.min(...req.Or.map(child => minimumLevel(child, ref, fallback)));
+  return fallback;
+}
+
+function collectRefs(req: Requirement, kind: string, refs: Map<string, StatRef>, catalog: RulesService['catalog']): void {
+  if ('Stat' in req && req.Stat.startsWith(kind) && isResolved(req)) refs.set(catalog.key(req), req);
+  if ('And' in req) req.And.forEach(child => collectRefs(child, kind, refs, catalog));
+  if ('Or' in req) req.Or.forEach(child => collectRefs(child, kind, refs, catalog));
 }

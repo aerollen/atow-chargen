@@ -2,7 +2,7 @@ import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, E
 import { Character } from '../../character/character';
 import { kindOf } from '../../rules-engine/catalog';
 import { EvaluationContext, decideConditions, isSatisfied } from '../../rules-engine/evaluate';
-import { Award, resolveOpposedTraits, toAward } from '../../rules-engine/experience';
+import { Award, resolveExperience, toAward } from '../../rules-engine/experience';
 import { SuggestedModifier, lifeEventModifiers } from '../../rules-engine/life-events';
 import { Requirement } from '../../rules-engine/rules-data';
 import { RulesService } from '../../rules-engine/rules.service';
@@ -148,8 +148,7 @@ export class CharacterComponent implements AfterViewInit {
     const awards = this.awards;
     const key = JSON.stringify(awards);
     if (this.ledgerCache?.key !== key) {
-      const ledger = new XpLedger(this.rules.catalog);
-      awards.forEach(award => ledger.add(award, award.Quantity));
+      const { ledger } = resolveExperience(this.rules.catalog, awards);
       this.ledgerCache = { key, ledger };
     }
     return this.ledgerCache.ledger;
@@ -389,25 +388,11 @@ export class CharacterComponent implements AfterViewInit {
   }
 
 
-  // Inside CharacterComponent:
   get wrapUpState(): { baseAwards: SourcedAward[]; adjustments: SourcedAward[]; xpPool: number } {
-    const baseAwards = resolveOpposedTraits(this.rules.catalog, this.baseAwards).awards.map(award =>
-      'source' in award ? award as SourcedAward : { ...award, source: 'Wrap-up adjustment' }
-    );
-    const { awards: resolvedAwards, refundedXp } = resolveOpposedTraits(
-      this.rules.catalog,
-      this.awards // your existing list of character Award entries
-    );
-
-    const ledger = new XpLedger(this.rules.catalog);
-    for (const award of resolvedAwards) {
-      ledger.add(award, award.Quantity);
-    }
-
-    // Starting XP (e.g., 5000 from rules.vitals.TargetExperience) minus XP committed to stats, plus refunded trait XP
     const startingXp = this.vitals?.targetExperience ?? this.rules.vitals.TargetExperience;
-    const xpPool = startingXp - ledger.total + refundedXp;
-
-    return { baseAwards, adjustments: this.wrapUpAdjustments, xpPool };
+    // The resolved ledger already excludes refunded XP; do not add it again.
+    const xpPool = startingXp - this.ledger.total;
+    // Preserve raw inputs so removing an adjustment can restore canceled traits.
+    return { baseAwards: this.baseAwards, adjustments: this.wrapUpAdjustments, xpPool };
   }
 }

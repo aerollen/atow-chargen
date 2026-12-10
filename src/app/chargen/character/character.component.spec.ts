@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { bundledRules } from '../../rules-engine/rules-files';
+import { SourcedAward } from '../stages/wrap-up-step/wrap-up-step.component';
 import { AppModule } from '../../app.module';
 import { Character, Option } from '../../character/character';
 import { provideTestRules, testWorld, year } from '../../rules-engine/testing/fixtures';
@@ -7,6 +9,35 @@ import { all, choose, chooseText, one, optionTexts, settle, type } from '../../t
 import { RngService } from '../../utils/rng.service';
 import { CharacterComponent } from './character.component';
 import { SavedCharacter, parseSavedCharacter } from '../../character/saved';
+
+describe('CharacterComponent resolved core experience', () => {
+  it('shares resolved Illiterate state across the ledger and wrap-up and can restore it', async () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const fixture = TestBed.createComponent(CharacterComponent);
+    const component = fixture.componentInstance;
+    const language = { Stat: 'skill:language' as const, Params: { subskill: 'English' }, Quantity: 131, source: 'Stage 1' };
+    const base: SourcedAward[] = [language, { Stat: 'trait:illiterate', Quantity: -100, source: 'Stage 1' }];
+    vi.spyOn(component as unknown as { baseAwards: SourcedAward[] }, 'baseAwards', 'get').mockReturnValue(base);
+    expect(component.ledger.level(language)).toBe(3);
+    expect(component.wrapUpState.xpPool).toBe(4969);
+    component.onWrapUpAdjustments([{ ...language, Quantity: 1, source: 'Wrap-up adjustment' }]);
+    expect(component.ledger.xp({ Stat: 'trait:illiterate' })).toBe(0);
+    expect(component.ledger.xp(language)).toBe(132);
+    expect(component.wrapUpState.xpPool).toBe(4868);
+    component.onWrapUpAdjustments([]);
+    expect(component.ledger.xp({ Stat: 'trait:illiterate' })).toBe(-100);
+    expect(component.wrapUpState.xpPool).toBe(4969);
+  });
+
+  it('returns positive negative-trait XP to the pool exactly once', () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const component = TestBed.createComponent(CharacterComponent).componentInstance;
+    vi.spyOn(component as unknown as { baseAwards: SourcedAward[] }, 'baseAwards', 'get')
+      .mockReturnValue([{ Stat: 'trait:bloodmark', Quantity: 50, source: 'Stage 1' }]);
+    expect(component.wrapUpState.xpPool).toBe(5000);
+    expect(component.ledger.xp({ Stat: 'trait:bloodmark' })).toBe(0);
+  });
+});
 
 /*
  * Walks a character through the test setting: born in 80 (starting in 100 at

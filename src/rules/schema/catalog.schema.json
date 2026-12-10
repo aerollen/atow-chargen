@@ -224,6 +224,149 @@
                 }
               ]
             }
+          },
+          "Levels": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "Skill": {
+            "type": "object",
+            "properties": {
+              "Attributes": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "attribute:strength",
+                    "attribute:body",
+                    "attribute:dexterity",
+                    "attribute:reflexes",
+                    "attribute:intelligence",
+                    "attribute:willpower",
+                    "attribute:charisma",
+                    "attribute:edge"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 2,
+                "uniqueItems": true
+              },
+              "Complexity": {
+                "type": "object",
+                "properties": {
+                  "ActionType": {
+                    "enum": [
+                      "Simple",
+                      "Complex"
+                    ]
+                  },
+                  "TrainingLevel": {
+                    "enum": [
+                      "Basic",
+                      "Advanced"
+                    ]
+                  }
+                },
+                "required": [
+                  "ActionType",
+                  "TrainingLevel"
+                ],
+                "additionalProperties": false
+              },
+              "AdvancedTier": {
+                "type": "object",
+                "properties": {
+                  "Attributes": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "attribute:strength",
+                        "attribute:body",
+                        "attribute:dexterity",
+                        "attribute:reflexes",
+                        "attribute:intelligence",
+                        "attribute:willpower",
+                        "attribute:charisma",
+                        "attribute:edge"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 2,
+                    "uniqueItems": true
+                  },
+                  "Complexity": {
+                    "type": "object",
+                    "properties": {
+                      "ActionType": {
+                        "enum": [
+                          "Simple",
+                          "Complex"
+                        ]
+                      },
+                      "TrainingLevel": {
+                        "enum": [
+                          "Basic",
+                          "Advanced"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "ActionType",
+                      "TrainingLevel"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "Attributes",
+                  "Complexity"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "Attributes",
+              "Complexity"
+            ],
+            "additionalProperties": false
+          },
+          "LevelsBySkill": {
+            "type": "object",
+            "properties": {
+              "Basic": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "Advanced": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "Tiered": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "Basic",
+              "Advanced",
+              "Tiered"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [

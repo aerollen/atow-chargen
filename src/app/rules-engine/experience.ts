@@ -165,42 +165,21 @@ export const OPPOSED_TRAITS: readonly [positive: StatId, negative: StatId][] = [
   ['trait:toughness', 'trait:glass-jaw'],
 ];
 
-const NEGATIVE_TRAIT_IDS = new Set<StatId>([
-  ...OPPOSED_TRAITS.map(([, neg]) => neg),
-  'trait:illiterate',
-]);
-
-export interface OpposedResolutionResult {
-  awards: Award[];
+export interface OpposedResolutionResult<T extends Award = Award> {
+  awards: T[];
   refundedXp: number;
 }
 
-export function resolveOpposedTraits(
+export function resolveOpposedTraits<T extends Award>(
   catalog: Catalog,
-  awards: readonly Award[]
-): OpposedResolutionResult {
+  awards: readonly T[]
+): OpposedResolutionResult<T> {
   let refundedXp = 0;
 
-  // 1. Check whether any Language subskill is Level 4 or higher
-  const tempLedger = new XpLedger(catalog);
-  for (const award of awards) {
-    tempLedger.add(award, award.Quantity);
-  }
-
-  const hasLanguage4Plus = tempLedger.all.some(
-    (entry) =>
-      entry.Ref.Stat === 'skill:language' &&
-      (tempLedger.level(entry.Ref) ?? -1) >= 4
-  );
-
-  // Drop Illiterate if Language 4+ is met (no Language XP lost)
-  const working = hasLanguage4Plus
-    ? awards.filter((a) => a.Stat !== 'trait:illiterate')
-    : [...awards];
-
-  // 2. Resolve each opposed trait pair by summing their XP
+  // Resolve learning traits first: they determine Language levels below.
+  const working = awards;
   const handled = new Set<StatId>();
-  const resolvedPairs: Award[] = [];
+  const resolvedPairs: T[] = [];
 
   for (const [posId, negId] of OPPOSED_TRAITS) {
     const posAwards = working.filter((a) => a.Stat === posId);
@@ -227,42 +206,92 @@ export function resolveOpposedTraits(
     const netXp = posXp + negXp;
 
     if (netXp > 0) {
-      resolvedPairs.push({ Stat: posId, Quantity: netXp });
+      resolvedPairs.push(...withAwardTotal(posAwards, netXp));
     } else if (netXp < 0) {
-      resolvedPairs.push({ Stat: negId, Quantity: netXp });
+      resolvedPairs.push(...withAwardTotal(negAwards, netXp));
     }
     // netXp === 0 removes both traits
   }
 
   // Combine untouched awards with resolved pair results
-  const combined: Award[] = [
+  let combined: T[] = [
     ...working.filter((a) => !handled.has(a.Stat)),
     ...resolvedPairs,
   ];
 
-  // 3. Exception: Negative traits with positive XP are removed and refunded to the XP Pool
-  const negTotals = new Map<StatId, number>();
-  for (const award of combined) {
-    if (NEGATIVE_TRAIT_IDS.has(award.Stat)) {
-      negTotals.set(award.Stat, (negTotals.get(award.Stat) ?? 0) + award.Quantity);
+  // Refund positive negative-trait XP before Language removal can discard it.
+  let ledger = XpLedger.fromAwards(catalog, combined);
+  const refunds = new Set<string>();
+  for (const { Ref, Xp } of ledger.all) {
+    if (catalog.isNegativeTrait(Ref.Stat) && Xp > 0) {
+      refundedXp += Xp;
+      refunds.add(catalog.key(Ref));
     }
   }
+  combined = combined.filter(award => !refunds.has(catalog.key(award)));
 
-  const finalAwards: Award[] = [];
-  const refundedTraits = new Set<StatId>();
-
-  for (const [traitId, totalXp] of negTotals) {
-    if (totalXp > 0) {
-      refundedXp += totalXp;
-      refundedTraits.add(traitId);
-    }
+  // Correct signed out-of-range XP without mutating the original awards.
+  ledger = XpLedger.fromAwards(catalog, combined);
+  for (const { Ref, Xp } of ledger.all) {
+    if (!Ref.Stat.startsWith('trait:')) continue;
+    const target = catalog.boundedXp(Ref, Xp);
+    if (target === Xp) continue;
+    refundedXp += Math.max(0, Xp - target);
+    const key = catalog.key(Ref);
+    const corrected = withAwardTotal(combined.filter(award => catalog.key(award) === key), target);
+    let inserted = false;
+    combined = combined.flatMap(award => {
+      if (catalog.key(award) !== key) return [award];
+      if (inserted) return [];
+      inserted = true;
+      return corrected;
+    });
   }
 
-  for (const award of combined) {
-    if (!refundedTraits.has(award.Stat)) {
-      finalAwards.push(award);
-    }
+  // Learning traits are already canceled; check Language while Illiterate is active.
+  ledger = XpLedger.fromAwards(catalog, combined);
+  if (ledger.all.some(({ Ref }) => Ref.Stat === 'skill:language' && (ledger.level(Ref) ?? -1) >= 4)) {
+    combined = combined.filter(award => award.Stat !== 'trait:illiterate');
   }
+  return { awards: combined, refundedXp };
+}
 
-  return { awards: finalAwards, refundedXp };
+/** Reduce a group's signed total, retaining surviving entries and their provenance. */
+function withAwardTotal<T extends Award>(awards: readonly T[], target: number): T[] {
+  let remaining = awards.reduce((sum, award) => sum + award.Quantity, 0) - target;
+  const result = awards.flatMap(award => {
+    const adjustment = remaining * award.Quantity > 0
+      ? Math.sign(remaining) * Math.min(Math.abs(remaining), Math.abs(award.Quantity)) : 0;
+    remaining -= adjustment;
+    const Quantity = award.Quantity - adjustment;
+    return Quantity === 0 ? [] : [{ ...award, Quantity }];
+  });
+  if (remaining !== 0 && awards.length) result.push({ ...awards[0], Quantity: -remaining });
+  return result;
+}
+
+export type ResolvedExperience<T extends Award = Award> = OpposedResolutionResult<T> & { ledger: XpLedger };
+
+/** Canonical resolved state for display, prerequisites, previews and pool accounting. */
+export function resolveExperience<T extends Award>(catalog: Catalog, raw: readonly T[]): ResolvedExperience<T> {
+  const result = resolveOpposedTraits(catalog, raw);
+  return { ...result, ledger: XpLedger.fromAwards(catalog, result.awards) };
+}
+
+export function previewExperience(catalog: Catalog, raw: readonly Award[], change: Award):
+  { state: ResolvedExperience, poolCost: number } {
+  const before = resolveExperience(catalog, raw);
+  const state = resolveExperience(catalog, [...raw, change]);
+  return { state, poolCost: state.ledger.total - before.ledger.total };
+}
+
+/** Combine identical instances from the same source, retaining stable order and parameters. */
+export function groupAwardsBySource<T extends Award & { source?: string }>(catalog: Catalog, awards: readonly T[]): T[] {
+  const groups = new Map<string, T>();
+  for (const award of awards) {
+    const key = JSON.stringify([catalog.key(award), award.source ?? '']);
+    const previous = groups.get(key);
+    groups.set(key, { ...(previous ?? award), Quantity: (previous?.Quantity ?? 0) + award.Quantity });
+  }
+  return [...groups.values()].filter(award => award.Quantity !== 0);
 }

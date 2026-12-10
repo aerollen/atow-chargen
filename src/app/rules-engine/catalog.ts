@@ -53,7 +53,22 @@ export type KindDefinition = {
 export type StatDefinition = {
   Id: StatId,
   Label: string,
+  /** Valid signed TP levels; 0 also represents absence. Omit for unrestricted progression. */
+  Levels?: number[],
+  /** Master Skills List: the basic rating, with an optional level-4+ tier. */
+  Skill?: SkillRating & { AdvancedTier?: SkillRating },
+  /** TP costs selected by the skill named in Params.skill (e.g. Natural Aptitude). */
+  LevelsBySkill?: Record<SkillType, number[]>,
   Params?: Record<string, ParamDomain>
+};
+
+export type SkillType = 'Basic' | 'Advanced' | 'Tiered';
+export type SkillRating = {
+  Attributes: StatId[],
+  Complexity: {
+    ActionType: 'Simple' | 'Complex',
+    TrainingLevel: 'Basic' | 'Advanced'
+  }
 };
 
 /** A value some choice of the character supplies, such as its affiliation's sub-skill. */
@@ -75,6 +90,7 @@ export type CatalogData = {
 export type ParamValue = string | { Choose: true | string } | { Bind: string };
 
 export type StatRef = { Stat: StatId, Params?: Record<string, ParamValue> };
+export type StatInstance = { ref: StatRef, key: string, label: string };
 
 export function kindOf(id: StatId): string {
   return id.slice(0, id.indexOf(':'));
@@ -128,11 +144,86 @@ export class Catalog {
    * The level a stat has with this much XP. Below a table's first entry the
    * level is -1 (not yet trained). Undefined when its kind has no progression.
    */
-  level(id: StatId, xp: number): number | undefined {
-    const progression = this.kinds.get(kindOf(id))?.Progression;
+  level(stat: StatId | StatRef, xp: number): number | undefined {
+    const ref = typeof stat === 'string' ? { Stat: stat } : stat;
+    const id = ref.Stat;
+    const valid = this.validLevels(ref);
+    if (valid) {
+      return valid.filter(level => Math.sign(level) === Math.sign(xp) && Math.abs(level * 100) <= Math.abs(xp))
+        .reduce((best, level) => Math.abs(level) > Math.abs(best) ? level : best, 0);
+    }
+    const progression = this.progression(id);
     if (!progression) return undefined;
     if ('PerLevel' in progression) return Math.trunc(xp / progression.PerLevel);
     return progression.Thresholds.filter(threshold => xp >= threshold).length - 1;
+  }
+
+  validLevels(ref: StatRef): readonly number[] | undefined {
+    const stat = this.stat(ref.Stat);
+    if (!stat?.LevelsBySkill) return stat?.Levels;
+    const skill = ref.Params?.['skill'];
+    const type = typeof skill === 'string' && isStatId(skill) ? this.skillType(skill) : undefined;
+    return type ? stat.LevelsBySkill[type] : [];
+  }
+
+  instance(ref: StatRef): StatInstance {
+    return { ref, key: this.key(ref), label: this.label(ref) };
+  }
+
+  /** Lowest legal level meeting a requirement; undefined if no level can meet it. */
+  levelAtLeast(ref: StatRef, minimum: number): number | undefined {
+    const valid = this.validLevels(ref);
+    if (!valid) return Math.ceil(minimum);
+    return [0, ...valid].filter(level => level >= minimum).sort((a, b) => a - b)[0];
+  }
+
+  xpAtLevel(ref: StatRef, level: number): number | undefined {
+    const progression = this.progression(ref.Stat);
+    if (!progression) return undefined;
+    return 'PerLevel' in progression ? level * progression.PerLevel : progression.Thresholds[level];
+  }
+
+  /** Clamp only out-of-range XP; partial purchases remain assigned. */
+  boundedXp(ref: StatRef, xp: number): number {
+    const valid = this.validLevels(ref);
+    if (!valid?.length) return xp;
+    const lower = this.xpAtLevel(ref, Math.min(0, ...valid));
+    const upper = this.xpAtLevel(ref, Math.max(0, ...valid));
+    return lower === undefined || upper === undefined ? xp : Math.max(lower, Math.min(upper, xp));
+  }
+
+  optimizationTargetXp(ref: StatRef, xp: number): number {
+    const bounded = this.boundedXp(ref, xp);
+    const valid = this.validLevels(ref);
+    const step = this.xpAtLevel(ref, 1);
+    let level = this.level(ref, bounded);
+    if (bounded < 0) {
+      level = valid?.length
+        ? Math.max(...valid.filter(value => (this.xpAtLevel(ref, value) ?? Infinity) <= bounded))
+        : step ? Math.floor(bounded / step) : undefined;
+    }
+    return level === undefined ? xp : this.xpAtLevel(ref, level) ?? xp;
+  }
+
+  skillType(id: StatId): SkillType | undefined {
+    const skill = this.stat(id)?.Skill;
+    if (!skill) return undefined;
+    if (skill.AdvancedTier) return 'Tiered';
+    return skill.Complexity.TrainingLevel;
+  }
+
+  skillRating(id: StatId, level: number): SkillRating | undefined {
+    const skill = this.stat(id)?.Skill;
+    return level >= 4 && skill?.AdvancedTier ? skill.AdvancedTier : skill;
+  }
+
+  progression(id: StatId): Progression | undefined {
+    return this.kinds.get(kindOf(id))?.Progression;
+  }
+
+  isNegativeTrait(id: StatId): boolean {
+    const levels = this.stat(id)?.Levels;
+    return kindOf(id) === 'trait' && !!levels?.length && levels.every(level => level < 0);
   }
 
   /** A stat's parameters in display order: its own, then those of its kind. */

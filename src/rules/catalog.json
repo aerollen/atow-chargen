@@ -20,7 +20,7 @@
     {"Id":"attribute:edge","Label":"Edge"},
     {
       "Id": "skill:acrobatics",
-      "Label": "Acrobatics",
+      "Label": "Acrobatics","Skill":{"Attributes":["attribute:reflexes"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Basic"}},
       "Params": {
         "subskill": {
           "Label": "Sub-skill",
@@ -29,11 +29,11 @@
         }
       }
     },
-    {"Id":"skill:acting","Label":"Acting"},
-    {"Id":"skill:administration","Label":"Administration"},
+    {"Id":"skill:acting","Label":"Acting","Skill":{"Attributes":["attribute:charisma"],"Complexity":{"ActionType":"Complex","TrainingLevel":"Basic"}}},
+    {"Id":"skill:administration","Label":"Administration","Skill":{"Attributes":["attribute:intelligence","attribute:willpower"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Advanced"}}},
     {
       "Id": "skill:animal-handling",
-      "Label": "Animal Handling",
+      "Label": "Animal Handling","Skill":{"Attributes":["attribute:willpower"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Basic"}},
       "Params": {
         "subskill": {
           "Label": "Sub-skill",
@@ -46,19 +46,19 @@
         }
       }
     },
-    {"Id":"skill:appraisal","Label":"Appraisal"},
-    {"Id":"skill:archery","Label":"Archery"},
-    {"Id":"skill:art","Label":"Art","Params":{"subskill":{"Label":"Sub-skill","Required":true,"Open":true}}},
-    {"Id":"skill:artillery","Label":"Artillery"},
+    {"Id":"skill:appraisal","Label":"Appraisal","Skill":{"Attributes":["attribute:intelligence"],"Complexity":{"ActionType":"Complex","TrainingLevel":"Basic"}}},
+    {"Id":"skill:archery","Label":"Archery","Skill":{"Attributes":["attribute:dexterity"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Basic"}}},
+    {"Id":"skill:art","Label":"Art","Skill":{"Attributes":["attribute:dexterity"],"Complexity":{"ActionType":"Complex","TrainingLevel":"Basic"},"AdvancedTier":{"Attributes":["attribute:dexterity","attribute:intelligence"],"Complexity":{"ActionType":"Complex","TrainingLevel":"Advanced"}}},"Params":{"subskill":{"Label":"Sub-skill","Required":true,"Open":true}}},
+    {"Id":"skill:artillery","Label":"Artillery","Skill":{"Attributes":["attribute:intelligence","attribute:willpower"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Advanced"}}},
     {
       "Id": "skill:career",
-      "Label": "Career",
+      "Label": "Career","Skill":{"Attributes":["attribute:intelligence"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Basic"}},
       "Params": {"subskill":{"Label":"Sub-skill","Required":true,"Open":true}}
     },
-    {"Id":"skill:climbing","Label":"Climbing"},
+    {"Id":"skill:climbing","Label":"Climbing","Skill":{"Attributes":["attribute:dexterity"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Basic"}}},
     {
       "Id": "skill:communications",
-      "Label": "Communications",
+      "Label": "Communications","Skill":{"Attributes":["attribute:intelligence"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Basic"}},
       "Params": {
         "subskill": {
           "Label": "Sub-skill",
@@ -71,13 +71,13 @@
         }
       }
     },
-    {"Id":"skill:computers","Label":"Computers"},
-    {"Id":"skill:cryptography","Label":"Cryptography"},
-    {"Id":"skill:demolitions","Label":"Demolitions"},
-    {"Id":"skill:disguise","Label":"Disguise"},
+    {"Id":"skill:computers","Label":"Computers","Skill":{"Attributes":["attribute:intelligence"],"Complexity":{"ActionType":"Complex","TrainingLevel":"Basic"},"AdvancedTier":{"Attributes":["attribute:dexterity","attribute:intelligence"],"Complexity":{"ActionType":"Complex","TrainingLevel":"Advanced"}}}},
+    {"Id":"skill:cryptography","Label":"Cryptography","Skill":{"Attributes":["attribute:intelligence","attribute:willpower"],"Complexity":{"ActionType":"Complex","TrainingLevel":"Advanced"}}},
+    {"Id":"skill:demolitions","Label":"Demolitions","Skill":{"Attributes":["attribute:dexterity","attribute:intelligence"],"Complexity":{"ActionType":"Complex","TrainingLevel":"Advanced"}}},
+    {"Id":"skill:disguise","Label":"Disguise","Skill":{"Attributes":["attribute:charisma"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Basic"}}},
     {
       "Id": "skill:driving",
-      "Label": "Driving",
+      "Label": "Driving","Skill":{"Attributes":["attribute:reflexes","attribute:dexterity"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Advanced"}},
       "Params": {
         "subskill": {
           "Label": "Sub-skill",
@@ -86,11 +86,11 @@
         }
       }
     },
-    {"Id":"skill:escape-artist","Label":"Escape Artist"},
-    {"Id":"skill:forgery","Label":"Forgery"},
+    {"Id":"skill:escape-artist","Label":"Escape Artist","Skill":{"Attributes":["attribute:strength","attribute:dexterity"],"Complexity":{"ActionType":"Complex","TrainingLevel":"Advanced"}}},
+    {"Id":"skill:forgery","Label":"Forgery","Skill":{"Attributes":["attribute:dexterity","attribute:intelligence"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Advanced"}}},
     {
       "Id": "skill:gunnery",
-      "Label": "Gunnery",
+      "Label": "Gunnery","Skill":{"Attributes":["attribute:reflexes","attribute:dexterity"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Advanced"}},
       "Params": {
         "subskill": {
           "Label": "Sub-skill",
@@ -111,21 +111,21 @@
     },
     {
       "Id": "skill:interest",
-      "Label": "Interest",
+      "Label": "Interest","Skill":{"Attributes":["attribute:intelligence"],"Complexity":{"ActionType":"Complex","TrainingLevel":"Basic"},"AdvancedTier":{"Attributes":["attribute:intelligence","attribute:willpower"],"Complexity":{"ActionType":"Complex","TrainingLevel":"Advanced"}}},
       "Params": {"subskill":{"Label":"Sub-skill","Required":true,"Open":true}}
     },
-    {"Id":"skill:interrogation","Label":"Interrogation"},
-    {"Id":"skill:investigation","Label":"Investigation"},
+    {"Id":"skill:interrogation","Label":"Interrogation","Skill":{"Attributes":["attribute:willpower","attribute:charisma"],"Complexity":{"ActionType":"Complex","TrainingLevel":"Advanced"}}},
+    {"Id":"skill:investigation","Label":"Investigation","Skill":{"Attributes":["attribute:intelligence","attribute:willpower"],"Complexity":{"ActionType":"Complex","TrainingLevel":"Advanced"}}},
     {
       "Id": "skill:language",
-      "Label": "Language",
+      "Label": "Language","Skill":{"Attributes":["attribute:intelligence","attribute:charisma"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Advanced"}},
       "Params": {"subskill":{"Label":"Sub-skill","Required":true,"Open":true}}
     },
-    {"Id":"skill:leadership","Label":"Leadership"},
-    {"Id":"skill:martial-arts","Label":"Martial Arts"},
+    {"Id":"skill:leadership","Label":"Leadership","Skill":{"Attributes":["attribute:willpower","attribute:charisma"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Advanced"}}},
+    {"Id":"skill:martial-arts","Label":"Martial Arts","Skill":{"Attributes":["attribute:reflexes"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Basic"},"AdvancedTier":{"Attributes":["attribute:reflexes","attribute:dexterity"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Advanced"}}}},
     {
       "Id": "skill:medtech",
-      "Label": "MedTech",
+      "Label": "MedTech","Skill":{"Attributes":["attribute:intelligence"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Basic"}},
       "Params": {
         "subskill": {
           "Label": "Sub-skill",
@@ -134,10 +134,10 @@
         }
       }
     },
-    {"Id":"skill:melee-weapons","Label":"Melee Weapons"},
+    {"Id":"skill:melee-weapons","Label":"Melee Weapons","Skill":{"Attributes":["attribute:dexterity"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Basic"},"AdvancedTier":{"Attributes":["attribute:reflexes","attribute:dexterity"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Advanced"}}}},
     {
       "Id": "skill:navigation",
-      "Label": "Navigation",
+      "Label": "Navigation","Skill":{"Attributes":["attribute:intelligence"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Basic"}},
       "Params": {
         "subskill": {
           "Label": "Sub-skill",
@@ -152,11 +152,11 @@
         }
       }
     },
-    {"Id":"skill:negotiation","Label":"Negotiation"},
-    {"Id":"skill:perception","Label":"Perception"},
+    {"Id":"skill:negotiation","Label":"Negotiation","Skill":{"Attributes":["attribute:charisma"],"Complexity":{"ActionType":"Complex","TrainingLevel":"Basic"}}},
+    {"Id":"skill:perception","Label":"Perception","Skill":{"Attributes":["attribute:intelligence"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Basic"}}},
     {
       "Id": "skill:piloting",
-      "Label": "Piloting",
+      "Label": "Piloting","Skill":{"Attributes":["attribute:reflexes","attribute:dexterity"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Advanced"}},
       "Params": {
         "subskill": {
           "Label": "Sub-skill",
@@ -178,7 +178,7 @@
     },
     {
       "Id": "skill:prestidigitation",
-      "Label": "Prestidigitation",
+      "Label": "Prestidigitation","Skill":{"Attributes":["attribute:dexterity"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Basic"},"AdvancedTier":{"Attributes":["attribute:reflexes","attribute:dexterity"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Advanced"}}},
       "Params": {
         "subskill": {
           "Label": "Sub-skill",
@@ -193,18 +193,18 @@
     },
     {
       "Id": "skill:protocol",
-      "Label": "Protocol",
+      "Label": "Protocol","Skill":{"Attributes":["attribute:willpower","attribute:charisma"],"Complexity":{"ActionType":"Complex","TrainingLevel":"Advanced"}},
       "Params": {"subskill":{"Label":"Sub-skill","Required":true,"Open":true}}
     },
-    {"Id":"skill:running","Label":"Running"},
+    {"Id":"skill:running","Label":"Running","Skill":{"Attributes":["attribute:reflexes"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Basic"}}},
     {
       "Id": "skill:science",
-      "Label": "Science",
+      "Label": "Science","Skill":{"Attributes":["attribute:intelligence","attribute:willpower"],"Complexity":{"ActionType":"Complex","TrainingLevel":"Advanced"}},
       "Params": {"subskill":{"Label":"Sub-skill","Required":true,"Open":true}}
     },
     {
       "Id": "skill:security-system",
-      "Label": "Security System",
+      "Label": "Security System","Skill":{"Attributes":["attribute:dexterity","attribute:intelligence"],"Complexity":{"ActionType":"Complex","TrainingLevel":"Advanced"}},
       "Params": {
         "subskill": {
           "Label": "Sub-skill",
@@ -213,18 +213,18 @@
         }
       }
     },
-    {"Id":"skill:sensor-operations","Label":"Sensor Operations"},
-    {"Id":"skill:small-arms","Label":"Small Arms"},
-    {"Id":"skill:stealth","Label":"Stealth"},
+    {"Id":"skill:sensor-operations","Label":"Sensor Operations","Skill":{"Attributes":["attribute:intelligence","attribute:willpower"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Advanced"}}},
+    {"Id":"skill:small-arms","Label":"Small Arms","Skill":{"Attributes":["attribute:dexterity"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Basic"}}},
+    {"Id":"skill:stealth","Label":"Stealth","Skill":{"Attributes":["attribute:reflexes","attribute:intelligence"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Advanced"}}},
     {
       "Id": "skill:streetwise",
-      "Label": "Streetwise",
+      "Label": "Streetwise","Skill":{"Attributes":["attribute:charisma"],"Complexity":{"ActionType":"Complex","TrainingLevel":"Basic"}},
       "Params": {"subskill":{"Label":"Sub-skill","Required":true,"Open":true}}
     },
-    {"Id":"skill:support-weapons","Label":"Support Weapons"},
+    {"Id":"skill:support-weapons","Label":"Support Weapons","Skill":{"Attributes":["attribute:dexterity"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Basic"}}},
     {
       "Id": "skill:surgery",
-      "Label": "Surgery",
+      "Label": "Surgery","Skill":{"Attributes":["attribute:dexterity","attribute:intelligence"],"Complexity":{"ActionType":"Complex","TrainingLevel":"Advanced"}},
       "Params": {
         "subskill": {
           "Label": "Sub-skill",
@@ -235,13 +235,13 @@
     },
     {
       "Id": "skill:survival",
-      "Label": "Survival",
+      "Label": "Survival","Skill":{"Attributes":["attribute:body","attribute:intelligence"],"Complexity":{"ActionType":"Complex","TrainingLevel":"Advanced"}},
       "Params": {"subskill":{"Label":"Sub-skill","Required":true,"Open":true}}
     },
-    {"Id":"skill:swimming","Label":"Swimming"},
+    {"Id":"skill:swimming","Label":"Swimming","Skill":{"Attributes":["attribute:strength"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Basic"}}},
     {
       "Id": "skill:tactics",
-      "Label": "Tactics",
+      "Label": "Tactics","Skill":{"Attributes":["attribute:intelligence","attribute:willpower"],"Complexity":{"ActionType":"Complex","TrainingLevel":"Advanced"}},
       "Params": {
         "subskill": {
           "Label": "Sub-skill",
@@ -258,7 +258,7 @@
     },
     {
       "Id": "skill:technician",
-      "Label": "Technician",
+      "Label": "Technician","Skill":{"Attributes":["attribute:dexterity","attribute:intelligence"],"Complexity":{"ActionType":"Complex","TrainingLevel":"Advanced"}},
       "Params": {
         "subskill": {
           "Label": "Sub-skill",
@@ -278,7 +278,7 @@
     },
     {
       "Id": "skill:thrown-weapons",
-      "Label": "Thrown Weapons",
+      "Label": "Thrown Weapons","Skill":{"Attributes":["attribute:dexterity"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Basic"}},
       "Params": {
         "subskill": {
           "Label": "Sub-skill",
@@ -289,7 +289,7 @@
     },
     {
       "Id": "skill:tracking",
-      "Label": "Tracking",
+      "Label": "Tracking","Skill":{"Attributes":["attribute:intelligence","attribute:willpower"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Advanced"}},
       "Params": {
         "subskill": {
           "Label": "Sub-skill",
@@ -298,41 +298,41 @@
         }
       }
     },
-    {"Id":"skill:training","Label":"Training"},
-    {"Id":"skill:zero-g-operations","Label":"Zero-G Operations"},
-    {"Id":"skill:strategy","Label":"Strategy"},
+    {"Id":"skill:training","Label":"Training","Skill":{"Attributes":["attribute:intelligence","attribute:charisma"],"Complexity":{"ActionType":"Complex","TrainingLevel":"Advanced"}}},
+    {"Id":"skill:zero-g-operations","Label":"Zero-G Operations","Skill":{"Attributes":["attribute:reflexes"],"Complexity":{"ActionType":"Simple","TrainingLevel":"Basic"}}},
+    {"Id":"skill:strategy","Label":"Strategy","Skill":{"Attributes":["attribute:intelligence","attribute:willpower"],"Complexity":{"ActionType":"Complex","TrainingLevel":"Advanced"}}},
     {"Id":"skill:scrounge","Label":"Scrounge"},
-    {"Id":"trait:alternative-id","Label":"Alternative ID"},
-    {"Id":"trait:ambidextrous","Label":"Ambidextrous"},
-    {"Id":"trait:animal-empathy","Label":"Animal Empathy"},
-    {"Id":"trait:attractive","Label":"Attractive"},
-    {"Id":"trait:citizenship","Label":"Citizenship"},
-    {"Id":"trait:trueborn","Label":"Trueborn"},
-    {"Id":"trait:combat-sense","Label":"Combat Sense"},
-    {"Id":"trait:connections","Label":"Connections"},
+    {"Id":"trait:alternative-id","Label":"Alternative ID","Levels":[2]},
+    {"Id":"trait:ambidextrous","Label":"Ambidextrous","Levels":[2]},
+    {"Id":"trait:animal-empathy","Label":"Animal Empathy","Levels":[1]},
+    {"Id":"trait:attractive","Label":"Attractive","Levels":[2]},
+    {"Id":"trait:citizenship","Label":"Citizenship","Levels":[2]},
+    {"Id":"trait:trueborn","Label":"Trueborn","Levels":[2]},
+    {"Id":"trait:combat-sense","Label":"Combat Sense","Levels":[4]},
+    {"Id":"trait:connections","Label":"Connections","Levels":[1,2,3,4,5,6,7,8,9,10]},
     {
       "Id": "trait:exceptional-attribute",
-      "Label": "Exceptional Attribute",
+      "Label": "Exceptional Attribute","Levels":[2],
       "Params": {"attribute":{"Label":"Attribute","Required":true,"Ref":"attribute"}}
     },
-    {"Id":"trait:fast-learner","Label":"Fast Learner"},
-    {"Id":"trait:fit","Label":"Fit"},
-    {"Id":"trait:g-tolerance","Label":"G-Tolerance"},
-    {"Id":"trait:good-hearing","Label":"Good Hearing"},
-    {"Id":"trait:good-vision","Label":"Good Vision"},
-    {"Id":"trait:gregarious","Label":"Gregarious"},
-    {"Id":"trait:implant","Label":"Implant"},
-    {"Id":"trait:prosthetic","Label":"Prosthetic"},
+    {"Id":"trait:fast-learner","Label":"Fast Learner","Levels":[3]},
+    {"Id":"trait:fit","Label":"Fit","Levels":[2]},
+    {"Id":"trait:g-tolerance","Label":"G-Tolerance","Levels":[1]},
+    {"Id":"trait:good-hearing","Label":"Good Hearing","Levels":[1]},
+    {"Id":"trait:good-vision","Label":"Good Vision","Levels":[1]},
+    {"Id":"trait:gregarious","Label":"Gregarious","Levels":[1]},
+    {"Id":"trait:implant","Label":"Implant","Levels":[1,2,3,4,5,6,7,8,9,10]},
+    {"Id":"trait:prosthetic","Label":"Prosthetic","Levels":[1,2,3,4,5,6,7,8,9,10]},
     {
       "Id": "trait:natural-aptitude",
-      "Label": "Natural Aptitude",
+      "Label": "Natural Aptitude","Levels":[3,5],"LevelsBySkill":{"Basic":[3],"Advanced":[5],"Tiered":[5]},
       "Params": {"skill":{"Label":"Skill","Required":true,"Ref":"skill"}}
     },
-    {"Id":"trait:pain-resistance","Label":"Pain Resistance"},
-    {"Id":"trait:patient","Label":"Patient"},
+    {"Id":"trait:pain-resistance","Label":"Pain Resistance","Levels":[3]},
+    {"Id":"trait:patient","Label":"Patient","Levels":[1]},
     {
       "Id": "trait:phenotype",
-      "Label": "Phenotype",
+      "Label": "Phenotype","Levels":[0],
       "Params": {
         "phenotype": {
           "Label": "Phenotype",
@@ -345,49 +345,49 @@
         }
       }
     },
-    {"Id":"trait:poison-resistance","Label":"Poison Resistance"},
-    {"Id":"trait:property","Label":"Property"},
-    {"Id":"trait:rank","Label":"Rank"},
-    {"Id":"trait:sixth-sense","Label":"Sixth Sense"},
-    {"Id":"trait:tech-empathy","Label":"Tech Empathy"},
-    {"Id":"trait:thick-skinned","Label":"Thick Skinned"},
-    {"Id":"trait:title","Label":"Title"},
-    {"Id":"trait:bloodname","Label":"Bloodname"},
-    {"Id":"trait:toughness","Label":"Toughness"},
-    {"Id":"trait:animal-antipathy","Label":"Animal Antipathy"},
-    {"Id":"trait:bloodmark","Label":"Bloodmark"},
-    {"Id":"trait:combat-paralysis","Label":"Combat Paralysis"},
+    {"Id":"trait:poison-resistance","Label":"Poison Resistance","Levels":[2]},
+    {"Id":"trait:property","Label":"Property","Levels":[1,2,3,4,5,6,7,8,9,10]},
+    {"Id":"trait:rank","Label":"Rank","Levels":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]},
+    {"Id":"trait:sixth-sense","Label":"Sixth Sense","Levels":[4]},
+    {"Id":"trait:tech-empathy","Label":"Tech Empathy","Levels":[3]},
+    {"Id":"trait:thick-skinned","Label":"Thick Skinned","Levels":[1]},
+    {"Id":"trait:title","Label":"Title","Levels":[3,4,5,6,7,8,9,10]},
+    {"Id":"trait:bloodname","Label":"Bloodname","Levels":[3,4,5,6,7,8,9,10]},
+    {"Id":"trait:toughness","Label":"Toughness","Levels":[3]},
+    {"Id":"trait:animal-antipathy","Label":"Animal Antipathy","Levels":[-1]},
+    {"Id":"trait:bloodmark","Label":"Bloodmark","Levels":[-5,-4,-3,-2,-1]},
+    {"Id":"trait:combat-paralysis","Label":"Combat Paralysis","Levels":[-4]},
     {
       "Id": "trait:compulsion",
-      "Label": "Compulsion",
+      "Label": "Compulsion","Levels":[-5,-4,-3,-2,-1],
       "Params": {"trigger":{"Label":"Trigger","Required":true,"Open":true}}
     },
-    {"Id":"trait:dark-secret","Label":"Dark Secret"},
-    {"Id":"trait:enemy","Label":"Enemy","Params":{"identity":{"Label":"Identity","Open":true,"Hidden":true}}},
-    {"Id":"trait:glass-jaw","Label":"Glass Jaw"},
-    {"Id":"trait:gremlins","Label":"Gremlins"},
-    {"Id":"trait:handicap","Label":"Handicap"},
-    {"Id":"trait:illiterate","Label":"Illiterate"},
-    {"Id":"trait:impatient","Label":"Impatient"},
-    {"Id":"trait:in-for-life","Label":"In For Life"},
-    {"Id":"trait:introvert","Label":"Introvert"},
-    {"Id":"trait:lost-limb","Label":"Lost Limb"},
-    {"Id":"trait:poor-hearing","Label":"Poor Hearing"},
-    {"Id":"trait:poor-vision","Label":"Poor Vision"},
-    {"Id":"trait:slow-learner","Label":"Slow Learner"},
-    {"Id":"trait:thin-skinned","Label":"Thin Skinned"},
-    {"Id":"trait:tds","Label":"TDS"},
-    {"Id":"trait:unattractive","Label":"Unattractive"},
-    {"Id":"trait:unlucky","Label":"Unlucky"},
-    {"Id":"trait:equipped","Label":"Equipped"},
-    {"Id":"trait:extra-income","Label":"Extra Income"},
-    {"Id":"trait:reputation","Label":"Reputation"},
-    {"Id":"trait:wealth","Label":"Wealth"},
-    {"Id":"trait:custom-vehicle","Label":"Custom Vehicle"},
-    {"Id":"trait:design-quirk","Label":"Design Quirk"},
-    {"Id":"trait:vehicle-level","Label":"Vehicle Level"},
-    {"Id":"trait:mutation","Label":"Mutation"},
-    {"Id":"trait:dependent","Label":"Dependent"}
+    {"Id":"trait:dark-secret","Label":"Dark Secret","Levels":[-5,-4,-3,-2,-1]},
+    {"Id":"trait:enemy","Label":"Enemy","Levels":[-10,-9,-8,-7,-6,-5,-4,-3,-2,-1],"Params":{"identity":{"Label":"Identity","Open":true,"Hidden":true}}},
+    {"Id":"trait:glass-jaw","Label":"Glass Jaw","Levels":[-3]},
+    {"Id":"trait:gremlins","Label":"Gremlins","Levels":[-3]},
+    {"Id":"trait:handicap","Label":"Handicap","Levels":[-5,-4,-3,-2,-1]},
+    {"Id":"trait:illiterate","Label":"Illiterate","Levels":[-1]},
+    {"Id":"trait:impatient","Label":"Impatient","Levels":[-1]},
+    {"Id":"trait:in-for-life","Label":"In For Life","Levels":[-3]},
+    {"Id":"trait:introvert","Label":"Introvert","Levels":[-1]},
+    {"Id":"trait:lost-limb","Label":"Lost Limb","Levels":[-5,-4,-3,-2,-1]},
+    {"Id":"trait:poor-hearing","Label":"Poor Hearing","Levels":[-5,-4,-3,-2,-1]},
+    {"Id":"trait:poor-vision","Label":"Poor Vision","Levels":[-9,-8,-7,-6,-5,-4,-3,-2]},
+    {"Id":"trait:slow-learner","Label":"Slow Learner","Levels":[-3]},
+    {"Id":"trait:thin-skinned","Label":"Thin Skinned","Levels":[-1]},
+    {"Id":"trait:tds","Label":"TDS","Levels":[-1]},
+    {"Id":"trait:unattractive","Label":"Unattractive","Levels":[-1]},
+    {"Id":"trait:unlucky","Label":"Unlucky","Levels":[-10,-9,-8,-7,-6,-5,-4,-3,-2]},
+    {"Id":"trait:equipped","Label":"Equipped","Levels":[-1,1,2,3,4,5,6,7,8]},
+    {"Id":"trait:extra-income","Label":"Extra Income","Levels":[-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,1,2,3,4,5,6,7,8,9,10]},
+    {"Id":"trait:reputation","Label":"Reputation","Levels":[-5,-4,-3,-2,-1,1,2,3,4,5]},
+    {"Id":"trait:wealth","Label":"Wealth","Levels":[-1,1,2,3,4,5,6,7,8,9,10]},
+    {"Id":"trait:custom-vehicle","Label":"Custom Vehicle","Levels":[1,2,3,4,5,6]},
+    {"Id":"trait:design-quirk","Label":"Design Quirk","Levels":[-5,-4,-3,-2,-1,1,2,3,4,5]},
+    {"Id":"trait:vehicle-level","Label":"Vehicle Level","Levels":[1,2,3,4,5,6,7,8,9,10,11,12]},
+    {"Id":"trait:mutation","Label":"Mutation","Levels":[-5,-4,-3,-2,-1,1,2,3]},
+    {"Id":"trait:dependent","Label":"Dependent","Levels":[-2,-1]}
   ],
   "Bindings": [{"Id":"affiliation","Label":"The affiliation's sub-skill"}]
 }

@@ -5,6 +5,59 @@ import { ReqPipe } from '../../../utils/requirement.pipe';
 import { provideTestRules, testRules } from '../../../rules-engine/testing/fixtures';
 import { Award } from '../../../rules-engine/experience';
 import { WrapUpStepComponent } from './wrap-up-step.component';
+import { bundledRules } from '../../../rules-engine/rules-files';
+
+describe('WrapUpStepComponent with core trait rules', () => {
+  it.each([[100, false], [101, true]] as const)(
+    'accounts for removing Illiterate when buying Language 4 with %s XP', async (pool, affordable) => {
+      await TestBed.configureTestingModule({
+        declarations: [WrapUpStepComponent, ReqDisplayComponent, ReqPipe],
+        providers: [provideTestRules(bundledRules)],
+      }).compileComponents();
+      const fixture = TestBed.createComponent(WrapUpStepComponent);
+      fixture.componentRef.setInput('Reqs', []);
+      fixture.componentRef.setInput('BaseAwards', [
+        { Stat: 'trait:illiterate', Quantity: -100, source: 'Stage 1' },
+        { Stat: 'skill:language', Params: { subskill: 'English' }, Quantity: 131, source: 'Stage 1' },
+      ]);
+      fixture.componentRef.setInput('XpPool', pool);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      const language = component.SkillSummaries.find(item => item.ref.Stat === 'skill:language')!;
+      expect(language).toMatchObject({ level: 3, increaseCost: 101, canIncrease: affordable });
+      component.increaseSkill(language);
+      if (!affordable) {
+        expect(component.remainingXpPool).toBe(pool);
+        return;
+      }
+      expect(component.remainingXpPool).toBe(0);
+      expect(component.TraitSummaries.some(item => item.trait.Id === 'trait:illiterate')).toBe(false);
+      expect(component.SkillSummaries.find(item => item.ref.Stat === 'skill:language'))
+        .toMatchObject({ totalXp: 132, level: 4, canDecrease: false });
+    });
+
+  it.each([
+    ['trait:slow-learner', -250, -300, -3, 50],
+    ['trait:bloodmark', -125, -200, -2, 75],
+  ] as const)('optimizes partial %s and refunds its XP', async (Stat, Quantity, totalXp, level, refund) => {
+    await TestBed.configureTestingModule({
+      declarations: [WrapUpStepComponent, ReqDisplayComponent, ReqPipe],
+      providers: [provideTestRules(bundledRules)],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(WrapUpStepComponent);
+    fixture.componentRef.setInput('Reqs', []);
+    fixture.componentRef.setInput('BaseAwards', [{ Stat, Quantity, source: 'Stage 1' }]);
+    fixture.componentRef.setInput('XpPool', 0);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    const trait = component.TraitSummaries.find(item => item.trait.Id === Stat)!;
+    expect(trait.canDecrease).toBe(true);
+    component.decreaseTrait(trait);
+    expect(component.TraitSummaries.find(item => item.trait.Id === trait.trait.Id))
+      .toMatchObject({ totalXp, level, excessXp: 0, canDecrease: false });
+    expect(component.remainingXpPool).toBe(refund);
+  });
+});
 
 describe('WrapUpStepComponent', () => {
   let component: WrapUpStepComponent;
