@@ -45166,9 +45166,10 @@ var schema = {
     stage0: {
       type: "object",
       required: ["affiliation", "language"],
-      properties: { affiliation: { $ref: "#/$defs/affiliation" }, language: { $ref: "#/$defs/pick" } },
+      properties: { affiliation: { $ref: "#/$defs/affiliation" }, language: { $ref: "#/$defs/pick" }, phenotype: { type: "string" } },
       additionalProperties: false
     },
+    adjustments: { type: "array", items: { type: "object", required: ["Stat", "Quantity", "source"], properties: { Stat: id, Params: { $ref: "#/$defs/params" }, Quantity: { type: "integer" }, source: { type: "string" } }, additionalProperties: false } },
     stages: {
       type: "array",
       prefixItems: [
@@ -45220,13 +45221,24 @@ function isBinding(value) {
 function isResolved(ref) {
   return Object.values(ref.Params ?? {}).every((value) => typeof value === "string");
 }
+function phenotypeOptions(data) {
+  return (data.Phenotypes?.Entities ?? []).map((entity) => ({
+    Id: entity.Id.replace(/^phenotype:/, ""),
+    Label: entity.Timeline.flatMap((event) => "Add" in event ? [event.Add.Label] : []).find(Boolean) ?? entity.Id
+  }));
+}
 var Catalog = class {
   constructor(data) {
+    this.data = data;
     this.kinds = /* @__PURE__ */ new Map();
     this.stats = /* @__PURE__ */ new Map();
     this.bindings = /* @__PURE__ */ new Map();
     data.Kinds.forEach((kind) => this.kinds.set(kind.Id, kind));
-    data.Stats.forEach((stat) => this.stats.set(stat.Id, stat));
+    data.Stats.forEach((stat) => {
+      const selection = data.Phenotypes?.Selection;
+      const domain = selection && stat.Id === selection.Stat ? stat.Params?.[selection.Param] : void 0;
+      this.stats.set(stat.Id, domain && selection ? __spreadProps(__spreadValues({}, stat), { Params: __spreadProps(__spreadValues({}, stat.Params), { [selection.Param]: __spreadProps(__spreadValues({}, domain), { Options: phenotypeOptions(data) }) }) }) : stat);
+    });
     (data.Bindings ?? []).forEach((binding) => this.bindings.set(binding.Id, binding));
   }
   get allStats() {
@@ -45248,13 +45260,81 @@ var Catalog = class {
    * The level a stat has with this much XP. Below a table's first entry the
    * level is -1 (not yet trained). Undefined when its kind has no progression.
    */
-  level(id2, xp) {
-    const progression = this.kinds.get(kindOf(id2))?.Progression;
+  level(stat, xp) {
+    const ref = typeof stat === "string" ? { Stat: stat } : stat;
+    const id2 = ref.Stat;
+    const valid = this.validLevels(ref);
+    if (valid) {
+      return valid.filter((level) => Math.sign(level) === Math.sign(xp) && Math.abs(level * 100) <= Math.abs(xp)).reduce((best, level) => Math.abs(level) > Math.abs(best) ? level : best, 0);
+    }
+    const progression = this.progression(id2);
     if (!progression)
       return void 0;
     if ("PerLevel" in progression)
       return Math.trunc(xp / progression.PerLevel);
     return progression.Thresholds.filter((threshold) => xp >= threshold).length - 1;
+  }
+  validLevels(ref) {
+    const stat = this.stat(ref.Stat);
+    if (!stat?.LevelsBySkill)
+      return stat?.Levels;
+    const skill = ref.Params?.["skill"];
+    const type = typeof skill === "string" && isStatId(skill) ? this.skillType(skill) : void 0;
+    return type ? stat.LevelsBySkill[type] : [];
+  }
+  instance(ref) {
+    return { ref, key: this.key(ref), label: this.label(ref) };
+  }
+  /** Lowest legal level meeting a requirement; undefined if no level can meet it. */
+  levelAtLeast(ref, minimum) {
+    const valid = this.validLevels(ref);
+    if (!valid)
+      return Math.ceil(minimum);
+    return [0, ...valid].filter((level) => level >= minimum).sort((a, b) => a - b)[0];
+  }
+  xpAtLevel(ref, level) {
+    const progression = this.progression(ref.Stat);
+    if (!progression)
+      return void 0;
+    return "PerLevel" in progression ? level * progression.PerLevel : progression.Thresholds[level];
+  }
+  /** Clamp only out-of-range XP; partial purchases remain assigned. */
+  boundedXp(ref, xp) {
+    const valid = this.validLevels(ref);
+    if (!valid?.length)
+      return xp;
+    const lower = this.xpAtLevel(ref, Math.min(0, ...valid));
+    const upper = this.xpAtLevel(ref, Math.max(0, ...valid));
+    return lower === void 0 || upper === void 0 ? xp : Math.max(lower, Math.min(upper, xp));
+  }
+  optimizationTargetXp(ref, xp) {
+    const bounded = this.boundedXp(ref, xp);
+    const valid = this.validLevels(ref);
+    const step = this.xpAtLevel(ref, 1);
+    let level = this.level(ref, bounded);
+    if (bounded < 0) {
+      level = valid?.length ? Math.max(...valid.filter((value) => (this.xpAtLevel(ref, value) ?? Infinity) <= bounded)) : step ? Math.floor(bounded / step) : void 0;
+    }
+    return level === void 0 ? xp : this.xpAtLevel(ref, level) ?? xp;
+  }
+  skillType(id2) {
+    const skill = this.stat(id2)?.Skill;
+    if (!skill)
+      return void 0;
+    if (skill.AdvancedTier)
+      return "Tiered";
+    return skill.Complexity.TrainingLevel;
+  }
+  skillRating(id2, level) {
+    const skill = this.stat(id2)?.Skill;
+    return level >= 4 && skill?.AdvancedTier ? skill.AdvancedTier : skill;
+  }
+  progression(id2) {
+    return this.kinds.get(kindOf(id2))?.Progression;
+  }
+  isNegativeTrait(id2) {
+    const levels = this.stat(id2)?.Levels;
+    return kindOf(id2) === "trait" && !!levels?.length && levels.every((level) => level < 0);
   }
   /** A stat's parameters in display order: its own, then those of its kind. */
   params(id2) {
@@ -45458,6 +45538,264 @@ var TagRegistry = class {
   }
 };
 
+// src/app/rules-engine/timeline.ts
+function at(events, year) {
+  let state = void 0;
+  for (const event of events) {
+    if (event.From > year)
+      break;
+    if ("Remove" in event)
+      state = void 0;
+    else if ("Add" in event)
+      state = event.Add;
+    else if (state)
+      state = changed(state, event);
+  }
+  return state;
+}
+function eventInfo(event) {
+  if ("Add" in event)
+    return event.Add;
+  if ("Remove" in event)
+    return void 0;
+  return event.Set;
+}
+function changed(state, change) {
+  const next = __spreadValues(__spreadValues({}, state), change.Set);
+  for (const key of change.Unset ?? [])
+    delete next[key];
+  return next;
+}
+
+// src/app/rules-engine/phenotypes.ts
+function resolvePhenotype(catalog, selected, birth) {
+  const rules = catalog.data.Phenotypes;
+  const value = selected ?? rules?.Default ?? "";
+  const id2 = value.includes(":") ? value : `phenotype:${value}`;
+  const entity = rules?.Entities.find((entity2) => entity2.Id === id2);
+  const year = birth?.year ?? entity?.Timeline[0]?.From ?? 0;
+  const info = entity && at(entity.Timeline, year);
+  const defaultEntity = rules?.Entities.find((entry) => entry.Id === rules.Default || entry.Id === "phenotype:" + rules.Default);
+  const defaultInfo = defaultEntity && at(defaultEntity.Timeline, year);
+  const result = {
+    id: id2,
+    label: info?.Label ?? id2,
+    birthYear: year,
+    from: entity?.Timeline.filter((event) => event.From <= year).at(-1)?.From,
+    attributes: __spreadValues(__spreadValues({}, defaultInfo?.Attributes), info?.Attributes),
+    problems: [],
+    citation: info?.Citation
+  };
+  if (!rules)
+    return result;
+  if (!info) {
+    result.problems.push(`${id2}: unavailable at birth in ${year} (missing historical definition)`);
+    return result;
+  }
+  if (!defaultInfo)
+    result.problems.push("Missing default phenotype definition at birth in " + year);
+  const context2 = birth && __spreadProps(__spreadValues({}, birth.context), { stats: birth.context.stats && __spreadProps(__spreadValues({}, birth.context.stats), { level: void 0 }) });
+  if (info.Eligibility && context2) {
+    const eligible = evaluate(info.Eligibility, context2);
+    if (eligible !== true)
+      result.problems.push(eligible === false ? id2 + ": birth origin is not eligible" : id2 + ": birth eligibility unresolved");
+  }
+  const variants = (info.Variants ?? []).filter((variant) => context2 && evaluate(variant.When, context2) === true);
+  if (variants.length > 1)
+    result.problems.push(`${id2}: ambiguous overlapping birth variants`);
+  else if (variants.length === 1)
+    Object.assign(result.attributes, variants[0].Attributes);
+  for (const [attribute, bounds] of Object.entries(result.attributes)) {
+    if (!catalog.statsOfKind("attribute").some((stat) => stat.Id === attribute))
+      result.problems.push(`${id2}: invalid attribute '${attribute}'`);
+    if (!bounds || impossibleBounds(bounds))
+      result.problems.push(`${id2}: impossible bounds for ${attribute}`);
+  }
+  return result;
+}
+function impossibleBounds(bounds) {
+  return bounds.Minimum > bounds.Maximum || Math.max(bounds.PurchasedMinimum ?? 1, bounds.Minimum - bounds.Modifier) > bounds.Maximum - bounds.Modifier;
+}
+function selectedPhenotype(catalog, refs) {
+  const selection = catalog.data.Phenotypes?.Selection;
+  const values = selection ? refs.filter((ref) => ref.Stat === selection.Stat).map((ref) => ref.Params?.[selection.Param]).filter((value) => typeof value === "string") : [];
+  return values[0];
+}
+
+// src/app/rules-engine/xp.ts
+var LEARNING_MODIFIERS = [
+  ["trait:fast-learner", -0.2],
+  ["trait:slow-learner", 0.2],
+  ["trait:tech-empathy", -0.1, "skill:technician"],
+  ["trait:gremlins", 0.1, "skill:technician"]
+];
+function skillThresholds(catalog, totals, skillId) {
+  const progression = catalog.progression(skillId);
+  if (!progression || !("Thresholds" in progression))
+    return [];
+  const modifier = LEARNING_MODIFIERS.reduce((sum, [trait, change, skill]) => {
+    const active = totals({ Stat: trait }).some((xp) => (catalog.level(trait, xp) ?? 0) !== 0);
+    return sum + (active && (!skill || skill === skillId) ? change : 0);
+  }, 1);
+  const illiterate = totals({ Stat: "trait:illiterate" }).some((xp) => (catalog.level("trait:illiterate", xp) ?? 0) < 0);
+  return progression.Thresholds.map((threshold, level) => {
+    const cost = Math.round(threshold * modifier);
+    const rating = catalog.skillRating(skillId, level);
+    const surcharge = illiterate && rating && (rating.Attributes.includes("attribute:intelligence") || rating.Complexity.TrainingLevel === "Advanced");
+    return surcharge ? Math.ceil(cost * 110 / 100) : cost;
+  });
+}
+function statLevel(catalog, totals, ref, xp) {
+  if (!ref.Stat.startsWith("skill:"))
+    return catalog.level(ref, xp);
+  const thresholds = skillThresholds(catalog, totals, ref.Stat);
+  return thresholds.length ? thresholds.filter((threshold) => xp >= threshold).length - 1 : void 0;
+}
+function resolveBindings(ref, bindings) {
+  if (!ref.Params)
+    return ref;
+  let changed2 = false;
+  const params = {};
+  for (const [name, value] of Object.entries(ref.Params)) {
+    if (isBinding(value) && bindings[value.Bind] !== void 0) {
+      params[name] = bindings[value.Bind];
+      changed2 = true;
+    } else {
+      params[name] = value;
+    }
+  }
+  return changed2 ? __spreadProps(__spreadValues({}, ref), { Params: params }) : ref;
+}
+function matches(ref, stored) {
+  if (ref.Stat !== stored.Stat)
+    return false;
+  for (const [name, value] of Object.entries(ref.Params ?? {})) {
+    if (isChoice(value))
+      continue;
+    if (JSON.stringify(stored.Params?.[name]) !== JSON.stringify(value))
+      return false;
+  }
+  return true;
+}
+var XpLedger = class _XpLedger {
+  constructor(catalog, birth) {
+    this.catalog = catalog;
+    this.birth = birth;
+    this.entries = /* @__PURE__ */ new Map();
+    this.totals = (ref) => this.all.filter((entry) => matches(ref, entry.Ref)).map((entry) => entry.Xp);
+  }
+  static fromAwards(catalog, awards, birth) {
+    const ledger = new _XpLedger(catalog, birth);
+    awards.forEach((award) => ledger.add(award, award.Quantity));
+    return ledger;
+  }
+  add(ref, xp) {
+    const key = this.catalog.key(ref);
+    const existing = this.entries.get(key);
+    this.entries.set(key, { Ref: existing?.Ref ?? ref, Xp: (existing?.Xp ?? 0) + xp });
+    return this;
+  }
+  /** XP in exactly this stat. */
+  xp(ref) {
+    return this.entries.get(this.catalog.key(ref))?.Xp ?? 0;
+  }
+  /** Every stat with XP, in the order first added. */
+  get all() {
+    const entries = [...this.entries.values()];
+    const rules = this.catalog.data.Phenotypes;
+    if (rules && !entries.some((entry) => entry.Ref.Stat === rules.Selection.Stat))
+      entries.push({
+        Ref: { Stat: rules.Selection.Stat, Params: { [rules.Selection.Param]: rules.Default.replace(/^phenotype:/, "") } },
+        Xp: 0
+      });
+    return entries;
+  }
+  get total() {
+    return this.all.reduce((sum, entry) => sum + entry.Xp, 0);
+  }
+  /** The level of a stat, including learning traits and Illiterate skill costs. */
+  level(ref) {
+    return ref.Stat.startsWith("attribute:") ? this.attributeState(ref.Stat).effective : statLevel(this.catalog, this.totals, ref, this.xp(ref));
+  }
+  /** Catalog skill thresholds adjusted for learning traits. */
+  skillThresholds(skillId) {
+    return skillThresholds(this.catalog, this.totals, skillId);
+  }
+  /** XP recovered by optimizing to the current positive or next valid negative level. */
+  excessXp(ref) {
+    const totalXp = this.xp(ref);
+    const currentLevel = this.level(ref);
+    if (currentLevel === void 0)
+      return 0;
+    if (ref.Stat.startsWith("skill:")) {
+      if (currentLevel < 0)
+        return totalXp;
+      const threshold = this.skillThresholds(ref.Stat)[currentLevel] ?? 0;
+      return totalXp - threshold;
+    }
+    if (ref.Stat.startsWith("attribute:")) {
+      const state = this.attributeState(ref.Stat);
+      return totalXp - Math.max(state.purchasedMin, Math.min(state.purchased, state.purchasedMax)) * 100;
+    }
+    return totalXp - this.catalog.optimizationTargetXp(ref, totalXp);
+  }
+  get phenotype() {
+    const refs = this.all.map((entry) => entry.Ref);
+    const result = resolvePhenotype(this.catalog, selectedPhenotype(this.catalog, refs), this.birth);
+    const selection = this.catalog.data.Phenotypes?.Selection;
+    if (selection && new Set(refs.filter((ref) => ref.Stat === selection.Stat).map((ref) => ref.Params?.[selection.Param])).size > 1)
+      result.problems.push("Multiple birth phenotypes selected");
+    return result;
+  }
+  attributeState(attributeId) {
+    const phenotype = this.phenotype;
+    const bounds = phenotype.attributes[attributeId];
+    let modifier = bounds?.Modifier ?? 0;
+    const purchased = this.catalog.level(attributeId, this.xp({ Stat: attributeId })) ?? 0;
+    let adjustment = 0;
+    for (const { Ref } of this.all) {
+      for (const effect2 of this.catalog.stat(Ref.Stat)?.AttributeEffects ?? []) {
+        const target = typeof effect2.Attribute === "string" ? effect2.Attribute : Ref.Params?.[effect2.Attribute.Param];
+        if (target !== attributeId)
+          continue;
+        const condition = effect2.When;
+        const context2 = { registry: new TagRegistry([]), tags: [], known: "all", stats: { catalog: this.catalog, totals: (ref) => this.totals(resolveBindings(ref, Object.fromEntries(Object.entries(Ref.Params ?? {}).filter((pair) => typeof pair[1] === "string")))) } };
+        if (evaluate(condition, context2) === true) {
+          adjustment += effect2.MaximumAdjustment ?? 0;
+          modifier += effect2.Modifier ?? 0;
+        }
+      }
+    }
+    const effectiveMin = bounds?.Minimum ?? 1;
+    const effectiveMax = (bounds?.Maximum ?? Infinity) + adjustment;
+    const purchasedMin = Math.max(bounds?.PurchasedMinimum ?? 1, effectiveMin - modifier);
+    const purchasedMax = effectiveMax - modifier;
+    const problems = [...phenotype.problems];
+    if (purchasedMin > purchasedMax)
+      problems.push(attributeId + ": impossible effective bounds");
+    if (purchased < purchasedMin)
+      problems.push(attributeId + ": below effective minimum " + effectiveMin);
+    if (this.xp({ Stat: attributeId }) > (this.catalog.xpAtLevel({ Stat: attributeId }, purchasedMax) ?? Infinity))
+      problems.push(attributeId + ": above effective maximum " + effectiveMax + "; correct the purchased allocation");
+    return {
+      purchasedXp: this.xp({ Stat: attributeId }),
+      purchased,
+      modifier,
+      effective: purchased + modifier,
+      effectiveMin,
+      effectiveMax,
+      purchasedMin,
+      purchasedMax,
+      source: phenotype.label,
+      problems
+    };
+  }
+  /** Maximum effective score, not the purchased XP ceiling. */
+  maxAttributeLevel(attributeId) {
+    return this.attributeState(attributeId).effectiveMax;
+  }
+};
+
 // src/app/rules-engine/evaluate.ts
 function requiredMatches(requirement) {
   if (!("Or" in requirement))
@@ -45492,7 +45830,7 @@ function evaluate(requirement, context2) {
     const { catalog, totals } = context2.stats;
     const found = totals(ref);
     const xp = found.length ? found : [0];
-    const result = xp.map((value) => catalog.level(ref.Stat, value));
+    const result = xp.map((value) => context2.stats?.level ? context2.stats.level(ref) : statLevel(catalog, totals, ref, value));
     return result.every((level) => level !== void 0) ? result : void 0;
   };
   const visit = (current) => {
@@ -45541,6 +45879,8 @@ function evaluate(requirement, context2) {
     }
     if (!context2.stats)
       return void 0;
+    if ("Present" in current)
+      return context2.stats.totals(current).length > 0 === current.Present;
     if ("Exp" in current) {
       const found2 = context2.stats.totals(current);
       return (found2.length ? found2 : [0]).some((xp) => compare2(xp, current.Op, current.Exp));
@@ -45620,122 +45960,6 @@ function decideConditions(requirement, context2) {
   return requirement;
 }
 
-// src/app/rules-engine/xp.ts
-var SKILL_THRESHOLDS = [20, 30, 50, 80, 120, 170, 230, 300, 380, 470, 570];
-function resolveBindings(ref, bindings) {
-  if (!ref.Params)
-    return ref;
-  let changed2 = false;
-  const params = {};
-  for (const [name, value] of Object.entries(ref.Params)) {
-    if (isBinding(value) && bindings[value.Bind] !== void 0) {
-      params[name] = bindings[value.Bind];
-      changed2 = true;
-    } else {
-      params[name] = value;
-    }
-  }
-  return changed2 ? __spreadProps(__spreadValues({}, ref), { Params: params }) : ref;
-}
-function matches(ref, stored) {
-  if (ref.Stat !== stored.Stat)
-    return false;
-  for (const [name, value] of Object.entries(ref.Params ?? {})) {
-    if (isChoice(value))
-      continue;
-    if (JSON.stringify(stored.Params?.[name]) !== JSON.stringify(value))
-      return false;
-  }
-  return true;
-}
-var XpLedger = class {
-  constructor(catalog) {
-    this.catalog = catalog;
-    this.entries = /* @__PURE__ */ new Map();
-    this.totals = (ref) => this.all.filter((entry) => matches(ref, entry.Ref)).map((entry) => entry.Xp);
-  }
-  add(ref, xp) {
-    const key = this.catalog.key(ref);
-    const existing = this.entries.get(key);
-    this.entries.set(key, { Ref: existing?.Ref ?? ref, Xp: (existing?.Xp ?? 0) + xp });
-    return this;
-  }
-  /** XP in exactly this stat. */
-  xp(ref) {
-    return this.entries.get(this.catalog.key(ref))?.Xp ?? 0;
-  }
-  /** Every stat with XP, in the order first added. */
-  get all() {
-    return [...this.entries.values()];
-  }
-  get total() {
-    return this.all.reduce((sum, entry) => sum + entry.Xp, 0);
-  }
-  /** The level of a stat, applying Fast/Slow Learner and Tech Empathy/Gremlins to skills. */
-  level(ref) {
-    const totalXp = this.xp(ref);
-    if (ref.Stat.startsWith("skill:")) {
-      const thresholds = this.skillThresholds(ref.Stat);
-      return thresholds.filter((t) => totalXp >= t).length - 1;
-    }
-    return this.catalog.level(ref.Stat, totalXp);
-  }
-  /** XP thresholds for levels 0..10 of a skill, adjusted for learning traits. */
-  skillThresholds(skillId) {
-    const multiplier = this.skillCostMultiplier(skillId);
-    return SKILL_THRESHOLDS.map((t) => Math.round(t * multiplier));
-  }
-  /** Excess XP above the current attained level (for Optimization). */
-  excessXp(ref) {
-    const totalXp = this.xp(ref);
-    const currentLevel = this.level(ref);
-    if (currentLevel === void 0)
-      return 0;
-    if (ref.Stat.startsWith("skill:")) {
-      if (currentLevel < 0)
-        return totalXp;
-      const threshold = this.skillThresholds(ref.Stat)[currentLevel] ?? 0;
-      return totalXp - threshold;
-    }
-    if (ref.Stat.startsWith("attribute:")) {
-      const maxLevel = this.maxAttributeLevel(ref.Stat);
-      const effectiveLevel = Math.min(currentLevel, maxLevel);
-      return totalXp - Math.max(1, effectiveLevel) * 100;
-    }
-    return totalXp - currentLevel * 100;
-  }
-  /** Maximum allowed level for an attribute, accounting for Phenotype and Exceptional Attribute (+1). */
-  maxAttributeLevel(attributeId) {
-    const baseMax = 8;
-    return baseMax + (this.hasExceptionalAttribute(attributeId) ? 1 : 0);
-  }
-  hasExceptionalAttribute(attributeId) {
-    const traitXp = this.xp({
-      Stat: "trait:exceptional-attribute",
-      Params: { attribute: attributeId }
-    });
-    return (this.catalog.level("trait:exceptional-attribute", traitXp) ?? 0) > 0;
-  }
-  skillCostMultiplier(skillId) {
-    let multiplier = 1;
-    if (this.hasTrait("trait:fast-learner"))
-      multiplier -= 0.2;
-    if (this.hasTrait("trait:slow-learner"))
-      multiplier += 0.2;
-    if (skillId === "skill:technician") {
-      if (this.hasTrait("trait:tech-empathy"))
-        multiplier -= 0.1;
-      if (this.hasTrait("trait:gremlins"))
-        multiplier += 0.1;
-    }
-    return multiplier;
-  }
-  hasTrait(traitId) {
-    const traitXp = this.xp({ Stat: traitId });
-    return (this.catalog.level(traitId, traitXp) ?? 0) > 0;
-  }
-};
-
 // src/app/rules-engine/experience.ts
 function bindRequirement(requirement, bindings) {
   if ("And" in requirement)
@@ -45810,6 +46034,8 @@ function openParams(catalog, ref) {
 function paramOptions(catalog, domain) {
   if ("Options" in domain)
     return domain.Options;
+  if ("Entities" in domain)
+    return phenotypeOptions(catalog.data);
   if ("Ref" in domain)
     return catalog.statsOfKind(domain.Ref).map((stat) => ({ Id: stat.Id, Label: stat.Label }));
   return void 0;
@@ -45856,18 +46082,9 @@ var OPPOSED_TRAITS = [
   ["trait:thick-skinned", "trait:thin-skinned"],
   ["trait:toughness", "trait:glass-jaw"]
 ];
-var NEGATIVE_TRAIT_IDS = /* @__PURE__ */ new Set([
-  ...OPPOSED_TRAITS.map(([, neg]) => neg),
-  "trait:illiterate"
-]);
 function resolveOpposedTraits(catalog, awards) {
   let refundedXp = 0;
-  const tempLedger = new XpLedger(catalog);
-  for (const award of awards) {
-    tempLedger.add(award, award.Quantity);
-  }
-  const hasLanguage4Plus = tempLedger.all.some((entry) => entry.Ref.Stat === "skill:language" && (tempLedger.level(entry.Ref) ?? -1) >= 4);
-  const working = hasLanguage4Plus ? awards.filter((a) => a.Stat !== "trait:illiterate") : [...awards];
+  const working = awards;
   const handled = /* @__PURE__ */ new Set();
   const resolvedPairs = [];
   for (const [posId, negId] of OPPOSED_TRAITS) {
@@ -45889,35 +46106,79 @@ function resolveOpposedTraits(catalog, awards) {
     }
     const netXp = posXp + negXp;
     if (netXp > 0) {
-      resolvedPairs.push({ Stat: posId, Quantity: netXp });
+      resolvedPairs.push(...withAwardTotal(posAwards, netXp));
     } else if (netXp < 0) {
-      resolvedPairs.push({ Stat: negId, Quantity: netXp });
+      resolvedPairs.push(...withAwardTotal(negAwards, netXp));
     }
   }
-  const combined = [
+  let combined = [
     ...working.filter((a) => !handled.has(a.Stat)),
     ...resolvedPairs
   ];
-  const negTotals = /* @__PURE__ */ new Map();
-  for (const award of combined) {
-    if (NEGATIVE_TRAIT_IDS.has(award.Stat)) {
-      negTotals.set(award.Stat, (negTotals.get(award.Stat) ?? 0) + award.Quantity);
+  let ledger = XpLedger.fromAwards(catalog, combined);
+  const refunds = /* @__PURE__ */ new Set();
+  for (const { Ref, Xp } of ledger.all) {
+    if (catalog.isNegativeTrait(Ref.Stat) && Xp > 0) {
+      refundedXp += Xp;
+      refunds.add(catalog.key(Ref));
     }
   }
-  const finalAwards = [];
-  const refundedTraits = /* @__PURE__ */ new Set();
-  for (const [traitId, totalXp] of negTotals) {
-    if (totalXp > 0) {
-      refundedXp += totalXp;
-      refundedTraits.add(traitId);
-    }
+  combined = combined.filter((award) => !refunds.has(catalog.key(award)));
+  ledger = XpLedger.fromAwards(catalog, combined);
+  for (const { Ref, Xp } of ledger.all) {
+    if (!Ref.Stat.startsWith("trait:"))
+      continue;
+    const target = catalog.boundedXp(Ref, Xp);
+    if (target === Xp)
+      continue;
+    refundedXp += Math.max(0, Xp - target);
+    const key = catalog.key(Ref);
+    const corrected = withAwardTotal(combined.filter((award) => catalog.key(award) === key), target);
+    let inserted = false;
+    combined = combined.flatMap((award) => {
+      if (catalog.key(award) !== key)
+        return [award];
+      if (inserted)
+        return [];
+      inserted = true;
+      return corrected;
+    });
   }
-  for (const award of combined) {
-    if (!refundedTraits.has(award.Stat)) {
-      finalAwards.push(award);
-    }
+  ledger = XpLedger.fromAwards(catalog, combined);
+  if (ledger.all.some(({ Ref }) => Ref.Stat === "skill:language" && (ledger.level(Ref) ?? -1) >= 4)) {
+    combined = combined.filter((award) => award.Stat !== "trait:illiterate");
   }
-  return { awards: finalAwards, refundedXp };
+  return { awards: combined, refundedXp };
+}
+function withAwardTotal(awards, target) {
+  let remaining = awards.reduce((sum, award) => sum + award.Quantity, 0) - target;
+  const result = awards.flatMap((award) => {
+    const adjustment = remaining * award.Quantity > 0 ? Math.sign(remaining) * Math.min(Math.abs(remaining), Math.abs(award.Quantity)) : 0;
+    remaining -= adjustment;
+    const Quantity = award.Quantity - adjustment;
+    return Quantity === 0 ? [] : [__spreadProps(__spreadValues({}, award), { Quantity })];
+  });
+  if (remaining !== 0 && awards.length)
+    result.push(__spreadProps(__spreadValues({}, awards[0]), { Quantity: -remaining }));
+  return result;
+}
+function resolveExperience(catalog, raw, birth) {
+  const result = resolveOpposedTraits(catalog, raw);
+  return __spreadProps(__spreadValues({}, result), { ledger: XpLedger.fromAwards(catalog, result.awards, birth) });
+}
+function previewExperience(catalog, raw, change, birth) {
+  const before = resolveExperience(catalog, raw, birth);
+  const state = resolveExperience(catalog, [...raw, change], birth);
+  return { state, poolCost: state.ledger.total - before.ledger.total };
+}
+function groupAwardsBySource(catalog, awards) {
+  const groups = /* @__PURE__ */ new Map();
+  for (const award of awards) {
+    const key = JSON.stringify([catalog.key(award), award.source ?? ""]);
+    const previous = groups.get(key);
+    groups.set(key, __spreadProps(__spreadValues({}, previous ?? award), { Quantity: (previous?.Quantity ?? 0) + award.Quantity }));
+  }
+  return [...groups.values()].filter((award) => award.Quantity !== 0 || catalog.validLevels(award)?.includes(0));
 }
 
 // src/app/rules-engine/life-events.ts
@@ -45937,35 +46198,6 @@ function outcomeFor(outcomes, roll) {
   const [lowest, highest] = rollRange(outcomes);
   const kept = Math.min(Math.max(roll, lowest), highest);
   return [...outcomes].sort((a, b) => b.Roll - a.Roll).find((outcome) => outcome.Roll <= kept);
-}
-
-// src/app/rules-engine/timeline.ts
-function at(events, year) {
-  let state = void 0;
-  for (const event of events) {
-    if (event.From > year)
-      break;
-    if ("Remove" in event)
-      state = void 0;
-    else if ("Add" in event)
-      state = event.Add;
-    else if (state)
-      state = changed(state, event);
-  }
-  return state;
-}
-function eventInfo(event) {
-  if ("Add" in event)
-    return event.Add;
-  if ("Remove" in event)
-    return void 0;
-  return event.Set;
-}
-function changed(state, change) {
-  const next = __spreadValues(__spreadValues({}, state), change.Set);
-  for (const key of change.Unset ?? [])
-    delete next[key];
-  return next;
 }
 
 // src/app/rules-engine/year.ts
@@ -46006,6 +46238,7 @@ var Rules = class {
     define(files.modules.Modules);
     define(files.fields.Fields);
     define(files.schools.Schools);
+    define(files.catalog.Phenotypes?.Entities ?? []);
   }
   get levels() {
     return this.files.schools.Levels;
@@ -47969,6 +48202,318 @@ var books_default = {
 
 // src/rules/catalog.json
 var catalog_default = {
+  Phenotypes: {
+    Default: "normal-human",
+    Selection: {
+      Stat: "trait:phenotype",
+      Param: "phenotype"
+    },
+    Entities: [
+      {
+        Id: "phenotype:normal-human",
+        Timeline: [
+          {
+            From: 0,
+            Add: {
+              Label: "Normal Human",
+              Citation: {
+                Book: "book:a-time-of-war",
+                Page: 122
+              },
+              Attributes: {
+                "attribute:strength": {
+                  Modifier: 0,
+                  Minimum: 1,
+                  Maximum: 8,
+                  PurchasedMinimum: 1
+                },
+                "attribute:body": {
+                  Modifier: 0,
+                  Minimum: 1,
+                  Maximum: 8,
+                  PurchasedMinimum: 1
+                },
+                "attribute:dexterity": {
+                  Modifier: 0,
+                  Minimum: 1,
+                  Maximum: 8,
+                  PurchasedMinimum: 1
+                },
+                "attribute:reflexes": {
+                  Modifier: 0,
+                  Minimum: 1,
+                  Maximum: 8,
+                  PurchasedMinimum: 1
+                },
+                "attribute:intelligence": {
+                  Modifier: 0,
+                  Minimum: 1,
+                  Maximum: 8,
+                  PurchasedMinimum: 1
+                },
+                "attribute:willpower": {
+                  Modifier: 0,
+                  Minimum: 1,
+                  Maximum: 8,
+                  PurchasedMinimum: 1
+                },
+                "attribute:charisma": {
+                  Modifier: 0,
+                  Minimum: 1,
+                  Maximum: 9,
+                  PurchasedMinimum: 1
+                },
+                "attribute:edge": {
+                  Modifier: 0,
+                  Minimum: 1,
+                  Maximum: 9,
+                  PurchasedMinimum: 1
+                }
+              },
+              Eligibility: {
+                Not: {
+                  Stat: "trait:trueborn",
+                  Op: ">=",
+                  Exp: 200
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        Id: "phenotype:aerospace",
+        Timeline: [
+          {
+            From: 2819,
+            Add: {
+              Label: "Aerospace",
+              Citation: {
+                Book: "book:a-time-of-war",
+                Page: 122
+              },
+              Eligibility: {
+                And: [
+                  {
+                    Tag: "location:clan"
+                  },
+                  {
+                    Stat: "trait:trueborn",
+                    Op: ">=",
+                    Exp: 200
+                  }
+                ]
+              },
+              Attributes: {
+                "attribute:strength": {
+                  Modifier: -1,
+                  Minimum: 1,
+                  Maximum: 7,
+                  PurchasedMinimum: 1
+                },
+                "attribute:body": {
+                  Modifier: -1,
+                  Minimum: 1,
+                  Maximum: 7,
+                  PurchasedMinimum: 1
+                },
+                "attribute:dexterity": {
+                  Modifier: 2,
+                  Minimum: 1,
+                  Maximum: 9,
+                  PurchasedMinimum: 1
+                },
+                "attribute:reflexes": {
+                  Modifier: 2,
+                  Minimum: 1,
+                  Maximum: 9,
+                  PurchasedMinimum: 1
+                },
+                "attribute:intelligence": {
+                  Modifier: 0,
+                  Minimum: 1,
+                  Maximum: 9,
+                  PurchasedMinimum: 1
+                },
+                "attribute:willpower": {
+                  Modifier: 0,
+                  Minimum: 1,
+                  Maximum: 8,
+                  PurchasedMinimum: 1
+                },
+                "attribute:charisma": {
+                  Modifier: 0,
+                  Minimum: 1,
+                  Maximum: 8,
+                  PurchasedMinimum: 1
+                },
+                "attribute:edge": {
+                  Modifier: 0,
+                  Minimum: 1,
+                  Maximum: 8,
+                  PurchasedMinimum: 1
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        Id: "phenotype:elemental",
+        Timeline: [
+          {
+            From: 2819,
+            Add: {
+              Label: "Elemental",
+              Citation: {
+                Book: "book:a-time-of-war",
+                Page: 122
+              },
+              Eligibility: {
+                And: [
+                  {
+                    Tag: "location:clan"
+                  },
+                  {
+                    Stat: "trait:trueborn",
+                    Op: ">=",
+                    Exp: 200
+                  }
+                ]
+              },
+              Attributes: {
+                "attribute:strength": {
+                  Modifier: 2,
+                  Minimum: 1,
+                  Maximum: 9,
+                  PurchasedMinimum: 1
+                },
+                "attribute:body": {
+                  Modifier: 1,
+                  Minimum: 1,
+                  Maximum: 9,
+                  PurchasedMinimum: 1
+                },
+                "attribute:dexterity": {
+                  Modifier: -1,
+                  Minimum: 1,
+                  Maximum: 7,
+                  PurchasedMinimum: 1
+                },
+                "attribute:reflexes": {
+                  Modifier: 0,
+                  Minimum: 1,
+                  Maximum: 8,
+                  PurchasedMinimum: 1
+                },
+                "attribute:intelligence": {
+                  Modifier: 0,
+                  Minimum: 1,
+                  Maximum: 8,
+                  PurchasedMinimum: 1
+                },
+                "attribute:willpower": {
+                  Modifier: 0,
+                  Minimum: 1,
+                  Maximum: 9,
+                  PurchasedMinimum: 1
+                },
+                "attribute:charisma": {
+                  Modifier: 0,
+                  Minimum: 1,
+                  Maximum: 8,
+                  PurchasedMinimum: 1
+                },
+                "attribute:edge": {
+                  Modifier: 0,
+                  Minimum: 1,
+                  Maximum: 8,
+                  PurchasedMinimum: 1
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        Id: "phenotype:mechwarrior",
+        Timeline: [
+          {
+            From: 2819,
+            Add: {
+              Label: "MechWarrior",
+              Citation: {
+                Book: "book:a-time-of-war",
+                Page: 122
+              },
+              Eligibility: {
+                And: [
+                  {
+                    Tag: "location:clan"
+                  },
+                  {
+                    Stat: "trait:trueborn",
+                    Op: ">=",
+                    Exp: 200
+                  }
+                ]
+              },
+              Attributes: {
+                "attribute:strength": {
+                  Modifier: 0,
+                  Minimum: 1,
+                  Maximum: 8,
+                  PurchasedMinimum: 1
+                },
+                "attribute:body": {
+                  Modifier: 0,
+                  Minimum: 1,
+                  Maximum: 8,
+                  PurchasedMinimum: 1
+                },
+                "attribute:dexterity": {
+                  Modifier: 1,
+                  Minimum: 1,
+                  Maximum: 9,
+                  PurchasedMinimum: 1
+                },
+                "attribute:reflexes": {
+                  Modifier: 1,
+                  Minimum: 1,
+                  Maximum: 9,
+                  PurchasedMinimum: 1
+                },
+                "attribute:intelligence": {
+                  Modifier: 0,
+                  Minimum: 1,
+                  Maximum: 8,
+                  PurchasedMinimum: 1
+                },
+                "attribute:willpower": {
+                  Modifier: 0,
+                  Minimum: 1,
+                  Maximum: 8,
+                  PurchasedMinimum: 1
+                },
+                "attribute:charisma": {
+                  Modifier: 0,
+                  Minimum: 1,
+                  Maximum: 9,
+                  PurchasedMinimum: 1
+                },
+                "attribute:edge": {
+                  Modifier: 0,
+                  Minimum: 1,
+                  Maximum: 8,
+                  PurchasedMinimum: 1
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
   Kinds: [
     { Id: "attribute", Label: "Attribute", Progression: { PerLevel: 100 } },
     {
@@ -47991,6 +48536,7 @@ var catalog_default = {
     {
       Id: "skill:acrobatics",
       Label: "Acrobatics",
+      Skill: { Attributes: ["attribute:reflexes"], Complexity: { ActionType: "Simple", TrainingLevel: "Basic" } },
       Params: {
         subskill: {
           Label: "Sub-skill",
@@ -47999,11 +48545,12 @@ var catalog_default = {
         }
       }
     },
-    { Id: "skill:acting", Label: "Acting" },
-    { Id: "skill:administration", Label: "Administration" },
+    { Id: "skill:acting", Label: "Acting", Skill: { Attributes: ["attribute:charisma"], Complexity: { ActionType: "Complex", TrainingLevel: "Basic" } } },
+    { Id: "skill:administration", Label: "Administration", Skill: { Attributes: ["attribute:intelligence", "attribute:willpower"], Complexity: { ActionType: "Simple", TrainingLevel: "Advanced" } } },
     {
       Id: "skill:animal-handling",
       Label: "Animal Handling",
+      Skill: { Attributes: ["attribute:willpower"], Complexity: { ActionType: "Simple", TrainingLevel: "Basic" } },
       Params: {
         subskill: {
           Label: "Sub-skill",
@@ -48016,19 +48563,21 @@ var catalog_default = {
         }
       }
     },
-    { Id: "skill:appraisal", Label: "Appraisal" },
-    { Id: "skill:archery", Label: "Archery" },
-    { Id: "skill:art", Label: "Art", Params: { subskill: { Label: "Sub-skill", Required: true, Open: true } } },
-    { Id: "skill:artillery", Label: "Artillery" },
+    { Id: "skill:appraisal", Label: "Appraisal", Skill: { Attributes: ["attribute:intelligence"], Complexity: { ActionType: "Complex", TrainingLevel: "Basic" } } },
+    { Id: "skill:archery", Label: "Archery", Skill: { Attributes: ["attribute:dexterity"], Complexity: { ActionType: "Simple", TrainingLevel: "Basic" } } },
+    { Id: "skill:art", Label: "Art", Skill: { Attributes: ["attribute:dexterity"], Complexity: { ActionType: "Complex", TrainingLevel: "Basic" }, AdvancedTier: { Attributes: ["attribute:dexterity", "attribute:intelligence"], Complexity: { ActionType: "Complex", TrainingLevel: "Advanced" } } }, Params: { subskill: { Label: "Sub-skill", Required: true, Open: true } } },
+    { Id: "skill:artillery", Label: "Artillery", Skill: { Attributes: ["attribute:intelligence", "attribute:willpower"], Complexity: { ActionType: "Simple", TrainingLevel: "Advanced" } } },
     {
       Id: "skill:career",
       Label: "Career",
+      Skill: { Attributes: ["attribute:intelligence"], Complexity: { ActionType: "Simple", TrainingLevel: "Basic" } },
       Params: { subskill: { Label: "Sub-skill", Required: true, Open: true } }
     },
-    { Id: "skill:climbing", Label: "Climbing" },
+    { Id: "skill:climbing", Label: "Climbing", Skill: { Attributes: ["attribute:dexterity"], Complexity: { ActionType: "Simple", TrainingLevel: "Basic" } } },
     {
       Id: "skill:communications",
       Label: "Communications",
+      Skill: { Attributes: ["attribute:intelligence"], Complexity: { ActionType: "Simple", TrainingLevel: "Basic" } },
       Params: {
         subskill: {
           Label: "Sub-skill",
@@ -48041,13 +48590,14 @@ var catalog_default = {
         }
       }
     },
-    { Id: "skill:computers", Label: "Computers" },
-    { Id: "skill:cryptography", Label: "Cryptography" },
-    { Id: "skill:demolitions", Label: "Demolitions" },
-    { Id: "skill:disguise", Label: "Disguise" },
+    { Id: "skill:computers", Label: "Computers", Skill: { Attributes: ["attribute:intelligence"], Complexity: { ActionType: "Complex", TrainingLevel: "Basic" }, AdvancedTier: { Attributes: ["attribute:dexterity", "attribute:intelligence"], Complexity: { ActionType: "Complex", TrainingLevel: "Advanced" } } } },
+    { Id: "skill:cryptography", Label: "Cryptography", Skill: { Attributes: ["attribute:intelligence", "attribute:willpower"], Complexity: { ActionType: "Complex", TrainingLevel: "Advanced" } } },
+    { Id: "skill:demolitions", Label: "Demolitions", Skill: { Attributes: ["attribute:dexterity", "attribute:intelligence"], Complexity: { ActionType: "Complex", TrainingLevel: "Advanced" } } },
+    { Id: "skill:disguise", Label: "Disguise", Skill: { Attributes: ["attribute:charisma"], Complexity: { ActionType: "Simple", TrainingLevel: "Basic" } } },
     {
       Id: "skill:driving",
       Label: "Driving",
+      Skill: { Attributes: ["attribute:reflexes", "attribute:dexterity"], Complexity: { ActionType: "Simple", TrainingLevel: "Advanced" } },
       Params: {
         subskill: {
           Label: "Sub-skill",
@@ -48056,11 +48606,12 @@ var catalog_default = {
         }
       }
     },
-    { Id: "skill:escape-artist", Label: "Escape Artist" },
-    { Id: "skill:forgery", Label: "Forgery" },
+    { Id: "skill:escape-artist", Label: "Escape Artist", Skill: { Attributes: ["attribute:strength", "attribute:dexterity"], Complexity: { ActionType: "Complex", TrainingLevel: "Advanced" } } },
+    { Id: "skill:forgery", Label: "Forgery", Skill: { Attributes: ["attribute:dexterity", "attribute:intelligence"], Complexity: { ActionType: "Simple", TrainingLevel: "Advanced" } } },
     {
       Id: "skill:gunnery",
       Label: "Gunnery",
+      Skill: { Attributes: ["attribute:reflexes", "attribute:dexterity"], Complexity: { ActionType: "Simple", TrainingLevel: "Advanced" } },
       Params: {
         subskill: {
           Label: "Sub-skill",
@@ -48082,20 +48633,23 @@ var catalog_default = {
     {
       Id: "skill:interest",
       Label: "Interest",
+      Skill: { Attributes: ["attribute:intelligence"], Complexity: { ActionType: "Complex", TrainingLevel: "Basic" }, AdvancedTier: { Attributes: ["attribute:intelligence", "attribute:willpower"], Complexity: { ActionType: "Complex", TrainingLevel: "Advanced" } } },
       Params: { subskill: { Label: "Sub-skill", Required: true, Open: true } }
     },
-    { Id: "skill:interrogation", Label: "Interrogation" },
-    { Id: "skill:investigation", Label: "Investigation" },
+    { Id: "skill:interrogation", Label: "Interrogation", Skill: { Attributes: ["attribute:willpower", "attribute:charisma"], Complexity: { ActionType: "Complex", TrainingLevel: "Advanced" } } },
+    { Id: "skill:investigation", Label: "Investigation", Skill: { Attributes: ["attribute:intelligence", "attribute:willpower"], Complexity: { ActionType: "Complex", TrainingLevel: "Advanced" } } },
     {
       Id: "skill:language",
       Label: "Language",
+      Skill: { Attributes: ["attribute:intelligence", "attribute:charisma"], Complexity: { ActionType: "Simple", TrainingLevel: "Advanced" } },
       Params: { subskill: { Label: "Sub-skill", Required: true, Open: true } }
     },
-    { Id: "skill:leadership", Label: "Leadership" },
-    { Id: "skill:martial-arts", Label: "Martial Arts" },
+    { Id: "skill:leadership", Label: "Leadership", Skill: { Attributes: ["attribute:willpower", "attribute:charisma"], Complexity: { ActionType: "Simple", TrainingLevel: "Advanced" } } },
+    { Id: "skill:martial-arts", Label: "Martial Arts", Skill: { Attributes: ["attribute:reflexes"], Complexity: { ActionType: "Simple", TrainingLevel: "Basic" }, AdvancedTier: { Attributes: ["attribute:reflexes", "attribute:dexterity"], Complexity: { ActionType: "Simple", TrainingLevel: "Advanced" } } } },
     {
       Id: "skill:medtech",
       Label: "MedTech",
+      Skill: { Attributes: ["attribute:intelligence"], Complexity: { ActionType: "Simple", TrainingLevel: "Basic" } },
       Params: {
         subskill: {
           Label: "Sub-skill",
@@ -48104,10 +48658,11 @@ var catalog_default = {
         }
       }
     },
-    { Id: "skill:melee-weapons", Label: "Melee Weapons" },
+    { Id: "skill:melee-weapons", Label: "Melee Weapons", Skill: { Attributes: ["attribute:dexterity"], Complexity: { ActionType: "Simple", TrainingLevel: "Basic" }, AdvancedTier: { Attributes: ["attribute:reflexes", "attribute:dexterity"], Complexity: { ActionType: "Simple", TrainingLevel: "Advanced" } } } },
     {
       Id: "skill:navigation",
       Label: "Navigation",
+      Skill: { Attributes: ["attribute:intelligence"], Complexity: { ActionType: "Simple", TrainingLevel: "Basic" } },
       Params: {
         subskill: {
           Label: "Sub-skill",
@@ -48122,11 +48677,12 @@ var catalog_default = {
         }
       }
     },
-    { Id: "skill:negotiation", Label: "Negotiation" },
-    { Id: "skill:perception", Label: "Perception" },
+    { Id: "skill:negotiation", Label: "Negotiation", Skill: { Attributes: ["attribute:charisma"], Complexity: { ActionType: "Complex", TrainingLevel: "Basic" } } },
+    { Id: "skill:perception", Label: "Perception", Skill: { Attributes: ["attribute:intelligence"], Complexity: { ActionType: "Simple", TrainingLevel: "Basic" } } },
     {
       Id: "skill:piloting",
       Label: "Piloting",
+      Skill: { Attributes: ["attribute:reflexes", "attribute:dexterity"], Complexity: { ActionType: "Simple", TrainingLevel: "Advanced" } },
       Params: {
         subskill: {
           Label: "Sub-skill",
@@ -48149,6 +48705,7 @@ var catalog_default = {
     {
       Id: "skill:prestidigitation",
       Label: "Prestidigitation",
+      Skill: { Attributes: ["attribute:dexterity"], Complexity: { ActionType: "Simple", TrainingLevel: "Basic" }, AdvancedTier: { Attributes: ["attribute:reflexes", "attribute:dexterity"], Complexity: { ActionType: "Simple", TrainingLevel: "Advanced" } } },
       Params: {
         subskill: {
           Label: "Sub-skill",
@@ -48164,17 +48721,20 @@ var catalog_default = {
     {
       Id: "skill:protocol",
       Label: "Protocol",
+      Skill: { Attributes: ["attribute:willpower", "attribute:charisma"], Complexity: { ActionType: "Complex", TrainingLevel: "Advanced" } },
       Params: { subskill: { Label: "Sub-skill", Required: true, Open: true } }
     },
-    { Id: "skill:running", Label: "Running" },
+    { Id: "skill:running", Label: "Running", Skill: { Attributes: ["attribute:reflexes"], Complexity: { ActionType: "Simple", TrainingLevel: "Basic" } } },
     {
       Id: "skill:science",
       Label: "Science",
+      Skill: { Attributes: ["attribute:intelligence", "attribute:willpower"], Complexity: { ActionType: "Complex", TrainingLevel: "Advanced" } },
       Params: { subskill: { Label: "Sub-skill", Required: true, Open: true } }
     },
     {
       Id: "skill:security-system",
       Label: "Security System",
+      Skill: { Attributes: ["attribute:dexterity", "attribute:intelligence"], Complexity: { ActionType: "Complex", TrainingLevel: "Advanced" } },
       Params: {
         subskill: {
           Label: "Sub-skill",
@@ -48183,18 +48743,20 @@ var catalog_default = {
         }
       }
     },
-    { Id: "skill:sensor-operations", Label: "Sensor Operations" },
-    { Id: "skill:small-arms", Label: "Small Arms" },
-    { Id: "skill:stealth", Label: "Stealth" },
+    { Id: "skill:sensor-operations", Label: "Sensor Operations", Skill: { Attributes: ["attribute:intelligence", "attribute:willpower"], Complexity: { ActionType: "Simple", TrainingLevel: "Advanced" } } },
+    { Id: "skill:small-arms", Label: "Small Arms", Skill: { Attributes: ["attribute:dexterity"], Complexity: { ActionType: "Simple", TrainingLevel: "Basic" } } },
+    { Id: "skill:stealth", Label: "Stealth", Skill: { Attributes: ["attribute:reflexes", "attribute:intelligence"], Complexity: { ActionType: "Simple", TrainingLevel: "Advanced" } } },
     {
       Id: "skill:streetwise",
       Label: "Streetwise",
+      Skill: { Attributes: ["attribute:charisma"], Complexity: { ActionType: "Complex", TrainingLevel: "Basic" } },
       Params: { subskill: { Label: "Sub-skill", Required: true, Open: true } }
     },
-    { Id: "skill:support-weapons", Label: "Support Weapons" },
+    { Id: "skill:support-weapons", Label: "Support Weapons", Skill: { Attributes: ["attribute:dexterity"], Complexity: { ActionType: "Simple", TrainingLevel: "Basic" } } },
     {
       Id: "skill:surgery",
       Label: "Surgery",
+      Skill: { Attributes: ["attribute:dexterity", "attribute:intelligence"], Complexity: { ActionType: "Complex", TrainingLevel: "Advanced" } },
       Params: {
         subskill: {
           Label: "Sub-skill",
@@ -48206,12 +48768,14 @@ var catalog_default = {
     {
       Id: "skill:survival",
       Label: "Survival",
+      Skill: { Attributes: ["attribute:body", "attribute:intelligence"], Complexity: { ActionType: "Complex", TrainingLevel: "Advanced" } },
       Params: { subskill: { Label: "Sub-skill", Required: true, Open: true } }
     },
-    { Id: "skill:swimming", Label: "Swimming" },
+    { Id: "skill:swimming", Label: "Swimming", Skill: { Attributes: ["attribute:strength"], Complexity: { ActionType: "Simple", TrainingLevel: "Basic" } } },
     {
       Id: "skill:tactics",
       Label: "Tactics",
+      Skill: { Attributes: ["attribute:intelligence", "attribute:willpower"], Complexity: { ActionType: "Complex", TrainingLevel: "Advanced" } },
       Params: {
         subskill: {
           Label: "Sub-skill",
@@ -48229,6 +48793,7 @@ var catalog_default = {
     {
       Id: "skill:technician",
       Label: "Technician",
+      Skill: { Attributes: ["attribute:dexterity", "attribute:intelligence"], Complexity: { ActionType: "Complex", TrainingLevel: "Advanced" } },
       Params: {
         subskill: {
           Label: "Sub-skill",
@@ -48249,6 +48814,7 @@ var catalog_default = {
     {
       Id: "skill:thrown-weapons",
       Label: "Thrown Weapons",
+      Skill: { Attributes: ["attribute:dexterity"], Complexity: { ActionType: "Simple", TrainingLevel: "Basic" } },
       Params: {
         subskill: {
           Label: "Sub-skill",
@@ -48260,6 +48826,7 @@ var catalog_default = {
     {
       Id: "skill:tracking",
       Label: "Tracking",
+      Skill: { Attributes: ["attribute:intelligence", "attribute:willpower"], Complexity: { ActionType: "Simple", TrainingLevel: "Advanced" } },
       Params: {
         subskill: {
           Label: "Sub-skill",
@@ -48268,98 +48835,101 @@ var catalog_default = {
         }
       }
     },
-    { Id: "skill:training", Label: "Training" },
-    { Id: "skill:zero-g-operations", Label: "Zero-G Operations" },
-    { Id: "skill:strategy", Label: "Strategy" },
+    { Id: "skill:training", Label: "Training", Skill: { Attributes: ["attribute:intelligence", "attribute:charisma"], Complexity: { ActionType: "Complex", TrainingLevel: "Advanced" } } },
+    { Id: "skill:zero-g-operations", Label: "Zero-G Operations", Skill: { Attributes: ["attribute:reflexes"], Complexity: { ActionType: "Simple", TrainingLevel: "Basic" } } },
+    { Id: "skill:strategy", Label: "Strategy", Skill: { Attributes: ["attribute:intelligence", "attribute:willpower"], Complexity: { ActionType: "Complex", TrainingLevel: "Advanced" } } },
     { Id: "skill:scrounge", Label: "Scrounge" },
-    { Id: "trait:alternative-id", Label: "Alternative ID" },
-    { Id: "trait:ambidextrous", Label: "Ambidextrous" },
-    { Id: "trait:animal-empathy", Label: "Animal Empathy" },
-    { Id: "trait:attractive", Label: "Attractive" },
-    { Id: "trait:citizenship", Label: "Citizenship" },
-    { Id: "trait:trueborn", Label: "Trueborn" },
-    { Id: "trait:combat-sense", Label: "Combat Sense" },
-    { Id: "trait:connections", Label: "Connections" },
+    { Id: "trait:alternative-id", Label: "Alternative ID", Levels: [2] },
+    { Id: "trait:ambidextrous", Label: "Ambidextrous", Levels: [2] },
+    { Id: "trait:animal-empathy", Label: "Animal Empathy", Levels: [1] },
+    { Id: "trait:attractive", Label: "Attractive", Levels: [2] },
+    { Id: "trait:citizenship", Label: "Citizenship", Levels: [2] },
+    { Id: "trait:trueborn", Label: "Trueborn", Levels: [2] },
+    { Id: "trait:combat-sense", Label: "Combat Sense", Levels: [4] },
+    { Id: "trait:connections", Label: "Connections", Levels: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
     {
       Id: "trait:exceptional-attribute",
+      AttributeEffects: [{ Citation: { Book: "book:a-time-of-war", Page: 116 }, Attribute: { Param: "attribute" }, MaximumAdjustment: 1, When: { Stat: "trait:exceptional-attribute", Params: { attribute: { Bind: "attribute" } }, Op: ">=", Exp: 200 } }],
       Label: "Exceptional Attribute",
+      Levels: [2],
       Params: { attribute: { Label: "Attribute", Required: true, Ref: "attribute" } }
     },
-    { Id: "trait:fast-learner", Label: "Fast Learner" },
-    { Id: "trait:fit", Label: "Fit" },
-    { Id: "trait:g-tolerance", Label: "G-Tolerance" },
-    { Id: "trait:good-hearing", Label: "Good Hearing" },
-    { Id: "trait:good-vision", Label: "Good Vision" },
-    { Id: "trait:gregarious", Label: "Gregarious" },
-    { Id: "trait:implant", Label: "Implant" },
-    { Id: "trait:prosthetic", Label: "Prosthetic" },
+    { Id: "trait:fast-learner", Label: "Fast Learner", Levels: [3] },
+    { Id: "trait:fit", Label: "Fit", Levels: [2] },
+    { Id: "trait:g-tolerance", Label: "G-Tolerance", Levels: [1] },
+    { Id: "trait:good-hearing", Label: "Good Hearing", Levels: [1] },
+    { Id: "trait:good-vision", Label: "Good Vision", Levels: [1] },
+    { Id: "trait:gregarious", Label: "Gregarious", Levels: [1] },
+    { Id: "trait:implant", Label: "Implant", Levels: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+    { Id: "trait:prosthetic", Label: "Prosthetic", Levels: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
     {
       Id: "trait:natural-aptitude",
       Label: "Natural Aptitude",
+      Levels: [3, 5],
+      LevelsBySkill: { Basic: [3], Advanced: [5], Tiered: [5] },
       Params: { skill: { Label: "Skill", Required: true, Ref: "skill" } }
     },
-    { Id: "trait:pain-resistance", Label: "Pain Resistance" },
-    { Id: "trait:patient", Label: "Patient" },
+    { Id: "trait:pain-resistance", Label: "Pain Resistance", Levels: [3] },
+    { Id: "trait:patient", Label: "Patient", Levels: [1] },
     {
       Id: "trait:phenotype",
       Label: "Phenotype",
+      Levels: [
+        0
+      ],
       Params: {
         phenotype: {
           Label: "Phenotype",
-          Options: [
-            { Id: "aerospace", Label: "Aerospace" },
-            { Id: "elemental", Label: "Elemental" },
-            { Id: "mechwarrior", Label: "MechWarrior" },
-            { Id: "normal-human", Label: "Normal Human" }
-          ]
+          Entities: "phenotypes"
         }
       }
     },
-    { Id: "trait:poison-resistance", Label: "Poison Resistance" },
-    { Id: "trait:property", Label: "Property" },
-    { Id: "trait:rank", Label: "Rank" },
-    { Id: "trait:sixth-sense", Label: "Sixth Sense" },
-    { Id: "trait:tech-empathy", Label: "Tech Empathy" },
-    { Id: "trait:thick-skinned", Label: "Thick Skinned" },
-    { Id: "trait:title", Label: "Title" },
-    { Id: "trait:bloodname", Label: "Bloodname" },
-    { Id: "trait:toughness", Label: "Toughness" },
-    { Id: "trait:animal-antipathy", Label: "Animal Antipathy" },
-    { Id: "trait:bloodmark", Label: "Bloodmark" },
-    { Id: "trait:combat-paralysis", Label: "Combat Paralysis" },
+    { Id: "trait:poison-resistance", Label: "Poison Resistance", Levels: [2] },
+    { Id: "trait:property", Label: "Property", Levels: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+    { Id: "trait:rank", Label: "Rank", Levels: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] },
+    { Id: "trait:sixth-sense", Label: "Sixth Sense", Levels: [4] },
+    { Id: "trait:tech-empathy", Label: "Tech Empathy", Levels: [3] },
+    { Id: "trait:thick-skinned", Label: "Thick Skinned", Levels: [1] },
+    { Id: "trait:title", Label: "Title", Levels: [3, 4, 5, 6, 7, 8, 9, 10] },
+    { Id: "trait:bloodname", Label: "Bloodname", Levels: [3, 4, 5, 6, 7, 8, 9, 10] },
+    { Id: "trait:toughness", Label: "Toughness", Levels: [3] },
+    { Id: "trait:animal-antipathy", Label: "Animal Antipathy", Levels: [-1] },
+    { Id: "trait:bloodmark", Label: "Bloodmark", Levels: [-5, -4, -3, -2, -1] },
+    { Id: "trait:combat-paralysis", Label: "Combat Paralysis", Levels: [-4] },
     {
       Id: "trait:compulsion",
       Label: "Compulsion",
+      Levels: [-5, -4, -3, -2, -1],
       Params: { trigger: { Label: "Trigger", Required: true, Open: true } }
     },
-    { Id: "trait:dark-secret", Label: "Dark Secret" },
-    { Id: "trait:enemy", Label: "Enemy", Params: { identity: { Label: "Identity", Open: true, Hidden: true } } },
-    { Id: "trait:glass-jaw", Label: "Glass Jaw" },
-    { Id: "trait:gremlins", Label: "Gremlins" },
-    { Id: "trait:handicap", Label: "Handicap" },
-    { Id: "trait:illiterate", Label: "Illiterate" },
-    { Id: "trait:impatient", Label: "Impatient" },
-    { Id: "trait:in-for-life", Label: "In For Life" },
-    { Id: "trait:introvert", Label: "Introvert" },
-    { Id: "trait:lost-limb", Label: "Lost Limb" },
-    { Id: "trait:poor-hearing", Label: "Poor Hearing" },
-    { Id: "trait:poor-vision", Label: "Poor Vision" },
-    { Id: "trait:slow-learner", Label: "Slow Learner" },
-    { Id: "trait:thin-skinned", Label: "Thin Skinned" },
-    { Id: "trait:tds", Label: "TDS" },
-    { Id: "trait:unattractive", Label: "Unattractive" },
-    { Id: "trait:unlucky", Label: "Unlucky" },
-    { Id: "trait:equipped", Label: "Equipped" },
-    { Id: "trait:extra-income", Label: "Extra Income" },
-    { Id: "trait:reputation", Label: "Reputation" },
-    { Id: "trait:wealth", Label: "Wealth" },
-    { Id: "trait:custom-vehicle", Label: "Custom Vehicle" },
-    { Id: "trait:design-quirk", Label: "Design Quirk" },
-    { Id: "trait:vehicle-level", Label: "Vehicle Level" },
-    { Id: "trait:mutation", Label: "Mutation" },
-    { Id: "trait:dependent", Label: "Dependent" }
+    { Id: "trait:dark-secret", Label: "Dark Secret", Levels: [-5, -4, -3, -2, -1] },
+    { Id: "trait:enemy", Label: "Enemy", Levels: [-10, -9, -8, -7, -6, -5, -4, -3, -2, -1], Params: { identity: { Label: "Identity", Open: true, Hidden: true } } },
+    { Id: "trait:glass-jaw", Label: "Glass Jaw", Levels: [-3] },
+    { Id: "trait:gremlins", Label: "Gremlins", Levels: [-3] },
+    { Id: "trait:handicap", Label: "Handicap", Levels: [-5, -4, -3, -2, -1] },
+    { Id: "trait:illiterate", Label: "Illiterate", Levels: [-1] },
+    { Id: "trait:impatient", Label: "Impatient", Levels: [-1] },
+    { Id: "trait:in-for-life", Label: "In For Life", Levels: [-3] },
+    { Id: "trait:introvert", Label: "Introvert", Levels: [-1] },
+    { Id: "trait:lost-limb", Label: "Lost Limb", Levels: [-5, -4, -3, -2, -1] },
+    { Id: "trait:poor-hearing", Label: "Poor Hearing", Levels: [-5, -4, -3, -2, -1] },
+    { Id: "trait:poor-vision", Label: "Poor Vision", Levels: [-9, -8, -7, -6, -5, -4, -3, -2] },
+    { Id: "trait:slow-learner", Label: "Slow Learner", Levels: [-3] },
+    { Id: "trait:thin-skinned", Label: "Thin Skinned", Levels: [-1] },
+    { Id: "trait:tds", Label: "TDS", Levels: [-1] },
+    { Id: "trait:unattractive", Label: "Unattractive", Levels: [-1] },
+    { Id: "trait:unlucky", Label: "Unlucky", Levels: [-10, -9, -8, -7, -6, -5, -4, -3, -2] },
+    { Id: "trait:equipped", Label: "Equipped", Levels: [-1, 1, 2, 3, 4, 5, 6, 7, 8] },
+    { Id: "trait:extra-income", Label: "Extra Income", Levels: [-10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+    { Id: "trait:reputation", Label: "Reputation", Levels: [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5] },
+    { Id: "trait:wealth", Label: "Wealth", Levels: [-1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+    { Id: "trait:custom-vehicle", Label: "Custom Vehicle", Levels: [1, 2, 3, 4, 5, 6] },
+    { Id: "trait:design-quirk", Label: "Design Quirk", Levels: [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5] },
+    { Id: "trait:vehicle-level", Label: "Vehicle Level", Levels: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
+    { Id: "trait:mutation", Label: "Mutation", Levels: [-5, -4, -3, -2, -1, 1, 2, 3] },
+    { Id: "trait:dependent", Label: "Dependent", Levels: [-2, -1] }
   ],
-  Bindings: [{ Id: "affiliation", Label: "The affiliation's sub-skill" }]
+  Bindings: [{ Id: "attribute", Label: "Selected effect attribute" }, { Id: "affiliation", Label: "The affiliation's sub-skill" }]
 };
 
 // src/rules/defaults.json
@@ -50439,7 +51009,7 @@ var modules_default = {
             Prereq: {
               And: [
                 { Tag: "location:clan" },
-                { Stat: "trait:phenotype", Op: ">", Level: 0 },
+                { Stat: "trait:phenotype", Present: true },
                 { Stat: "trait:trueborn", Op: ">", Level: 0 }
               ]
             },
@@ -51465,9 +52035,9 @@ var modules_default = {
                 { Tag: "location:clan" },
                 {
                   Or: [
-                    { Stat: "trait:phenotype", Params: { phenotype: "aerospace" }, Op: ">", Level: 0 },
-                    { Stat: "trait:phenotype", Params: { phenotype: "elemental" }, Op: ">", Level: 0 },
-                    { Stat: "trait:phenotype", Params: { phenotype: "mechwarrior" }, Op: ">", Level: 0 }
+                    { Stat: "trait:phenotype", Params: { phenotype: "aerospace" }, Present: true },
+                    { Stat: "trait:phenotype", Params: { phenotype: "elemental" }, Present: true },
+                    { Stat: "trait:phenotype", Params: { phenotype: "mechwarrior" }, Present: true }
                   ]
                 },
                 { Stat: "attribute:body", Op: ">=", Level: 3 },
@@ -51512,7 +52082,7 @@ var modules_default = {
                 Label: "Aerospace",
                 Prereq: {
                   And: [
-                    { Stat: "trait:phenotype", Params: { phenotype: "aerospace" }, Op: ">", Level: 0 },
+                    { Stat: "trait:phenotype", Params: { phenotype: "aerospace" }, Present: true },
                     { Stat: "attribute:dexterity", Op: ">=", Level: 5 },
                     { Stat: "attribute:reflexes", Op: ">=", Level: 5 },
                     { Stat: "attribute:willpower", Op: ">=", Level: 4 }
@@ -51560,7 +52130,7 @@ var modules_default = {
                 Label: "Elemental",
                 Prereq: {
                   And: [
-                    { Stat: "trait:phenotype", Params: { phenotype: "elemental" }, Op: ">", Level: 0 },
+                    { Stat: "trait:phenotype", Params: { phenotype: "elemental" }, Present: true },
                     { Stat: "attribute:body", Op: ">=", Level: 5 },
                     { Stat: "attribute:dexterity", Op: ">=", Level: 3 },
                     { Stat: "attribute:reflexes", Op: ">=", Level: 3 },
@@ -51607,7 +52177,7 @@ var modules_default = {
                 Label: "Elemental (Advanced)",
                 Prereq: {
                   And: [
-                    { Stat: "trait:phenotype", Params: { phenotype: "elemental" }, Op: ">", Level: 0 },
+                    { Stat: "trait:phenotype", Params: { phenotype: "elemental" }, Present: true },
                     { Or: [{ Tag: "affiliation:clan-ghost-bear" }, { Tag: "affiliation:clan-hells-horses" }] },
                     { Stat: "attribute:body", Op: ">=", Level: 6 },
                     { Stat: "attribute:dexterity", Op: ">=", Level: 4 },
@@ -51662,7 +52232,7 @@ var modules_default = {
                 Label: "MechWarrior",
                 Prereq: {
                   And: [
-                    { Stat: "trait:phenotype", Params: { phenotype: "mechwarrior" }, Op: ">", Level: 0 },
+                    { Stat: "trait:phenotype", Params: { phenotype: "mechwarrior" }, Present: true },
                     { Stat: "attribute:body", Op: ">=", Level: 4 },
                     { Stat: "attribute:dexterity", Op: ">=", Level: 3 },
                     { Stat: "attribute:reflexes", Op: ">=", Level: 4 },
@@ -51711,7 +52281,7 @@ var modules_default = {
                 Label: "ProtoMech",
                 Prereq: {
                   And: [
-                    { Stat: "trait:phenotype", Params: { phenotype: "aerospace" }, Op: ">", Level: 0 },
+                    { Stat: "trait:phenotype", Params: { phenotype: "aerospace" }, Present: true },
                     { Stat: "attribute:dexterity", Op: ">=", Level: 3 },
                     { Stat: "attribute:reflexes", Op: ">=", Level: 4 },
                     { Stat: "attribute:willpower", Op: ">=", Level: 4 },
@@ -51769,7 +52339,7 @@ var modules_default = {
                 Prereq: {
                   And: [
                     { Tag: "affiliation:clan-blood-spirit" },
-                    { Stat: "trait:phenotype", Params: { phenotype: "aerospace" }, Op: ">", Level: 0 },
+                    { Stat: "trait:phenotype", Params: { phenotype: "aerospace" }, Present: true },
                     { Stat: "attribute:dexterity", Op: ">=", Level: 3 },
                     { Stat: "attribute:reflexes", Op: ">=", Level: 4 },
                     { Stat: "attribute:willpower", Op: ">=", Level: 4 },
@@ -54134,7 +54704,7 @@ var modules_default = {
                 },
                 { Tag: "location:clan" },
                 { Tag: "field:clan-warrior-caste" },
-                { Stat: "trait:phenotype", Params: { phenotype: "aerospace" }, Op: ">", Level: 0 },
+                { Stat: "trait:phenotype", Params: { phenotype: "aerospace" }, Present: true },
                 { Stat: "trait:implant", Op: ">", Level: 0 },
                 { Not: { Stat: "trait:combat-paralysis", Op: ">", Level: 0 } },
                 { Not: { Stat: "trait:glass-jaw", Op: ">", Level: 0 } },
@@ -55340,6 +55910,45 @@ var catalog_schema_default = {
   title: "Stat catalog",
   type: "object",
   properties: {
+    Phenotypes: {
+      type: "object",
+      properties: {
+        Default: {
+          type: "string",
+          minLength: 1
+        },
+        Selection: {
+          type: "object",
+          properties: {
+            Stat: {
+              type: "string",
+              minLength: 1
+            },
+            Param: {
+              type: "string",
+              minLength: 1
+            }
+          },
+          required: [
+            "Stat",
+            "Param"
+          ],
+          additionalProperties: false
+        },
+        Entities: {
+          type: "array",
+          items: {
+            $ref: "defs.schema.json#/$defs/PhenotypeEntity"
+          }
+        }
+      },
+      required: [
+        "Default",
+        "Selection",
+        "Entities"
+      ],
+      additionalProperties: false
+    },
     Kinds: {
       type: "array",
       items: {
@@ -55439,6 +56048,9 @@ var catalog_schema_default = {
                   const: true,
                   description: "Free text."
                 },
+                Entities: {
+                  const: "phenotypes"
+                },
                 Ref: {
                   $ref: "defs.schema.json#/$defs/Kind",
                   description: "A stat of this kind."
@@ -55459,6 +56071,11 @@ var catalog_schema_default = {
                 {
                   required: [
                     "Ref"
+                  ]
+                },
+                {
+                  required: [
+                    "Entities"
                   ]
                 }
               ]
@@ -55536,6 +56153,9 @@ var catalog_schema_default = {
                   const: true,
                   description: "Free text."
                 },
+                Entities: {
+                  const: "phenotypes"
+                },
                 Ref: {
                   $ref: "defs.schema.json#/$defs/Kind",
                   description: "A stat of this kind."
@@ -55557,9 +56177,163 @@ var catalog_schema_default = {
                   required: [
                     "Ref"
                   ]
+                },
+                {
+                  required: [
+                    "Entities"
+                  ]
                 }
               ]
             }
+          },
+          AttributeEffects: {
+            type: "array",
+            items: {
+              $ref: "defs.schema.json#/$defs/AttributeEffect"
+            }
+          },
+          Levels: {
+            type: "array",
+            items: {
+              type: "integer"
+            },
+            minItems: 1,
+            uniqueItems: true
+          },
+          Skill: {
+            type: "object",
+            properties: {
+              Attributes: {
+                type: "array",
+                items: {
+                  enum: [
+                    "attribute:strength",
+                    "attribute:body",
+                    "attribute:dexterity",
+                    "attribute:reflexes",
+                    "attribute:intelligence",
+                    "attribute:willpower",
+                    "attribute:charisma",
+                    "attribute:edge"
+                  ]
+                },
+                minItems: 1,
+                maxItems: 2,
+                uniqueItems: true
+              },
+              Complexity: {
+                type: "object",
+                properties: {
+                  ActionType: {
+                    enum: [
+                      "Simple",
+                      "Complex"
+                    ]
+                  },
+                  TrainingLevel: {
+                    enum: [
+                      "Basic",
+                      "Advanced"
+                    ]
+                  }
+                },
+                required: [
+                  "ActionType",
+                  "TrainingLevel"
+                ],
+                additionalProperties: false
+              },
+              AdvancedTier: {
+                type: "object",
+                properties: {
+                  Attributes: {
+                    type: "array",
+                    items: {
+                      enum: [
+                        "attribute:strength",
+                        "attribute:body",
+                        "attribute:dexterity",
+                        "attribute:reflexes",
+                        "attribute:intelligence",
+                        "attribute:willpower",
+                        "attribute:charisma",
+                        "attribute:edge"
+                      ]
+                    },
+                    minItems: 1,
+                    maxItems: 2,
+                    uniqueItems: true
+                  },
+                  Complexity: {
+                    type: "object",
+                    properties: {
+                      ActionType: {
+                        enum: [
+                          "Simple",
+                          "Complex"
+                        ]
+                      },
+                      TrainingLevel: {
+                        enum: [
+                          "Basic",
+                          "Advanced"
+                        ]
+                      }
+                    },
+                    required: [
+                      "ActionType",
+                      "TrainingLevel"
+                    ],
+                    additionalProperties: false
+                  }
+                },
+                required: [
+                  "Attributes",
+                  "Complexity"
+                ],
+                additionalProperties: false
+              }
+            },
+            required: [
+              "Attributes",
+              "Complexity"
+            ],
+            additionalProperties: false
+          },
+          LevelsBySkill: {
+            type: "object",
+            properties: {
+              Basic: {
+                type: "array",
+                items: {
+                  type: "integer"
+                },
+                minItems: 1,
+                uniqueItems: true
+              },
+              Advanced: {
+                type: "array",
+                items: {
+                  type: "integer"
+                },
+                minItems: 1,
+                uniqueItems: true
+              },
+              Tiered: {
+                type: "array",
+                items: {
+                  type: "integer"
+                },
+                minItems: 1,
+                uniqueItems: true
+              }
+            },
+            required: [
+              "Basic",
+              "Advanced",
+              "Tiered"
+            ],
+            additionalProperties: false
           }
         },
         required: [
@@ -55879,7 +56653,11 @@ var defs_schema_default = {
         "school:military-academy",
         "school:military-enlistment",
         "school:family-training",
-        "school:officer-candidate-school"
+        "school:officer-candidate-school",
+        "phenotype:normal-human",
+        "phenotype:aerospace",
+        "phenotype:elemental",
+        "phenotype:mechwarrior"
       ],
       enumDescriptions: [
         "Clan",
@@ -56063,7 +56841,11 @@ var defs_schema_default = {
         "school:military-academy",
         "school:military-enlistment",
         "school:family-training",
-        "school:officer-candidate-school"
+        "school:officer-candidate-school",
+        "phenotype:normal-human",
+        "phenotype:aerospace",
+        "phenotype:elemental",
+        "phenotype:mechwarrior"
       ]
     },
     StatId: {
@@ -56326,9 +57108,11 @@ var defs_schema_default = {
     },
     BindingId: {
       enum: [
+        "attribute",
         "affiliation"
       ],
       enumDescriptions: [
+        "Selected effect attribute",
         "The affiliation's sub-skill"
       ]
     },
@@ -58019,16 +58803,16 @@ var defs_schema_default = {
                     anyOf: [
                       {
                         enum: [
+                          "normal-human",
                           "aerospace",
                           "elemental",
-                          "mechwarrior",
-                          "normal-human"
+                          "mechwarrior"
                         ],
                         enumDescriptions: [
-                          "Aerospace",
-                          "Elemental",
-                          "MechWarrior",
-                          "Normal Human"
+                          "phenotype:normal-human",
+                          "phenotype:aerospace",
+                          "phenotype:elemental",
+                          "phenotype:mechwarrior"
                         ]
                       },
                       {
@@ -58137,8 +58921,249 @@ var defs_schema_default = {
       properties: {},
       unevaluatedProperties: false
     },
+    AttributeBounds: {
+      type: "object",
+      properties: {
+        Modifier: {
+          type: "integer"
+        },
+        Minimum: {
+          type: "integer"
+        },
+        Maximum: {
+          type: "integer"
+        },
+        PurchasedMinimum: {
+          type: "integer"
+        }
+      },
+      required: [
+        "Modifier",
+        "Minimum",
+        "Maximum"
+      ],
+      additionalProperties: false
+    },
+    PhenotypeAttributes: {
+      type: "object",
+      propertyNames: {
+        enum: [
+          "attribute:strength",
+          "attribute:body",
+          "attribute:dexterity",
+          "attribute:reflexes",
+          "attribute:intelligence",
+          "attribute:willpower",
+          "attribute:charisma",
+          "attribute:edge"
+        ]
+      },
+      additionalProperties: {
+        $ref: "#/$defs/AttributeBounds"
+      }
+    },
+    PhenotypeInfo: {
+      type: "object",
+      properties: {
+        Label: {
+          type: "string",
+          minLength: 1
+        },
+        Citation: {
+          $ref: "#/$defs/Citation"
+        },
+        Eligibility: {
+          $ref: "#/$defs/Requirement"
+        },
+        Attributes: {
+          $ref: "#/$defs/PhenotypeAttributes"
+        },
+        Variants: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              When: {
+                $ref: "#/$defs/Requirement"
+              },
+              Attributes: {
+                $ref: "#/$defs/PhenotypeAttributes"
+              }
+            },
+            required: [
+              "When",
+              "Attributes"
+            ],
+            additionalProperties: false
+          }
+        }
+      },
+      additionalProperties: false
+    },
+    PhenotypeEntity: {
+      type: "object",
+      properties: {
+        Id: {
+          type: "string",
+          pattern: "^phenotype:"
+        },
+        Timeline: {
+          type: "array",
+          items: {
+            anyOf: [
+              {
+                type: "object",
+                properties: {
+                  From: {
+                    type: "integer",
+                    description: "The in-game year from which this applies."
+                  },
+                  Add: {
+                    $ref: "#/$defs/PhenotypeInfo",
+                    required: [
+                      "Label",
+                      "Attributes"
+                    ],
+                    description: "Available from this year, with at least Label, Attributes."
+                  }
+                },
+                required: [
+                  "From",
+                  "Add"
+                ],
+                additionalProperties: false
+              },
+              {
+                type: "object",
+                properties: {
+                  From: {
+                    type: "integer",
+                    description: "The in-game year from which this applies."
+                  },
+                  Remove: {
+                    const: true,
+                    description: "Unavailable from this year until a later Add brings it back."
+                  }
+                },
+                required: [
+                  "From",
+                  "Remove"
+                ],
+                additionalProperties: false
+              },
+              {
+                type: "object",
+                properties: {
+                  From: {
+                    type: "integer",
+                    description: "The in-game year from which this applies."
+                  },
+                  Set: {
+                    $ref: "#/$defs/PhenotypeInfo",
+                    description: "Keys that change from this year on."
+                  },
+                  Unset: {
+                    type: "array",
+                    items: {
+                      enum: [
+                        "Citation",
+                        "Eligibility",
+                        "Variants"
+                      ]
+                    },
+                    uniqueItems: true,
+                    description: "Optional keys dropped from this year on."
+                  }
+                },
+                required: [
+                  "From"
+                ],
+                additionalProperties: false
+              }
+            ]
+          },
+          minItems: 1,
+          prefixItems: [
+            {
+              type: "object",
+              properties: {
+                From: {
+                  type: "integer",
+                  description: "The in-game year from which this applies."
+                },
+                Add: {
+                  $ref: "#/$defs/PhenotypeInfo",
+                  required: [
+                    "Label",
+                    "Attributes"
+                  ],
+                  description: "Available from this year, with at least Label, Attributes."
+                }
+              },
+              required: [
+                "From",
+                "Add"
+              ],
+              additionalProperties: false
+            }
+          ],
+          description: "Changes by year. The first event is an Add."
+        }
+      },
+      required: [
+        "Id",
+        "Timeline"
+      ],
+      additionalProperties: false
+    },
+    AttributeEffect: {
+      type: "object",
+      properties: {
+        Citation: {
+          $ref: "#/$defs/Citation"
+        },
+        Attribute: {
+          anyOf: [
+            {
+              type: "string",
+              minLength: 1
+            },
+            {
+              type: "object",
+              properties: {
+                Param: {
+                  type: "string",
+                  minLength: 1
+                }
+              },
+              required: [
+                "Param"
+              ],
+              additionalProperties: false
+            }
+          ]
+        },
+        Modifier: {
+          type: "integer"
+        },
+        MaximumAdjustment: {
+          type: "integer"
+        },
+        When: {
+          $ref: "#/$defs/Requirement"
+        }
+      },
+      required: [
+        "Attribute",
+        "When"
+      ],
+      additionalProperties: false
+    },
     Requirement: {
       anyOf: [
+        {
+          $ref: "#/$defs/PresenceRequirement"
+        },
         {
           $ref: "#/$defs/StatRequirement"
         },
@@ -58161,6 +59186,27 @@ var defs_schema_default = {
           $ref: "#/$defs/If"
         }
       ]
+    },
+    PresenceRequirement: {
+      type: "object",
+      allOf: [
+        {
+          $ref: "#/$defs/StatRefBase"
+        }
+      ],
+      properties: {
+        Present: {
+          type: "boolean"
+        },
+        Strict: {
+          type: "boolean",
+          description: "Must still hold at the end of character creation, not only when chosen."
+        }
+      },
+      required: [
+        "Present"
+      ],
+      unevaluatedProperties: false
     },
     StatRequirement: {
       type: "object",
@@ -60964,7 +62010,7 @@ var RulesService = class _RulesService extends Rules {
 
 // src/app/utils/reqs/requirements.ts
 function isStat(requirement) {
-  return "Stat" in requirement;
+  return "Stat" in requirement && "Op" in requirement;
 }
 function bound(catalog, requirement) {
   if (!isStat(requirement))
@@ -67976,6 +69022,14 @@ var ReqPipe = class _ReqPipe {
     this.rules = inject2(RulesService);
   }
   transform(requirement, part) {
+    if ("Present" in requirement) {
+      const presence = requirement.Present ? "present" : "absent";
+      if (part === "label")
+        return this.label(requirement);
+      if (part === "operatorSymbol")
+        return "";
+      return part ? presence : this.label(requirement) + " " + presence;
+    }
     if (part) {
       if ("Stat" in requirement || "Sum" in requirement) {
         if (part === "label")
@@ -68017,7 +69071,7 @@ ${requirement.Or.map((child) => this.indent(this.transform(child))).join("\n")}`
   operator(requirement) {
     if ("Sum" in requirement)
       return `${requirement.Op} ${this.operatorValue(requirement)}`;
-    if (!("Stat" in requirement))
+    if (!("Stat" in requirement) || "Present" in requirement)
       return "";
     return `${requirement.Op} ${this.operatorValue(requirement)}`;
   }
@@ -71665,6 +72719,7 @@ var DefaultReqsComponent = class _DefaultReqsComponent {
 var _c010 = ["default"];
 var _c17 = ["aff"];
 var _c23 = ["langsel"];
+var _forTrack08 = ($index, $item) => $item.Id;
 function Stage0Component_Conditional_3_Template(rf, ctx) {
   if (rf & 1) {
     const _r1 = \u0275\u0275getCurrentView();
@@ -71728,6 +72783,81 @@ function Stage0Component_Conditional_9_Template(rf, ctx) {
     \u0275\u0275textInterpolate1("+", ctx_r1.languageExperienceQuantity);
   }
 }
+function Stage0Component_Conditional_10_For_6_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "option", 22);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const option_r5 = ctx.$implicit;
+    \u0275\u0275property("value", option_r5.Id);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(option_r5.Label);
+  }
+}
+function Stage0Component_Conditional_10_Conditional_7_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "option", 22);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext(2);
+    \u0275\u0275property("value", ctx_r1.selectedPhenotype);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate1("", ctx_r1.selectedPhenotype, " (invalid birth context)");
+  }
+}
+function Stage0Component_Conditional_10_For_9_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "p", 23);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const problem_r6 = ctx.$implicit;
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(problem_r6);
+  }
+}
+function Stage0Component_Conditional_10_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r4 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "label", 19);
+    \u0275\u0275text(1, "Birth phenotype");
+    \u0275\u0275elementEnd();
+    \u0275\u0275elementStart(2, "select", 20);
+    \u0275\u0275controlCreate();
+    \u0275\u0275listener("ngModelChange", function Stage0Component_Conditional_10_Template_select_ngModelChange_2_listener($event) {
+      \u0275\u0275restoreView(_r4);
+      const ctx_r1 = \u0275\u0275nextContext();
+      ctx_r1.selectedPhenotype = $event || void 0;
+      return \u0275\u0275resetView(ctx_r1.checkForComplete());
+    });
+    \u0275\u0275elementStart(3, "option", 21);
+    \u0275\u0275text(4);
+    \u0275\u0275elementEnd();
+    \u0275\u0275repeaterCreate(5, Stage0Component_Conditional_10_For_6_Template, 2, 2, "option", 22, _forTrack08);
+    \u0275\u0275conditionalCreate(7, Stage0Component_Conditional_10_Conditional_7_Template, 2, 2, "option", 22);
+    \u0275\u0275elementEnd();
+    \u0275\u0275repeaterCreate(8, Stage0Component_Conditional_10_For_9_Template, 2, 1, "p", 23, \u0275\u0275repeaterTrackByIndex);
+  }
+  if (rf & 2) {
+    const ctx_r1 = \u0275\u0275nextContext();
+    \u0275\u0275advance(2);
+    \u0275\u0275property("ngModel", ctx_r1.selectedPhenotype ?? ctx_r1.legacyPhenotype ?? "");
+    \u0275\u0275control();
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate1("", ctx_r1.defaultPhenotypeLabel, " (default)");
+    \u0275\u0275advance();
+    \u0275\u0275repeater(ctx_r1.phenotypeOptions);
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(ctx_r1.selectedPhenotype && ctx_r1.phenotypeProblems.length ? 7 : -1);
+    \u0275\u0275advance();
+    \u0275\u0275repeater(ctx_r1.phenotypeProblems);
+  }
+}
 var Stage0Component = class _Stage0Component {
   constructor() {
     this.complete = new EventEmitter();
@@ -71735,6 +72865,25 @@ var Stage0Component = class _Stage0Component {
     this.visible = true;
     this.rules = inject2(RulesService);
     this.ref = inject2(ChangeDetectorRef);
+  }
+  get defaultPhenotypeLabel() {
+    return resolvePhenotype(this.rules.catalog).label;
+  }
+  get phenotypeOptions() {
+    return (this.rules.catalog.data.Phenotypes?.Entities ?? []).flatMap((entity) => {
+      const resolved = resolvePhenotype(this.rules.catalog, entity.Id, this.phenotypeBirth);
+      return resolved.problems.some((problem) => !problem.includes("eligibility unresolved")) ? [] : [{ Id: entity.Id.replace(/^phenotype:/, ""), Label: resolved.label }];
+    });
+  }
+  get phenotypeBirth() {
+    return { year: this.startingYear, context: { registry: this.rules.tags, tags: this.grantedTags, known: "all" } };
+  }
+  get phenotypeProblems() {
+    return resolvePhenotype(this.rules.catalog, this.selectedPhenotype ?? this.legacyPhenotype, this.phenotypeBirth).problems.filter((problem) => !problem.includes("eligibility unresolved"));
+  }
+  get phenotypeAward() {
+    const selection = this.rules.catalog.data.Phenotypes?.Selection;
+    return selection && this.selectedPhenotype ? [{ Stat: selection.Stat, Params: { [selection.Param]: this.selectedPhenotype }, Quantity: 0 }] : [];
   }
   /** "Stage 0 - Title", with the title from the rule files. */
   get title() {
@@ -71760,10 +72909,10 @@ var Stage0Component = class _Stage0Component {
     return this.langsel?.experience;
   }
   get isComplete() {
-    return !!this.language && (this.aff?.isComplete ?? false);
+    return !!this.language && (this.aff?.isComplete ?? false) && !this.phenotypeProblems.length;
   }
   get experience() {
-    return [...this.language ? [this.language] : [], ...this.default?.defaultExperience ?? []];
+    return [...this.phenotypeAward, ...this.language ? [this.language] : [], ...this.default?.defaultExperience ?? []];
   }
   get affiliationExperience() {
     return this.aff?.experience ?? [];
@@ -71775,15 +72924,17 @@ var Stage0Component = class _Stage0Component {
     return this.aff?.reqs ?? [];
   }
   snapshot() {
-    return {
+    return __spreadValues({
       affiliation: this.aff?.snapshot() ?? { experience: EMPTY_EXPERIENCE, subaffiliationExperience: EMPTY_EXPERIENCE },
       language: this.langsel?.snapshot() ?? {}
-    };
+    }, this.selectedPhenotype ? { phenotype: this.selectedPhenotype } : {});
   }
   restore(saved, report) {
+    this.selectedPhenotype = saved.phenotype;
     this.aff?.restore(saved.affiliation, report);
     this.ref.detectChanges();
     this.langsel?.restore(saved.language, report);
+    this.phenotypeProblems.forEach(report);
     this.checkForComplete();
   }
   checkForComplete() {
@@ -71813,7 +72964,7 @@ var Stage0Component = class _Stage0Component {
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.aff = _t.first);
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.langsel = _t.first);
       }
-    }, inputs: { startingYear: "startingYear", archtype: "archtype" }, outputs: { complete: "complete", changed: "changed" }, standalone: false, decls: 12, vars: 9, consts: [["default", ""], ["aff", ""], ["langsel", ""], [1, "stage-heading"], ["for", "toggleVisibilityStage0"], ["type", "button", "id", "toggleVisibilityStage0", 1, "panel-toggle"], [3, "hidden"], [3, "affiliationReqs", "affiliationExperience"], [3, "additionalExperience"], ["stage0LanguageExperience", "", 1, "lang", 3, "incomplete"], [3, "changed", "complete", "affiliationChanged", "currentYear"], ["type", "button", "id", "toggleVisibilityStage0", 1, "panel-toggle", 3, "click"], ["aria-hidden", "true"], ["stage0LanguageExperience", "", 1, "lang"], [1, "river-exp-row"], [1, "river-exp-label"], [3, "choice", "options", "quantity", "showLabel", "showQuantity"], [1, "river-exp-value", "river-exp-value-with-unit"], [1, "river-exp-unit"]], template: function Stage0Component_Template(rf, ctx) {
+    }, inputs: { startingYear: "startingYear", archtype: "archtype", legacyPhenotype: "legacyPhenotype" }, outputs: { complete: "complete", changed: "changed" }, standalone: false, decls: 13, vars: 10, consts: [["default", ""], ["aff", ""], ["langsel", ""], [1, "stage-heading"], ["for", "toggleVisibilityStage0"], ["type", "button", "id", "toggleVisibilityStage0", 1, "panel-toggle"], [3, "hidden"], [3, "affiliationReqs", "affiliationExperience"], [3, "additionalExperience"], ["stage0LanguageExperience", "", 1, "lang", 3, "incomplete"], [3, "changed", "complete", "affiliationChanged", "currentYear"], ["type", "button", "id", "toggleVisibilityStage0", 1, "panel-toggle", 3, "click"], ["aria-hidden", "true"], ["stage0LanguageExperience", "", 1, "lang"], [1, "river-exp-row"], [1, "river-exp-label"], [3, "choice", "options", "quantity", "showLabel", "showQuantity"], [1, "river-exp-value", "river-exp-value-with-unit"], [1, "river-exp-unit"], ["for", "birth-phenotype"], ["id", "birth-phenotype", 3, "ngModelChange", "ngModel"], ["value", ""], [3, "value"], [1, "incomplete"]], template: function Stage0Component_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275elementStart(0, "h1", 3)(1, "label", 4);
         \u0275\u0275text(2);
@@ -71826,12 +72977,13 @@ var Stage0Component = class _Stage0Component {
         \u0275\u0275elementStart(7, "app-stage0-default-exp", 8, 0);
         \u0275\u0275conditionalCreate(9, Stage0Component_Conditional_9_Template, 12, 11, "li", 9);
         \u0275\u0275elementEnd();
-        \u0275\u0275elementStart(10, "app-newaff", 10, 1);
-        \u0275\u0275listener("changed", function Stage0Component_Template_app_newaff_changed_10_listener() {
+        \u0275\u0275conditionalCreate(10, Stage0Component_Conditional_10_Template, 10, 3);
+        \u0275\u0275elementStart(11, "app-newaff", 10, 1);
+        \u0275\u0275listener("changed", function Stage0Component_Template_app_newaff_changed_11_listener() {
           return ctx.checkForComplete();
-        })("complete", function Stage0Component_Template_app_newaff_complete_10_listener() {
+        })("complete", function Stage0Component_Template_app_newaff_complete_11_listener() {
           return ctx.checkForComplete();
-        })("affiliationChanged", function Stage0Component_Template_app_newaff_affiliationChanged_10_listener() {
+        })("affiliationChanged", function Stage0Component_Template_app_newaff_affiliationChanged_11_listener() {
           return ctx.checkForComplete();
         });
         \u0275\u0275elementEnd()();
@@ -71852,9 +73004,11 @@ var Stage0Component = class _Stage0Component {
         \u0275\u0275advance(2);
         \u0275\u0275conditional(ctx.currentAffiliation ? 9 : -1);
         \u0275\u0275advance();
+        \u0275\u0275conditional(ctx.phenotypeOptions.length || ctx.selectedPhenotype ? 10 : -1);
+        \u0275\u0275advance();
         \u0275\u0275property("currentYear", ctx.startingYear);
       }
-    }, dependencies: [OrExpComponent, DefaultExpComponent, DefaultReqsComponent, NewaffComponent, StatPipe], styles: ["\nli[_ngcontent-%COMP%] {\n  min-height: 21px;\n}\n/*# sourceMappingURL=stage0.component.css.map */"], changeDetection: 1 });
+    }, dependencies: [NgSelectOption, \u0275NgSelectMultipleOption, SelectControlValueAccessor, NgControlStatus, NgModel, OrExpComponent, DefaultExpComponent, DefaultReqsComponent, NewaffComponent, StatPipe], styles: ["\nli[_ngcontent-%COMP%] {\n  min-height: 21px;\n}\n/*# sourceMappingURL=stage0.component.css.map */"], changeDetection: 1 });
   }
 };
 (() => {
@@ -71893,6 +73047,15 @@ var Stage0Component = class _Stage0Component {
     }\r
   </app-stage0-default-exp>\r
 \r
+  @if (phenotypeOptions.length || selectedPhenotype) {\r
+    <label for="birth-phenotype">Birth phenotype</label>\r
+    <select id="birth-phenotype" [ngModel]="selectedPhenotype ?? legacyPhenotype ?? ''" (ngModelChange)="selectedPhenotype = $event || undefined; checkForComplete()">\r
+      <option value="">{{ defaultPhenotypeLabel }} (default)</option>\r
+      @for (option of phenotypeOptions; track option.Id) { <option [value]="option.Id">{{ option.Label }}</option> }\r
+      @if (selectedPhenotype && phenotypeProblems.length) { <option [value]="selectedPhenotype">{{ selectedPhenotype }} (invalid birth context)</option> }\r
+    </select>\r
+    @for (problem of phenotypeProblems; track $index) { <p class="incomplete">{{ problem }}</p> }\r
+  }\r
   <app-newaff #aff\r
     [currentYear]="startingYear"\r
     (changed)="checkForComplete()"\r
@@ -71918,10 +73081,12 @@ var Stage0Component = class _Stage0Component {
   }], langsel: [{
     type: ViewChild,
     args: ["langsel"]
+  }], legacyPhenotype: [{
+    type: Input
   }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(Stage0Component, { className: "Stage0Component", filePath: "app/chargen/stages/stage0/stage0.component.ts", lineNumber: 23 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(Stage0Component, { className: "Stage0Component", filePath: "app/chargen/stages/stage0/stage0.component.ts", lineNumber: 24 });
 })();
 
 // src/app/utils/archtype.pipe.ts
@@ -72214,12 +73379,11 @@ var VitalsComponent = class _VitalsComponent {
 })();
 
 // src/app/chargen/stages/wrap-up-step/wrap-up-step.component.ts
-var _forTrack08 = ($index, $item) => $item.attribute.Id;
+var _forTrack09 = ($index, $item) => $item.attribute.Id;
 var _forTrack12 = ($index, $item) => $item.key;
-var _forTrack2 = ($index, $item) => $item.trait.Id;
 function WrapUpStepComponent_For_10_For_6_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "span", 16);
+    \u0275\u0275elementStart(0, "span", 18);
     \u0275\u0275text(1);
     \u0275\u0275elementEnd();
     \u0275\u0275element(2, "wbr");
@@ -72232,9 +73396,9 @@ function WrapUpStepComponent_For_10_For_6_Template(rf, ctx) {
 }
 function WrapUpStepComponent_For_10_Conditional_8_For_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 17);
-    \u0275\u0275element(1, "app-requirement-display", 18);
-    \u0275\u0275elementStart(2, "span", 19);
+    \u0275\u0275elementStart(0, "div", 19);
+    \u0275\u0275element(1, "app-requirement-display", 20);
+    \u0275\u0275elementStart(2, "span", 21);
     \u0275\u0275text(3);
     \u0275\u0275elementEnd()();
   }
@@ -72250,7 +73414,7 @@ function WrapUpStepComponent_For_10_Conditional_8_For_2_Template(rf, ctx) {
 function WrapUpStepComponent_For_10_Conditional_8_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div", 12);
-    \u0275\u0275repeaterCreate(1, WrapUpStepComponent_For_10_Conditional_8_For_2_Template, 4, 7, "div", 17, \u0275\u0275repeaterTrackByIndex);
+    \u0275\u0275repeaterCreate(1, WrapUpStepComponent_For_10_Conditional_8_For_2_Template, 4, 7, "div", 19, \u0275\u0275repeaterTrackByIndex);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
@@ -72261,13 +73425,13 @@ function WrapUpStepComponent_For_10_Conditional_8_Template(rf, ctx) {
 }
 function WrapUpStepComponent_For_10_Conditional_9_For_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 20)(1, "span", 21);
+    \u0275\u0275elementStart(0, "div", 22)(1, "span", 23);
     \u0275\u0275text(2);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "span", 22)(4, "span", 23);
+    \u0275\u0275elementStart(3, "span", 24)(4, "span", 25);
     \u0275\u0275text(5);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(6, "span", 24);
+    \u0275\u0275elementStart(6, "span", 26);
     \u0275\u0275text(7, "EXP");
     \u0275\u0275elementEnd()()();
   }
@@ -72282,13 +73446,37 @@ function WrapUpStepComponent_For_10_Conditional_9_For_2_Template(rf, ctx) {
 function WrapUpStepComponent_For_10_Conditional_9_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div", 13);
-    \u0275\u0275repeaterCreate(1, WrapUpStepComponent_For_10_Conditional_9_For_2_Template, 8, 3, "div", 20, \u0275\u0275repeaterTrackByIndex);
+    \u0275\u0275repeaterCreate(1, WrapUpStepComponent_For_10_Conditional_9_For_2_Template, 8, 3, "div", 22, \u0275\u0275repeaterTrackByIndex);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
     const item_r2 = \u0275\u0275nextContext().$implicit;
     \u0275\u0275advance();
     \u0275\u0275repeater(item_r2.exps);
+  }
+}
+function WrapUpStepComponent_For_10_For_12_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "span", 15);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const problem_r7 = ctx.$implicit;
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(problem_r7);
+  }
+}
+function WrapUpStepComponent_For_10_Conditional_15_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "span", 16);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const item_r2 = \u0275\u0275nextContext().$implicit;
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(item_r2.modifierSource);
   }
 }
 function WrapUpStepComponent_For_10_Template(rf, ctx) {
@@ -72309,24 +73497,27 @@ function WrapUpStepComponent_For_10_Template(rf, ctx) {
     \u0275\u0275conditionalCreate(8, WrapUpStepComponent_For_10_Conditional_8_Template, 3, 0, "div", 12);
     \u0275\u0275conditionalCreate(9, WrapUpStepComponent_For_10_Conditional_9_Template, 3, 0, "div", 13);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(10, "div", 14)(11, "span");
-    \u0275\u0275text(12);
+    \u0275\u0275elementStart(10, "div", 14);
+    \u0275\u0275repeaterCreate(11, WrapUpStepComponent_For_10_For_12_Template, 2, 1, "span", 15, \u0275\u0275repeaterTrackByIndex);
+    \u0275\u0275elementStart(13, "span");
+    \u0275\u0275text(14);
+    \u0275\u0275conditionalCreate(15, WrapUpStepComponent_For_10_Conditional_15_Template, 2, 1, "span", 16);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(13, "button", 15);
-    \u0275\u0275listener("click", function WrapUpStepComponent_For_10_Template_button_click_13_listener() {
+    \u0275\u0275elementStart(16, "button", 17);
+    \u0275\u0275listener("click", function WrapUpStepComponent_For_10_Template_button_click_16_listener() {
       const item_r2 = \u0275\u0275restoreView(_r1).$implicit;
       const ctx_r2 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r2.decreaseAttribute(item_r2));
     });
-    \u0275\u0275text(14, " - ");
+    \u0275\u0275text(17, " - ");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(15, "button", 15);
-    \u0275\u0275listener("click", function WrapUpStepComponent_For_10_Template_button_click_15_listener() {
+    \u0275\u0275elementStart(18, "button", 17);
+    \u0275\u0275listener("click", function WrapUpStepComponent_For_10_Template_button_click_18_listener() {
       const item_r2 = \u0275\u0275restoreView(_r1).$implicit;
       const ctx_r2 = \u0275\u0275nextContext();
       return \u0275\u0275resetView(ctx_r2.increaseAttribute(item_r2));
     });
-    \u0275\u0275text(16, " + ");
+    \u0275\u0275text(19, " + ");
     \u0275\u0275elementEnd()()()();
   }
   if (rf & 2) {
@@ -72343,8 +73534,12 @@ function WrapUpStepComponent_For_10_Template(rf, ctx) {
     \u0275\u0275conditional(item_r2.reqs.length > 0 ? 8 : -1);
     \u0275\u0275advance();
     \u0275\u0275conditional(item_r2.exps.length > 0 ? 9 : -1);
+    \u0275\u0275advance(2);
+    \u0275\u0275repeater(item_r2.problems);
     \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate3("Level ", item_r2.level, " / ", item_r2.maxLevel, " (", item_r2.totalXp, " XP)");
+    \u0275\u0275textInterpolate6("Level ", item_r2.effectiveLevel, " (", item_r2.level, "", item_r2.modifier >= 0 ? "+" : "", "", item_r2.modifier, ") / ", item_r2.effectiveMax, " (", item_r2.totalXp, " XP) ");
+    \u0275\u0275advance();
+    \u0275\u0275conditional(item_r2.modifier !== 0 ? 15 : -1);
     \u0275\u0275advance();
     \u0275\u0275property("disabled", !item_r2.canDecrease)("title", item_r2.excessXp > 0 ? "Optimize +" + item_r2.excessXp + " XP" : "Decrease Level (-100 XP)");
     \u0275\u0275advance(2);
@@ -72353,260 +73548,260 @@ function WrapUpStepComponent_For_10_Template(rf, ctx) {
 }
 function WrapUpStepComponent_For_17_For_6_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "span", 16);
+    \u0275\u0275elementStart(0, "span", 18);
     \u0275\u0275text(1);
     \u0275\u0275elementEnd();
     \u0275\u0275element(2, "wbr");
   }
   if (rf & 2) {
-    const part_r9 = ctx.$implicit;
+    const part_r10 = ctx.$implicit;
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(part_r9);
+    \u0275\u0275textInterpolate(part_r10);
   }
 }
 function WrapUpStepComponent_For_17_For_10_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 17);
-    \u0275\u0275element(1, "app-requirement-display", 18);
-    \u0275\u0275elementStart(2, "span", 19);
+    \u0275\u0275elementStart(0, "div", 19);
+    \u0275\u0275element(1, "app-requirement-display", 20);
+    \u0275\u0275elementStart(2, "span", 21);
     \u0275\u0275text(3);
     \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
-    const entry_r10 = ctx.$implicit;
+    const entry_r11 = ctx.$implicit;
     \u0275\u0275advance();
-    \u0275\u0275classProp("incomplete", !entry_r10.met);
-    \u0275\u0275property("requirement", entry_r10.req)("showHeading", false)("compact", true)("showCompactLabel", false);
+    \u0275\u0275classProp("incomplete", !entry_r11.met);
+    \u0275\u0275property("requirement", entry_r11.req)("showHeading", false)("compact", true)("showCompactLabel", false);
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate(entry_r10.source);
+    \u0275\u0275textInterpolate(entry_r11.source);
   }
 }
 function WrapUpStepComponent_For_17_ForEmpty_11_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "div", 26);
+    \u0275\u0275element(0, "div", 28);
   }
 }
 function WrapUpStepComponent_For_17_For_14_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 20)(1, "span", 21);
+    \u0275\u0275elementStart(0, "div", 22)(1, "span", 23);
     \u0275\u0275text(2);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "span", 22)(4, "span", 23);
+    \u0275\u0275elementStart(3, "span", 24)(4, "span", 25);
     \u0275\u0275text(5);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(6, "span", 24);
+    \u0275\u0275elementStart(6, "span", 26);
     \u0275\u0275text(7, "EXP");
     \u0275\u0275elementEnd()()();
   }
   if (rf & 2) {
-    const entry_r11 = ctx.$implicit;
+    const entry_r12 = ctx.$implicit;
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate(entry_r11.source);
+    \u0275\u0275textInterpolate(entry_r12.source);
     \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate2("", entry_r11.Quantity > 0 ? "+" : "", "", entry_r11.Quantity);
+    \u0275\u0275textInterpolate2("", entry_r12.Quantity > 0 ? "+" : "", "", entry_r12.Quantity);
   }
 }
 function WrapUpStepComponent_For_17_Template(rf, ctx) {
   if (rf & 1) {
-    const _r7 = \u0275\u0275getCurrentView();
+    const _r8 = \u0275\u0275getCurrentView();
     \u0275\u0275elementStart(0, "div", 8)(1, "button", 9);
     \u0275\u0275listener("click", function WrapUpStepComponent_For_17_Template_button_click_1_listener() {
-      const item_r8 = \u0275\u0275restoreView(_r7).$implicit;
+      const item_r9 = \u0275\u0275restoreView(_r8).$implicit;
       const ctx_r2 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r2.toggleRow(item_r8.key));
+      return \u0275\u0275resetView(ctx_r2.toggleRow(item_r9.key));
     });
     \u0275\u0275text(2);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "div", 25)(4, "strong");
+    \u0275\u0275elementStart(3, "div", 27)(4, "strong");
     \u0275\u0275repeaterCreate(5, WrapUpStepComponent_For_17_For_6_Template, 3, 1, null, null, \u0275\u0275repeaterTrackByIndex);
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(7, "div", 11)(8, "div", 12);
-    \u0275\u0275repeaterCreate(9, WrapUpStepComponent_For_17_For_10_Template, 4, 7, "div", 17, \u0275\u0275repeaterTrackByIndex, false, WrapUpStepComponent_For_17_ForEmpty_11_Template, 1, 0, "div", 26);
+    \u0275\u0275repeaterCreate(9, WrapUpStepComponent_For_17_For_10_Template, 4, 7, "div", 19, \u0275\u0275repeaterTrackByIndex, false, WrapUpStepComponent_For_17_ForEmpty_11_Template, 1, 0, "div", 28);
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(12, "div", 13);
-    \u0275\u0275repeaterCreate(13, WrapUpStepComponent_For_17_For_14_Template, 8, 3, "div", 20, \u0275\u0275repeaterTrackByIndex);
+    \u0275\u0275repeaterCreate(13, WrapUpStepComponent_For_17_For_14_Template, 8, 3, "div", 22, \u0275\u0275repeaterTrackByIndex);
     \u0275\u0275elementEnd()();
     \u0275\u0275elementStart(15, "div", 14)(16, "span");
     \u0275\u0275text(17);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(18, "button", 15);
+    \u0275\u0275elementStart(18, "button", 17);
     \u0275\u0275listener("click", function WrapUpStepComponent_For_17_Template_button_click_18_listener() {
-      const item_r8 = \u0275\u0275restoreView(_r7).$implicit;
+      const item_r9 = \u0275\u0275restoreView(_r8).$implicit;
       const ctx_r2 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r2.decreaseSkill(item_r8));
+      return \u0275\u0275resetView(ctx_r2.decreaseSkill(item_r9));
     });
     \u0275\u0275text(19, "-");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(20, "button", 15);
+    \u0275\u0275elementStart(20, "button", 17);
     \u0275\u0275listener("click", function WrapUpStepComponent_For_17_Template_button_click_20_listener() {
-      const item_r8 = \u0275\u0275restoreView(_r7).$implicit;
+      const item_r9 = \u0275\u0275restoreView(_r8).$implicit;
       const ctx_r2 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r2.increaseSkill(item_r8));
+      return \u0275\u0275resetView(ctx_r2.increaseSkill(item_r9));
     });
     \u0275\u0275text(21, "+");
     \u0275\u0275elementEnd()()()();
   }
   if (rf & 2) {
-    const item_r8 = ctx.$implicit;
+    const item_r9 = ctx.$implicit;
     const ctx_r2 = \u0275\u0275nextContext();
-    \u0275\u0275classProp("collapsed", ctx_r2.collapsedRows.has(item_r8.key));
+    \u0275\u0275classProp("collapsed", ctx_r2.collapsedRows.has(item_r9.key));
     \u0275\u0275advance();
-    \u0275\u0275attribute("aria-label", item_r8.label + " experience")("aria-expanded", !ctx_r2.collapsedRows.has(item_r8.key));
+    \u0275\u0275attribute("aria-label", item_r9.label + " experience")("aria-expanded", !ctx_r2.collapsedRows.has(item_r9.key));
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(ctx_r2.collapsedRows.has(item_r8.key) ? "\u25B8" : "\u25BE");
+    \u0275\u0275textInterpolate(ctx_r2.collapsedRows.has(item_r9.key) ? "\u25B8" : "\u25BE");
     \u0275\u0275advance(3);
-    \u0275\u0275repeater(ctx_r2.labelParts(item_r8.label));
+    \u0275\u0275repeater(ctx_r2.labelParts(item_r9.label));
     \u0275\u0275advance(4);
-    \u0275\u0275repeater(item_r8.reqs);
+    \u0275\u0275repeater(item_r9.reqs);
     \u0275\u0275advance(4);
-    \u0275\u0275repeater(item_r8.exps);
+    \u0275\u0275repeater(item_r9.exps);
     \u0275\u0275advance(4);
-    \u0275\u0275textInterpolate2("", item_r8.level < 0 ? "Untrained" : "Level " + item_r8.level, " (", item_r8.totalXp, " XP)");
+    \u0275\u0275textInterpolate2("", item_r9.level < 0 ? "Untrained" : "Level " + item_r9.level, " (", item_r9.totalXp, " XP)");
     \u0275\u0275advance();
-    \u0275\u0275property("disabled", !item_r8.canDecrease)("title", "Optimize +" + item_r8.excessXp + " XP");
+    \u0275\u0275property("disabled", !item_r9.canDecrease)("title", "Optimize +" + item_r9.excessXp + " XP");
     \u0275\u0275advance(2);
-    \u0275\u0275property("disabled", !item_r8.canIncrease)("title", item_r8.level >= 10 ? "Maximum level" : (item_r8.level < item_r8.minLevel ? "Match Requirements (+" : "Increase Level (+") + item_r8.increaseCost + " XP)");
+    \u0275\u0275property("disabled", !item_r9.canIncrease)("title", item_r9.level >= 10 ? "Maximum level" : (item_r9.level < item_r9.minLevel ? "Match Requirements (+" : "Increase Level (+") + item_r9.increaseCost + " XP)");
   }
 }
 function WrapUpStepComponent_For_24_For_6_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "span", 16);
+    \u0275\u0275elementStart(0, "span", 18);
     \u0275\u0275text(1);
     \u0275\u0275elementEnd();
     \u0275\u0275element(2, "wbr");
   }
   if (rf & 2) {
-    const part_r14 = ctx.$implicit;
+    const part_r15 = ctx.$implicit;
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(part_r14);
+    \u0275\u0275textInterpolate(part_r15);
   }
 }
 function WrapUpStepComponent_For_24_Conditional_8_For_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 17);
-    \u0275\u0275element(1, "app-requirement-display", 18);
-    \u0275\u0275elementStart(2, "span", 19);
+    \u0275\u0275elementStart(0, "div", 19);
+    \u0275\u0275element(1, "app-requirement-display", 20);
+    \u0275\u0275elementStart(2, "span", 21);
     \u0275\u0275text(3);
     \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
-    const entry_r15 = ctx.$implicit;
+    const entry_r16 = ctx.$implicit;
     \u0275\u0275advance();
-    \u0275\u0275classProp("incomplete", !entry_r15.met);
-    \u0275\u0275property("requirement", entry_r15.req)("showHeading", false)("compact", true)("showCompactLabel", false);
+    \u0275\u0275classProp("incomplete", !entry_r16.met);
+    \u0275\u0275property("requirement", entry_r16.req)("showHeading", false)("compact", true)("showCompactLabel", false);
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate(entry_r15.source);
+    \u0275\u0275textInterpolate(entry_r16.source);
   }
 }
 function WrapUpStepComponent_For_24_Conditional_8_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div", 12);
-    \u0275\u0275repeaterCreate(1, WrapUpStepComponent_For_24_Conditional_8_For_2_Template, 4, 7, "div", 17, \u0275\u0275repeaterTrackByIndex);
+    \u0275\u0275repeaterCreate(1, WrapUpStepComponent_For_24_Conditional_8_For_2_Template, 4, 7, "div", 19, \u0275\u0275repeaterTrackByIndex);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const item_r13 = \u0275\u0275nextContext().$implicit;
+    const item_r14 = \u0275\u0275nextContext().$implicit;
     \u0275\u0275advance();
-    \u0275\u0275repeater(item_r13.reqs);
+    \u0275\u0275repeater(item_r14.reqs);
   }
 }
 function WrapUpStepComponent_For_24_Conditional_9_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 28);
-    \u0275\u0275element(1, "div", 17);
+    \u0275\u0275elementStart(0, "div", 30);
+    \u0275\u0275element(1, "div", 19);
     \u0275\u0275elementEnd();
   }
 }
 function WrapUpStepComponent_For_24_Conditional_10_For_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 20)(1, "span", 21);
+    \u0275\u0275elementStart(0, "div", 22)(1, "span", 23);
     \u0275\u0275text(2);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "span", 22)(4, "span", 23);
+    \u0275\u0275elementStart(3, "span", 24)(4, "span", 25);
     \u0275\u0275text(5);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(6, "span", 24);
+    \u0275\u0275elementStart(6, "span", 26);
     \u0275\u0275text(7, "EXP");
     \u0275\u0275elementEnd()()();
   }
   if (rf & 2) {
-    const entry_r16 = ctx.$implicit;
+    const entry_r17 = ctx.$implicit;
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate(entry_r16.source);
+    \u0275\u0275textInterpolate(entry_r17.source);
     \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate2("", entry_r16.Quantity > 0 ? "+" : "", "", entry_r16.Quantity);
+    \u0275\u0275textInterpolate2("", entry_r17.Quantity > 0 ? "+" : "", "", entry_r17.Quantity);
   }
 }
 function WrapUpStepComponent_For_24_Conditional_10_Template(rf, ctx) {
   if (rf & 1) {
     \u0275\u0275elementStart(0, "div", 13);
-    \u0275\u0275repeaterCreate(1, WrapUpStepComponent_For_24_Conditional_10_For_2_Template, 8, 3, "div", 20, \u0275\u0275repeaterTrackByIndex);
+    \u0275\u0275repeaterCreate(1, WrapUpStepComponent_For_24_Conditional_10_For_2_Template, 8, 3, "div", 22, \u0275\u0275repeaterTrackByIndex);
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const item_r13 = \u0275\u0275nextContext().$implicit;
+    const item_r14 = \u0275\u0275nextContext().$implicit;
     \u0275\u0275advance();
-    \u0275\u0275repeater(item_r13.exps);
+    \u0275\u0275repeater(item_r14.exps);
   }
 }
 function WrapUpStepComponent_For_24_Template(rf, ctx) {
   if (rf & 1) {
-    const _r12 = \u0275\u0275getCurrentView();
+    const _r13 = \u0275\u0275getCurrentView();
     \u0275\u0275elementStart(0, "div", 8)(1, "button", 9);
     \u0275\u0275listener("click", function WrapUpStepComponent_For_24_Template_button_click_1_listener() {
-      const item_r13 = \u0275\u0275restoreView(_r12).$implicit;
+      const item_r14 = \u0275\u0275restoreView(_r13).$implicit;
       const ctx_r2 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r2.toggleRow(item_r13.trait.Id));
+      return \u0275\u0275resetView(ctx_r2.toggleRow(item_r14.key));
     });
     \u0275\u0275text(2);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "div", 27)(4, "strong");
+    \u0275\u0275elementStart(3, "div", 29)(4, "strong");
     \u0275\u0275repeaterCreate(5, WrapUpStepComponent_For_24_For_6_Template, 3, 1, null, null, \u0275\u0275repeaterTrackByIndex);
     \u0275\u0275elementEnd();
     \u0275\u0275elementStart(7, "div", 11);
-    \u0275\u0275conditionalCreate(8, WrapUpStepComponent_For_24_Conditional_8_Template, 3, 0, "div", 12)(9, WrapUpStepComponent_For_24_Conditional_9_Template, 2, 0, "div", 28);
+    \u0275\u0275conditionalCreate(8, WrapUpStepComponent_For_24_Conditional_8_Template, 3, 0, "div", 12)(9, WrapUpStepComponent_For_24_Conditional_9_Template, 2, 0, "div", 30);
     \u0275\u0275conditionalCreate(10, WrapUpStepComponent_For_24_Conditional_10_Template, 3, 0, "div", 13);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(11, "div", 29)(12, "span");
+    \u0275\u0275elementStart(11, "div", 31)(12, "span");
     \u0275\u0275text(13);
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(14, "button", 15);
+    \u0275\u0275elementStart(14, "button", 17);
     \u0275\u0275listener("click", function WrapUpStepComponent_For_24_Template_button_click_14_listener() {
-      const item_r13 = \u0275\u0275restoreView(_r12).$implicit;
+      const item_r14 = \u0275\u0275restoreView(_r13).$implicit;
       const ctx_r2 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r2.decreaseTrait(item_r13));
+      return \u0275\u0275resetView(ctx_r2.decreaseTrait(item_r14));
     });
     \u0275\u0275text(15, "-");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(16, "button", 15);
+    \u0275\u0275elementStart(16, "button", 17);
     \u0275\u0275listener("click", function WrapUpStepComponent_For_24_Template_button_click_16_listener() {
-      const item_r13 = \u0275\u0275restoreView(_r12).$implicit;
+      const item_r14 = \u0275\u0275restoreView(_r13).$implicit;
       const ctx_r2 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r2.increaseTrait(item_r13));
+      return \u0275\u0275resetView(ctx_r2.increaseTrait(item_r14));
     });
     \u0275\u0275text(17, "+");
     \u0275\u0275elementEnd()()()();
   }
   if (rf & 2) {
-    const item_r13 = ctx.$implicit;
+    const item_r14 = ctx.$implicit;
     const ctx_r2 = \u0275\u0275nextContext();
-    \u0275\u0275classProp("collapsed", ctx_r2.collapsedRows.has(item_r13.trait.Id));
+    \u0275\u0275classProp("collapsed", ctx_r2.collapsedRows.has(item_r14.key));
     \u0275\u0275advance();
-    \u0275\u0275attribute("aria-label", item_r13.trait.Label + " experience")("aria-expanded", !ctx_r2.collapsedRows.has(item_r13.trait.Id));
+    \u0275\u0275attribute("aria-label", item_r14.label + " experience")("aria-expanded", !ctx_r2.collapsedRows.has(item_r14.key));
     \u0275\u0275advance();
-    \u0275\u0275textInterpolate(ctx_r2.collapsedRows.has(item_r13.trait.Id) ? "\u25B8" : "\u25BE");
+    \u0275\u0275textInterpolate(ctx_r2.collapsedRows.has(item_r14.key) ? "\u25B8" : "\u25BE");
     \u0275\u0275advance(3);
-    \u0275\u0275repeater(ctx_r2.labelParts(item_r13.trait.Label));
+    \u0275\u0275repeater(ctx_r2.labelParts(item_r14.label));
     \u0275\u0275advance(3);
-    \u0275\u0275conditional(item_r13.reqs.length > 0 ? 8 : 9);
+    \u0275\u0275conditional(item_r14.reqs.length > 0 ? 8 : 9);
     \u0275\u0275advance(2);
-    \u0275\u0275conditional(item_r13.exps.length > 0 ? 10 : -1);
+    \u0275\u0275conditional(item_r14.exps.length > 0 ? 10 : -1);
     \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate2("Level ", item_r13.level, " (", item_r13.totalXp, " XP)");
+    \u0275\u0275textInterpolate2("Level ", item_r14.level, " (", item_r14.totalXp, " XP)");
     \u0275\u0275advance();
-    \u0275\u0275property("disabled", !item_r13.canDecrease)("title", item_r13.excessXp > 0 ? "Optimize +" + item_r13.excessXp + " XP" : "Optimize (-100 XP)");
+    \u0275\u0275property("disabled", !item_r14.canDecrease)("title", item_r14.excessXp > 0 ? "Optimize +" + item_r14.excessXp + " XP" : "Optimize (-100 XP)");
     \u0275\u0275advance(2);
-    \u0275\u0275property("disabled", !item_r13.canIncrease)("title", "Match Requirements (+" + (item_r13.minLevel * 100 - item_r13.totalXp) + " XP)");
+    \u0275\u0275property("disabled", !item_r14.canIncrease)("title", "Match Requirements (+" + item_r14.increaseCost + " XP)");
   }
 }
 var REQ_TYPES = ["Stat", "Sum", "Tag", "And", "Or", "Not", "If"];
@@ -72655,10 +73850,7 @@ var WrapUpStepComponent = class _WrapUpStepComponent {
     this.Tags = [];
     this.xpPoolChange = new EventEmitter();
     this.adjustmentsChange = new EventEmitter();
-    this.pendingAdjustments = /* @__PURE__ */ new Map();
-    this.optimizationAdjustments = /* @__PURE__ */ new Map();
-    this.requirementAdjustments = /* @__PURE__ */ new Map();
-    this.skillAdjustments = [];
+    this.pendingAdjustments = [];
     this.rules = inject2(RulesService);
     this.isAttReq = (req) => hasStatKind(req, "Attribute");
     this.isSkillReq = (req) => hasStatKind(req, "Skill");
@@ -72680,56 +73872,46 @@ var WrapUpStepComponent = class _WrapUpStepComponent {
     return label.match(/[^/]+\/?|\//g) ?? [label];
   }
   ngOnChanges(changes) {
-    if (changes["BaseAwards"] || changes["Adjustments"]) {
-      this.pendingAdjustments.clear();
-      this.skillAdjustments = [];
-      this.optimizationAdjustments.clear();
-      this.requirementAdjustments.clear();
-    }
+    if (changes["BaseAwards"] || changes["Adjustments"] || changes["Birth"])
+      this.pendingAdjustments = [];
   }
-  /** Effective ledger combining committed awards with pending click changes. */
+  get effectiveState() {
+    return resolveExperience(this.rules.catalog, this.rawSourcedAwards, this.Birth);
+  }
   get effectiveLedger() {
-    const ledger = new XpLedger(this.rules.catalog);
-    for (const award of this.effectiveAwards) {
-      ledger.add(award, award.Quantity);
-    }
-    return ledger;
+    return this.effectiveState.ledger;
   }
   get effectiveAwards() {
-    const awards = this.BaseAwards.map((award) => {
-      const _a = award, { source: _source } = _a, base = __objRest(_a, ["source"]);
-      return base;
-    });
-    awards.push(...this.Adjustments);
-    awards.push(...this.skillAdjustments);
-    for (const [statId, delta] of this.pendingAdjustments) {
-      if (delta !== 0)
-        awards.push({ Stat: statId, Quantity: delta });
-    }
-    return awards;
+    return this.effectiveState.awards;
   }
   get sourcedAwards() {
-    const optimization = [...this.optimizationAdjustments.entries()].filter(([, quantity]) => quantity !== 0).map(([Stat, Quantity]) => ({ Stat, Quantity, source: "optimization" }));
-    const optimizationByStat = new Map(this.optimizationAdjustments);
-    return [
-      ...this.BaseAwards,
-      ...this.Adjustments,
-      ...this.skillAdjustments,
-      ...[...this.pendingAdjustments.entries()].map(([Stat, Quantity]) => ({
-        Stat,
-        Quantity: Quantity - (optimizationByStat.get(Stat) ?? 0) - (this.requirementAdjustments.get(Stat) ?? 0),
-        source: "Wrap-up adjustment"
-      })).filter(({ Quantity }) => Quantity !== 0),
-      ...[...this.requirementAdjustments.entries()].filter(([, Quantity]) => Quantity !== 0).map(([Stat, Quantity]) => ({ Stat, Quantity, source: "requirements" })),
-      ...optimization
-    ].sort(compareSources);
+    return groupAwardsBySource(this.rules.catalog, this.effectiveState.awards).sort(compareSources);
+  }
+  get rawSourcedAwards() {
+    return [...this.BaseAwards, ...this.Adjustments, ...this.pendingAdjustments];
+  }
+  previewChange(ref, quantity) {
+    const change = toAward(this.rules.catalog, ref, quantity);
+    return change ? previewExperience(this.rules.catalog, this.rawSourcedAwards, change, this.Birth).state.ledger : this.effectiveLedger;
+  }
+  changeCost(ref, quantity) {
+    const change = Number.isFinite(quantity) && toAward(this.rules.catalog, ref, quantity);
+    return change ? previewExperience(this.rules.catalog, this.rawSourcedAwards, change).poolCost : Infinity;
+  }
+  preservesRequirements(after) {
+    const before = this.evalContext;
+    const context2 = __spreadProps(__spreadValues({}, before), { stats: { catalog: this.rules.catalog, totals: after.totals, level: (ref) => after.level(ref) } });
+    return this.Reqs.every(({ requirement }) => evaluate(requirement, before) !== true || evaluate(requirement, context2) === true);
+  }
+  preservesLevels(after) {
+    return this.effectiveLedger.all.every(({ Ref }) => {
+      const level = this.effectiveLedger.level(Ref);
+      return level === void 0 || level <= 0 && Ref.Stat.startsWith("trait:") || (after.level(Ref) ?? -1) >= level;
+    });
   }
   get remainingXpPool() {
-    let spent = 0;
-    for (const delta of this.pendingAdjustments.values()) {
-      spent += delta;
-    }
-    return this.XpPool - spent - this.skillAdjustments.reduce((sum, award) => sum + award.Quantity, 0);
+    const committed = resolveExperience(this.rules.catalog, [...this.BaseAwards, ...this.Adjustments], this.Birth);
+    return this.XpPool - (this.effectiveLedger.total - committed.ledger.total);
   }
   get evalContext() {
     return {
@@ -72738,18 +73920,13 @@ var WrapUpStepComponent = class _WrapUpStepComponent {
       known: "all",
       stats: {
         catalog: this.rules.catalog,
-        totals: this.effectiveLedger.totals
+        totals: this.effectiveLedger.totals,
+        level: (ref) => this.effectiveLedger.level(ref)
       }
     };
   }
   get Attributes() {
     return this.rules.catalog.statsOfKind("attribute");
-  }
-  /*private get Skills(): StatDefinition[] {
-    return this.rules.catalog.statsOfKind('skill');
-  }*/
-  get Traits() {
-    return this.rules.catalog.statsOfKind("trait");
   }
   get ReqsForDisplay() {
     const flatten2 = (entry) => "And" in entry.requirement ? entry.requirement.And.flatMap((requirement) => flatten2({ requirement, source: entry.source })) : [entry];
@@ -72763,54 +73940,55 @@ var WrapUpStepComponent = class _WrapUpStepComponent {
   get AttReqs() {
     return this.ReqsForDisplay.filter((entry) => this.isAttReq(entry.requirement));
   }
-  /*get SkillReqs(): Requirement[] {
-    return this.ReqsForDisplay.filter(this.isSkillReq);
-  }*/
   get TraitReqs() {
     return this.ReqsForDisplay.filter((entry) => this.isTraitReq(entry.requirement));
   }
   get AttExps() {
     return this.effectiveAwards.filter((exp) => ciEquals(exp.Stat.split(":")[0], "Attribute"));
   }
-  /*get SkillExps(): Award[] {
-    return this.effectiveAwards.filter((exp): exp is Award => ciEquals(exp.Stat.split(':')[0], 'Skill'));
-  }*/
   get TraitExps() {
     return this.sourcedAwards.filter((exp) => ciEquals(exp.Stat.split(":")[0], "Trait"));
   }
   get TraitSummaries() {
+    const catalog = this.rules.catalog;
     const ledger = this.effectiveLedger;
-    const traitReqs = this.TraitReqs;
-    const traitExps = this.TraitExps;
-    return this.Traits.filter((trait) => ledger.xp({ Stat: trait.Id }) !== 0).map((trait) => {
-      const ref = { Stat: trait.Id };
-      const reqs = traitReqs.filter((entry) => hasStat(entry.requirement, trait.Id)).map((entry) => ({
-        req: entry.requirement,
-        source: entry.source,
-        met: evaluate(entry.requirement, this.evalContext) === true
-      }));
-      const expsBySource = /* @__PURE__ */ new Map();
-      for (const exp of traitExps) {
-        if (exp.Stat !== trait.Id)
-          continue;
-        const existing = expsBySource.get(exp.source);
-        expsBySource.set(exp.source, existing ? __spreadProps(__spreadValues({}, existing), { Quantity: existing.Quantity + exp.Quantity }) : __spreadValues({}, exp));
-      }
-      return {
+    const context2 = this.evalContext;
+    const requirements = this.TraitReqs;
+    const refs = new Map(ledger.all.filter(({ Ref }) => Ref.Stat.startsWith("trait:")).map(({ Ref }) => [catalog.key(Ref), Ref]));
+    for (const { requirement } of requirements) {
+      collectRefs(decideConditions(requirement, context2), "trait:", refs, catalog);
+    }
+    return [...refs.values()].flatMap((ref) => {
+      const trait = catalog.stat(ref.Stat);
+      if (!trait)
+        return [];
+      const relevant = requirements.filter(({ requirement }) => requirementMatches(decideConditions(requirement, context2), ref));
+      const totalXp = ledger.xp(ref);
+      if (!totalXp && !relevant.length && (!catalog.validLevels(ref)?.includes(0) || !this.rawSourcedAwards.some((award) => catalog.key(award) === catalog.key(ref))))
+        return [];
+      const baseline = Math.min(0, ...catalog.validLevels(ref) ?? []);
+      const requested = Math.max(baseline, ...requirements.map(({ requirement }) => minimumLevel(decideConditions(requirement, context2), ref, baseline)));
+      const minLevel = catalog.levelAtLeast(ref, requested) ?? Infinity;
+      const level = ledger.level(ref) ?? 0;
+      const increaseXp = (catalog.xpAtLevel(ref, minLevel) ?? Infinity) - totalXp;
+      const increaseCost = this.changeCost(ref, increaseXp);
+      const excessXp = ledger.excessXp(ref);
+      const optimized = excessXp > 0 ? this.previewChange(ref, -excessXp) : ledger;
+      return [__spreadProps(__spreadValues({}, catalog.instance(ref)), {
         trait,
-        reqs,
-        exps: [...expsBySource.values()].filter((exp) => exp.Quantity !== 0),
-        totalXp: ledger.xp(ref),
-        level: ledger.level(ref) ?? 0,
-        minLevel: traitReqs.filter((entry) => hasStat(entry.requirement, trait.Id)).reduce((max, entry) => Math.max(max, requiredMinLevel(entry.requirement, trait.Id)), 0),
-        excessXp: ledger.excessXp(ref),
-        canIncrease: false,
-        canDecrease: false
-      };
-    }).map((item) => __spreadProps(__spreadValues({}, item), {
-      canIncrease: item.level < item.minLevel && this.remainingXpPool >= item.minLevel * 100 - item.totalXp,
-      canDecrease: item.level >= item.minLevel && item.excessXp > 0
-    }));
+        reqs: relevant.map(({ requirement, source }) => ({ req: requirement, source, met: evaluate(requirement, context2) === true })),
+        exps: this.sourcedAwards.filter((award) => catalog.key(award) === catalog.key(ref)),
+        totalXp,
+        level,
+        minLevel,
+        excessXp,
+        increaseXp,
+        increaseCost,
+        increaseTarget: minLevel,
+        canIncrease: level < minLevel && increaseXp > 0 && increaseCost <= this.remainingXpPool,
+        canDecrease: (level >= minLevel || totalXp < 0 && minLevel === 0) && excessXp > 0 && this.preservesRequirements(optimized) && this.preservesLevels(optimized)
+      })];
+    });
   }
   get AttributeSummaries() {
     const ledger = this.effectiveLedger;
@@ -72826,27 +74004,32 @@ var WrapUpStepComponent = class _WrapUpStepComponent {
         source: entry.source,
         met: evaluate(entry.requirement, context2) === true
       }));
-      const expsBySource = /* @__PURE__ */ new Map();
-      for (const exp of attExps) {
-        if (exp.Stat !== attribute.Id)
-          continue;
-        const existing = expsBySource.get(exp.source);
-        expsBySource.set(exp.source, existing ? __spreadProps(__spreadValues({}, existing), { Quantity: existing.Quantity + exp.Quantity }) : __spreadValues({}, exp));
-      }
-      const exps = [...expsBySource.values()].filter((exp) => exp.Quantity !== 0);
+      const exps = attExps.filter((exp) => exp.Stat === attribute.Id);
       const totalXp = ledger.xp(ref);
-      const level = ledger.level(ref) ?? 0;
-      const maxLevel = ledger.maxAttributeLevel(attribute.Id);
+      const state = ledger.attributeState(attribute.Id);
+      const level = state.purchased;
+      const maxLevel = state.purchasedMax;
       const excessXp = ledger.excessXp(ref);
       const reqMin = activeReqs.reduce((max, req) => Math.max(max, requiredMinLevel(req, attribute.Id)), 0);
       const baseXp = this.BaseAwards.filter((award) => award.Stat === attribute.Id).reduce((total, award) => total + award.Quantity, 0);
       const baseLevel = this.rules.catalog.level(attribute.Id, baseXp) ?? 0;
-      const minLevel = Math.max(1, baseLevel, reqMin);
-      const costToNextLevel = level < 1 ? 100 - totalXp : 100 - excessXp;
-      const costToMinimum = level < minLevel ? minLevel * 100 - totalXp : costToNextLevel;
-      const canIncrease = level < maxLevel && pool >= costToMinimum;
-      const canDecrease = level >= minLevel && (excessXp > 0 || level > minLevel);
-      return {
+      const minLevel = Math.max(state.purchasedMin, Math.min(baseLevel, maxLevel), reqMin - state.modifier);
+      const increaseTarget = Math.max(minLevel, level + 1);
+      const increaseXp = increaseTarget * 100 - totalXp;
+      const increaseCost = this.changeCost(ref, increaseXp);
+      const canIncrease = increaseTarget <= maxLevel && increaseXp > 0 && pool >= increaseCost;
+      const decreaseXp = excessXp > 0 ? excessXp : 100;
+      const correction = level > maxLevel;
+      const canDecrease = correction || level >= minLevel && (excessXp > 0 || level > minLevel) && this.preservesRequirements(this.previewChange(ref, -decreaseXp));
+      return __spreadProps(__spreadValues({}, this.rules.catalog.instance(ref)), {
+        increaseTarget,
+        increaseXp,
+        increaseCost,
+        effectiveLevel: state.effective,
+        modifier: state.modifier,
+        modifierSource: state.source,
+        effectiveMax: state.effectiveMax,
+        problems: state.problems,
         attribute,
         reqs,
         exps,
@@ -72857,35 +74040,39 @@ var WrapUpStepComponent = class _WrapUpStepComponent {
         excessXp,
         canIncrease,
         canDecrease
-      };
+      });
     });
   }
+  increase(item) {
+    if ("attribute" in item)
+      this.increaseAttribute(item);
+    else if ("trait" in item)
+      this.increaseTrait(item);
+    else
+      this.increaseSkill(item);
+  }
+  decrease(item) {
+    if ("attribute" in item)
+      this.decreaseAttribute(item);
+    else if ("trait" in item)
+      this.decreaseTrait(item);
+    else
+      this.decreaseSkill(item);
+  }
   increaseAttribute(item) {
-    if (!item.canIncrease)
-      return;
-    const cost = item.level < item.minLevel ? item.minLevel * 100 - item.totalXp : item.level < 1 ? 100 - item.totalXp : 100 - item.excessXp;
-    const currentDelta = this.pendingAdjustments.get(item.attribute.Id) ?? 0;
-    this.pendingAdjustments.set(item.attribute.Id, currentDelta + cost);
-    if (item.level < item.minLevel) {
-      const currentRequirement = this.requirementAdjustments.get(item.attribute.Id) ?? 0;
-      this.requirementAdjustments.set(item.attribute.Id, currentRequirement + cost);
-    }
-    this.emitChanges();
+    const current = this.AttributeSummaries.find((summary) => summary.key === item.key);
+    if (current?.canIncrease)
+      this.applyAdjustment(current.ref, current.increaseXp, current.level < current.minLevel ? "requirements" : "Wrap-up adjustment");
   }
   decreaseAttribute(item) {
-    if (!item.canDecrease)
-      return;
-    const refund = item.excessXp > 0 ? item.excessXp : 100;
-    const currentDelta = this.pendingAdjustments.get(item.attribute.Id) ?? 0;
-    this.pendingAdjustments.set(item.attribute.Id, currentDelta - refund);
-    const currentOptimization = this.optimizationAdjustments.get(item.attribute.Id) ?? 0;
-    this.optimizationAdjustments.set(item.attribute.Id, currentOptimization - refund);
-    this.emitChanges();
+    const current = this.AttributeSummaries.find((summary) => summary.key === item.key);
+    if (current?.canDecrease)
+      this.applyAdjustment(current.ref, -(current.excessXp > 0 ? current.excessXp : 100), "optimization");
   }
   increaseTrait(item) {
-    if (!item.canIncrease)
-      return;
-    this.applyIncrease(item.trait.Id, item.minLevel * 100 - item.totalXp, true);
+    const current = this.TraitSummaries.find((summary) => summary.key === item.key);
+    if (current?.canIncrease)
+      this.applyAdjustment(current.ref, current.increaseXp, "requirements");
   }
   get SkillSummaries() {
     const ledger = this.effectiveLedger;
@@ -72929,88 +74116,51 @@ var WrapUpStepComponent = class _WrapUpStepComponent {
       const minLevel = Math.max(-1, ...requirements.map((entry) => floor(decideConditions(entry.requirement, context2))));
       const thresholds = ledger.skillThresholds(ref.Stat);
       const target = level < minLevel ? minLevel : level + 1;
-      const increaseCost = (thresholds[target] ?? Infinity) - totalXp;
+      const increaseXp = (thresholds[target] ?? Infinity) - totalXp;
+      const increaseCost = this.changeCost(ref, increaseXp);
       const excessXp = ledger.excessXp(ref);
-      const bySource = /* @__PURE__ */ new Map();
-      for (const award of this.sourcedAwards.filter((award2) => catalog.key(award2) === key)) {
-        const previous = bySource.get(award.source);
-        bySource.set(award.source, __spreadProps(__spreadValues({}, award), { Quantity: (previous?.Quantity ?? 0) + award.Quantity }));
-      }
-      return [{
-        ref,
-        key,
-        label: catalog.label(ref),
+      const optimized = excessXp > 0 ? this.previewChange(ref, -excessXp) : ledger;
+      const exps = this.sourcedAwards.filter((award) => catalog.key(award) === key);
+      return [__spreadProps(__spreadValues({}, catalog.instance(ref)), {
         reqs,
-        exps: [...bySource.values()].filter((award) => award.Quantity !== 0),
+        exps,
         totalXp,
         level,
         minLevel,
         excessXp,
         increaseCost,
+        increaseXp,
+        increaseTarget: target,
         canIncrease: level < 10 && increaseCost > 0 && increaseCost <= this.remainingXpPool,
-        canDecrease: level >= minLevel && excessXp > 0
-      }];
+        canDecrease: level >= minLevel && excessXp > 0 && this.preservesLevels(optimized) && this.preservesRequirements(optimized)
+      })];
     }).sort((a, b) => a.label.localeCompare(b.label));
   }
   increaseSkill(item) {
-    if (!item.canIncrease)
-      return;
-    if (!isResolved(item.ref))
-      return;
-    this.skillAdjustments.push({
-      Stat: item.ref.Stat,
-      Params: item.ref.Params,
-      Quantity: item.increaseCost,
-      source: item.level < item.minLevel ? "requirements" : "Wrap-up adjustment"
-    });
-    this.emitChanges();
+    const current = this.SkillSummaries.find((summary) => summary.key === item.key);
+    if (current?.canIncrease)
+      this.applyAdjustment(current.ref, current.increaseXp, current.level < current.minLevel ? "requirements" : "Wrap-up adjustment");
   }
   decreaseSkill(item) {
-    if (!item.canDecrease)
-      return;
-    if (!isResolved(item.ref))
-      return;
-    this.skillAdjustments.push({ Stat: item.ref.Stat, Params: item.ref.Params, Quantity: -item.excessXp, source: "optimization" });
-    this.emitChanges();
+    const current = this.SkillSummaries.find((summary) => summary.key === item.key);
+    if (current?.canDecrease)
+      this.applyAdjustment(current.ref, -current.excessXp, "optimization");
   }
   decreaseTrait(item) {
-    const current = this.TraitSummaries.find((summary) => summary.trait.Id === item.trait.Id);
-    if (!current?.canDecrease)
+    const current = this.TraitSummaries.find((summary) => summary.key === item.key);
+    if (current?.canDecrease)
+      this.applyAdjustment(current.ref, -current.excessXp, "optimization");
+  }
+  applyAdjustment(ref, quantity, source) {
+    const award = Number.isFinite(quantity) && toAward(this.rules.catalog, ref, quantity);
+    if (!award || !quantity || this.changeCost(ref, quantity) > this.remainingXpPool)
       return;
-    this.applyDecrease(current.trait.Id, current.excessXp);
-  }
-  applyIncrease(statId, cost, isRequirement) {
-    const currentDelta = this.pendingAdjustments.get(statId) ?? 0;
-    this.pendingAdjustments.set(statId, currentDelta + cost);
-    if (isRequirement) {
-      const currentRequirement = this.requirementAdjustments.get(statId) ?? 0;
-      this.requirementAdjustments.set(statId, currentRequirement + cost);
-    }
-    this.emitChanges();
-  }
-  applyDecrease(statId, refund) {
-    const currentDelta = this.pendingAdjustments.get(statId) ?? 0;
-    this.pendingAdjustments.set(statId, currentDelta - refund);
-    const currentOptimization = this.optimizationAdjustments.get(statId) ?? 0;
-    this.optimizationAdjustments.set(statId, currentOptimization - refund);
+    this.pendingAdjustments.push(__spreadProps(__spreadValues({}, award), { source }));
     this.emitChanges();
   }
   emitChanges() {
     this.xpPoolChange.emit(this.remainingXpPool);
-    const changes = /* @__PURE__ */ new Map();
-    const awards = [...this.Adjustments, ...this.skillAdjustments];
-    for (const [statId, delta] of this.pendingAdjustments) {
-      const optimization = this.optimizationAdjustments.get(statId) ?? 0;
-      const requirements = this.requirementAdjustments.get(statId) ?? 0;
-      const adjustment = delta - optimization - requirements;
-      if (adjustment !== 0)
-        awards.push({ Stat: statId, Quantity: adjustment, source: "Wrap-up adjustment" });
-      if (requirements !== 0)
-        awards.push({ Stat: statId, Quantity: requirements, source: "requirements" });
-      if (optimization !== 0)
-        awards.push({ Stat: statId, Quantity: optimization, source: "optimization" });
-    }
-    this.adjustmentsChange.emit(awards);
+    this.adjustmentsChange.emit(groupAwardsBySource(this.rules.catalog, [...this.Adjustments, ...this.pendingAdjustments]));
   }
   /** True when at least one attribute is below its minLevel and enough XP exists to raise at least one level. */
   get canFixMinimums() {
@@ -73039,10 +74189,8 @@ var WrapUpStepComponent = class _WrapUpStepComponent {
         continue;
       const affordableXp = pool >= neededXp ? neededXp : Math.floor((pool + item.excessXp) / 100) * 100 - item.excessXp;
       if (affordableXp > 0) {
-        const currentDelta = this.pendingAdjustments.get(item.attribute.Id) ?? 0;
-        this.pendingAdjustments.set(item.attribute.Id, currentDelta + affordableXp);
-        const currentRequirement = this.requirementAdjustments.get(item.attribute.Id) ?? 0;
-        this.requirementAdjustments.set(item.attribute.Id, currentRequirement + affordableXp);
+        const award = toAward(this.rules.catalog, { Stat: item.attribute.Id }, affordableXp);
+        this.pendingAdjustments.push(__spreadProps(__spreadValues({}, award), { source: "requirements" }));
         pool -= affordableXp;
         changed2 = true;
       }
@@ -73057,7 +74205,7 @@ var WrapUpStepComponent = class _WrapUpStepComponent {
     };
   }
   static {
-    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _WrapUpStepComponent, selectors: [["app-wrap-up-step"]], inputs: { Reqs: "Reqs", BaseAwards: "BaseAwards", Adjustments: "Adjustments", XpPool: "XpPool", Tags: "Tags" }, outputs: { xpPoolChange: "xpPoolChange", adjustmentsChange: "adjustmentsChange" }, standalone: false, features: [\u0275\u0275NgOnChangesFeature], decls: 25, vars: 10, consts: [[1, "xp-pool-banner"], ["type", "button", "aria-label", "Attribute section", "aria-controls", "wrapup-attributes", 1, "panel-toggle", 3, "click"], ["id", "wrapup-attributes", 1, "atts", 3, "hidden"], [1, "attribute-row", 3, "collapsed"], ["type", "button", "aria-label", "Skill section", "aria-controls", "wrapup-skills", 1, "panel-toggle", 3, "click"], ["id", "wrapup-skills", 1, "atts", 3, "hidden"], ["type", "button", "aria-label", "Trait section", "aria-controls", "wrapup-traits", 1, "panel-toggle", 3, "click"], ["id", "wrapup-traits", 1, "atts", 3, "hidden"], [1, "attribute-row"], ["type", "button", 1, "panel-toggle", "row-toggle", 3, "click"], [1, "attribute-header"], [1, "attribute-details"], [1, "attribute-reqs"], [1, "attribute-exps"], [1, "attribute-controls"], ["type", "button", 3, "click", "disabled", "title"], [1, "label-part"], [1, "attribute-req-line"], [1, "req-item", 3, "requirement", "showHeading", "compact", "showCompactLabel"], [1, "req-source"], [1, "attribute-exp-line"], [1, "exp-source"], [1, "exp-amount"], [1, "exp-number"], [1, "exp-unit"], [1, "attribute-header", "skill-header"], ["aria-hidden", "true", 1, "attribute-req-line"], [1, "attribute-header", "trait-header"], ["aria-hidden", "true", 1, "attribute-reqs"], [1, "trait-controls"]], template: function WrapUpStepComponent_Template(rf, ctx) {
+    this.\u0275cmp = /* @__PURE__ */ \u0275\u0275defineComponent({ type: _WrapUpStepComponent, selectors: [["app-wrap-up-step"]], inputs: { Reqs: "Reqs", BaseAwards: "BaseAwards", Adjustments: "Adjustments", XpPool: "XpPool", Birth: "Birth", Tags: "Tags" }, outputs: { xpPoolChange: "xpPoolChange", adjustmentsChange: "adjustmentsChange" }, standalone: false, features: [\u0275\u0275NgOnChangesFeature], decls: 25, vars: 10, consts: [[1, "xp-pool-banner"], ["type", "button", "aria-label", "Attribute section", "aria-controls", "wrapup-attributes", 1, "panel-toggle", 3, "click"], ["id", "wrapup-attributes", 1, "atts", 3, "hidden"], [1, "attribute-row", 3, "collapsed"], ["type", "button", "aria-label", "Skill section", "aria-controls", "wrapup-skills", 1, "panel-toggle", 3, "click"], ["id", "wrapup-skills", 1, "atts", 3, "hidden"], ["type", "button", "aria-label", "Trait section", "aria-controls", "wrapup-traits", 1, "panel-toggle", 3, "click"], ["id", "wrapup-traits", 1, "atts", 3, "hidden"], [1, "attribute-row"], ["type", "button", 1, "panel-toggle", "row-toggle", 3, "click"], [1, "attribute-header"], [1, "attribute-details"], [1, "attribute-reqs"], [1, "attribute-exps"], [1, "attribute-controls"], [1, "incomplete"], [1, "modifier-source"], ["type", "button", 3, "click", "disabled", "title"], [1, "label-part"], [1, "attribute-req-line"], [1, "req-item", 3, "requirement", "showHeading", "compact", "showCompactLabel"], [1, "req-source"], [1, "attribute-exp-line"], [1, "exp-source"], [1, "exp-amount"], [1, "exp-number"], [1, "exp-unit"], [1, "attribute-header", "skill-header"], ["aria-hidden", "true", 1, "attribute-req-line"], [1, "attribute-header", "trait-header"], ["aria-hidden", "true", 1, "attribute-reqs"], [1, "trait-controls"]], template: function WrapUpStepComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275elementStart(0, "div", 0)(1, "strong");
         \u0275\u0275text(2, "Available XP Pool:");
@@ -73073,7 +74221,7 @@ var WrapUpStepComponent = class _WrapUpStepComponent {
         \u0275\u0275text(7, "Attribute Requirements and Experience");
         \u0275\u0275elementEnd();
         \u0275\u0275elementStart(8, "div", 2);
-        \u0275\u0275repeaterCreate(9, WrapUpStepComponent_For_10_Template, 17, 14, "div", 3, _forTrack08);
+        \u0275\u0275repeaterCreate(9, WrapUpStepComponent_For_10_Template, 20, 18, "div", 3, _forTrack09);
         \u0275\u0275elementEnd();
         \u0275\u0275elementStart(11, "h2")(12, "button", 4);
         \u0275\u0275listener("click", function WrapUpStepComponent_Template_button_click_12_listener() {
@@ -73095,7 +74243,7 @@ var WrapUpStepComponent = class _WrapUpStepComponent {
         \u0275\u0275text(21, "Trait Requirements and Experience");
         \u0275\u0275elementEnd();
         \u0275\u0275elementStart(22, "div", 7);
-        \u0275\u0275repeaterCreate(23, WrapUpStepComponent_For_24_Template, 18, 13, "div", 3, _forTrack2);
+        \u0275\u0275repeaterCreate(23, WrapUpStepComponent_For_24_Template, 18, 13, "div", 3, _forTrack12);
         \u0275\u0275elementEnd();
       }
       if (rf & 2) {
@@ -73179,7 +74327,9 @@ var WrapUpStepComponent = class _WrapUpStepComponent {
         </div>\r
 \r
         <div class="attribute-controls">\r
-          <span>Level {{ item.level }} / {{ item.maxLevel }} ({{ item.totalXp }} XP)</span>\r
+          @for (problem of item.problems; track $index) { <span class="incomplete">{{ problem }}</span> }\r
+          <span>Level {{ item.effectiveLevel }} ({{ item.level }}{{ item.modifier >= 0 ? '+' : '' }}{{ item.modifier }}) / {{ item.effectiveMax }} ({{ item.totalXp }} XP)\r
+          @if (item.modifier !== 0) {<span class="modifier-source">{{ item.modifierSource }}</span>}</span>\r
 \r
           <button\r
             type="button"\r
@@ -73251,11 +74401,11 @@ var WrapUpStepComponent = class _WrapUpStepComponent {
 \r
 <h2><button class="panel-toggle" type="button" aria-label="Trait section" aria-controls="wrapup-traits" [attr.aria-expanded]="!collapsedSections.has('traits')" (click)="toggleSection('traits')">{{ collapsedSections.has('traits') ? '\u25B8' : '\u25BE' }}</button>Trait Requirements and Experience</h2>\r
 <div class="atts" id="wrapup-traits" [hidden]="collapsedSections.has('traits')">\r
-  @for (item of TraitSummaries; track item.trait.Id) {\r
-    <div class="attribute-row" [class.collapsed]="collapsedRows.has(item.trait.Id)">\r
-      <button class="panel-toggle row-toggle" type="button" [attr.aria-label]="item.trait.Label + ' experience'" [attr.aria-expanded]="!collapsedRows.has(item.trait.Id)" (click)="toggleRow(item.trait.Id)">{{ collapsedRows.has(item.trait.Id) ? '\u25B8' : '\u25BE' }}</button>\r
+  @for (item of TraitSummaries; track item.key) {\r
+    <div class="attribute-row" [class.collapsed]="collapsedRows.has(item.key)">\r
+      <button class="panel-toggle row-toggle" type="button" [attr.aria-label]="item.label + ' experience'" [attr.aria-expanded]="!collapsedRows.has(item.key)" (click)="toggleRow(item.key)">{{ collapsedRows.has(item.key) ? '\u25B8' : '\u25BE' }}</button>\r
       <div class="attribute-header trait-header">\r
-        <strong>@for (part of labelParts(item.trait.Label); track $index) {<span class="label-part">{{ part }}</span><wbr>}</strong>\r
+        <strong>@for (part of labelParts(item.label); track $index) {<span class="label-part">{{ part }}</span><wbr>}</strong>\r
 \r
         <div class="attribute-details">\r
           @if (item.reqs.length > 0) {\r
@@ -73299,7 +74449,7 @@ var WrapUpStepComponent = class _WrapUpStepComponent {
           <button type="button" (click)="decreaseTrait(item)" [disabled]="!item.canDecrease"\r
             [title]="item.excessXp > 0 ? 'Optimize +' + item.excessXp + ' XP' : 'Optimize (-100 XP)'">-</button>\r
           <button type="button" (click)="increaseTrait(item)" [disabled]="!item.canIncrease"\r
-            [title]="'Match Requirements (+' + (item.minLevel * 100 - item.totalXp) + ' XP)'">+</button>\r
+            [title]="'Match Requirements (+' + item.increaseCost + ' XP)'">+</button>\r
         </div>\r
       </div>\r
     </div>\r
@@ -73317,6 +74467,8 @@ var WrapUpStepComponent = class _WrapUpStepComponent {
   }], XpPool: [{
     type: Input,
     args: [{ required: true }]
+  }], Birth: [{
+    type: Input
   }], Tags: [{
     type: Input
   }], xpPoolChange: [{
@@ -73326,7 +74478,7 @@ var WrapUpStepComponent = class _WrapUpStepComponent {
   }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(WrapUpStepComponent, { className: "WrapUpStepComponent", filePath: "app/chargen/stages/wrap-up-step/wrap-up-step.component.ts", lineNumber: 138 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(WrapUpStepComponent, { className: "WrapUpStepComponent", filePath: "app/chargen/stages/wrap-up-step/wrap-up-step.component.ts", lineNumber: 149 });
 })();
 function ciEquals(a, b) {
   return typeof a === "string" && typeof b === "string" ? a.localeCompare(b, void 0, { sensitivity: "accent" }) === 0 : a === b;
@@ -73357,6 +74509,40 @@ function requiredMinLevel(req, statId) {
     return req.Or.reduce((min, child) => Math.min(min, requiredMinLevel(child, statId)), Infinity);
   }
   return 0;
+}
+function requirementMatches(req, ref) {
+  if ("Stat" in req)
+    return matches(req, ref);
+  if ("Sum" in req)
+    return req.Sum.some((value) => matches(value, ref));
+  if ("And" in req)
+    return req.And.some((child) => requirementMatches(child, ref));
+  if ("Or" in req)
+    return req.Or.some((child) => requirementMatches(child, ref));
+  if ("Not" in req)
+    return requirementMatches(req.Not, ref);
+  return false;
+}
+function minimumLevel(req, ref, fallback = 0) {
+  if ("Stat" in req && matches(req, ref) && "Level" in req) {
+    if (req.Op === ">=" || req.Op === "=")
+      return req.Level;
+    if (req.Op === ">")
+      return req.Level + 1;
+  }
+  if ("And" in req)
+    return Math.max(fallback, ...req.And.map((child) => minimumLevel(child, ref, fallback)));
+  if ("Or" in req && (req.Count ?? 1) === 1 && req.Or.length)
+    return Math.min(...req.Or.map((child) => minimumLevel(child, ref, fallback)));
+  return fallback;
+}
+function collectRefs(req, kind, refs, catalog) {
+  if ("Stat" in req && req.Stat.startsWith(kind) && isResolved(req))
+    refs.set(catalog.key(req), req);
+  if ("And" in req)
+    req.And.forEach((child) => collectRefs(child, kind, refs, catalog));
+  if ("Or" in req)
+    req.Or.forEach((child) => collectRefs(child, kind, refs, catalog));
 }
 
 // src/app/chargen/character/reveal-scroll.directive.ts
@@ -73470,257 +74656,285 @@ var _c4 = ["itemizedExp"];
 var _c5 = ["itemizedReqs"];
 var _c6 = ["wrapUpStep"];
 var _c7 = ["realLife"];
-var _forTrack09 = ($index, $item) => $item.id;
-function CharacterComponent_Conditional_19_For_1_Template(rf, ctx) {
+var _forTrack010 = ($index, $item) => $item.id;
+function CharacterComponent_For_8_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "span", 29)(1, "span", 30);
+    \u0275\u0275elementStart(0, "p", 14);
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const problem_r1 = ctx.$implicit;
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate(problem_r1);
+  }
+}
+function CharacterComponent_Conditional_21_For_1_Conditional_4_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "span");
+    \u0275\u0275text(1);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const exp_r2 = \u0275\u0275nextContext().$implicit;
+    const ctx_r2 = \u0275\u0275nextContext(2);
+    \u0275\u0275advance();
+    \u0275\u0275textInterpolate4("", ctx_r2.ledger.level(exp_r2), " (", ctx_r2.ledger.attributeState(exp_r2.Stat).purchased, "", ctx_r2.ledger.attributeState(exp_r2.Stat).modifier >= 0 ? "+" : "", "", ctx_r2.ledger.attributeState(exp_r2.Stat).modifier, ")");
+  }
+}
+function CharacterComponent_Conditional_21_For_1_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "span", 30)(1, "span", 31);
     \u0275\u0275text(2);
     \u0275\u0275pipe(3, "exp");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(4, "span", 31);
-    \u0275\u0275text(5);
-    \u0275\u0275pipe(6, "exp");
+    \u0275\u0275conditionalCreate(4, CharacterComponent_Conditional_21_For_1_Conditional_4_Template, 2, 4, "span");
+    \u0275\u0275elementStart(5, "span", 32);
+    \u0275\u0275text(6);
+    \u0275\u0275pipe(7, "exp");
     \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
-    const exp_r1 = ctx.$implicit;
+    const exp_r2 = ctx.$implicit;
     \u0275\u0275advance(2);
-    \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(3, 2, exp_r1, "label"));
-    \u0275\u0275advance(3);
-    \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(6, 5, exp_r1, "amount"));
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(3, 3, exp_r2, "label"));
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(exp_r2.Stat.startsWith("attribute:") ? 4 : -1);
+    \u0275\u0275advance(2);
+    \u0275\u0275textInterpolate(\u0275\u0275pipeBind2(7, 6, exp_r2, "amount"));
   }
 }
-function CharacterComponent_Conditional_19_Template(rf, ctx) {
+function CharacterComponent_Conditional_21_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275repeaterCreate(0, CharacterComponent_Conditional_19_For_1_Template, 7, 8, "span", 29, \u0275\u0275repeaterTrackByIndex);
+    \u0275\u0275repeaterCreate(0, CharacterComponent_Conditional_21_For_1_Template, 8, 9, "span", 30, \u0275\u0275repeaterTrackByIndex);
   }
   if (rf & 2) {
-    const ctx_r1 = \u0275\u0275nextContext();
-    \u0275\u0275repeater(ctx_r1.Experience);
+    const ctx_r2 = \u0275\u0275nextContext();
+    \u0275\u0275repeater(ctx_r2.Experience);
   }
 }
-function CharacterComponent_Conditional_26_For_1_Template(rf, ctx) {
+function CharacterComponent_Conditional_28_For_1_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "app-requirement-display", 32);
+    \u0275\u0275element(0, "app-requirement-display", 33);
   }
   if (rf & 2) {
-    const req_r3 = ctx.$implicit;
-    \u0275\u0275property("requirement", req_r3)("showHeading", false)("compact", true);
+    const req_r4 = ctx.$implicit;
+    \u0275\u0275property("requirement", req_r4)("showHeading", false)("compact", true);
   }
 }
-function CharacterComponent_Conditional_26_Template(rf, ctx) {
+function CharacterComponent_Conditional_28_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275repeaterCreate(0, CharacterComponent_Conditional_26_For_1_Template, 1, 3, "app-requirement-display", 32, \u0275\u0275repeaterTrackByIndex);
+    \u0275\u0275repeaterCreate(0, CharacterComponent_Conditional_28_For_1_Template, 1, 3, "app-requirement-display", 33, \u0275\u0275repeaterTrackByIndex);
   }
   if (rf & 2) {
-    const ctx_r1 = \u0275\u0275nextContext();
-    \u0275\u0275repeater(ctx_r1.ReqsForDisplay);
+    const ctx_r2 = \u0275\u0275nextContext();
+    \u0275\u0275repeater(ctx_r2.ReqsForDisplay);
   }
 }
-function CharacterComponent_Conditional_31_Conditional_4_For_2_Conditional_0_Template(rf, ctx) {
+function CharacterComponent_Conditional_33_Conditional_4_For_2_Conditional_0_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "app-stage3", 41, 6);
+    \u0275\u0275element(0, "app-stage3", 42, 6);
   }
   if (rf & 2) {
-    const rl_r5 = \u0275\u0275nextContext().$implicit;
-    const ctx_r1 = \u0275\u0275nextContext(3);
-    const vitals_r6 = \u0275\u0275reference(8);
-    \u0275\u0275property("startingYear", rl_r5.previous.affYearChanged)("endingYear", vitals_r6.startingYearChanged)("birthYear", vitals_r6.yearOfBirth)("affiliation", rl_r5.previous.currentAffiliation)("priorTags", ctx_r1.tagsThrough(rl_r5.previous))("lifeEventModifiers", ctx_r1.modifiersFor(rl_r5.previous.changeYear, rl_r5.previous.currentAffiliation));
+    const rl_r6 = \u0275\u0275nextContext().$implicit;
+    const ctx_r2 = \u0275\u0275nextContext(3);
+    const vitals_r7 = \u0275\u0275reference(10);
+    \u0275\u0275property("startingYear", rl_r6.previous.affYearChanged)("endingYear", vitals_r7.startingYearChanged)("birthYear", vitals_r7.yearOfBirth)("affiliation", rl_r6.previous.currentAffiliation)("priorTags", ctx_r2.tagsThrough(rl_r6.previous))("lifeEventModifiers", ctx_r2.modifiersFor(rl_r6.previous.changeYear, rl_r6.previous.currentAffiliation));
   }
 }
-function CharacterComponent_Conditional_31_Conditional_4_For_2_Conditional_1_Template(rf, ctx) {
+function CharacterComponent_Conditional_33_Conditional_4_For_2_Conditional_1_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275element(0, "app-module-stage", 42, 6);
+    \u0275\u0275element(0, "app-module-stage", 43, 6);
   }
   if (rf & 2) {
-    const rl_r5 = \u0275\u0275nextContext().$implicit;
-    const ctx_r1 = \u0275\u0275nextContext(3);
-    const vitals_r6 = \u0275\u0275reference(8);
-    \u0275\u0275property("stage", 4)("startingYear", rl_r5.previous.affYearChanged)("endingYear", vitals_r6.startingYear)("birthYear", vitals_r6.yearOfBirth)("affiliation", rl_r5.previous.currentAffiliation)("priorTags", ctx_r1.tagsThrough(rl_r5.previous))("lifeEventModifiers", ctx_r1.modifiersFor(rl_r5.previous.changeYear, rl_r5.previous.currentAffiliation));
+    const rl_r6 = \u0275\u0275nextContext().$implicit;
+    const ctx_r2 = \u0275\u0275nextContext(3);
+    const vitals_r7 = \u0275\u0275reference(10);
+    \u0275\u0275property("stage", 4)("startingYear", rl_r6.previous.affYearChanged)("endingYear", vitals_r7.startingYear)("birthYear", vitals_r7.yearOfBirth)("affiliation", rl_r6.previous.currentAffiliation)("priorTags", ctx_r2.tagsThrough(rl_r6.previous))("lifeEventModifiers", ctx_r2.modifiersFor(rl_r6.previous.changeYear, rl_r6.previous.currentAffiliation));
   }
 }
-function CharacterComponent_Conditional_31_Conditional_4_For_2_Template(rf, ctx) {
+function CharacterComponent_Conditional_33_Conditional_4_For_2_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275conditionalCreate(0, CharacterComponent_Conditional_31_Conditional_4_For_2_Conditional_0_Template, 2, 6, "app-stage3", 41)(1, CharacterComponent_Conditional_31_Conditional_4_For_2_Conditional_1_Template, 2, 7, "app-module-stage", 42);
+    \u0275\u0275conditionalCreate(0, CharacterComponent_Conditional_33_Conditional_4_For_2_Conditional_0_Template, 2, 6, "app-stage3", 42)(1, CharacterComponent_Conditional_33_Conditional_4_For_2_Conditional_1_Template, 2, 7, "app-module-stage", 43);
   }
   if (rf & 2) {
-    const rl_r5 = ctx.$implicit;
-    \u0275\u0275conditional(rl_r5.stage === 3 ? 0 : 1);
+    const rl_r6 = ctx.$implicit;
+    \u0275\u0275conditional(rl_r6.stage === 3 ? 0 : 1);
   }
 }
-function CharacterComponent_Conditional_31_Conditional_4_Conditional_4_Template(rf, ctx) {
-  if (rf & 1) {
-    const _r7 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "input", 43);
-    \u0275\u0275listener("click", function CharacterComponent_Conditional_31_Conditional_4_Conditional_4_Template_input_click_0_listener() {
-      \u0275\u0275restoreView(_r7);
-      const ctx_r1 = \u0275\u0275nextContext(3);
-      return \u0275\u0275resetView(ctx_r1.wrapup());
-    });
-    \u0275\u0275elementEnd();
-  }
-  if (rf & 2) {
-    const ctx_r1 = \u0275\u0275nextContext(3);
-    \u0275\u0275property("disabled", ctx_r1.hasWrapupTab);
-  }
-}
-function CharacterComponent_Conditional_31_Conditional_4_Conditional_5_Template(rf, ctx) {
+function CharacterComponent_Conditional_33_Conditional_4_Conditional_4_Template(rf, ctx) {
   if (rf & 1) {
     const _r8 = \u0275\u0275getCurrentView();
     \u0275\u0275elementStart(0, "input", 44);
-    \u0275\u0275listener("click", function CharacterComponent_Conditional_31_Conditional_4_Conditional_5_Template_input_click_0_listener() {
+    \u0275\u0275listener("click", function CharacterComponent_Conditional_33_Conditional_4_Conditional_4_Template_input_click_0_listener() {
       \u0275\u0275restoreView(_r8);
-      const ctx_r1 = \u0275\u0275nextContext(3);
-      return \u0275\u0275resetView(ctx_r1.addRealLife(3));
+      const ctx_r2 = \u0275\u0275nextContext(3);
+      return \u0275\u0275resetView(ctx_r2.wrapup());
     });
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const ctx_r1 = \u0275\u0275nextContext(3);
-    \u0275\u0275property("disabled", ctx_r1.latestRealLifeIncomplete);
+    const ctx_r2 = \u0275\u0275nextContext(3);
+    \u0275\u0275property("disabled", ctx_r2.hasWrapupTab);
   }
 }
-function CharacterComponent_Conditional_31_Conditional_4_Conditional_6_Template(rf, ctx) {
+function CharacterComponent_Conditional_33_Conditional_4_Conditional_5_Template(rf, ctx) {
   if (rf & 1) {
     const _r9 = \u0275\u0275getCurrentView();
     \u0275\u0275elementStart(0, "input", 45);
-    \u0275\u0275listener("click", function CharacterComponent_Conditional_31_Conditional_4_Conditional_6_Template_input_click_0_listener() {
+    \u0275\u0275listener("click", function CharacterComponent_Conditional_33_Conditional_4_Conditional_5_Template_input_click_0_listener() {
       \u0275\u0275restoreView(_r9);
-      const ctx_r1 = \u0275\u0275nextContext(3);
-      return \u0275\u0275resetView(ctx_r1.addRealLife(4));
+      const ctx_r2 = \u0275\u0275nextContext(3);
+      return \u0275\u0275resetView(ctx_r2.addRealLife(3));
     });
     \u0275\u0275elementEnd();
   }
   if (rf & 2) {
-    const ctx_r1 = \u0275\u0275nextContext(3);
-    \u0275\u0275property("disabled", ctx_r1.latestRealLifeIncomplete);
+    const ctx_r2 = \u0275\u0275nextContext(3);
+    \u0275\u0275property("disabled", ctx_r2.latestRealLifeIncomplete);
   }
 }
-function CharacterComponent_Conditional_31_Conditional_4_Conditional_7_Template(rf, ctx) {
+function CharacterComponent_Conditional_33_Conditional_4_Conditional_6_Template(rf, ctx) {
   if (rf & 1) {
     const _r10 = \u0275\u0275getCurrentView();
     \u0275\u0275elementStart(0, "input", 46);
-    \u0275\u0275listener("click", function CharacterComponent_Conditional_31_Conditional_4_Conditional_7_Template_input_click_0_listener() {
+    \u0275\u0275listener("click", function CharacterComponent_Conditional_33_Conditional_4_Conditional_6_Template_input_click_0_listener() {
       \u0275\u0275restoreView(_r10);
-      const ctx_r1 = \u0275\u0275nextContext(3);
-      return \u0275\u0275resetView(ctx_r1.removeRealLife());
+      const ctx_r2 = \u0275\u0275nextContext(3);
+      return \u0275\u0275resetView(ctx_r2.addRealLife(4));
+    });
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const ctx_r2 = \u0275\u0275nextContext(3);
+    \u0275\u0275property("disabled", ctx_r2.latestRealLifeIncomplete);
+  }
+}
+function CharacterComponent_Conditional_33_Conditional_4_Conditional_7_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r11 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "input", 47);
+    \u0275\u0275listener("click", function CharacterComponent_Conditional_33_Conditional_4_Conditional_7_Template_input_click_0_listener() {
+      \u0275\u0275restoreView(_r11);
+      const ctx_r2 = \u0275\u0275nextContext(3);
+      return \u0275\u0275resetView(ctx_r2.removeRealLife());
     });
     \u0275\u0275elementEnd();
   }
 }
-function CharacterComponent_Conditional_31_Conditional_4_Template(rf, ctx) {
+function CharacterComponent_Conditional_33_Conditional_4_Template(rf, ctx) {
   if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 35);
-    \u0275\u0275repeaterCreate(1, CharacterComponent_Conditional_31_Conditional_4_For_2_Template, 2, 1, null, null, _forTrack09);
-    \u0275\u0275elementStart(3, "span", 36);
-    \u0275\u0275conditionalCreate(4, CharacterComponent_Conditional_31_Conditional_4_Conditional_4_Template, 1, 1, "input", 37);
-    \u0275\u0275conditionalCreate(5, CharacterComponent_Conditional_31_Conditional_4_Conditional_5_Template, 1, 1, "input", 38);
-    \u0275\u0275conditionalCreate(6, CharacterComponent_Conditional_31_Conditional_4_Conditional_6_Template, 1, 1, "input", 39);
-    \u0275\u0275conditionalCreate(7, CharacterComponent_Conditional_31_Conditional_4_Conditional_7_Template, 1, 0, "input", 40);
+    \u0275\u0275elementStart(0, "div", 36);
+    \u0275\u0275repeaterCreate(1, CharacterComponent_Conditional_33_Conditional_4_For_2_Template, 2, 1, null, null, _forTrack010);
+    \u0275\u0275elementStart(3, "span", 37);
+    \u0275\u0275conditionalCreate(4, CharacterComponent_Conditional_33_Conditional_4_Conditional_4_Template, 1, 1, "input", 38);
+    \u0275\u0275conditionalCreate(5, CharacterComponent_Conditional_33_Conditional_4_Conditional_5_Template, 1, 1, "input", 39);
+    \u0275\u0275conditionalCreate(6, CharacterComponent_Conditional_33_Conditional_4_Conditional_6_Template, 1, 1, "input", 40);
+    \u0275\u0275conditionalCreate(7, CharacterComponent_Conditional_33_Conditional_4_Conditional_7_Template, 1, 0, "input", 41);
     \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
     \u0275\u0275nextContext();
-    const stageTwo_r11 = \u0275\u0275reference(3);
-    const ctx_r1 = \u0275\u0275nextContext();
-    \u0275\u0275property("hidden", !stageTwo_r11.isComplete);
+    const stageTwo_r12 = \u0275\u0275reference(3);
+    const ctx_r2 = \u0275\u0275nextContext();
+    \u0275\u0275property("hidden", !stageTwo_r12.isComplete);
     \u0275\u0275advance();
-    \u0275\u0275repeater(ctx_r1.RealLife);
+    \u0275\u0275repeater(ctx_r2.RealLife);
     \u0275\u0275advance(3);
-    \u0275\u0275conditional(ctx_r1.readyForWrapupStep ? 4 : -1);
+    \u0275\u0275conditional(ctx_r2.readyForWrapupStep ? 4 : -1);
     \u0275\u0275advance();
-    \u0275\u0275conditional(ctx_r1.canOfferRealLifeStage(3) ? 5 : -1);
+    \u0275\u0275conditional(ctx_r2.canOfferRealLifeStage(3) ? 5 : -1);
     \u0275\u0275advance();
-    \u0275\u0275conditional(ctx_r1.canOfferRealLifeStage(4) ? 6 : -1);
+    \u0275\u0275conditional(ctx_r2.canOfferRealLifeStage(4) ? 6 : -1);
     \u0275\u0275advance();
-    \u0275\u0275conditional(ctx_r1.RealLife.length !== 0 ? 7 : -1);
-  }
-}
-function CharacterComponent_Conditional_31_Template(rf, ctx) {
-  if (rf & 1) {
-    const _r4 = \u0275\u0275getCurrentView();
-    \u0275\u0275element(0, "app-module-stage", 33, 4);
-    \u0275\u0275elementStart(2, "app-module-stage", 34, 5);
-    \u0275\u0275listener("selectionChanged", function CharacterComponent_Conditional_31_Template_app_module_stage_selectionChanged_2_listener() {
-      \u0275\u0275restoreView(_r4);
-      const ctx_r1 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r1.resetRealLife());
-    });
-    \u0275\u0275elementEnd();
-    \u0275\u0275conditionalCreate(4, CharacterComponent_Conditional_31_Conditional_4_Template, 8, 5, "div", 35);
-  }
-  if (rf & 2) {
-    const affiliation_r12 = ctx;
-    const stageOne_r13 = \u0275\u0275reference(1);
-    const stageTwo_r11 = \u0275\u0275reference(3);
-    const ctx_r1 = \u0275\u0275nextContext();
-    const vitals_r6 = \u0275\u0275reference(8);
-    const stageZero_r14 = \u0275\u0275reference(30);
-    \u0275\u0275property("stage", 1)("startingYear", vitals_r6.birthYearChanged)("birthYear", vitals_r6.yearOfBirth)("endingYear", vitals_r6.startingYear)("hidden", !stageZero_r14.isComplete)("affiliation", affiliation_r12)("lifeEventModifiers", ctx_r1.modifiersFor(vitals_r6.yearOfBirth, affiliation_r12));
-    \u0275\u0275advance(2);
-    \u0275\u0275property("stage", 2)("startingYear", stageOne_r13.affYearChanged)("birthYear", vitals_r6.yearOfBirth)("endingYear", vitals_r6.startingYear)("hidden", !stageOne_r13.isComplete)("affiliation", stageOne_r13.currentAffiliation)("priorTags", ctx_r1.tagsThrough(stageOne_r13))("lifeEventModifiers", ctx_r1.modifiersFor(stageOne_r13.changeYear, stageOne_r13.currentAffiliation));
-    \u0275\u0275advance(2);
-    \u0275\u0275conditional(stageTwo_r11.isComplete || ctx_r1.RealLife.length > 0 ? 4 : -1);
-  }
-}
-function CharacterComponent_Conditional_32_Conditional_1_Template(rf, ctx) {
-  if (rf & 1) {
-    const _r15 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "app-wrap-up-step", 48, 7);
-    \u0275\u0275listener("adjustmentsChange", function CharacterComponent_Conditional_32_Conditional_1_Template_app_wrap_up_step_adjustmentsChange_0_listener($event) {
-      \u0275\u0275restoreView(_r15);
-      const ctx_r1 = \u0275\u0275nextContext(2);
-      return \u0275\u0275resetView(ctx_r1.onWrapUpAdjustments($event));
-    });
-    \u0275\u0275elementEnd();
-  }
-  if (rf & 2) {
-    const wrapUp_r16 = ctx;
-    const ctx_r1 = \u0275\u0275nextContext(2);
-    \u0275\u0275property("Reqs", ctx_r1.sourcedReqs)("BaseAwards", wrapUp_r16.baseAwards)("Adjustments", wrapUp_r16.adjustments)("XpPool", wrapUp_r16.xpPool);
-  }
-}
-function CharacterComponent_Conditional_32_Template(rf, ctx) {
-  if (rf & 1) {
-    \u0275\u0275elementStart(0, "div", 27);
-    \u0275\u0275conditionalCreate(1, CharacterComponent_Conditional_32_Conditional_1_Template, 2, 4, "app-wrap-up-step", 47);
-    \u0275\u0275elementEnd();
-  }
-  if (rf & 2) {
-    let tmp_5_0;
-    const ctx_r1 = \u0275\u0275nextContext();
-    \u0275\u0275advance();
-    \u0275\u0275conditional((tmp_5_0 = ctx_r1.wrapUpState) ? 1 : -1, tmp_5_0);
+    \u0275\u0275conditional(ctx_r2.RealLife.length !== 0 ? 7 : -1);
   }
 }
 function CharacterComponent_Conditional_33_Template(rf, ctx) {
   if (rf & 1) {
-    const _r17 = \u0275\u0275getCurrentView();
-    \u0275\u0275elementStart(0, "div", 28)(1, "button", 49);
-    \u0275\u0275listener("click", function CharacterComponent_Conditional_33_Template_button_click_1_listener() {
-      \u0275\u0275restoreView(_r17);
-      const ctx_r1 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r1.selectRiverTab("stages"));
+    const _r5 = \u0275\u0275getCurrentView();
+    \u0275\u0275element(0, "app-module-stage", 34, 4);
+    \u0275\u0275elementStart(2, "app-module-stage", 35, 5);
+    \u0275\u0275listener("selectionChanged", function CharacterComponent_Conditional_33_Template_app_module_stage_selectionChanged_2_listener() {
+      \u0275\u0275restoreView(_r5);
+      const ctx_r2 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r2.resetRealLife());
+    });
+    \u0275\u0275elementEnd();
+    \u0275\u0275conditionalCreate(4, CharacterComponent_Conditional_33_Conditional_4_Template, 8, 5, "div", 36);
+  }
+  if (rf & 2) {
+    const affiliation_r13 = ctx;
+    const stageOne_r14 = \u0275\u0275reference(1);
+    const stageTwo_r12 = \u0275\u0275reference(3);
+    const ctx_r2 = \u0275\u0275nextContext();
+    const vitals_r7 = \u0275\u0275reference(10);
+    const stageZero_r15 = \u0275\u0275reference(32);
+    \u0275\u0275property("stage", 1)("startingYear", vitals_r7.birthYearChanged)("birthYear", vitals_r7.yearOfBirth)("endingYear", vitals_r7.startingYear)("hidden", !stageZero_r15.isComplete)("affiliation", affiliation_r13)("lifeEventModifiers", ctx_r2.modifiersFor(vitals_r7.yearOfBirth, affiliation_r13));
+    \u0275\u0275advance(2);
+    \u0275\u0275property("stage", 2)("startingYear", stageOne_r14.affYearChanged)("birthYear", vitals_r7.yearOfBirth)("endingYear", vitals_r7.startingYear)("hidden", !stageOne_r14.isComplete)("affiliation", stageOne_r14.currentAffiliation)("priorTags", ctx_r2.tagsThrough(stageOne_r14))("lifeEventModifiers", ctx_r2.modifiersFor(stageOne_r14.changeYear, stageOne_r14.currentAffiliation));
+    \u0275\u0275advance(2);
+    \u0275\u0275conditional(stageTwo_r12.isComplete || ctx_r2.RealLife.length > 0 ? 4 : -1);
+  }
+}
+function CharacterComponent_Conditional_34_Conditional_1_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r16 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "app-wrap-up-step", 49, 7);
+    \u0275\u0275listener("adjustmentsChange", function CharacterComponent_Conditional_34_Conditional_1_Template_app_wrap_up_step_adjustmentsChange_0_listener($event) {
+      \u0275\u0275restoreView(_r16);
+      const ctx_r2 = \u0275\u0275nextContext(2);
+      return \u0275\u0275resetView(ctx_r2.onWrapUpAdjustments($event));
+    });
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    const wrapUp_r17 = ctx;
+    const ctx_r2 = \u0275\u0275nextContext(2);
+    \u0275\u0275property("Birth", ctx_r2.birthContext)("Reqs", ctx_r2.sourcedReqs)("BaseAwards", wrapUp_r17.baseAwards)("Adjustments", wrapUp_r17.adjustments)("XpPool", wrapUp_r17.xpPool);
+  }
+}
+function CharacterComponent_Conditional_34_Template(rf, ctx) {
+  if (rf & 1) {
+    \u0275\u0275elementStart(0, "div", 28);
+    \u0275\u0275conditionalCreate(1, CharacterComponent_Conditional_34_Conditional_1_Template, 2, 5, "app-wrap-up-step", 48);
+    \u0275\u0275elementEnd();
+  }
+  if (rf & 2) {
+    let tmp_5_0;
+    const ctx_r2 = \u0275\u0275nextContext();
+    \u0275\u0275advance();
+    \u0275\u0275conditional((tmp_5_0 = ctx_r2.wrapUpState) ? 1 : -1, tmp_5_0);
+  }
+}
+function CharacterComponent_Conditional_35_Template(rf, ctx) {
+  if (rf & 1) {
+    const _r18 = \u0275\u0275getCurrentView();
+    \u0275\u0275elementStart(0, "div", 29)(1, "button", 50);
+    \u0275\u0275listener("click", function CharacterComponent_Conditional_35_Template_button_click_1_listener() {
+      \u0275\u0275restoreView(_r18);
+      const ctx_r2 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r2.selectRiverTab("stages"));
     });
     \u0275\u0275text(2, " Life Path ");
     \u0275\u0275elementEnd();
-    \u0275\u0275elementStart(3, "button", 49);
-    \u0275\u0275listener("click", function CharacterComponent_Conditional_33_Template_button_click_3_listener() {
-      \u0275\u0275restoreView(_r17);
-      const ctx_r1 = \u0275\u0275nextContext();
-      return \u0275\u0275resetView(ctx_r1.selectRiverTab("wrapup"));
+    \u0275\u0275elementStart(3, "button", 50);
+    \u0275\u0275listener("click", function CharacterComponent_Conditional_35_Template_button_click_3_listener() {
+      \u0275\u0275restoreView(_r18);
+      const ctx_r2 = \u0275\u0275nextContext();
+      return \u0275\u0275resetView(ctx_r2.selectRiverTab("wrapup"));
     });
     \u0275\u0275text(4, " Wrap-up ");
     \u0275\u0275elementEnd()();
   }
   if (rf & 2) {
-    const ctx_r1 = \u0275\u0275nextContext();
+    const ctx_r2 = \u0275\u0275nextContext();
     \u0275\u0275advance();
-    \u0275\u0275classProp("active", ctx_r1.activeRiverTab === "stages");
-    \u0275\u0275attribute("aria-selected", ctx_r1.activeRiverTab === "stages");
+    \u0275\u0275classProp("active", ctx_r2.activeRiverTab === "stages");
+    \u0275\u0275attribute("aria-selected", ctx_r2.activeRiverTab === "stages");
     \u0275\u0275advance(2);
-    \u0275\u0275classProp("active", ctx_r1.activeRiverTab === "wrapup");
-    \u0275\u0275attribute("aria-selected", ctx_r1.activeRiverTab === "wrapup");
+    \u0275\u0275classProp("active", ctx_r2.activeRiverTab === "wrapup");
+    \u0275\u0275attribute("aria-selected", ctx_r2.activeRiverTab === "wrapup");
   }
 }
 var CharacterComponent = class _CharacterComponent {
@@ -73784,16 +74998,19 @@ var CharacterComponent = class _CharacterComponent {
     return this.sourcedBaseAwards;
   }
   get sourcedBaseAwards() {
-    const source = (awards, provenance) => awards.map((award) => __spreadProps(__spreadValues({}, award), { source: provenance }));
-    return [
+    const source = (awards2, provenance) => awards2.map((award) => __spreadProps(__spreadValues({}, award), { source: provenance }));
+    const awards = [
       ...source(this.stageZero?.experience ?? [], this.stageZero?.title ?? "Character defaults"),
       ...source(this.affiliationExperience, this.stageZero?.title ?? "Affiliation experience"),
       ...this.stages.flatMap((stage) => source(stage.experience, stage.title))
     ];
+    const selection = this.rules.catalog.data.Phenotypes?.Selection;
+    return selection && this.stageZero?.selectedPhenotype ? [...awards.filter((award) => award.Stat !== selection.Stat), ...source(this.stageZero.phenotypeAward, this.stageZero.title)] : awards;
   }
   get awards() {
     const baseAwards = this.baseAwards;
-    const signature = JSON.stringify(baseAwards);
+    const selection = this.rules.catalog.data.Phenotypes?.Selection;
+    const signature = JSON.stringify(baseAwards.filter((award) => award.Stat !== selection?.Stat && !this.rules.catalog.stat(award.Stat)?.AttributeEffects));
     if (this.wrapUpBaseSignature !== void 0 && signature !== this.wrapUpBaseSignature) {
       this.wrapUpAdjustments = [];
     }
@@ -73802,14 +75019,27 @@ var CharacterComponent = class _CharacterComponent {
   }
   onWrapUpAdjustments(adjustments) {
     this.wrapUpAdjustments = adjustments.map((award) => __spreadValues({}, award));
+    this.ref.markForCheck();
+  }
+  get legacyPhenotype() {
+    return selectedPhenotype(this.rules.catalog, this.stageOne?.experience ?? []);
+  }
+  get birthContext() {
+    if (!this.vitals)
+      return void 0;
+    return { year: this.vitals.yearOfBirth, context: {
+      registry: this.rules.tags,
+      tags: [...affiliationTags(this.stageZero?.currentAffiliation), ...this.stageOne?.grantedTags ?? []],
+      known: "all",
+      stats: { catalog: this.rules.catalog, totals: XpLedger.fromAwards(this.rules.catalog, [...this.stageZero?.experience ?? [], ...this.stageOne?.experience ?? []]).totals }
+    } };
   }
   /** The character's XP in every stat. */
   get ledger() {
     const awards = this.awards;
-    const key = JSON.stringify(awards);
+    const key = JSON.stringify([awards, this.birthContext?.year, this.birthContext?.context.tags]);
     if (this.ledgerCache?.key !== key) {
-      const ledger = new XpLedger(this.rules.catalog);
-      awards.forEach((award) => ledger.add(award, award.Quantity));
+      const { ledger } = resolveExperience(this.rules.catalog, awards, this.birthContext);
       this.ledgerCache = { key, ledger };
     }
     return this.ledgerCache.ledger;
@@ -73823,7 +75053,7 @@ var CharacterComponent = class _CharacterComponent {
     if (this.experienceCache?.ledger !== ledger) {
       const kinds = this.rules.catalog.allKinds.map((kind) => kind.Id);
       const stats = this.rules.catalog.allStats.map((stat) => stat.Id);
-      const experience = ledger.all.map((entry, index) => ({ entry, index })).filter(({ entry }) => entry.Xp !== 0).sort((left, right) => kinds.indexOf(kindOf(left.entry.Ref.Stat)) - kinds.indexOf(kindOf(right.entry.Ref.Stat)) || stats.indexOf(left.entry.Ref.Stat) - stats.indexOf(right.entry.Ref.Stat) || left.index - right.index).flatMap(({ entry }) => toAward(this.rules.catalog, entry.Ref, entry.Xp) ?? []);
+      const experience = ledger.all.map((entry, index) => ({ entry, index })).filter(({ entry }) => entry.Xp !== 0 || this.rules.catalog.validLevels(entry.Ref)?.includes(0)).sort((left, right) => kinds.indexOf(kindOf(left.entry.Ref.Stat)) - kinds.indexOf(kindOf(right.entry.Ref.Stat)) || stats.indexOf(left.entry.Ref.Stat) - stats.indexOf(right.entry.Ref.Stat) || left.index - right.index).flatMap(({ entry }) => toAward(this.rules.catalog, entry.Ref, entry.Xp) ?? []);
       this.experienceCache = { ledger, experience };
     }
     return this.experienceCache.experience;
@@ -73860,7 +75090,7 @@ var CharacterComponent = class _CharacterComponent {
       registry: this.rules.tags,
       tags: [...this.grantedTags, ...affiliationTags(this.currentAffiliation)],
       known: "all",
-      stats: { catalog: this.rules.catalog, totals: this.ledger.totals }
+      stats: { catalog: this.rules.catalog, totals: this.ledger.totals, level: (ref) => this.ledger.level(ref) }
     };
     return [
       ...defaults ? [{ requirement: defaults, source: "Character defaults" }] : [],
@@ -73935,13 +75165,13 @@ var CharacterComponent = class _CharacterComponent {
   snapshot() {
     if (!this.vitals || !this.stageZero)
       return void 0;
-    return {
+    return __spreadValues({
       format: SAVED_FORMAT,
       version: SAVED_VERSION,
       vitals: this.vitals.snapshot(),
       stage0: this.stageZero.snapshot(),
       stages: this.stages.map((stage) => stage.snapshot())
-    };
+    }, this.wrapUpAdjustments.length ? { adjustments: this.wrapUpAdjustments } : {});
   }
   /**
    * Makes a saved character's choices again, stage by stage, so each stage
@@ -73979,6 +75209,14 @@ var CharacterComponent = class _CharacterComponent {
       }
       previous = target;
     }
+    const selection = this.rules.catalog.data.Phenotypes?.Selection;
+    this.wrapUpBaseSignature = JSON.stringify(this.baseAwards.filter((award) => award.Stat !== selection?.Stat && !this.rules.catalog.stat(award.Stat)?.AttributeEffects));
+    this.wrapUpAdjustments = (saved.adjustments ?? []).filter((award) => {
+      const issues = this.rules.catalog.validate(award, "Wrap-up");
+      problems.push(...issues);
+      return !issues.length;
+    });
+    this.ref.markForCheck();
     return problems;
   }
   /* ---------- summary toggles ---------- */
@@ -73992,7 +75230,7 @@ var CharacterComponent = class _CharacterComponent {
     input2.nativeElement.value = input2.nativeElement.value === "on" ? "off" : "on";
   }
   get readyForWrapupStep() {
-    if (!this.vitals || !this.stageZero?.isComplete || !this.stageOne || !this.stageTwo)
+    if (!this.vitals || !this.stageZero?.isComplete || !this.stageOne || !this.stageTwo || this.ledger.phenotype.problems.length)
       return false;
     const cutoff = this.vitals.startingYear;
     if (!this.stages.every((stage) => stage.isComplete && !this.stageOverruns(stage, cutoff)))
@@ -74016,21 +75254,10 @@ var CharacterComponent = class _CharacterComponent {
     this.selectedRiverTab = tab;
     this.ref.detectChanges();
   }
-  // Inside CharacterComponent:
   get wrapUpState() {
-    const baseAwards = resolveOpposedTraits(this.rules.catalog, this.baseAwards).awards.map((award) => "source" in award ? award : __spreadProps(__spreadValues({}, award), { source: "Wrap-up adjustment" }));
-    const { awards: resolvedAwards, refundedXp } = resolveOpposedTraits(
-      this.rules.catalog,
-      this.awards
-      // your existing list of character Award entries
-    );
-    const ledger = new XpLedger(this.rules.catalog);
-    for (const award of resolvedAwards) {
-      ledger.add(award, award.Quantity);
-    }
     const startingXp = this.vitals?.targetExperience ?? this.rules.vitals.TargetExperience;
-    const xpPool = startingXp - ledger.total + refundedXp;
-    return { baseAwards, adjustments: this.wrapUpAdjustments, xpPool };
+    const xpPool = startingXp - this.ledger.total;
+    return { baseAwards: this.baseAwards, adjustments: this.wrapUpAdjustments, xpPool };
   }
   static {
     this.\u0275fac = function CharacterComponent_Factory(__ngFactoryType__) {
@@ -74053,7 +75280,7 @@ var CharacterComponent = class _CharacterComponent {
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.wrapUpStep = _t.first);
         \u0275\u0275queryRefresh(_t = \u0275\u0275loadQuery()) && (ctx.realLife = _t);
       }
-    }, inputs: { character: "character" }, standalone: false, decls: 34, vars: 15, consts: [["vitals", ""], ["itemizedExp", ""], ["itemizedReqs", ""], ["stageZero", ""], ["stageOne", ""], ["stageTwo", ""], ["realLife", ""], ["wrapUpStep", ""], [1, "row"], [1, "leftside", "column"], ["type", "button", "aria-label", "Character summary", "aria-controls", "character-summary-panel", 1, "panel-toggle", 3, "click"], ["aria-hidden", "true"], ["id", "character-summary-panel", 1, "summary-panel", 3, "hidden"], [1, "character-summary"], [3, "character"], [1, "river-exp-total"], [1, "river-exp-value"], [1, "summary-toggle", "experience-toggle"], ["for", "showExp"], ["type", "checkbox", "id", "showExp", "name", "showExp", "checked", "", 3, "change"], [1, "reqs"], [1, "summary-toggle", "req-toggle"], ["for", "showReqs"], ["type", "checkbox", "id", "showReqs", "name", "showReqs", "checked", "", 3, "change"], [1, "main", "column"], ["appRevealScroll", "", 1, "river-stages", 3, "hidden"], [3, "startingYear", "archtype"], ["role", "tabpanel", 1, "river-wrapup"], ["role", "tablist", 1, "river-tabs"], [1, "wrapper", "itemized", "experience-item"], [1, "experience-label"], [1, "experience-amount"], [1, "req-item", 3, "requirement", "showHeading", "compact"], ["data-reveal-section", "", 3, "stage", "startingYear", "birthYear", "endingYear", "hidden", "affiliation", "lifeEventModifiers"], ["data-reveal-section", "", 3, "selectionChanged", "stage", "startingYear", "birthYear", "endingYear", "hidden", "affiliation", "priorTags", "lifeEventModifiers"], [1, "real-life", 3, "hidden"], ["data-reveal-section", "", 1, "real-life-controls"], ["type", "button", "title", "Wrapup", "value", "Wrapup", 3, "disabled"], ["type", "button", "title", "AddStage3", "value", "Add Stage 3", 3, "disabled"], ["type", "button", "title", "AddStage4", "value", "Add Stage 4", 3, "disabled"], ["type", "button", "title", "Remove", "value", "Remove Latest"], ["data-reveal-section", "", 3, "startingYear", "endingYear", "birthYear", "affiliation", "priorTags", "lifeEventModifiers"], ["data-reveal-section", "", 3, "stage", "startingYear", "endingYear", "birthYear", "affiliation", "priorTags", "lifeEventModifiers"], ["type", "button", "title", "Wrapup", "value", "Wrapup", 3, "click", "disabled"], ["type", "button", "title", "AddStage3", "value", "Add Stage 3", 3, "click", "disabled"], ["type", "button", "title", "AddStage4", "value", "Add Stage 4", 3, "click", "disabled"], ["type", "button", "title", "Remove", "value", "Remove Latest", 3, "click"], [3, "Reqs", "BaseAwards", "Adjustments", "XpPool"], [3, "adjustmentsChange", "Reqs", "BaseAwards", "Adjustments", "XpPool"], ["type", "button", "role", "tab", 1, "river-tab", 3, "click"]], template: function CharacterComponent_Template(rf, ctx) {
+    }, inputs: { character: "character" }, standalone: false, decls: 36, vars: 16, consts: [["vitals", ""], ["itemizedExp", ""], ["itemizedReqs", ""], ["stageZero", ""], ["stageOne", ""], ["stageTwo", ""], ["realLife", ""], ["wrapUpStep", ""], [1, "row"], [1, "leftside", "column"], ["type", "button", "aria-label", "Character summary", "aria-controls", "character-summary-panel", 1, "panel-toggle", 3, "click"], ["aria-hidden", "true"], ["id", "character-summary-panel", 1, "summary-panel", 3, "hidden"], [1, "character-summary"], [1, "incomplete"], [3, "character"], [1, "river-exp-total"], [1, "river-exp-value"], [1, "summary-toggle", "experience-toggle"], ["for", "showExp"], ["type", "checkbox", "id", "showExp", "name", "showExp", "checked", "", 3, "change"], [1, "reqs"], [1, "summary-toggle", "req-toggle"], ["for", "showReqs"], ["type", "checkbox", "id", "showReqs", "name", "showReqs", "checked", "", 3, "change"], [1, "main", "column"], ["appRevealScroll", "", 1, "river-stages", 3, "hidden"], [3, "legacyPhenotype", "startingYear", "archtype"], ["role", "tabpanel", 1, "river-wrapup"], ["role", "tablist", 1, "river-tabs"], [1, "wrapper", "itemized", "experience-item"], [1, "experience-label"], [1, "experience-amount"], [1, "req-item", 3, "requirement", "showHeading", "compact"], ["data-reveal-section", "", 3, "stage", "startingYear", "birthYear", "endingYear", "hidden", "affiliation", "lifeEventModifiers"], ["data-reveal-section", "", 3, "selectionChanged", "stage", "startingYear", "birthYear", "endingYear", "hidden", "affiliation", "priorTags", "lifeEventModifiers"], [1, "real-life", 3, "hidden"], ["data-reveal-section", "", 1, "real-life-controls"], ["type", "button", "title", "Wrapup", "value", "Wrapup", 3, "disabled"], ["type", "button", "title", "AddStage3", "value", "Add Stage 3", 3, "disabled"], ["type", "button", "title", "AddStage4", "value", "Add Stage 4", 3, "disabled"], ["type", "button", "title", "Remove", "value", "Remove Latest"], ["data-reveal-section", "", 3, "startingYear", "endingYear", "birthYear", "affiliation", "priorTags", "lifeEventModifiers"], ["data-reveal-section", "", 3, "stage", "startingYear", "endingYear", "birthYear", "affiliation", "priorTags", "lifeEventModifiers"], ["type", "button", "title", "Wrapup", "value", "Wrapup", 3, "click", "disabled"], ["type", "button", "title", "AddStage3", "value", "Add Stage 3", 3, "click", "disabled"], ["type", "button", "title", "AddStage4", "value", "Add Stage 4", 3, "click", "disabled"], ["type", "button", "title", "Remove", "value", "Remove Latest", 3, "click"], [3, "Birth", "Reqs", "BaseAwards", "Adjustments", "XpPool"], [3, "adjustmentsChange", "Birth", "Reqs", "BaseAwards", "Adjustments", "XpPool"], ["type", "button", "role", "tab", 1, "river-tab", 3, "click"]], template: function CharacterComponent_Template(rf, ctx) {
       if (rf & 1) {
         \u0275\u0275elementStart(0, "div", 8)(1, "div", 9)(2, "button", 10);
         \u0275\u0275listener("click", function CharacterComponent_Template_button_click_2_listener() {
@@ -74063,47 +75290,48 @@ var CharacterComponent = class _CharacterComponent {
         \u0275\u0275text(4);
         \u0275\u0275elementEnd()();
         \u0275\u0275elementStart(5, "div", 12)(6, "div", 13);
-        \u0275\u0275element(7, "app-vitals", 14, 0);
-        \u0275\u0275elementStart(9, "h4", 15)(10, "span");
-        \u0275\u0275text(11, "Total Exp ");
+        \u0275\u0275repeaterCreate(7, CharacterComponent_For_8_Template, 2, 1, "p", 14, \u0275\u0275repeaterTrackByIndex);
+        \u0275\u0275element(9, "app-vitals", 15, 0);
+        \u0275\u0275elementStart(11, "h4", 16)(12, "span");
+        \u0275\u0275text(13, "Total Exp ");
         \u0275\u0275elementEnd();
-        \u0275\u0275elementStart(12, "span", 16);
-        \u0275\u0275text(13);
+        \u0275\u0275elementStart(14, "span", 17);
+        \u0275\u0275text(15);
         \u0275\u0275elementEnd()();
-        \u0275\u0275elementStart(14, "div", 17)(15, "label", 18);
-        \u0275\u0275text(16, "show exp?");
+        \u0275\u0275elementStart(16, "div", 18)(17, "label", 19);
+        \u0275\u0275text(18, "show exp?");
         \u0275\u0275elementEnd();
-        \u0275\u0275elementStart(17, "input", 19, 1);
-        \u0275\u0275listener("change", function CharacterComponent_Template_input_change_17_listener($event) {
+        \u0275\u0275elementStart(19, "input", 20, 1);
+        \u0275\u0275listener("change", function CharacterComponent_Template_input_change_19_listener($event) {
           return ctx.showHideItemizedExp($event);
         });
         \u0275\u0275elementEnd()();
-        \u0275\u0275conditionalCreate(19, CharacterComponent_Conditional_19_Template, 2, 0);
+        \u0275\u0275conditionalCreate(21, CharacterComponent_Conditional_21_Template, 2, 0);
         \u0275\u0275elementEnd();
-        \u0275\u0275elementStart(20, "div", 20)(21, "div", 21)(22, "label", 22);
-        \u0275\u0275text(23, "show reqs?");
+        \u0275\u0275elementStart(22, "div", 21)(23, "div", 22)(24, "label", 23);
+        \u0275\u0275text(25, "show reqs?");
         \u0275\u0275elementEnd();
-        \u0275\u0275elementStart(24, "input", 23, 2);
-        \u0275\u0275listener("change", function CharacterComponent_Template_input_change_24_listener($event) {
+        \u0275\u0275elementStart(26, "input", 24, 2);
+        \u0275\u0275listener("change", function CharacterComponent_Template_input_change_26_listener($event) {
           return ctx.showHideItemizedReqs($event);
         });
         \u0275\u0275elementEnd()();
-        \u0275\u0275conditionalCreate(26, CharacterComponent_Conditional_26_Template, 2, 0);
+        \u0275\u0275conditionalCreate(28, CharacterComponent_Conditional_28_Template, 2, 0);
         \u0275\u0275elementEnd()()();
-        \u0275\u0275elementStart(27, "div", 24)(28, "div", 25);
-        \u0275\u0275element(29, "app-stage0", 26, 3);
-        \u0275\u0275conditionalCreate(31, CharacterComponent_Conditional_31_Template, 5, 16);
+        \u0275\u0275elementStart(29, "div", 25)(30, "div", 26);
+        \u0275\u0275element(31, "app-stage0", 27, 3);
+        \u0275\u0275conditionalCreate(33, CharacterComponent_Conditional_33_Template, 5, 16);
         \u0275\u0275elementEnd();
-        \u0275\u0275conditionalCreate(32, CharacterComponent_Conditional_32_Template, 2, 1, "div", 27);
-        \u0275\u0275conditionalCreate(33, CharacterComponent_Conditional_33_Template, 5, 6, "div", 28);
+        \u0275\u0275conditionalCreate(34, CharacterComponent_Conditional_34_Template, 2, 1, "div", 28);
+        \u0275\u0275conditionalCreate(35, CharacterComponent_Conditional_35_Template, 5, 6, "div", 29);
         \u0275\u0275elementEnd()();
       }
       if (rf & 2) {
-        let tmp_15_0;
-        const vitals_r6 = \u0275\u0275reference(8);
-        const itemizedExp_r18 = \u0275\u0275reference(18);
-        const itemizedReqs_r19 = \u0275\u0275reference(25);
-        const stageZero_r14 = \u0275\u0275reference(30);
+        let tmp_17_0;
+        const vitals_r7 = \u0275\u0275reference(10);
+        const itemizedExp_r19 = \u0275\u0275reference(20);
+        const itemizedReqs_r20 = \u0275\u0275reference(27);
+        const stageZero_r15 = \u0275\u0275reference(32);
         \u0275\u0275advance();
         \u0275\u0275classProp("collapsed", !ctx.summaryExpanded);
         \u0275\u0275advance();
@@ -74113,23 +75341,25 @@ var CharacterComponent = class _CharacterComponent {
         \u0275\u0275advance();
         \u0275\u0275property("hidden", !ctx.summaryExpanded);
         \u0275\u0275advance(2);
+        \u0275\u0275repeater(ctx.ledger.phenotype.problems);
+        \u0275\u0275advance(2);
         \u0275\u0275property("character", ctx.character);
         \u0275\u0275advance(6);
         \u0275\u0275textInterpolate(ctx.TotalExp);
         \u0275\u0275advance(6);
-        \u0275\u0275conditional(itemizedExp_r18.value === "on" ? 19 : -1);
+        \u0275\u0275conditional(itemizedExp_r19.value === "on" ? 21 : -1);
         \u0275\u0275advance(7);
-        \u0275\u0275conditional(itemizedReqs_r19.value === "on" ? 26 : -1);
+        \u0275\u0275conditional(itemizedReqs_r20.value === "on" ? 28 : -1);
         \u0275\u0275advance(2);
         \u0275\u0275property("hidden", ctx.activeRiverTab !== "stages");
         \u0275\u0275advance();
-        \u0275\u0275property("startingYear", vitals_r6.yearOfBirth)("archtype", vitals_r6.currentArchtype);
+        \u0275\u0275property("legacyPhenotype", ctx.legacyPhenotype)("startingYear", vitals_r7.yearOfBirth)("archtype", vitals_r7.currentArchtype);
         \u0275\u0275advance(2);
-        \u0275\u0275conditional((tmp_15_0 = stageZero_r14.currentAffiliation) ? 31 : -1, tmp_15_0);
+        \u0275\u0275conditional((tmp_17_0 = stageZero_r15.currentAffiliation) ? 33 : -1, tmp_17_0);
         \u0275\u0275advance();
-        \u0275\u0275conditional(ctx.hasWrapupTab && ctx.activeRiverTab === "wrapup" ? 32 : -1);
+        \u0275\u0275conditional(ctx.hasWrapupTab && ctx.activeRiverTab === "wrapup" ? 34 : -1);
         \u0275\u0275advance();
-        \u0275\u0275conditional(ctx.hasWrapupTab ? 33 : -1);
+        \u0275\u0275conditional(ctx.hasWrapupTab ? 35 : -1);
       }
     }, dependencies: [RevealScrollDirective, Stage0Component, ModuleStageComponent, Stage3Component, VitalsComponent, ReqDisplayComponent, WrapUpStepComponent, ExpPipe], styles: ['\n.wrapper[_ngcontent-%COMP%] {\n  display: inline-block;\n  white-space: nowrap;\n  width: 100%;\n}\n.wrapper.itemized[_ngcontent-%COMP%] {\n  padding-left: 5px;\n  word-wrap: break-word;\n  white-space: pre-line !important;\n  text-indent: -5px;\n  text-align: left;\n}\n.row[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: minmax(14rem, 15vw) minmax(0, 1fr);\n  align-items: start;\n  width: 100%;\n  box-sizing: border-box;\n}\n.leftside[_ngcontent-%COMP%] {\n  --%NS%summary-toggle-size: 1.75rem;\n  --%NS%sidebar-padding: 10px;\n  display: flex;\n  flex-direction: column;\n  position: sticky;\n  top: 0.5rem;\n  width: auto;\n  height: calc(100vh - 1rem);\n  max-height: calc(100vh - 1rem);\n  overflow-y: auto;\n  box-sizing: border-box;\n  margin: 0.5rem;\n  padding: var(--%NS%sidebar-padding);\n  background-color: lightgray;\n}\n.leftside.collapsed[_ngcontent-%COMP%] {\n  width: max-content;\n  padding: 0;\n}\n.leftside[_ngcontent-%COMP%]    > .panel-toggle[_ngcontent-%COMP%] {\n  inline-size: var(--%NS%summary-toggle-size);\n  block-size: var(--%NS%summary-toggle-size);\n}\n.leftside[_ngcontent-%COMP%]:not(.collapsed)    > .panel-toggle[_ngcontent-%COMP%] {\n  position: absolute;\n  inset-block-start: var(--%NS%sidebar-padding);\n  inset-inline-end: var(--%NS%sidebar-padding);\n}\n.summary-panel[_ngcontent-%COMP%]:not([hidden]) {\n  display: flex;\n  flex: 1 0 auto;\n  flex-direction: column;\n}\n.main[_ngcontent-%COMP%] {\n  min-width: 0;\n}\n.main[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column-reverse;\n}\n.river-stages[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: column;\n}\n.real-life[_ngcontent-%COMP%] {\n  display: flex;\n  flex-direction: inherit;\n}\n.river-stages[hidden][_ngcontent-%COMP%], \n.real-life[hidden][_ngcontent-%COMP%] {\n  display: none;\n}\n.character-summary[_ngcontent-%COMP%] {\n  flex: 0 0 auto;\n}\n.character-summary[_ngcontent-%COMP%]   h4[_ngcontent-%COMP%] {\n  margin-bottom: 0.35rem;\n}\n.character-summary[_ngcontent-%COMP%]   .river-exp-total[_ngcontent-%COMP%] {\n  grid-template-columns: minmax(0, 1fr) auto;\n  width: 100%;\n}\n.wrapper.itemized.experience-item[_ngcontent-%COMP%] {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto;\n  gap: 0.5rem;\n  box-sizing: border-box;\n  padding-left: 5px;\n  text-indent: 0;\n}\n.experience-amount[_ngcontent-%COMP%] {\n  text-align: right;\n  white-space: nowrap;\n}\n.experience-label[_ngcontent-%COMP%] {\n  min-width: 0;\n  padding-left: 0.75em;\n  text-indent: -0.75em;\n  white-space: normal;\n}\n.reqs[_ngcontent-%COMP%] {\n  flex: 1 0 auto;\n  width: calc(100% + 20px);\n  margin-inline: -10px;\n  margin-bottom: -10px;\n  box-sizing: border-box;\n  background-color: #bdbdbd;\n}\n.summary-toggle[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  justify-content: flex-start;\n  gap: 0.4rem;\n  padding-block: 2px;\n}\n.summary-toggle[_ngcontent-%COMP%]::before {\n  content: "";\n  flex: 0 0 13px;\n}\n.summary-toggle[_ngcontent-%COMP%]   input[_ngcontent-%COMP%], \n.summary-toggle[_ngcontent-%COMP%]   label[_ngcontent-%COMP%] {\n  margin: 0;\n}\n.summary-toggle[_ngcontent-%COMP%]   label[_ngcontent-%COMP%] {\n  flex: 0 0 5.5rem;\n}\n.req-toggle[_ngcontent-%COMP%] {\n  width: 100%;\n  box-sizing: border-box;\n  padding-inline: 10px;\n}\napp-requirement-display.req-item[_ngcontent-%COMP%] {\n  display: block;\n  width: 100%;\n  box-sizing: border-box;\n  padding-left: 15px;\n  padding-right: 10px;\n}\n@media screen and (width > 760px) {\n  .row[_ngcontent-%COMP%]:has(> .leftside.collapsed) {\n    grid-template-columns: max-content minmax(0, 1fr);\n  }\n}\n@media screen and (max-width: 760px) {\n  .row[_ngcontent-%COMP%] {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  .leftside[_ngcontent-%COMP%] {\n    grid-row: 2;\n    position: static;\n    height: auto;\n    max-height: none;\n    overflow: visible;\n  }\n  .reqs[_ngcontent-%COMP%] {\n    flex: 0 0 auto;\n  }\n  .main[_ngcontent-%COMP%] {\n    grid-row: 1;\n  }\n}\n.river-tabs[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: flex-end;\n  gap: 0.25rem;\n  border-bottom: 2px solid #999;\n  margin-bottom: 1rem;\n  padding-top: 0.25rem;\n}\n.river-tab[_ngcontent-%COMP%] {\n  background: #e0e0e0;\n  border: 1px solid #999;\n  border-bottom: none;\n  border-radius: 4px 4px 0 0;\n  padding: 0.35rem 0.85rem;\n  font: inherit;\n  color: #333;\n  cursor: pointer;\n}\n.river-tab[_ngcontent-%COMP%]:hover:not(.active) {\n  background: #ececec;\n}\n.river-tab.active[_ngcontent-%COMP%] {\n  background: #fff;\n  color: #000;\n  font-weight: 600;\n  border-color: #999;\n  margin-bottom: -2px;\n  padding-bottom: calc(0.35rem + 2px);\n}\n/*# sourceMappingURL=character.component.css.map */'], changeDetection: 1 });
   }
@@ -74146,6 +75376,7 @@ var CharacterComponent = class _CharacterComponent {
     </button>\r
     <div id="character-summary-panel" class="summary-panel" [hidden]="!summaryExpanded">\r
       <div class="character-summary">\r
+        @for (problem of ledger.phenotype.problems; track $index) { <p class="incomplete">{{ problem }}</p> }\r
         <app-vitals #vitals [character]="character" />\r
         <h4 class="river-exp-total"><span>Total Exp </span><span class="river-exp-value">{{ TotalExp }}</span></h4>\r
         <div class="summary-toggle experience-toggle">\r
@@ -74157,6 +75388,9 @@ var CharacterComponent = class _CharacterComponent {
         @for (exp of Experience; track $index) {\r
         <span class="wrapper itemized experience-item">\r
           <span class="experience-label">{{ exp | exp:'label' }}</span>\r
+          @if (exp.Stat.startsWith('attribute:')) {\r
+            <span>{{ ledger.level(exp) }} ({{ ledger.attributeState(exp.Stat).purchased }}{{ ledger.attributeState(exp.Stat).modifier >= 0 ? '+' : '' }}{{ ledger.attributeState(exp.Stat).modifier }})</span>\r
+          }\r
           <span class="experience-amount">{{ exp | exp:'amount' }}</span>\r
         </span>\r
         }\r
@@ -74179,7 +75413,7 @@ var CharacterComponent = class _CharacterComponent {
   <!-- Stages are in the order they happen, so each binds to the ones before it; the column shows the latest first. -->\r
   <div class="main column">\r
     <div class="river-stages" appRevealScroll [hidden]="activeRiverTab !== 'stages'">\r
-      <app-stage0 #stageZero [startingYear]="vitals.yearOfBirth" [archtype]="vitals.currentArchtype" />\r
+      <app-stage0 #stageZero [legacyPhenotype]="legacyPhenotype" [startingYear]="vitals.yearOfBirth" [archtype]="vitals.currentArchtype" />\r
       @if (stageZero.currentAffiliation; as affiliation) {\r
         <app-module-stage #stageOne data-reveal-section [stage]="1" [startingYear]="vitals.birthYearChanged" [birthYear]="vitals.yearOfBirth"\r
           [endingYear]="vitals.startingYear"\r
@@ -74228,7 +75462,7 @@ var CharacterComponent = class _CharacterComponent {
     @if (hasWrapupTab && activeRiverTab === 'wrapup') {\r
       <div class="river-wrapup" role="tabpanel">\r
             @if (wrapUpState; as wrapUp) {\r
-              <app-wrap-up-step\r
+              <app-wrap-up-step [Birth]="birthContext"\r
                 #wrapUpStep\r
                 [Reqs]="sourcedReqs"\r
                 [BaseAwards]="wrapUp.baseAwards"\r
@@ -74286,7 +75520,7 @@ var CharacterComponent = class _CharacterComponent {
   }] });
 })();
 (() => {
-  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(CharacterComponent, { className: "CharacterComponent", filePath: "app/chargen/character/character.component.ts", lineNumber: 37 });
+  (typeof ngDevMode === "undefined" || ngDevMode) && \u0275setClassDebugInfo(CharacterComponent, { className: "CharacterComponent", filePath: "app/chargen/character/character.component.ts", lineNumber: 38 });
 })();
 
 // src/app/app.component.ts
@@ -74596,5 +75830,5 @@ var AppModule = class _AppModule {
 
 // src/main.ts
 platformBrowser().bootstrapModule(AppModule).catch((err) => console.error(err));
-//# debugId=8223dd26-e191-52d3-b454-96cdf7f2c29e
+//# debugId=e2ade943-0b3b-565f-ad30-168f10185fb5
 //# sourceMappingURL=main.js.map

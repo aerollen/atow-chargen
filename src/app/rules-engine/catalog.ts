@@ -96,6 +96,18 @@ export type ParamValue = string | { Choose: true | string } | { Bind: string };
 export type StatRef = { Stat: StatId, Params?: Record<string, ParamValue> };
 export type StatInstance = { ref: StatRef, key: string, label: string };
 
+export type StatSummary = StatInstance & {
+  increaseTarget: number;
+  increaseXp: number;
+  increaseCost: number;
+  excessXp: number;
+  canIncrease: boolean;
+  canDecrease: boolean;
+  level: number;
+  minLevel: number;
+  totalXp: number;
+}
+
 export function kindOf(id: StatId): string {
   return id.slice(0, id.indexOf(':'));
 }

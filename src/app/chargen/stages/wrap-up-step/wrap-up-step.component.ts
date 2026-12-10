@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
-import { StatDefinition, StatId, StatRef, StatInstance, isResolved } from '../../../rules-engine/catalog';
+import { StatDefinition, StatId, StatRef, isResolved, StatSummary } from '../../../rules-engine/catalog';
 import { Award, resolveExperience, previewExperience, groupAwardsBySource, toAward } from '../../../rules-engine/experience';
 import { EvaluationContext, decideConditions, evaluate } from '../../../rules-engine/evaluate';
 import { BirthContext } from '../../../rules-engine/phenotypes';
@@ -90,10 +90,7 @@ export interface SourcedAward extends Award {
   source: string;
 }
 
-export interface AttributeSummary extends StatInstance {
-  increaseTarget: number;
-  increaseXp: number;
-  increaseCost: number;
+export interface AttributeSummary extends StatSummary {
   effectiveLevel: number;
   modifier: number;
   modifierSource: string;
@@ -102,43 +99,22 @@ export interface AttributeSummary extends StatInstance {
   attribute: StatDefinition;
   reqs: AttributeReqStatus[];
   exps: SourcedAward[];
-  totalXp: number;
-  level: number;
-  minLevel: number;
   maxLevel: number;
-  excessXp: number;
-  canIncrease: boolean;
-  canDecrease: boolean;
 }
 
-export interface TraitSummary extends StatInstance {
-  increaseTarget: number;
-  increaseXp: number;
-  increaseCost: number;
+export interface TraitSummary extends StatSummary {
   trait: StatDefinition;
   reqs: AttributeReqStatus[];
   exps: SourcedAward[];
-  totalXp: number;
-  level: number;
-  minLevel: number;
-  excessXp: number;
-  canIncrease: boolean;
-  canDecrease: boolean;
 }
 
-export interface SkillSummary extends StatInstance {
-  increaseTarget: number;
+export interface SkillSummary extends StatSummary {
   reqs: AttributeReqStatus[];
   exps: SourcedAward[];
-  totalXp: number;
-  level: number;
-  minLevel: number;
-  excessXp: number;
-  increaseCost: number;
-  increaseXp: number;
-  canIncrease: boolean;
-  canDecrease: boolean;
 }
+
+const requirements: string = 'Requirements';
+const optimization: string = 'Optimization';
 
 @Component({
   selector: 'app-wrap-up-step',
@@ -533,7 +509,7 @@ export class WrapUpStepComponent implements OnChanges {
 
       if (affordableXp > 0) {
         const award = toAward(this.rules.catalog, { Stat: item.attribute.Id }, affordableXp)!;
-        this.pendingAdjustments.push({ ...award, source: 'requirements' });
+        this.pendingAdjustments.push({ ...award, source: requirements });
         pool -= affordableXp;
         changed = true;
       }
