@@ -14,17 +14,20 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 - Wrap-up row output binding corrected; full UI test suite now passes.
 - M11–M13/M16: Agitator and Explorer corrections; Covert Operations core/Capellan/Combine corrections and Federated Suns package; Organized Crime source skills, flexible pool and Clan restriction. M12/M13/M16 remain partial as recorded in the audit.
 - Capellan primary 3048/3053 boundaries and 3076 Capella/Liao awards corrected. FedSuns core 3076 primary and subregions restored; Periphery March starts with core Outback package. A02/A05/A12/A13 remain partial for subaffiliations, language options, 2750 prerequisite and intervening dates.
+- A06/A08 and the numeric/spelling portion of A11: Victoria available from 3048; core Combine Azami, Dieron and Pesht awards and 2750 Rasalhague traits corrected. Rasalhague's removal date remains unverified.
+- A07/A09: St. Ives invasion-era costs and availability through 3062 corrected; Combine core and Pesht invasion-era packages and substitutions corrected. St. Ives cross-affiliation module access and unverified intervening years remain open.
+- A03: 3145 Capellan primary package represented at the existing choice-year boundary. Dark Age applicability depends on campaign age and context, not simply that boundary; F05 remains open and the current selection can be wrong.
 
 ## Recommended next work
 
-1. Continue existing affiliations: A03, A06–A11, A15–A18. Check Capellan subaffiliation era boundaries, 3145 primary awards, Victoria availability, Combine core packages and source-specific exceptions. Do not assume all rules depend on the same calendar year: Dark Age rules can depend on age/campaign context (F05).
+1. Continue existing affiliations: A10–A11, A15–A18 and remaining A03/A07/A09 caveats. Check Capellan subaffiliation era boundaries, language choices and source-specific exceptions. Dark Age rules depend on age/campaign context (F05), not only the affiliation choice year.
 2. Resolve A12's 2750 Natural Aptitude prerequisite and FedSuns transitions between 2750 and 3076 from actual sources. Avoid inferring a transition solely from a sourcebook title. Preserve save compatibility when correcting IDs (A01).
 3. Implement missing shared mechanics before claiming full coverage: castes/overlays, field-restricted XP and rebates, context/age, linked syndicate identity, sequence/repeat handling, and trait subtypes. Covert Operations' remaining faction packages and restricted field XP are tracked in M13; Organized Crime's Career/Language identity is not linked (M16).
 4. Address S01–S08 source questions and the missing Golden Century phenotype table. `eradigestageofwar.md` appears to contain core material rather than a reliable Age of War transcript. Do not silently resolve contradictory dates or printed/transcribed values.
 
 ## Verification and working state
 
-Latest full run: `npx vitest run` — 391 tests passed across 48 files. `npx tsc --noEmit -p tsconfig.spec.json` passed. The development build previously passed outside the sandbox; Angular's build failed inside the sandbox due to directory access restrictions.
+Latest full run: `npx vitest run` — 397 tests passed across 48 files. `npx tsc --noEmit -p tsconfig.spec.json` passed. The development build previously passed outside the sandbox; Angular's build failed inside the sandbox due to directory access restrictions.
 
 Each correction should have source-derived regression tests, including timeline boundaries and full resolved packages where practical. Generated schemas are produced with `npm run rules:schema`; do not hand-edit them. Presence, schema validity, selectability and source correctness are distinct statuses.
 

@@ -128,7 +128,37 @@
             "Citation": {"Book":"book:a-time-of-war","Page":54}
           }
         },
-        {"From":3085,"Set":{"Citation":{"Book":"book:field-manual-3085","Page":233}}}
+        {"From":3085,"Set":{"Citation":{"Book":"book:field-manual-3085","Page":233}}},
+        {
+          "From": 3145,
+          "Set": {
+            "Cost": 50,
+            "Experience": [
+              {"Stat":"attribute:edge","Quantity":15},
+              {"Stat":"trait:connections","Quantity":15},
+              {"Stat":"trait:wealth","Quantity":15},
+              {"Or":[
+                {"Stat":"skill:language","Params":{"subskill":"French"}},
+                {"Stat":"skill:language","Params":{"subskill":"German"}},
+                {"Stat":"skill:language","Params":{"subskill":"Hindi"}},
+                {"Stat":"skill:language","Params":{"subskill":"Russian"}}
+              ],"Quantity":15},
+              {"Stat":"skill:negotiation","Quantity":10},
+              {"Or":[
+                {"Stat":"skill:protocol","Params":{"subskill":"FedSuns"}},
+                {"Stat":"skill:protocol","Params":{"subskill":"Repub. o/t Sphere"}}
+              ],"Quantity":10}
+            ],
+            "SecondaryLanguages": [
+              {"Stat":"skill:language","Params":{"subskill":"English"}},
+              {"Stat":"skill:language","Params":{"subskill":"French"}},
+              {"Stat":"skill:language","Params":{"subskill":"German"}},
+              {"Stat":"skill:language","Params":{"subskill":"Hindi"}},
+              {"Stat":"skill:language","Params":{"subskill":"Russian"}}
+            ],
+            "Citation": {"Book":"book:era-report-3145","Page":184,"Notes":["Age and campaign-dependent applicability is not yet modeled."]}
+          }
+        }
       ]
     },
     {
@@ -160,6 +190,35 @@
             "Citation": {"Book":"book:era-report-2750","Page":150}
           }
         },
+        {
+          "From": 3048,
+          "Set": {
+            "Experience": [
+              {"Stat":"attribute:willpower","Quantity":50},
+              {"Stat":"trait:compulsion","Params":{"trigger":"Xenophobia"},"Quantity":-100},
+              {"Stat":"trait:wealth","Quantity":-50},
+              {
+                "Pick": {"Count":1,"Options":[{"Stat":"trait:pain-resistance"},{"Stat":"trait:combat-sense"}]},
+                "Quantity": 100
+              },
+              {"Stat":"skill:art","Params":{"subskill":"Oral Tradition"},"Quantity":15},
+              {"Stat":"skill:martial-arts","Quantity":10},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":15}
+            ],
+            "FlexibleExperience": {
+              "Quantity": 10,
+              "Options": [
+                {"Stat":"skill:archery"},
+                {"Stat":"skill:melee-weapons"},
+                {"Stat":"skill:thrown-weapons","Params":{"subskill":"blades"}},
+                {"Stat":"skill:thrown-weapons","Params":{"subskill":"blunt"}},
+                {"Stat":"skill:thrown-weapons","Params":{"subskill":"spear"}}
+              ]
+            },
+            "Citation": {"Book":"book:era-report-3052","Page":158}
+          }
+        },
+        {"From":3053,"Set":{"Citation":{"Book":"book:era-report-3062","Page":152}}},
         {
           "From": 3076,
           "Set": {
@@ -922,7 +981,8 @@
             "Citation": {"Book":"book:era-report-3052","Page":158}
           }
         },
-        {"From":3062,"Remove":true}
+        {"From":3053,"Set":{"Cost":150,"Citation":{"Book":"book:era-report-3062","Page":152}}},
+        {"From":3063,"Remove":true}
       ]
     },
     {
@@ -1002,7 +1062,7 @@
       "Parent": "affiliation:capellan-confideration",
       "Timeline": [
         {
-          "From": 3062,
+          "From": 3048,
           "Add": {
             "Label": "Victoria Commonality",
             "Experience": [
@@ -1013,9 +1073,10 @@
               {"Stat":"skill:negotiation","Quantity":10},
               {"Stat":"skill:martial-arts","Quantity":15}
             ],
-            "Citation": {"Book":"book:era-report-3062","Page":152}
+            "Citation": {"Book":"book:era-report-3052","Page":158}
           }
         },
+        {"From":3053,"Set":{"Citation":{"Book":"book:era-report-3062","Page":152}}},
         {"From":3076,"Set":{"Citation":{"Book":"book:a-time-of-war","Page":54}}},
         {
           "From": 3145,
@@ -1121,7 +1182,7 @@
               {"Stat":"trait:thick-skinned","Quantity":100},
               {"Stat":"trait:wealth","Quantity":-25},
               {"Stat":"skill:language","Params":{"subskill":"Arabic"},"Quantity":10},
-              {"Stat":"skill:language","Params":{"subskill":"Japanese"},"Quantity":-10},
+              {"Stat":"skill:language","Params":{"subskill":"Japanese"},"Quantity":10},
               {"Stat":"skill:martial-arts","Quantity":10},
               {"Stat":"skill:melee-weapons","Quantity":10},
               {"Stat":"skill:animal-handling","Params":{"subskill":"riding"},"Quantity":5},
@@ -1287,35 +1348,68 @@
           }
         },
         {
-          "From": 3052,
+          "From": 3048,
           "Set": {
             "Experience": [
-              {"Stat":"attribute:willpower","Quantity":100},
+              {"Stat":"attribute:willpower","Quantity":10},
               {"Stat":"attribute:edge","Quantity":-25},
               {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Lyran Commonwealth"},"Quantity":-100},
-              {"Stat":"trait:connections","Quantity":20},
+              {"Stat":"trait:connections","Quantity":40},
               {"Stat":"trait:wealth","Quantity":50},
               {"Stat":"skill:martial-arts","Quantity":10},
               {"Stat":"skill:melee-weapons","Quantity":15},
-              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":20},
-              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":20}
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":10},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":10}
             ],
             "Citation": {"Book":"book:era-report-3052","Page":158}
           }
         },
+        {"From":3052,"Set":{"Experience":[
+              {"Stat":"attribute:willpower","Quantity":10},
+              {"Stat":"attribute:edge","Quantity":-25},
+              {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Clans"},"Quantity":-100},
+              {"Stat":"trait:connections","Quantity":40},
+              {"Stat":"trait:wealth","Quantity":50},
+              {"Stat":"skill:martial-arts","Quantity":10},
+              {"Stat":"skill:melee-weapons","Quantity":15},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":10},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":10}
+            ]}},
+        {"From":3053,"Set":{"Experience":[
+              {"Stat":"attribute:willpower","Quantity":10},
+              {"Stat":"attribute:edge","Quantity":-25},
+              {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Federated Commonwealth"},"Quantity":-100},
+              {"Stat":"trait:connections","Quantity":40},
+              {"Stat":"trait:wealth","Quantity":50},
+              {"Stat":"skill:martial-arts","Quantity":10},
+              {"Stat":"skill:melee-weapons","Quantity":15},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":10},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":10}
+            ],"Citation":{"Book":"book:era-report-3062","Page":152}}},
+        {"From":3062,"Set":{"Experience":[
+              {"Stat":"attribute:willpower","Quantity":10},
+              {"Stat":"attribute:edge","Quantity":-25},
+              {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Clans"},"Quantity":-100},
+              {"Stat":"trait:connections","Quantity":40},
+              {"Stat":"trait:wealth","Quantity":50},
+              {"Stat":"skill:martial-arts","Quantity":10},
+              {"Stat":"skill:melee-weapons","Quantity":15},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":10},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":10}
+            ]}},
         {
           "From": 3076,
           "Set": {
             "Experience": [
-              {"Stat":"attribute:willpower","Quantity":100},
+              {"Stat":"attribute:willpower","Quantity":10},
               {"Stat":"attribute:edge","Quantity":-25},
               {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Clans"},"Quantity":-100},
-              {"Stat":"trait:connections","Quantity":20},
+              {"Stat":"trait:connections","Quantity":40},
               {"Stat":"trait:wealth","Quantity":50},
               {"Stat":"skill:martial-arts","Quantity":10},
               {"Stat":"skill:melee-weapons","Quantity":15},
-              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":20},
-              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":20}
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":10},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":10}
             ],
             "Citation": {"Book":"book:a-time-of-war","Page":54}
           }
@@ -1333,10 +1427,10 @@
             "Experience": [
               {"Stat":"attribute:willpower","Quantity":50},
               {"Stat":"attribute:edge","Quantity":-40},
-              {"Stat":"trait:compulsion","Params":{"trigger":"Xenophobia"},"Quantity":-50},
+              {"Stat":"trait:compulsion","Params":{"trigger":"Xenophobia"},"Quantity":50},
               {
                 "Or": [
-                  {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of House Kurtia"}},
+                  {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of House Kurita"}},
                   {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of House Steiner"}}
                 ],
                 "Quantity": -25
@@ -1395,7 +1489,7 @@
             "Experience": [
               {"Stat":"attribute:intelligence","Quantity":50},
               {"Stat":"attribute:willpower","Quantity":-50},
-              {"Stat":"trait:compulsion","Params":{"trigger":"Xenophobia"},"Quantity":50},
+              {"Stat":"trait:compulsion","Params":{"trigger":"Xenophobia"},"Quantity":-50},
               {"Stat":"trait:connections","Quantity":60},
               {"Stat":"trait:enemy","Quantity":-100},
               {"Stat":"trait:wealth","Quantity":50},
