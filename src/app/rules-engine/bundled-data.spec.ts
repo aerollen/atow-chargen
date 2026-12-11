@@ -15,7 +15,7 @@ import { eventInfo } from './timeline';
  */
 
 /** How many tags requirements name that no choice grants yet. Lower this as they are entered. */
-const KNOWN_PLANNED_TAGS = 28;
+const KNOWN_PLANNED_TAGS = 22;
 
 const rules = new Rules(bundledRules);
 const files = bundledRules;

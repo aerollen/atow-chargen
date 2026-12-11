@@ -246,8 +246,7 @@
             },
             "Citation": {
               "Book": "book:a-time-of-war",
-              "Page": 72,
-              "Notes": ["Additional exp found in Prereq section is not currently applied."]
+              "Page": 72
             }
           }
         }
@@ -290,7 +289,7 @@
               {"Stat":"skill:acting","Quantity":25},
               {"Stat":"skill:interest","Params":{"subskill":"Solaris Games"},"Quantity":30},
               {"Stat":"skill:perception","Quantity":20},
-              {"Stat":"skill:streetwise","Params":{"subskill":"Solaris"},"Quantity":25},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Choose":true}},"Quantity":25},
               {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":100}
             ],
             "Levels": {
@@ -311,7 +310,6 @@
               "Book": "book:a-time-of-war",
               "Page": 72,
               "Notes": [
-                "Changed Streetwise skill to have Subskill of Solaris from any.",
                 "Changes introduction date based on data from sarna.net."
               ]
             }
@@ -335,9 +333,10 @@
               {"Stat":"attribute:reflexes","Quantity":100},
               {"Stat":"attribute:willpower","Quantity":100},
               {"Stat":"trait:connections","Quantity":50},
+              {"Stat":"trait:rank","Quantity":100},
               {"Stat":"trait:reputation","Quantity":100},
               {"Stat":"skill:computers","Quantity":15},
-              {"Stat":"skill:driving","Params":{"subskill":"ground"},"Quantity":20},
+              {"Stat":"skill:driving","Params":{"subskill":{"Choose":true}},"Quantity":20},
               {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":25},
               {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":30},
               {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":140}
@@ -367,8 +366,7 @@
             },
             "Citation": {
               "Book": "book:a-time-of-war",
-              "Page": 72,
-              "Notes": ["Changed Driving skill to have Subskill of Ground from none given."]
+              "Page": 72
             }
           }
         }
@@ -482,9 +480,10 @@
               {"Stat":"attribute:willpower","Quantity":100},
               {"Stat":"trait:equipped","Quantity":100},
               {"Stat":"trait:rank","Quantity":200},
+              {"Stat":"skill:interest","Params":{"subskill":"Military History"},"Quantity":15},
               {"Stat":"skill:leadership","Quantity":10},
-              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":20},
-              {"Stat":"skill:swimming","Quantity":10},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":15},
+              {"Stat":"skill:swimming","Quantity":15},
               {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":100}
             ],
             "Levels": {
@@ -540,13 +539,13 @@
               {"Stat":"attribute:charisma","Quantity":-100},
               {"Stat":"trait:equipped","Quantity":50},
               {"Stat":"trait:rank","Quantity":100},
-              {"Stat":"skill:swimming","Quantity":10},
+              {"Stat":"skill:swimming","Quantity":20},
               {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":200}
             ],
             "Levels": {
               "basic": {"Duration":0.5,"Fields":["field:basic-training","field:basic-training-naval"]},
               "advanced": {
-                "Duration": 1,
+                "Duration": 1.5,
                 "Fields": [
                   "field:cavalry",
                   "field:infantry",
@@ -559,8 +558,9 @@
                 ]
               },
               "special": {
-                "Duration": 2,
+                "Duration": 1,
                 "Fields": [
+                  "field:detective",
                   "field:police-tactical-officer",
                   "field:infantry-anti-mech",
                   "field:special-forces",
@@ -604,7 +604,7 @@
               {"Stat":"attribute:willpower","Quantity":50},
               {"Stat":"trait:equipped","Quantity":50},
               {"Stat":"trait:rank","Quantity":100},
-              {"Stat":"skill:driving","Params":{"subskill":"ground"},"Quantity":15},
+              {"Stat":"skill:driving","Params":{"subskill":{"Choose":true}},"Quantity":15},
               {"Stat":"skill:interest","Params":{"subskill":"Homeworld History"},"Quantity":20},
               {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":15},
               {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":20},
@@ -613,7 +613,7 @@
             "Levels": {
               "basic": {"Duration":0.5,"Fields":["field:basic-training","field:basic-training-naval"]},
               "advanced": {
-                "Duration": 1,
+                "Duration": 1.5,
                 "Fields": [
                   "field:cavalry",
                   "field:infantry",
@@ -628,14 +628,13 @@
               },
               "special": {
                 "Duration": 2,
-                "Fields": ["field:infantry-anti-mech","field:special-forces","field:pilot-jumpship"]
+                "Fields": ["field:infantry-anti-mech","field:pilot-battle-armor","field:pilot-jumpship"]
               }
             },
             "Citation": {
               "Book": "book:a-time-of-war",
               "Page": 73,
               "Notes": [
-                "Changed Driving skill to have Subskill of Ground from none given.",
                 "Changed Survival skill to have Subskill of any from none given."
               ]
             }

@@ -35,7 +35,7 @@ export function resolvePhenotype(catalog: Catalog, selected?: string, birth?: Bi
   if (!info) { result.problems.push(`${id}: unavailable at birth in ${year} (missing historical definition)`); return result; }
   // Eligibility may inspect purchased birth traits, never phenotype-adjusted attributes.
   if (!defaultInfo) result.problems.push('Missing default phenotype definition at birth in ' + year);
-  const context = birth && { ...birth.context, stats: birth.context.stats && { ...birth.context.stats, level: undefined } };
+  const context = birth && { ...birth.context, years: { ...birth.context.years, birth: birth.year }, stats: birth.context.stats && { ...birth.context.stats, level: undefined } };
   if (info.Eligibility && context) {
     const eligible = evaluate(info.Eligibility, context);
     if (eligible !== true) result.problems.push(eligible === false ? id + ': birth origin is not eligible' : id + ': birth eligibility unresolved');

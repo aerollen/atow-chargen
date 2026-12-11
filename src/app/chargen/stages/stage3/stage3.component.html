@@ -90,6 +90,7 @@
       </p>
       @if (changeAffState === 'on') {
         <app-newaff #newaff data-reveal-section [excludedAffiliations]="excludedAffiliations" [currentYear]="changeYear"
+          [birthYear]="birthYear" [campaignYear]="campaignYear"
           (changed)="checkForComplete()" (complete)="onNewaffComplete()" (affiliationChanged)="checkForComplete()" />
       }
     </section>

@@ -9,7 +9,7 @@
     <p>Start year: {{ currentStartingYear }} - End year: {{ stageEndYear ?? 'Not selected' }}</p>
     <p>Age at completion: {{ stageCompletionAge ?? 'Not selected' }}</p>
     @if (selectionEndsTooLate) {
-      <p>This background or option cannot finish by the campaign start year ({{ endingYear }}).</p>
+      <p>This background or option cannot finish by the campaign start year ({{ campaignYear }}).</p>
     }
   </section>
   @if (!currentModule) {
@@ -76,6 +76,7 @@
         <app-newaff #newaff data-reveal-section
           [excludedAffiliations]="excludedAffiliations"
           [currentYear]="changeYear"
+          [birthYear]="birthYear" [campaignYear]="campaignYear"
           (changed)="checkForComplete()"
           (complete)="onNewaffComplete()"
           (affiliationChanged)="checkForComplete()" />

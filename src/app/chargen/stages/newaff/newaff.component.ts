@@ -23,6 +23,8 @@ export class NewaffComponent {
   @Input() excludedAffiliations: readonly TagId[] = [];
   /** The year the choice is made in; nothing is offered without one. */
   @Input({ required: true }) currentYear!: Year | undefined;
+  @Input() birthYear?: Year;
+  @Input() campaignYear?: Year;
 
   @Output() complete = new EventEmitter<Award[]>();
   @Output() changed = new EventEmitter<void>();
@@ -30,6 +32,14 @@ export class NewaffComponent {
 
   @ViewChild('aff') aff?: AffComponent;
   @ViewChild('subaff') subaff?: SubaffComponent;
+  @ViewChild('overlay') overlay?: SubaffComponent;
+  private overlayCache?: { source: unknown, options: import('../../../rules-engine/rules').Subaffiliation[] };
+  get overlays() {
+    const sub = this.subaff?.currentSubaffiliation;
+    const source = sub?.Overlays;
+    if (this.overlayCache?.source !== source) this.overlayCache = { source, options: (source ?? []).map(item => ({ ...item, Parent: sub!.Id })) };
+    return this.overlayCache?.options ?? [];
+  }
 
   private cache?: { key: string, affiliations: PrimaryAffiliation[] };
 
@@ -38,11 +48,12 @@ export class NewaffComponent {
 
   get affiliations(): PrimaryAffiliation[] {
     const year = this.currentYear;
-    const key = JSON.stringify([year, this.excludedAffiliations]);
+    const key = JSON.stringify([year, this.birthYear, this.campaignYear, this.excludedAffiliations]);
     if (this.cache?.key !== key) {
       this.cache = {
         key,
-        affiliations: year === undefined ? [] : this.rules.affiliations(year)
+        affiliations: year === undefined ? [] : this.rules.affiliations(year,
+          this.birthYear !== undefined && this.campaignYear !== undefined ? { birthYear: this.birthYear, campaignYear: this.campaignYear } : undefined)
           .filter(affiliation => !this.excludedAffiliations.includes(affiliation.Id))
       };
     }
@@ -54,8 +65,9 @@ export class NewaffComponent {
     const affiliation = this.aff?.currentAffiliation;
     if (!affiliation) return this.choice = undefined;
     const subaffiliation = this.subaff?.currentSubaffiliation;
-    if (this.choice?.primary !== affiliation || this.choice.subaffiliation !== subaffiliation) {
-      this.choice = { primary: affiliation, subaffiliation };
+    const overlay = this.overlay?.currentSubaffiliation;
+    if (this.choice?.primary !== affiliation || this.choice.subaffiliation !== subaffiliation || this.choice.overlay !== overlay) {
+      this.choice = { primary: affiliation, subaffiliation, overlay };
     }
     return this.choice;
   }
@@ -66,15 +78,15 @@ export class NewaffComponent {
   }
 
   get isComplete(): boolean {
-    return (this.aff?.isComplete ?? false) && (this.subaff?.isComplete ?? false);
+    return (this.aff?.isComplete ?? false) && (this.subaff?.isComplete ?? false) && (this.overlay?.isComplete ?? false);
   }
 
   get experience(): Award[] {
-    return [...(this.aff?.experience ?? []), ...(this.subaff?.experience ?? [])];
+    return [...(this.aff?.experience ?? []), ...(this.subaff?.experience ?? []), ...(this.overlay?.experience ?? [])];
   }
 
   get reqs(): Requirement[] {
-    return [this.aff?.affiliationReq, this.subaff?.subaffiliationReq].flatMap(req => req ? [req] : []);
+    return [this.aff?.affiliationReq, this.subaff?.subaffiliationReq, this.overlay?.subaffiliationReq].flatMap(req => req ? [req] : []);
   }
 
   snapshot(): SavedAffiliation {
@@ -83,6 +95,7 @@ export class NewaffComponent {
     return {
       ...(affiliation ? { affiliation } : {}),
       ...(subaffiliation ? { subaffiliation } : {}),
+      ...(this.overlay?.currentSubaffiliation ? { overlay: this.overlay.currentSubaffiliation.Id, overlayExperience: this.overlay.exp?.snapshot() ?? EMPTY_EXPERIENCE } : {}),
       experience: this.aff?.exp?.snapshot() ?? EMPTY_EXPERIENCE,
       subaffiliationExperience: this.subaff?.exp?.snapshot() ?? EMPTY_EXPERIENCE
     };
@@ -108,6 +121,15 @@ export class NewaffComponent {
     this.subaff.currentSubaffiliationIndex = subindex;
     this.onSubaffiliationChanged();
     this.subaff.exp?.restore(saved.subaffiliationExperience, report);
+    if (saved.overlay && this.overlay) {
+      const index = this.overlay.subaffiliations.findIndex(item => item.Id === saved.overlay);
+      if (index < 0) report(`the caste '${saved.overlay}' isn't offered`);
+      else {
+        this.overlay.currentSubaffiliationIndex = index;
+        this.ref.detectChanges();
+        if (saved.overlayExperience) this.overlay.exp?.restore(saved.overlayExperience, report);
+      }
+    } else if (this.overlays.length) report('a caste selection is required');
     this.checkForComplete();
   }
 
@@ -118,6 +140,12 @@ export class NewaffComponent {
   }
 
   onSubaffiliationChanged(): void {
+    if (this.overlay) this.overlay.currentSubaffiliationIndex = undefined;
+    this.affiliationChanged.emit(this.currentAffiliation);
+    this.checkForComplete();
+  }
+
+  onOverlayChanged(): void {
     this.affiliationChanged.emit(this.currentAffiliation);
     this.checkForComplete();
   }

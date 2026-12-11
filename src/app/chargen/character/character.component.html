@@ -43,14 +43,14 @@
   <!-- Stages are in the order they happen, so each binds to the ones before it; the column shows the latest first. -->
   <div class="main column">
     <div class="river-stages" appRevealScroll [hidden]="activeRiverTab !== 'stages'">
-      <app-stage0 #stageZero [legacyPhenotype]="legacyPhenotype" [startingYear]="vitals.yearOfBirth" [archtype]="vitals.currentArchtype" />
+      <app-stage0 #stageZero [legacyPhenotype]="legacyPhenotype" [startingYear]="vitals.yearOfBirth" [campaignYear]="vitals.startingYear" [archtype]="vitals.currentArchtype" />
       @if (stageZero.currentAffiliation; as affiliation) {
         <app-module-stage #stageOne data-reveal-section [stage]="1" [startingYear]="vitals.birthYearChanged" [birthYear]="vitals.yearOfBirth"
-          [endingYear]="vitals.startingYear"
+          [campaignYear]="vitals.startingYear"
           [hidden]="!stageZero.isComplete" [affiliation]="affiliation"
           [lifeEventModifiers]="modifiersFor(vitals.yearOfBirth, affiliation)" />
         <app-module-stage #stageTwo data-reveal-section [stage]="2" [startingYear]="stageOne.affYearChanged" [birthYear]="vitals.yearOfBirth"
-          [endingYear]="vitals.startingYear"
+          [campaignYear]="vitals.startingYear"
           [hidden]="!stageOne.isComplete" [affiliation]="stageOne.currentAffiliation" [priorTags]="tagsThrough(stageOne)"
           [lifeEventModifiers]="modifiersFor(stageOne.changeYear, stageOne.currentAffiliation)"
           (selectionChanged)="resetRealLife()" />
@@ -58,13 +58,13 @@
           <div class="real-life" [hidden]="!stageTwo.isComplete">
             @for (rl of RealLife; track rl.id) {
               @if (rl.stage === 3) {
-              <app-stage3 #realLife data-reveal-section [startingYear]="rl.previous.affYearChanged" [endingYear]="vitals.startingYearChanged"
+              <app-stage3 #realLife data-reveal-section [startingYear]="rl.previous.affYearChanged" [campaignYear]="vitals.startingYear"
                 [birthYear]="vitals.yearOfBirth" [affiliation]="rl.previous.currentAffiliation"
                 [priorTags]="tagsThrough(rl.previous)"
                 [lifeEventModifiers]="modifiersFor(rl.previous.changeYear, rl.previous.currentAffiliation)" />
               } @else {
               <app-module-stage #realLife data-reveal-section [stage]="4" [startingYear]="rl.previous.affYearChanged"
-                [endingYear]="vitals.startingYear"
+                [campaignYear]="vitals.startingYear"
                 [birthYear]="vitals.yearOfBirth" [affiliation]="rl.previous.currentAffiliation"
                 [priorTags]="tagsThrough(rl.previous)"
                 [lifeEventModifiers]="modifiersFor(rl.previous.changeYear, rl.previous.currentAffiliation)" />

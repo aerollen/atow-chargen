@@ -10,6 +10,18 @@
         "location:inner-sphere",
         "location:periphery",
         "policy:child-labor",
+        "rule:gm-permission",
+        "era:dark-age",
+        "caste:warrior",
+        "caste:warrior-or-merchant",
+        "caste:warrior-scientist-or-technician",
+        "caste:mechwarrior",
+        "caste:elemental",
+        "caste:aerospace",
+        "caste:warrior-other",
+        "caste:scientist",
+        "caste:technician",
+        "caste:merchant",
         "upbringing:privileged",
         "upbringing:low-class",
         "upbringing:hard-knock",
@@ -41,18 +53,12 @@
         "affiliation:star-league-defense-force",
         "affiliation:terran-hegemony",
         "affiliation:word-of-blake",
-        "field:clan-warrior",
-        "field:clan-warrior-caste",
-        "field:clan-warrior-scientist-or-technician-caste",
         "field:level-2-in-analysis-engineer-planetary-surveyor-or-scientist",
         "field:mechwarrior-cavalry-or-battle-armor-training",
         "field:military-skill-field",
         "field:natural-aptitude-in-one-of-the-eligible-fields",
         "field:protomech-warrior",
-        "field:scientist-caste",
-        "field:warrior-or-merchant-caste",
         "residence:solaris-vii",
-        "school:solaris-stable-internship",
         "affiliation:capellan-confideration",
         "affiliation:draconis-combine",
         "affiliation:federated-suns",
@@ -80,6 +86,8 @@
         "subaffiliation:draconis-march",
         "subaffiliation:outback",
         "subaffiliation:periphery-march",
+        "caste:laborer",
+        "caste:mystic",
         "module-1:back-woods",
         "module-1:blue-collar",
         "module-1:born-mercenary-brat",
@@ -198,6 +206,18 @@
         "Inner Sphere",
         "Periphery",
         "Child labor",
+        "Requires GM permission",
+        "Dark Age",
+        "Warrior Caste",
+        "Warrior or Merchant Caste",
+        "Warrior, Scientist, or Technician Caste",
+        "MechWarrior",
+        "Elemental",
+        "Aerospace",
+        "Warrior (Other)",
+        "Scientist",
+        "Technician",
+        "Merchant",
         "Privileged life",
         "Low-class life",
         "Hard-knock life",
@@ -229,18 +249,12 @@
         "Star League Defense Force",
         "Terran Hegemony",
         "Word of Blake",
-        "Clan Warrior",
-        "Clan Warrior Caste",
-        "Clan Warrior, Scientist, or Technician Caste",
         "Level 2+ in Analysis, Engineer, Planetary Surveyor, or Scientist",
         "MechWarrior, Cavalry, or Battle Armor training",
         "Military Skill Field",
         "Natural Aptitude in one of the eligible Fields",
         "ProtoMech Warrior",
-        "Scientist Caste",
-        "Warrior or Merchant Caste",
         "Solaris VII",
-        "Solaris Stable Internship",
         "affiliation:capellan-confideration",
         "affiliation:draconis-combine",
         "affiliation:federated-suns",
@@ -268,6 +282,8 @@
         "subaffiliation:draconis-march",
         "subaffiliation:outback",
         "subaffiliation:periphery-march",
+        "Laborer",
+        "Mystic",
         "module-1:back-woods",
         "module-1:blue-collar",
         "module-1:born-mercenary-brat",
@@ -2821,6 +2837,13 @@
           "type": "integer",
           "minimum": 1
         },
+        "Year": {
+          "enum": [
+            "birth",
+            "module",
+            "campaign"
+          ]
+        },
         "Strict": {
           "type": "boolean",
           "description": "Must still hold at the end of character creation, not only when chosen."
@@ -2829,7 +2852,13 @@
       "required": [
         "Tag"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "not": {
+        "required": [
+          "Year",
+          "Count"
+        ]
+      }
     },
     "And": {
       "type": "object",
@@ -3161,6 +3190,54 @@
       ],
       "additionalProperties": false
     },
+    "AffiliationOverlay": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "Label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "Tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TagId"
+          },
+          "uniqueItems": true,
+          "description": "Tags a character gets from this choice, besides the choice's own id."
+        },
+        "Prereq": {
+          "$ref": "#/$defs/Requirement"
+        },
+        "Citation": {
+          "$ref": "#/$defs/Citation"
+        },
+        "ArchetypeScore": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/ArchetypeId"
+          },
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "Experience": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Experience"
+          }
+        }
+      },
+      "required": [
+        "Id",
+        "Label",
+        "Experience"
+      ],
+      "additionalProperties": false
+    },
     "AffiliationInfo": {
       "type": "object",
       "properties": {
@@ -3314,6 +3391,13 @@
             "Options"
           ],
           "additionalProperties": false
+        },
+        "Overlays": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AffiliationOverlay"
+          },
+          "minItems": 1
         }
       },
       "additionalProperties": false
@@ -3634,6 +3718,63 @@
             }
           ],
           "description": "Changes by year. The first event is an Add."
+        },
+        "CampaignProfiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "From": {
+                "type": "integer"
+              },
+              "Through": {
+                "type": "integer"
+              },
+              "MinAge": {
+                "type": "integer"
+              },
+              "MaxAge": {
+                "type": "integer"
+              },
+              "RulesYear": {
+                "type": "integer"
+              },
+              "ExcludeBefore": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "Id": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "Year": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "Id",
+                    "Year"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "SubaffiliationCampaignYears": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*$"
+                }
+              }
+            },
+            "required": [
+              "From",
+              "Through",
+              "MinAge",
+              "RulesYear"
+            ],
+            "additionalProperties": false
+          }
         }
       },
       "required": [
@@ -3717,7 +3858,8 @@
                         "ArchetypeScore",
                         "Cost",
                         "Bindings",
-                        "FlexibleExperience"
+                        "FlexibleExperience",
+                        "Overlays"
                       ]
                     },
                     "uniqueItems": true,

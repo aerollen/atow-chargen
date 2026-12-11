@@ -23,6 +23,7 @@ import { EMPTY_EXPERIENCE, Report, SavedStage0 } from '../../../character/saved'
 })
 export class Stage0Component {
   @Input({ required: true }) startingYear!: Year;
+  @Input() campaignYear?: Year;
   /** Not a requirement yet; it will drive suggestions. */
   @Input() archtype?: ArchetypeId;
 

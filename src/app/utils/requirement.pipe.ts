@@ -39,6 +39,7 @@ export class ReqPipe implements PipeTransform {
     }
     if ('Tag' in requirement) {
       const label = this.rules.tags.label(requirement.Tag);
+      if (requirement.Year) return `${label} (${requirement.Year} year)`;
       return requirement.Count && requirement.Count > 1 ? `${label} (${requirement.Count})` : label;
     }
     return `${this.label(requirement)} ${this.operator(requirement)}`;

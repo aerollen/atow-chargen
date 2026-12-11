@@ -12,7 +12,18 @@ import { ExpComponent } from '../../../../utils/exp/exp.component';
   standalone: false
 })
 export class SubaffComponent {
-  @Input({ required: true }) subaffiliations!: Subaffiliation[];
+  @Input() selectorId = 'subaff';
+  @Input() label = 'Subaffiliation';
+  private items: Subaffiliation[] = [];
+  @Input({ required: true }) set subaffiliations(value: Subaffiliation[]) {
+    const id = this.currentSubaffiliation?.Id;
+    this.items = value;
+    if (id) {
+      const index = value.findIndex(item => item.Id === id);
+      this.currentSubaffiliationIndex = index < 0 ? undefined : index;
+    }
+  }
+  get subaffiliations(): Subaffiliation[] { return this.items; }
   /** The values the affiliation supplies to `{ Bind }` parameters. */
   @Input() bindings: Bindings = {};
   @Output() subaffiliationChanged = new EventEmitter<Subaffiliation | undefined>();

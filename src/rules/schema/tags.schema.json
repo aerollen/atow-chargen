@@ -28,6 +28,27 @@
           "Planned": {
             "type": "boolean",
             "description": "Named by requirements, but nothing in the rule data grants it yet."
+          },
+          "Years": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "From": {
+                  "type": "integer"
+                },
+                "Through": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "From",
+                "Through"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "description": "Inclusive year ranges defining this era."
           }
         },
         "required": [

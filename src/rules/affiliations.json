@@ -2,11 +2,18 @@
   "Affiliations": [
     {
       "Id": "affiliation:capellan-confideration",
+      "CampaignProfiles": [
+        {"From":3101,"Through":3145,"MinAge":0,"MaxAge":49,"RulesYear":3145,"ExcludeBefore":[
+          {"Id":"subaffiliation:chesterton-commonality","Year":3135},
+          {"Id":"subaffiliation:tikonov-commonality","Year":3135}
+        ]},
+        {"From":3101,"Through":3145,"MinAge":50,"RulesYear":3085}
+      ],
       "Timeline": [
         {
           "From": 2398,
           "Add": {
-            "Label": "Capellan Confideration",
+            "Label": "Capellan Confederation",
             "Cost": 150,
             "Tags": ["location:inner-sphere","policy:child-labor"],
             "Bindings": {"affiliation":"Capellan"},
@@ -60,7 +67,7 @@
           }
         },
         {
-          "From": 3052,
+          "From": 3048,
           "Set": {
             "Cost": 100,
             "Experience": [
@@ -83,7 +90,7 @@
           }
         },
         {
-          "From": 3062,
+          "From": 3053,
           "Set": {
             "Cost": 125,
             "Experience": [
@@ -128,11 +135,46 @@
             "Citation": {"Book":"book:a-time-of-war","Page":54}
           }
         },
-        {"From":3085,"Set":{"Citation":{"Book":"book:field-manual-3085","Page":233}}}
+        {"From":3085,"Set":{"Citation":{"Book":"book:field-manual-3085","Page":233}}},
+        {
+          "From": 3145,
+          "Set": {
+            "Cost": 50,
+            "Experience": [
+              {"Stat":"attribute:edge","Quantity":15},
+              {"Stat":"trait:connections","Quantity":15},
+              {"Stat":"trait:wealth","Quantity":15},
+              {"Or":[
+                {"Stat":"skill:language","Params":{"subskill":"French"}},
+                {"Stat":"skill:language","Params":{"subskill":"German"}},
+                {"Stat":"skill:language","Params":{"subskill":"Hindi"}},
+                {"Stat":"skill:language","Params":{"subskill":"Russian"}}
+              ],"Quantity":15},
+              {"Stat":"skill:negotiation","Quantity":10},
+              {"Or":[
+                {"Stat":"skill:protocol","Params":{"subskill":"FedSuns"}},
+                {"Stat":"skill:protocol","Params":{"subskill":"Repub. o/t Sphere"}}
+              ],"Quantity":10}
+            ],
+            "SecondaryLanguages": [
+              {"Stat":"skill:language","Params":{"subskill":"English"}},
+              {"Stat":"skill:language","Params":{"subskill":"French"}},
+              {"Stat":"skill:language","Params":{"subskill":"German"}},
+              {"Stat":"skill:language","Params":{"subskill":"Hindi"}},
+              {"Stat":"skill:language","Params":{"subskill":"Russian"}}
+            ],
+            "Citation": {"Book":"book:era-report-3145","Page":184,"Notes":["Age and campaign-dependent applicability is not yet modeled."]}
+          }
+        }
       ]
     },
     {
       "Id": "affiliation:draconis-combine",
+      "CampaignProfiles": [
+        {"From":3101,"Through":3145,"MinAge":0,"MaxAge":49,"RulesYear":3145,
+         "ExcludeBefore":[{"Id":"subaffiliation:dieron-district","Year":3135}],
+         "SubaffiliationCampaignYears":["subaffiliation:nova-cat-district"]}
+      ],
       "Timeline": [
         {
           "From": 2398,
@@ -160,6 +202,35 @@
             "Citation": {"Book":"book:era-report-2750","Page":150}
           }
         },
+        {
+          "From": 3048,
+          "Set": {
+            "Experience": [
+              {"Stat":"attribute:willpower","Quantity":50},
+              {"Stat":"trait:compulsion","Params":{"trigger":"Xenophobia"},"Quantity":-100},
+              {"Stat":"trait:wealth","Quantity":-50},
+              {
+                "Pick": {"Count":1,"Options":[{"Stat":"trait:pain-resistance"},{"Stat":"trait:combat-sense"}]},
+                "Quantity": 100
+              },
+              {"Stat":"skill:art","Params":{"subskill":"Oral Tradition"},"Quantity":15},
+              {"Stat":"skill:martial-arts","Quantity":10},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":15}
+            ],
+            "FlexibleExperience": {
+              "Quantity": 10,
+              "Options": [
+                {"Stat":"skill:archery"},
+                {"Stat":"skill:melee-weapons"},
+                {"Stat":"skill:thrown-weapons","Params":{"subskill":"blades"}},
+                {"Stat":"skill:thrown-weapons","Params":{"subskill":"blunt"}},
+                {"Stat":"skill:thrown-weapons","Params":{"subskill":"spear"}}
+              ]
+            },
+            "Citation": {"Book":"book:era-report-3052","Page":158}
+          }
+        },
+        {"From":3053,"Set":{"Citation":{"Book":"book:era-report-3062","Page":152}}},
         {
           "From": 3076,
           "Set": {
@@ -204,11 +275,10 @@
             "SecondaryLanguages": [
               {"Stat":"skill:language","Params":{"subskill":"Arabic"}},
               {"Stat":"skill:language","Params":{"subskill":"English"}},
-              {"Stat":"skill:language","Params":{"subskill":"Swedish"}},
-              {"Stat":"skill:language","Params":{"subskill":"Any Nova Cat Language"}}
+              {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}
             ],
             "Protocol": {"Stat":"skill:protocol","Params":{"subskill":"Draconis Combine"}},
-            "Citation": {"Book":"book:era-report-3145","Page":184}
+            "Citation": {"Book":"book:era-report-3145","Page":185,"Notes":["The free language choice is restricted to Nova Cat languages; the available language list is not supplied."]}
           },
           "Unset": ["FlexibleExperience"]
         }
@@ -216,6 +286,10 @@
     },
     {
       "Id": "affiliation:federated-suns",
+      "CampaignProfiles": [
+        {"From":3101,"Through":3145,"MinAge":0,"MaxAge":49,"RulesYear":3145},
+        {"From":3101,"Through":3145,"MinAge":50,"RulesYear":3085}
+      ],
       "Timeline": [
         {
           "From": 2398,
@@ -274,6 +348,7 @@
             "Citation": {"Book":"book:era-report-2750","Page":151}
           }
         },
+        {"From":3076,"Set":{"Bindings":{"affiliation":"FedSuns"},"Prereq":{"If":[{"Or":[{"Stat":"trait:natural-aptitude","Params":{"skill":"skill:protocol"},"Op":">","Level":0},{"Stat":"trait:natural-aptitude","Params":{"skill":"skill:strategy"},"Op":">","Level":0}]}],"Then":[{"Stat":"attribute:intelligence","Op":">=","Level":4}]},"Experience":[{"Or":[{"Stat":"trait:natural-aptitude","Params":{"skill":"skill:protocol"}},{"Stat":"trait:natural-aptitude","Params":{"skill":"skill:strategy"}}],"Quantity":100},{"Stat":"skill:protocol","Params":{"subskill":"FedSuns"},"Quantity":10}],"Protocol":{"Stat":"skill:protocol","Params":{"subskill":"FedSuns"}},"Citation":{"Book":"book:a-time-of-war","Page":54}}},
         {
           "From": 3085,
           "Set": {
@@ -298,7 +373,8 @@
             "Experience": [],
             "SecondaryLanguages": [{"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}],
             "Citation": {"Book":"book:era-report-3145","Page":185}
-          }
+          },
+          "Unset": ["Prereq"]
         }
       ]
     }
@@ -399,7 +475,7 @@
                 ],
                 "Quantity": 5
               },
-              {"Stat":"skill:negotiation","Quantity":5}
+              {"Stat":"skill:protocol","Params":{"subskill":"FedSuns"},"Quantity":5}
             ],
             "Citation": {"Book":"book:a-time-of-war","Page":54}
           }
@@ -921,7 +997,8 @@
             "Citation": {"Book":"book:era-report-3052","Page":158}
           }
         },
-        {"From":3062,"Remove":true}
+        {"From":3053,"Set":{"Cost":150,"Citation":{"Book":"book:era-report-3062","Page":152}}},
+        {"From":3063,"Remove":true}
       ]
     },
     {
@@ -966,7 +1043,7 @@
           "From": 3076,
           "Set": {
             "Experience": [
-              {"Stat":"attribute:edge","Quantity":50},
+              {"Stat":"attribute:intelligence","Quantity":50},
               {"Stat":"trait:reputation","Quantity":-25},
               {
                 "Or": [
@@ -1001,7 +1078,7 @@
       "Parent": "affiliation:capellan-confideration",
       "Timeline": [
         {
-          "From": 3062,
+          "From": 3048,
           "Add": {
             "Label": "Victoria Commonality",
             "Experience": [
@@ -1012,9 +1089,10 @@
               {"Stat":"skill:negotiation","Quantity":10},
               {"Stat":"skill:martial-arts","Quantity":15}
             ],
-            "Citation": {"Book":"book:era-report-3062","Page":152}
+            "Citation": {"Book":"book:era-report-3052","Page":158}
           }
         },
+        {"From":3053,"Set":{"Citation":{"Book":"book:era-report-3062","Page":152}}},
         {"From":3076,"Set":{"Citation":{"Book":"book:a-time-of-war","Page":54}}},
         {
           "From": 3145,
@@ -1120,7 +1198,7 @@
               {"Stat":"trait:thick-skinned","Quantity":100},
               {"Stat":"trait:wealth","Quantity":-25},
               {"Stat":"skill:language","Params":{"subskill":"Arabic"},"Quantity":10},
-              {"Stat":"skill:language","Params":{"subskill":"Japanese"},"Quantity":-10},
+              {"Stat":"skill:language","Params":{"subskill":"Japanese"},"Quantity":10},
               {"Stat":"skill:martial-arts","Quantity":10},
               {"Stat":"skill:melee-weapons","Quantity":10},
               {"Stat":"skill:animal-handling","Params":{"subskill":"riding"},"Quantity":5},
@@ -1286,35 +1364,68 @@
           }
         },
         {
-          "From": 3052,
+          "From": 3048,
           "Set": {
             "Experience": [
-              {"Stat":"attribute:willpower","Quantity":100},
+              {"Stat":"attribute:willpower","Quantity":10},
               {"Stat":"attribute:edge","Quantity":-25},
               {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Lyran Commonwealth"},"Quantity":-100},
-              {"Stat":"trait:connections","Quantity":20},
+              {"Stat":"trait:connections","Quantity":40},
               {"Stat":"trait:wealth","Quantity":50},
               {"Stat":"skill:martial-arts","Quantity":10},
               {"Stat":"skill:melee-weapons","Quantity":15},
-              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":20},
-              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":20}
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":10},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":10}
             ],
             "Citation": {"Book":"book:era-report-3052","Page":158}
           }
         },
+        {"From":3052,"Set":{"Experience":[
+              {"Stat":"attribute:willpower","Quantity":10},
+              {"Stat":"attribute:edge","Quantity":-25},
+              {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Clans"},"Quantity":-100},
+              {"Stat":"trait:connections","Quantity":40},
+              {"Stat":"trait:wealth","Quantity":50},
+              {"Stat":"skill:martial-arts","Quantity":10},
+              {"Stat":"skill:melee-weapons","Quantity":15},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":10},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":10}
+            ]}},
+        {"From":3053,"Set":{"Experience":[
+              {"Stat":"attribute:willpower","Quantity":10},
+              {"Stat":"attribute:edge","Quantity":-25},
+              {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Federated Commonwealth"},"Quantity":-100},
+              {"Stat":"trait:connections","Quantity":40},
+              {"Stat":"trait:wealth","Quantity":50},
+              {"Stat":"skill:martial-arts","Quantity":10},
+              {"Stat":"skill:melee-weapons","Quantity":15},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":10},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":10}
+            ],"Citation":{"Book":"book:era-report-3062","Page":152}}},
+        {"From":3062,"Set":{"Experience":[
+              {"Stat":"attribute:willpower","Quantity":10},
+              {"Stat":"attribute:edge","Quantity":-25},
+              {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Clans"},"Quantity":-100},
+              {"Stat":"trait:connections","Quantity":40},
+              {"Stat":"trait:wealth","Quantity":50},
+              {"Stat":"skill:martial-arts","Quantity":10},
+              {"Stat":"skill:melee-weapons","Quantity":15},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":10},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":10}
+            ]}},
         {
           "From": 3076,
           "Set": {
             "Experience": [
-              {"Stat":"attribute:willpower","Quantity":100},
+              {"Stat":"attribute:willpower","Quantity":10},
               {"Stat":"attribute:edge","Quantity":-25},
               {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Clans"},"Quantity":-100},
-              {"Stat":"trait:connections","Quantity":20},
+              {"Stat":"trait:connections","Quantity":40},
               {"Stat":"trait:wealth","Quantity":50},
               {"Stat":"skill:martial-arts","Quantity":10},
               {"Stat":"skill:melee-weapons","Quantity":15},
-              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":20},
-              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":20}
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":10},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":10}
             ],
             "Citation": {"Book":"book:a-time-of-war","Page":54}
           }
@@ -1332,10 +1443,10 @@
             "Experience": [
               {"Stat":"attribute:willpower","Quantity":50},
               {"Stat":"attribute:edge","Quantity":-40},
-              {"Stat":"trait:compulsion","Params":{"trigger":"Xenophobia"},"Quantity":-50},
+              {"Stat":"trait:compulsion","Params":{"trigger":"Xenophobia"},"Quantity":50},
               {
                 "Or": [
-                  {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of House Kurtia"}},
+                  {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of House Kurita"}},
                   {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of House Steiner"}}
                 ],
                 "Quantity": -25
@@ -1394,7 +1505,7 @@
             "Experience": [
               {"Stat":"attribute:intelligence","Quantity":50},
               {"Stat":"attribute:willpower","Quantity":-50},
-              {"Stat":"trait:compulsion","Params":{"trigger":"Xenophobia"},"Quantity":50},
+              {"Stat":"trait:compulsion","Params":{"trigger":"Xenophobia"},"Quantity":-50},
               {"Stat":"trait:connections","Quantity":60},
               {"Stat":"trait:enemy","Quantity":-100},
               {"Stat":"trait:wealth","Quantity":50},
@@ -1439,6 +1550,17 @@
           "Add": {
             "Label": "Nova Cat District",
             "Tags": ["location:clan"],
+            "Overlays": [
+              {"Id":"caste:mechwarrior","Label":"MechWarrior","Experience":[{"Stat":"attribute:dexterity","Quantity":50},{"Stat":"attribute:strength","Quantity":50},{"Stat":"attribute:charisma","Quantity":-50},{"Stat":"trait:combat-sense","Quantity":50},{"Stat":"trait:compulsion","Quantity":-50,"Params":{"trigger":"Glory-Hound"}},{"Stat":"trait:reputation","Quantity":50},{"Stat":"skill:gunnery","Quantity":25,"Params":{"subskill":{"Choose":true}}},{"Stat":"skill:protocol","Quantity":10,"Params":{"subskill":"Clan"}}],"Citation":{"Book":"book:era-report-3145","Page":185,"Notes":["Uses core Clan caste awards; core printing page unverified."]}},
+              {"Id":"caste:elemental","Label":"Elemental","Experience":[{"Stat":"attribute:strength","Quantity":100},{"Stat":"attribute:body","Quantity":100},{"Stat":"attribute:willpower","Quantity":-50},{"Stat":"attribute:edge","Quantity":-50},{"Stat":"trait:compulsion","Quantity":-50,"Params":{"trigger":"Glory-Hound"}},{"Stat":"trait:toughness","Quantity":100},{"Stat":"skill:gunnery","Quantity":10,"Params":{"subskill":{"Choose":true}}},{"Stat":"skill:martial-arts","Quantity":10},{"Stat":"skill:protocol","Quantity":10,"Params":{"subskill":"Clan"}}],"Citation":{"Book":"book:era-report-3145","Page":185,"Notes":["Uses core Clan caste awards; core printing page unverified."]}},
+              {"Id":"caste:aerospace","Label":"Aerospace","Experience":[{"Stat":"attribute:dexterity","Quantity":50},{"Stat":"attribute:reflexes","Quantity":50},{"Stat":"attribute:willpower","Quantity":-50},{"Stat":"attribute:edge","Quantity":-50},{"Stat":"trait:compulsion","Quantity":-50,"Params":{"trigger":"Glory-Hound"}},{"Stat":"skill:gunnery","Quantity":25,"Params":{"subskill":"air"}},{"Stat":"skill:protocol","Quantity":10,"Params":{"subskill":"Clan"}}],"Citation":{"Book":"book:era-report-3145","Page":185,"Notes":["Uses core Clan caste awards; core printing page unverified."]}},
+              {"Id":"caste:warrior-other","Label":"Warrior (Other)","Experience":[{"Stat":"attribute:dexterity","Quantity":25},{"Stat":"attribute:strength","Quantity":25},{"Stat":"attribute:willpower","Quantity":-25},{"Stat":"attribute:edge","Quantity":-25},{"Stat":"trait:compulsion","Quantity":-25,"Params":{"trigger":"Glory-Hound"}},{"Stat":"skill:gunnery","Quantity":10,"Params":{"subskill":{"Choose":true}}},{"Stat":"skill:protocol","Quantity":10,"Params":{"subskill":"Clan"}}],"Citation":{"Book":"book:era-report-3145","Page":185,"Notes":["Uses core Clan caste awards; core printing page unverified."]}},
+              {"Id":"caste:scientist","Label":"Scientist","Experience":[{"Stat":"attribute:intelligence","Quantity":100},{"Stat":"attribute:willpower","Quantity":-50},{"Stat":"attribute:edge","Quantity":-50},{"Stat":"trait:equipped","Quantity":50},{"Stat":"trait:introvert","Quantity":-50},{"Stat":"skill:interest","Quantity":25,"Params":{"subskill":{"Choose":true}}},{"Stat":"skill:technician","Quantity":25,"Params":{"subskill":{"Choose":true}}}],"Citation":{"Book":"book:era-report-3145","Page":185,"Notes":["Uses core Clan caste awards; core printing page unverified."]}},
+              {"Id":"caste:technician","Label":"Technician","Experience":[{"Stat":"attribute:intelligence","Quantity":50},{"Stat":"attribute:willpower","Quantity":-25},{"Stat":"attribute:edge","Quantity":-25},{"Stat":"trait:equipped","Quantity":25},{"Stat":"trait:introvert","Quantity":-25},{"Stat":"skill:technician","Quantity":25,"Params":{"subskill":{"Choose":true}}}],"Citation":{"Book":"book:era-report-3145","Page":185,"Notes":["Uses core Clan caste awards; core printing page unverified."]}},
+              {"Id":"caste:merchant","Label":"Merchant","Experience":[{"Stat":"attribute:charisma","Quantity":100},{"Stat":"attribute:willpower","Quantity":-50},{"Stat":"attribute:edge","Quantity":-50},{"Stat":"trait:gregarious","Quantity":50},{"Stat":"trait:wealth","Quantity":50},{"Stat":"skill:negotiation","Quantity":25},{"Stat":"skill:protocol","Quantity":10,"Params":{"subskill":"Clan"}}],"Citation":{"Book":"book:era-report-3145","Page":185,"Notes":["Uses core Clan caste awards; core printing page unverified."]}},
+              {"Id":"caste:laborer","Label":"Laborer","Experience":[{"Stat":"attribute:strength","Quantity":50},{"Stat":"attribute:body","Quantity":50},{"Stat":"attribute:willpower","Quantity":-25},{"Stat":"attribute:edge","Quantity":-25},{"Stat":"trait:toughness","Quantity":50},{"Stat":"skill:survival","Quantity":25,"Params":{"subskill":{"Choose":true}}}],"Citation":{"Book":"book:era-report-3145","Page":185,"Notes":["Uses core Clan caste awards; core printing page unverified."]}},
+              {"Id":"caste:mystic","Label":"Mystic","Tags":["rule:gm-permission"],"Experience":[{"Stat":"attribute:body","Quantity":50},{"Stat":"attribute:strength","Quantity":-50},{"Stat":"attribute:intelligence","Quantity":-100},{"Stat":"attribute:edge","Quantity":100},{"Stat":"trait:compulsion","Quantity":-50,"Params":{"trigger":"Arrogance"}},{"Stat":"trait:compulsion","Quantity":300,"Params":{"trigger":"Visions"}},{"Stat":"trait:sixth-sense","Quantity":300},{"Stat":"trait:reputation","Quantity":-100},{"Stat":"skill:interest","Quantity":25,"Params":{"subskill":"Nova Cat Vision Quest"}},{"Stat":"skill:interest","Quantity":25,"Params":{"subskill":"Probability Analysis"}}],"Citation":{"Book":"book:era-report-3145","Page":185}}
+            ],
             "Experience": [
               {"Stat":"attribute:edge","Quantity":50},
               {"Stat":"trait:compulsion","Params":{"trigger":"Xenophobia"},"Quantity":100},
@@ -1448,10 +1570,11 @@
               {"Stat":"trait:reputation","Quantity":-200},
               {"Stat":"trait:sixth-sense","Quantity":100},
               {"Stat":"skill:interest","Params":{"subskill":"Clan Remembrance"},"Quantity":25},
+              {"Stat":"skill:interest","Params":{"subskill":"Clan Nova Cat"},"Quantity":35},
               {"Stat":"skill:protocol","Params":{"subskill":"Nova Cat"},"Quantity":35},
               {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":15}
             ],
-            "Citation": {"Book":"book:field-manual-3085","Page":185,"Notes":["See also Era Digest Dark Age pg. 24"]}
+            "Citation": {"Book":"book:era-report-3145","Page":185,"Notes":["Caste selection and restrictions are not yet modeled."]}
           }
         },
         {"From":3144,"Remove":true}
@@ -1517,6 +1640,7 @@
             "Citation": {"Book":"book:era-report-2750","Page":151}
           }
         },
+        {"From":3076,"Set":{"Experience":[{"Stat":"attribute:willpower","Quantity":40},{"Stat":"trait:connections","Quantity":25},{"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Capellan Confederation"},"Quantity":-50},{"Stat":"skill:protocol","Params":{"subskill":"FedSuns"},"Quantity":10},{"Stat":"skill:interest","Params":{"subskill":"FedSuns History"},"Quantity":10},{"Or":[{"Stat":"skill:language","Params":{"subskill":"Cantonese"}},{"Stat":"skill:language","Params":{"subskill":"German"}},{"Stat":"skill:language","Params":{"subskill":"Mandarin"}},{"Stat":"skill:language","Params":{"subskill":"Spanish"}},{"Stat":"skill:language","Params":{"subskill":"Russian"}}],"Quantity":5}],"Citation":{"Book":"book:a-time-of-war","Page":54}}},
         {
           "From": 3085,
           "Set": {
@@ -1604,6 +1728,7 @@
             "Citation": {"Book":"book:era-report-2750","Page":151}
           }
         },
+        {"From":3076,"Set":{"Experience":[{"Stat":"attribute:willpower","Quantity":50},{"Stat":"attribute:edge","Quantity":-50},{"Stat":"skill:art","Params":{"subskill":{"Choose":true}},"Quantity":10},{"Stat":"skill:interest","Params":{"subskill":"FedSuns History"},"Quantity":15},{"Stat":"skill:protocol","Params":{"subskill":"FedSuns"},"Quantity":15}],"Citation":{"Book":"book:a-time-of-war","Page":54}}},
         {
           "From": 3085,
           "Set": {
@@ -1652,6 +1777,7 @@
             "Citation": {"Book":"book:era-report-2750","Page":151}
           }
         },
+        {"From":3076,"Set":{"Experience":[{"Stat":"attribute:edge","Quantity":25},{"Stat":"trait:connections","Quantity":20},{"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Draconis Combine"},"Quantity":-30},{"Stat":"skill:art","Params":{"subskill":{"Choose":true}},"Quantity":10},{"Stat":"skill:interest","Params":{"subskill":"FedSuns History"},"Quantity":10},{"Stat":"skill:protocol","Params":{"subskill":"FedSuns"},"Quantity":5}],"Citation":{"Book":"book:a-time-of-war","Page":54}}},
         {
           "From": 3085,
           "Set": {
@@ -1725,6 +1851,7 @@
             "Citation": {"Book":"book:era-report-2750","Page":151}
           }
         },
+        {"From":3076,"Set":{"Experience":[{"Stat":"attribute:strength","Quantity":50},{"Stat":"attribute:body","Quantity":150},{"Stat":"attribute:willpower","Quantity":100},{"Stat":"attribute:intelligence","Quantity":-100},{"Stat":"trait:illiterate","Quantity":-50},{"Stat":"trait:reputation","Quantity":-50},{"Stat":"trait:wealth","Quantity":-100},{"Or":[{"Stat":"skill:art","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}}}],"Quantity":10},{"Stat":"skill:streetwise","Params":{"subskill":"FedSuns"},"Quantity":10},{"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":20}],"Citation":{"Book":"book:a-time-of-war","Page":54}}},
         {"From":3080,"Remove":true}
       ]
     },
@@ -1736,25 +1863,7 @@
           "From": 3080,
           "Add": {
             "Label": "Periphery March",
-            "Experience": [
-              {"Stat":"attribute:body","Quantity":100},
-              {"Stat":"attribute:willpower","Quantity":100},
-              {"Stat":"attribute:intelligence","Quantity":-100},
-              {"Stat":"trait:wealth","Quantity":-100},
-              {
-                "Or": [
-                  {"Stat":"trait:illiterate"},
-                  {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Taurian Concordat"}},
-                  {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Bandits"}}
-                ],
-                "Quantity": -50
-              },
-              {"Stat":"skill:career","Params":{"subskill":{"Choose":true}},"Quantity":15},
-              {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":15},
-              {"Stat":"skill:perception","Quantity":15},
-              {"Stat":"skill:protocol","Params":{"subskill":"Federated Suns"},"Quantity":15},
-              {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":30}
-            ],
+            "Experience": [{"Stat":"attribute:strength","Quantity":50},{"Stat":"attribute:body","Quantity":150},{"Stat":"attribute:willpower","Quantity":100},{"Stat":"attribute:intelligence","Quantity":-100},{"Stat":"trait:illiterate","Quantity":-50},{"Stat":"trait:reputation","Quantity":-50},{"Stat":"trait:wealth","Quantity":-100},{"Or":[{"Stat":"skill:art","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}}}],"Quantity":10},{"Stat":"skill:streetwise","Params":{"subskill":"FedSuns"},"Quantity":10},{"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":20}],
             "Citation": {"Book":"book:field-manual-3085","Page":233}
           }
         },

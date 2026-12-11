@@ -16,7 +16,7 @@ export type StatRequirement = StatRef & { Op: Comparison } & ({ Level: number } 
 export type SumRequirement = { Sum: StatRef[], Op: Comparison, Level: number };
 
 /** The character holds a tag, at least `Count` times (default 1). */
-export type TagRequirement = { Tag: TagId, Count?: number };
+export type TagRequirement = { Tag: TagId, Count?: number, Year?: 'birth' | 'module' | 'campaign' };
 
 type RequirementNode =
   | (StatRef & { Present: boolean })
@@ -69,6 +69,9 @@ export type TimelineRemove = { From: number, Remove: true };
 export type TimelineEvent<T> = TimelineAdd<T> | TimelineChange<T> | TimelineRemove;
 
 export type TimelineEntity<T> = { Id: TagId, Timeline: TimelineEvent<T>[] };
+export type AffiliationEntity = TimelineEntity<AffiliationInfo> & {
+  CampaignProfiles?: { From: number, Through: number, MinAge: number, MaxAge?: number, RulesYear: number, ExcludeBefore?: { Id: TagId, Year: number }[], SubaffiliationCampaignYears?: TagId[] }[]
+};
 
 /* ---------- entities ---------- */
 
@@ -99,7 +102,9 @@ export type AffiliationInfo = Choice & {
 };
 
 export type SubaffiliationInfo = Omit<AffiliationInfo, 'Cost' | 'PrimaryLanguage' | 'SecondaryLanguages' | 'Protocol'>
-  & { Cost?: number };
+  & { Cost?: number, Overlays?: AffiliationOverlay[] };
+
+export type AffiliationOverlay = Choice & { Id: TagId, Experience: Experience[] };
 
 export type ModuleInfo = Choice & {
   Cost: number,
@@ -188,7 +193,7 @@ export type RulesFiles = {
   archetypes: { Archetypes: Archetype[] },
   tags: { Tags: TagDefinition[], Exclusive?: ExclusiveTagGroup[] },
   affiliations: {
-    Affiliations: TimelineEntity<AffiliationInfo>[],
+    Affiliations: AffiliationEntity[],
     Subaffiliations: (TimelineEntity<SubaffiliationInfo> & { Parent: TagId })[],
     /** XP in one language the affiliation offers. */
     Language: { Quantity: number },

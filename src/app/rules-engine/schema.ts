@@ -95,6 +95,10 @@ function knownTags(files: RulesFiles): { Id: string, Label?: string }[] {
     ...files.tags.Tags,
     ...labelled(files.affiliations.Affiliations),
     ...labelled(files.affiliations.Subaffiliations),
+    ...files.affiliations.Subaffiliations.flatMap(entity => entity.Timeline.flatMap(event => {
+      const info = 'Add' in event ? event.Add : 'Set' in event ? event.Set : undefined;
+      return (info?.Overlays ?? []).map(overlay => ({ Id: overlay.Id, Label: overlay.Label }));
+    })),
     ...labelled(files.modules.Modules),
     ...labelled(files.fields.Fields),
     ...labelled(files.schools.Schools),
@@ -211,7 +215,8 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
       Cost: integer,
       Bindings: { type: 'object', propertyNames: def('BindingId'), additionalProperties: text },
       Experience: experience,
-      FlexibleExperience: flexible
+      FlexibleExperience: flexible,
+      Overlays: array(def('AffiliationOverlay'), { minItems: 1 })
     },
     ModuleInfo: { ...choice, Cost: integer, Duration: { ...integer, description: 'Years.' }, Experience: experience },
     ModuleOptionInfo: { ...choice, Experience: experience, Cost: integer, DurationModifier: integer },
@@ -277,7 +282,7 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
       Level: integer,
       ...strict
     }, ['Sum', 'Op', 'Level']),
-    TagRequirement: closed({ Tag: def('TagId'), Count: { type: 'integer', minimum: 1 }, ...strict }, ['Tag']),
+    TagRequirement: closed({ Tag: def('TagId'), Count: { type: 'integer', minimum: 1 }, Year: { enum: ['birth', 'module', 'campaign'] }, ...strict }, ['Tag'], { not: { required: ['Year', 'Count'] } }),
     And: closed({ And: array(def('Requirement')), ...strict }, ['And']),
     Or: closed({
       Or: array(def('Requirement'), { minItems: 1 }),
@@ -310,10 +315,17 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
     },
     Citation: closed({ Book: def('BookId'), Page: { type: 'integer', minimum: 0 }, Notes: array({ type: 'string' }) }, ['Book', 'Page']),
 
+    AffiliationOverlay: closed({ Id: tagId, ...choice, Experience: experience }, ['Id', 'Label', 'Experience']),
+
     ...Object.fromEntries(Object.entries(info).map(([name, properties]) => [name, closed(properties)])),
     AffiliationEntity: closed({
       Id: tagId,
-      Timeline: timeline('AffiliationInfo', keys('AffiliationInfo'), REQUIRED_KEYS.affiliation)
+      Timeline: timeline('AffiliationInfo', keys('AffiliationInfo'), REQUIRED_KEYS.affiliation),
+      CampaignProfiles: array(closed({
+        From: integer, Through: integer, MinAge: integer, MaxAge: integer, RulesYear: integer,
+        ExcludeBefore: array(closed({ Id: tagId, Year: integer }, ['Id', 'Year'])),
+        SubaffiliationCampaignYears: array(tagId)
+      }, ['From', 'Through', 'MinAge', 'RulesYear']))
     }, ['Id', 'Timeline']),
     SubaffiliationEntity: closed({
       Id: tagId,
@@ -401,7 +413,8 @@ export function rulesSchemas(files: RulesFiles): Record<string, JsonSchema> {
         Id: { type: 'string', pattern: NAMESPACED },
         Label: text,
         Implies: array(shared('TagId'), { uniqueItems: true, description: 'Tags a character also holds whenever it holds this one.' }),
-        Planned: { type: 'boolean', description: 'Named by requirements, but nothing in the rule data grants it yet.' }
+        Planned: { type: 'boolean', description: 'Named by requirements, but nothing in the rule data grants it yet.' },
+        Years: array(closed({ From: integer, Through: integer }, ['From', 'Through']), { minItems: 1, description: 'Inclusive year ranges defining this era.' })
       }, ['Id', 'Label'])),
       Exclusive: array(closed({ Name: text, Tags: array(shared('TagId'), { minItems: 2, uniqueItems: true }) }, ['Name', 'Tags']), {
         description: 'Sets of tags of which a character may hold at most one.'

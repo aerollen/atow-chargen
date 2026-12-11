@@ -11,6 +11,7 @@ import { Year, YearRange, clampYear, toYear } from './year';
 
 export type Subaffiliation = SubaffiliationInfo & { Id: TagId, Parent: TagId };
 export type PrimaryAffiliation = AffiliationInfo & { Id: TagId, Subaffiliations: Subaffiliation[] };
+export type AffiliationContext = { birthYear: number, campaignYear: number };
 export type ModuleOption = ModuleOptionInfo & { Id: string };
 export type Module = ModuleInfo & {
   Id: TagId,
@@ -56,6 +57,9 @@ export class Rules {
     };
     define(files.affiliations.Affiliations);
     define(files.affiliations.Subaffiliations);
+    for (const sub of files.affiliations.Subaffiliations) for (const event of sub.Timeline) {
+      for (const overlay of eventInfo(event)?.Overlays ?? []) this.tags.define({ Id: overlay.Id, Label: overlay.Label });
+    }
     define(files.modules.Modules);
     define(files.fields.Fields);
     define(files.schools.Schools);
@@ -127,14 +131,20 @@ export class Rules {
     return this.archetypeIds.find(known => known === id);
   }
 
-  affiliations(year: Year): PrimaryAffiliation[] {
+  affiliations(year: Year, context?: AffiliationContext): PrimaryAffiliation[] {
     return this.files.affiliations.Affiliations.flatMap(entity => {
-      const affiliation = present(entity, year);
+      const age = context && context.campaignYear - context.birthYear;
+      const profile = context && age !== undefined && age >= 0 ? entity.CampaignProfiles?.find(p =>
+        context.campaignYear >= p.From && context.campaignYear <= p.Through && age >= p.MinAge && (p.MaxAge === undefined || age <= p.MaxAge)) : undefined;
+      const rulesYear = profile ? this.year(profile.RulesYear) ?? year : year;
+      const affiliation = present(entity, rulesYear);
       if (!affiliation) return [];
       const subaffiliations = this.files.affiliations.Subaffiliations
         .filter(sub => sub.Parent === entity.Id)
         .flatMap(sub => {
-          const info = present(sub, year);
+          if (profile?.ExcludeBefore?.some(exclusion => exclusion.Id === sub.Id && context!.campaignYear < exclusion.Year)) return [];
+          const subYear = profile?.SubaffiliationCampaignYears?.includes(sub.Id) && context ? this.year(context.campaignYear) ?? rulesYear : rulesYear;
+          const info = present(sub, subYear);
           return info ? [{ ...info, Parent: sub.Parent }] : [];
         });
       return [{ ...affiliation, Subaffiliations: subaffiliations }];

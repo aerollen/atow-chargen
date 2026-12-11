@@ -44,6 +44,7 @@ export function validateRules(rules: Rules): string[] {
     if ('If' in req) return [...req.If, ...req.Then, ...(req.Else ?? [])].forEach(child => requirement(child, where));
     if ('Tag' in req) {
       if (req.Count !== undefined && req.Count < 1) problems.push(`${where}: tag count must be at least 1`);
+      if (req.Year && rules.tags.inYear(req.Tag, 0) === undefined) problems.push(`${where}: year-based tag '${req.Tag}' has no year ranges`);
       return tag(req.Tag, where);
     }
     if ('Sum' in req) return req.Sum.forEach(ref => stat(ref, where));
@@ -95,6 +96,7 @@ export function validateRules(rules: Rules): string[] {
     const birthRequirement = (req: Requirement, where: string) => {
       requirement(req, where);
       const inspect = (node: Requirement): void => {
+        if ('Tag' in node && node.Year && node.Year !== 'birth') problems.push(`${where}: birth conditions must use the birth year`);
         if ('Sum' in node || 'Stat' in node && (!node.Stat.startsWith('trait:') || node.Stat === phenotypeRules.Selection.Stat)) problems.push(`${where}: birth conditions must not depend on adjusted stats`);
         if ('Stat' in node && !isResolved(node)) problems.push(where + ': birth conditions need concrete trait instances');
         if ('And' in node) node.And.forEach(inspect);
@@ -200,19 +202,24 @@ export function validateRules(rules: Rules): string[] {
       const where = `${entity.Id} (${from})`;
       choice(set, where);
       set.FlexibleExperience?.Options.forEach(ref => stat(ref, where));
+      set.Overlays?.forEach(overlay => choice(overlay, `${where} / ${overlay.Id}`));
     }
   }
   for (const entity of files.modules.Modules) {
     unique(entity.Id);
     problems.push(...checkTimeline(entity.Timeline, REQUIRED_KEYS.module, entity.Id));
-    for (const { from, set } of sets(entity)) choice(set, `${entity.Id} (${from})`);
+    for (const { from, set } of sets(entity)) {
+      choice(set, `${entity.Id} (${from})`);
+    }
     const optionIds = new Set<string>();
     for (const option of entity.Options ?? []) {
       const where = `${entity.Id} / ${option.Id}`;
       if (optionIds.has(option.Id)) problems.push(`${where}: option id is used twice`);
       optionIds.add(option.Id);
       problems.push(...checkTimeline(option.Timeline, REQUIRED_KEYS.moduleOption, where));
-      for (const { from, set } of sets(option)) choice(set, `${where} (${from})`);
+      for (const { from, set } of sets(option)) {
+        choice(set, `${where} (${from})`);
+      }
     }
     for (const offer of entity.AlsoOffered ?? []) {
       if (offer.When) requirement(offer.When, `${entity.Id} offered in stage ${offer.Stage}`);
