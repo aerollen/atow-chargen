@@ -39,9 +39,9 @@
         },
         {
             "fileMatch": [
-                "/src/rules/life-event-modifiers.json"
+                "/src/rules/life-events.json"
             ],
-            "url": "./src/rules/schema/life-event-modifiers.schema.json"
+            "url": "./src/rules/schema/life-events.schema.json"
         },
         {
             "fileMatch": [
