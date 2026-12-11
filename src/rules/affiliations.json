@@ -170,6 +170,11 @@
     },
     {
       "Id": "affiliation:draconis-combine",
+      "CampaignProfiles": [
+        {"From":3101,"Through":3145,"MinAge":0,"MaxAge":49,"RulesYear":3145,
+         "ExcludeBefore":[{"Id":"subaffiliation:dieron-district","Year":3135}],
+         "SubaffiliationCampaignYears":["subaffiliation:nova-cat-district"]}
+      ],
       "Timeline": [
         {
           "From": 2398,
@@ -270,11 +275,10 @@
             "SecondaryLanguages": [
               {"Stat":"skill:language","Params":{"subskill":"Arabic"}},
               {"Stat":"skill:language","Params":{"subskill":"English"}},
-              {"Stat":"skill:language","Params":{"subskill":"Swedish"}},
-              {"Stat":"skill:language","Params":{"subskill":"Any Nova Cat Language"}}
+              {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}
             ],
             "Protocol": {"Stat":"skill:protocol","Params":{"subskill":"Draconis Combine"}},
-            "Citation": {"Book":"book:era-report-3145","Page":184}
+            "Citation": {"Book":"book:era-report-3145","Page":185,"Notes":["The free language choice is restricted to Nova Cat languages; the available language list is not supplied."]}
           },
           "Unset": ["FlexibleExperience"]
         }
@@ -282,6 +286,10 @@
     },
     {
       "Id": "affiliation:federated-suns",
+      "CampaignProfiles": [
+        {"From":3101,"Through":3145,"MinAge":0,"MaxAge":49,"RulesYear":3145},
+        {"From":3101,"Through":3145,"MinAge":50,"RulesYear":3085}
+      ],
       "Timeline": [
         {
           "From": 2398,
@@ -365,7 +373,8 @@
             "Experience": [],
             "SecondaryLanguages": [{"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}],
             "Citation": {"Book":"book:era-report-3145","Page":185}
-          }
+          },
+          "Unset": ["Prereq"]
         }
       ]
     }
@@ -1550,10 +1559,11 @@
               {"Stat":"trait:reputation","Quantity":-200},
               {"Stat":"trait:sixth-sense","Quantity":100},
               {"Stat":"skill:interest","Params":{"subskill":"Clan Remembrance"},"Quantity":25},
+              {"Stat":"skill:interest","Params":{"subskill":"Clan Nova Cat"},"Quantity":35},
               {"Stat":"skill:protocol","Params":{"subskill":"Nova Cat"},"Quantity":35},
               {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":15}
             ],
-            "Citation": {"Book":"book:field-manual-3085","Page":185,"Notes":["See also Era Digest Dark Age pg. 24"]}
+            "Citation": {"Book":"book:era-report-3145","Page":185,"Notes":["Caste selection and restrictions are not yet modeled."]}
           }
         },
         {"From":3144,"Remove":true}

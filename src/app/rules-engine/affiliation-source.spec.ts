@@ -8,6 +8,43 @@ const affiliation = (id: string, year: number) => rules.affiliations(rules.year(
 const sub = (id: string, year: number) => affiliation('federated-suns', year).Subaffiliations.find(item => item.Id === `subaffiliation:${id}`)!;
 
 describe('affiliation source boundaries', () => {
+  it('uses source-backed 3145 Combine languages and Nova Cat district awards', () => {
+    const combine = affiliation('draconis-combine', 3145);
+    expect(combine.SecondaryLanguages).toEqual([
+      { Stat: 'skill:language', Params: { subskill: 'Arabic' } },
+      { Stat: 'skill:language', Params: { subskill: 'English' } },
+      { Stat: 'skill:language', Params: { subskill: { Choose: true } } }
+    ]);
+    const nova = affiliation('draconis-combine', 3143).Subaffiliations.find(s => s.Id === 'subaffiliation:nova-cat-district')!;
+    expect(nova.Experience).toContainEqual({ Stat: 'skill:interest', Params: { subskill: 'Clan Nova Cat' }, Quantity: 35 });
+    expect(nova.Citation?.Book).toBe('book:era-report-3145');
+  });
+  it('selects Federated Suns Dark Age packages at ages 49 and 50', () => {
+    const suns = (birth: number, campaign: number) => rules.affiliations(rules.year(birth)!, { birthYear: birth, campaignYear: campaign }).find(a => a.Id === 'affiliation:federated-suns')!;
+    const younger = suns(3086, 3135);
+    const older = suns(3085, 3135);
+    expect(younger.Experience).toEqual([]);
+    expect(younger.Prereq).toBeUndefined();
+    expect(older.Experience).toEqual(affiliation('federated-suns', 3085).Experience);
+    const march = (a: typeof younger, id: string) => a.Subaffiliations.find(s => s.Id === `subaffiliation:${id}`)!.Experience;
+    expect(march(younger, 'capellan-march')).toContainEqual({ Stat: 'trait:equipped', Quantity: 50 });
+    expect(march(older, 'capellan-march')).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Hatred of Taurian Concordat' }, Quantity: -50 });
+    expect(march(younger, 'periphery-march')).toContainEqual({ Stat: 'attribute:edge', Quantity: 100 });
+    expect(suns(3051, 3100).Experience).toEqual(affiliation('federated-suns', 3051).Experience);
+    expect(suns(3052, 3101).Experience).toEqual([]);
+    expect(suns(3096, 3145).Experience).toEqual([]);
+  });
+  it('uses the younger Combine package while respecting Nova Cat and Dieron campaign dates', () => {
+    const combine = (campaign: number) => rules.affiliations(rules.year(3090)!, { birthYear: 3090, campaignYear: campaign }).find(a => a.Id === 'affiliation:draconis-combine')!;
+    const has = (campaign: number, id: string) => combine(campaign).Subaffiliations.some(s => s.Id === `subaffiliation:${id}`);
+    expect(combine(3134).Experience).toEqual(affiliation('draconis-combine', 3145).Experience);
+    expect(has(3134, 'nova-cat-district')).toBe(true);
+    expect(has(3134, 'dieron-district')).toBe(false);
+    expect(has(3135, 'dieron-district')).toBe(true);
+    const young = (campaign: number) => rules.affiliations(rules.year(campaign - 40)!, { birthYear: campaign - 40, campaignYear: campaign }).find(a => a.Id === 'affiliation:draconis-combine')!;
+    expect(young(3143).Subaffiliations.some(s => s.Id === 'subaffiliation:nova-cat-district')).toBe(true);
+    expect(young(3144).Subaffiliations.some(s => s.Id === 'subaffiliation:nova-cat-district')).toBe(false);
+  });
   it('selects Capellan Dark Age packages by campaign age, not affiliation choice year', () => {
     const capellan = (birth: number, campaign: number, choice: number) => rules.affiliations(rules.year(choice)!, { birthYear: rules.year(birth)!, campaignYear: rules.year(campaign)! }).find(a => a.Id === 'affiliation:capellan-confideration')!;
     expect(capellan(3086, 3135, 3086).Cost).toBe(50);

@@ -140,7 +140,8 @@ export class Rules {
         .filter(sub => sub.Parent === entity.Id)
         .flatMap(sub => {
           if (profile?.ExcludeBefore?.some(exclusion => exclusion.Id === sub.Id && context!.campaignYear < exclusion.Year)) return [];
-          const info = present(sub, rulesYear);
+          const subYear = profile?.SubaffiliationCampaignYears?.includes(sub.Id) && context ? this.year(context.campaignYear) ?? rulesYear : rulesYear;
+          const info = present(sub, subYear);
           return info ? [{ ...info, Parent: sub.Parent }] : [];
         });
       return [{ ...affiliation, Subaffiliations: subaffiliations }];

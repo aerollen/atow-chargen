@@ -70,7 +70,7 @@ export type TimelineEvent<T> = TimelineAdd<T> | TimelineChange<T> | TimelineRemo
 
 export type TimelineEntity<T> = { Id: TagId, Timeline: TimelineEvent<T>[] };
 export type AffiliationEntity = TimelineEntity<AffiliationInfo> & {
-  CampaignProfiles?: { From: number, Through: number, MinAge: number, MaxAge?: number, RulesYear: number, ExcludeBefore?: { Id: TagId, Year: number }[] }[]
+  CampaignProfiles?: { From: number, Through: number, MinAge: number, MaxAge?: number, RulesYear: number, ExcludeBefore?: { Id: TagId, Year: number }[], SubaffiliationCampaignYears?: TagId[] }[]
 };
 
 /* ---------- entities ---------- */

@@ -316,7 +316,8 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
       Timeline: timeline('AffiliationInfo', keys('AffiliationInfo'), REQUIRED_KEYS.affiliation),
       CampaignProfiles: array(closed({
         From: integer, Through: integer, MinAge: integer, MaxAge: integer, RulesYear: integer,
-        ExcludeBefore: array(closed({ Id: tagId, Year: integer }, ['Id', 'Year']))
+        ExcludeBefore: array(closed({ Id: tagId, Year: integer }, ['Id', 'Year'])),
+        SubaffiliationCampaignYears: array(tagId)
       }, ['From', 'Through', 'MinAge', 'RulesYear']))
     }, ['Id', 'Timeline']),
     SubaffiliationEntity: closed({

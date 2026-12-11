@@ -17,17 +17,19 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 - A06/A08 and the numeric/spelling portion of A11: Victoria available from 3048; core Combine Azami, Dieron and Pesht awards and 2750 Rasalhague traits corrected. Rasalhague's removal date remains unverified.
 - A07/A09: St. Ives invasion-era costs and availability through 3062 corrected; Combine core and Pesht invasion-era packages and substitutions corrected. St. Ives cross-affiliation module access and unverified intervening years remain open.
 - A03/F05: Capellan Dark Age affiliations resolve by campaign age, using the 3145 package below 50 and the 3085 package from 50; Chesterton and Tikonov are excluded before 3135. Context reaches initial and later affiliation choices; other affiliations and contextual rules remain open.
+- F05: Federated Suns age profiles use 3145 below 50 and 3085 at 50+; the obsolete 3145 primary prerequisite is removed. Younger Combine profiles use 3145, with Dieron and Nova Cat campaign dates. Older Combine selection remains unresolved due to the source citation conflict; Nova Cat language/caste and Rasalhague removal are not complete.
+- A10/Nova Cat: removed unsupported 3145 Swedish and the literal “Any Nova Cat Language”; a free-entry language choice is available but does not enforce the Nova Cat-only restriction. Added missing Interest/Clan Nova Cat +35 and corrected its citation. Caste selection remains unsupported.
 
 ## Recommended next work
 
-1. Extend campaign profiles to other source-supported Dark Age affiliations, checking their distinct restrictions and source conflicts. Audit full packages and test age 49/50 and campaign boundaries; do not assume every affiliation uses identical rules (F05, A10–A11).
+1. Obtain the missing FM:3058 material or authoritative correction to resolve the older Combine profile; obtain a Nova Cat language list and Rasalhague removal evidence (S06, A10–A11, F05). Do not assume the conflicting source is a typo. Implement the shared caste/overlay selection (F01) before claiming Nova Cat completeness.
 2. Resolve A12's 2750 Natural Aptitude prerequisite and FedSuns transitions between 2750 and 3076 from actual sources. Avoid inferring a transition solely from a sourcebook title. Preserve save compatibility when correcting IDs (A01).
 3. Implement missing shared mechanics before claiming full coverage: castes/overlays, field-restricted XP and rebates, context/age, linked syndicate identity, sequence/repeat handling, and trait subtypes. Covert Operations' remaining faction packages and restricted field XP are tracked in M13; Organized Crime's Career/Language identity is not linked (M16).
 4. Address S01–S08 source questions and the missing Golden Century phenotype table. `eradigestageofwar.md` appears to contain core material rather than a reliable Age of War transcript. Do not silently resolve contradictory dates or printed/transcribed values.
 
 ## Verification and working state
 
-Latest full run: `npx vitest run` — 400 tests passed across 48 files. `npx tsc --noEmit -p tsconfig.spec.json` and the development build passed; the build required running outside the sandbox because of directory access restrictions.
+Latest full run: `npx vitest run` — 403 tests passed across 48 files; `npx tsc --noEmit -p tsconfig.spec.json` passed. The development build previously passed outside the sandbox.
 
 Each correction should have source-derived regression tests, including timeline boundaries and full resolved packages where practical. Generated schemas are produced with `npm run rules:schema`; do not hand-edit them. Presence, schema validity, selectability and source correctness are distinct statuses.
 
