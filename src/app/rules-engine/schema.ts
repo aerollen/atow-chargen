@@ -313,7 +313,11 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
     ...Object.fromEntries(Object.entries(info).map(([name, properties]) => [name, closed(properties)])),
     AffiliationEntity: closed({
       Id: tagId,
-      Timeline: timeline('AffiliationInfo', keys('AffiliationInfo'), REQUIRED_KEYS.affiliation)
+      Timeline: timeline('AffiliationInfo', keys('AffiliationInfo'), REQUIRED_KEYS.affiliation),
+      CampaignProfiles: array(closed({
+        From: integer, Through: integer, MinAge: integer, MaxAge: integer, RulesYear: integer,
+        ExcludeBefore: array(closed({ Id: tagId, Year: integer }, ['Id', 'Year']))
+      }, ['From', 'Through', 'MinAge', 'RulesYear']))
     }, ['Id', 'Timeline']),
     SubaffiliationEntity: closed({
       Id: tagId,

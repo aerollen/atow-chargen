@@ -14,7 +14,16 @@ import { ExpComponent } from '../../../../utils/exp/exp.component';
   standalone: false
 })
 export class AffComponent {
-  @Input({ required: true }) affiliations!: PrimaryAffiliation[];
+  private items: PrimaryAffiliation[] = [];
+  @Input({ required: true }) set affiliations(value: PrimaryAffiliation[]) {
+    const id = this.currentAffiliation?.Id;
+    this.items = value;
+    if (id) {
+      const index = value.findIndex(item => item.Id === id);
+      this.currentAffiliationIndex = index < 0 ? undefined : index;
+    }
+  }
+  get affiliations(): PrimaryAffiliation[] { return this.items; }
   @Output() affiliationChanged = new EventEmitter<PrimaryAffiliation | undefined>();
   @Output() choice = new EventEmitter<AwardChange>();
 

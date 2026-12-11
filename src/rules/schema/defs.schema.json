@@ -3632,6 +3632,56 @@
             }
           ],
           "description": "Changes by year. The first event is an Add."
+        },
+        "CampaignProfiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "From": {
+                "type": "integer"
+              },
+              "Through": {
+                "type": "integer"
+              },
+              "MinAge": {
+                "type": "integer"
+              },
+              "MaxAge": {
+                "type": "integer"
+              },
+              "RulesYear": {
+                "type": "integer"
+              },
+              "ExcludeBefore": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "Id": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "Year": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "Id",
+                    "Year"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "From",
+              "Through",
+              "MinAge",
+              "RulesYear"
+            ],
+            "additionalProperties": false
+          }
         }
       },
       "required": [

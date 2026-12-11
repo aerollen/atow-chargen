@@ -8,6 +8,14 @@ const affiliation = (id: string, year: number) => rules.affiliations(rules.year(
 const sub = (id: string, year: number) => affiliation('federated-suns', year).Subaffiliations.find(item => item.Id === `subaffiliation:${id}`)!;
 
 describe('affiliation source boundaries', () => {
+  it('selects Capellan Dark Age packages by campaign age, not affiliation choice year', () => {
+    const capellan = (birth: number, campaign: number, choice: number) => rules.affiliations(rules.year(choice)!, { birthYear: rules.year(birth)!, campaignYear: rules.year(campaign)! }).find(a => a.Id === 'affiliation:capellan-confideration')!;
+    expect(capellan(3086, 3135, 3086).Cost).toBe(50);
+    expect(capellan(3085, 3135, 3085).Cost).toBe(150);
+    expect(capellan(3090, 3134, 3090).Subaffiliations.some(a => a.Id === 'subaffiliation:chesterton-commonality')).toBe(false);
+    expect(capellan(3090, 3135, 3090).Subaffiliations.some(a => a.Id === 'subaffiliation:chesterton-commonality')).toBe(true);
+    expect(capellan(3048, 3097, 3048).Cost).toBe(100);
+  });
   it('uses the 3145 Capellan primary package at the existing timeline boundary', () => {
     const before = affiliation('capellan-confideration', 3144);
     const current = affiliation('capellan-confideration', 3145);

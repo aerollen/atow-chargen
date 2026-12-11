@@ -69,6 +69,9 @@ export type TimelineRemove = { From: number, Remove: true };
 export type TimelineEvent<T> = TimelineAdd<T> | TimelineChange<T> | TimelineRemove;
 
 export type TimelineEntity<T> = { Id: TagId, Timeline: TimelineEvent<T>[] };
+export type AffiliationEntity = TimelineEntity<AffiliationInfo> & {
+  CampaignProfiles?: { From: number, Through: number, MinAge: number, MaxAge?: number, RulesYear: number, ExcludeBefore?: { Id: TagId, Year: number }[] }[]
+};
 
 /* ---------- entities ---------- */
 
@@ -188,7 +191,7 @@ export type RulesFiles = {
   archetypes: { Archetypes: Archetype[] },
   tags: { Tags: TagDefinition[], Exclusive?: ExclusiveTagGroup[] },
   affiliations: {
-    Affiliations: TimelineEntity<AffiliationInfo>[],
+    Affiliations: AffiliationEntity[],
     Subaffiliations: (TimelineEntity<SubaffiliationInfo> & { Parent: TagId })[],
     /** XP in one language the affiliation offers. */
     Language: { Quantity: number },

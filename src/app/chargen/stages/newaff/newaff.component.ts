@@ -23,6 +23,8 @@ export class NewaffComponent {
   @Input() excludedAffiliations: readonly TagId[] = [];
   /** The year the choice is made in; nothing is offered without one. */
   @Input({ required: true }) currentYear!: Year | undefined;
+  @Input() birthYear?: number;
+  @Input() campaignYear?: number;
 
   @Output() complete = new EventEmitter<Award[]>();
   @Output() changed = new EventEmitter<void>();
@@ -38,11 +40,12 @@ export class NewaffComponent {
 
   get affiliations(): PrimaryAffiliation[] {
     const year = this.currentYear;
-    const key = JSON.stringify([year, this.excludedAffiliations]);
+    const key = JSON.stringify([year, this.birthYear, this.campaignYear, this.excludedAffiliations]);
     if (this.cache?.key !== key) {
       this.cache = {
         key,
-        affiliations: year === undefined ? [] : this.rules.affiliations(year)
+        affiliations: year === undefined ? [] : this.rules.affiliations(year,
+          this.birthYear !== undefined && this.campaignYear !== undefined ? { birthYear: this.birthYear, campaignYear: this.campaignYear } : undefined)
           .filter(affiliation => !this.excludedAffiliations.includes(affiliation.Id))
       };
     }

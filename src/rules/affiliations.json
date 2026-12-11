@@ -2,6 +2,13 @@
   "Affiliations": [
     {
       "Id": "affiliation:capellan-confideration",
+      "CampaignProfiles": [
+        {"From":3101,"Through":3145,"MinAge":0,"MaxAge":49,"RulesYear":3145,"ExcludeBefore":[
+          {"Id":"subaffiliation:chesterton-commonality","Year":3135},
+          {"Id":"subaffiliation:tikonov-commonality","Year":3135}
+        ]},
+        {"From":3101,"Through":3145,"MinAge":50,"RulesYear":3085}
+      ],
       "Timeline": [
         {
           "From": 2398,

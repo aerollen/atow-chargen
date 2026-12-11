@@ -73,3 +73,45 @@ describe('NewaffComponent', () => {
     expect(component.currentAffiliation).toBe(component.currentAffiliation);
   });
 });
+
+describe('NewaffComponent campaign context', () => {
+  beforeEach(() => TestBed.configureTestingModule({ imports: [AppModule] }));
+
+  it('restores a Capellan selection and updates its package when campaign age changes', async () => {
+    const fixture = TestBed.createComponent(NewaffComponent);
+    fixture.componentRef.setInput('currentYear', 3085);
+    fixture.componentRef.setInput('birthYear', 3085);
+    fixture.componentRef.setInput('campaignYear', 3134);
+    fixture.detectChanges();
+    await chooseText(fixture, '#aff', 'Capellan Confederation');
+    const component = fixture.componentInstance;
+    expect(component.currentAffiliation?.primary.Cost).toBe(50);
+    const saved = component.snapshot();
+    const restored = TestBed.createComponent(NewaffComponent);
+    restored.componentRef.setInput('currentYear', 3085);
+    restored.componentRef.setInput('birthYear', 3085);
+    restored.componentRef.setInput('campaignYear', 3134);
+    restored.detectChanges();
+    restored.componentInstance.restore(saved, () => {});
+    restored.detectChanges();
+    expect(restored.componentInstance.currentAffiliation?.primary.Cost).toBe(50);
+    restored.componentRef.setInput('campaignYear', 3135);
+    restored.detectChanges();
+    expect(restored.componentInstance.currentAffiliation?.primary.Id).toBe('affiliation:capellan-confideration');
+    expect(restored.componentInstance.currentAffiliation?.primary.Cost).toBe(150);
+  });
+
+  it('clears a subaffiliation that disappears when campaign context changes', async () => {
+    const fixture = TestBed.createComponent(NewaffComponent);
+    fixture.componentRef.setInput('currentYear', 3090);
+    fixture.componentRef.setInput('birthYear', 3090);
+    fixture.componentRef.setInput('campaignYear', 3135);
+    fixture.detectChanges();
+    await chooseText(fixture, '#aff', 'Capellan Confederation');
+    await chooseText(fixture, '#subaff', 'Chesterton Commonality');
+    fixture.componentRef.setInput('campaignYear', 3134);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.currentAffiliation?.subaffiliation).toBeUndefined();
+    expect(fixture.componentInstance.isComplete).toBe(false);
+  });
+});

@@ -43,7 +43,7 @@
   <!-- Stages are in the order they happen, so each binds to the ones before it; the column shows the latest first. -->
   <div class="main column">
     <div class="river-stages" appRevealScroll [hidden]="activeRiverTab !== 'stages'">
-      <app-stage0 #stageZero [legacyPhenotype]="legacyPhenotype" [startingYear]="vitals.yearOfBirth" [archtype]="vitals.currentArchtype" />
+      <app-stage0 #stageZero [legacyPhenotype]="legacyPhenotype" [startingYear]="vitals.yearOfBirth" [campaignYear]="vitals.startingYear" [archtype]="vitals.currentArchtype" />
       @if (stageZero.currentAffiliation; as affiliation) {
         <app-module-stage #stageOne data-reveal-section [stage]="1" [startingYear]="vitals.birthYearChanged" [birthYear]="vitals.yearOfBirth"
           [endingYear]="vitals.startingYear"

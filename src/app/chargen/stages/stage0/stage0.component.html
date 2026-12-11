@@ -55,6 +55,7 @@
 
   <app-newaff #aff
     [currentYear]="startingYear"
+    [birthYear]="startingYear" [campaignYear]="campaignYear"
     (changed)="checkForComplete()"
     (complete)="checkForComplete()"
     (affiliationChanged)="checkForComplete()" />
