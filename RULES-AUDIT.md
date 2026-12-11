@@ -88,28 +88,28 @@ Target: [modules.json](./src/rules/modules.json). Unless noted, source is [AToW 
 
 | ID | Record | Observed mismatch / missing content | Source lines | Class |
 | --- | --- | --- | --- | --- |
-| M01 | Fugitives, Stage 1 | +100 trait choice omits Fit. | 1726 | Correction / now |
-| M02 | Slave, Stage 1 | Missing Illiterate -90, Patient +100, Reputation -100; Stealth +10 → +15. | 1779–1781 | Correction / now |
-| M03 | Street, Stage 1 | Missing Running +10. | 1805 | Correction / now |
-| M04 | War Orphan | Traumatic Memories -50 → -100. | 1862 | Correction / now |
-| M05 | White Collar | Wealth +10 → +100; Protocol +10 → +5; extra Technician +5 not in supplied package. | 1888–1890 | Correction / now |
-| M06 | Adolescent Warfare | Survival +45 → +25. Dark Age origin restrictions missing. | 1927; [Dark Age 298–307](../atow-transcripts/eradigestdarkage.md) | Quantity now; contextual rules later |
-| M07 | High School | Streetwise +30 → +20. Illiterate exclusion uses `<= 0`, which permits negative-level Illiterate. | 2129–2138 | Correction / now |
-| M08 | Mercenary Brat, Stage 2 | Missing second Language +20; MedTech +15 → +10; Streetwise +20 → +50. No 2750 cost 550/EDG -50 or Dark Age cost 575/modifier variant. | 2160–2162; [2750 634–641](../atow-transcripts/erareport2750.md); S03 | Correction / now after source variant decision |
-| M09 | Street, Stage 2 | Missing WIL +10; extra Scrounge +10 not in supplied table. | 2265–2267 | Correction / now |
+| M01 | Fugitives, Stage 1 | Added Fit to the +100 trait choice. | 1726 | Corrected |
+| M02 | Slave, Stage 1 | Added Illiterate -90, Patient +100, Reputation -100; corrected Stealth to +15. | 1779–1781 | Corrected |
+| M03 | Street, Stage 1 | Added Running +10. | 1805 | Corrected |
+| M04 | War Orphan | Corrected Traumatic Memories to -100. | 1862 | Corrected |
+| M05 | White Collar | Corrected Wealth to +100 and Protocol to +5; removed extra Technician choice. | 1888–1890 | Corrected |
+| M06 | Adolescent Warfare | Corrected Survival to +25. Dark Age origin restrictions remain missing. | 1927; [Dark Age 298–307](../atow-transcripts/eradigestdarkage.md) | Core award corrected; contextual rules open |
+| M07 | High School | Corrected Streetwise to +20 and the Illiterate exclusion. | 2129–2138 | Corrected |
+| M08 | Mercenary Brat, Stage 2 | Added second Language +20; corrected MedTech to +10 and Streetwise to +50. The 2750 cost 550/EDG -50 and Dark Age cost 575/modifier variants remain absent. | 2160–2162; [2750 634–641](../atow-transcripts/erareport2750.md); S03 | Core awards corrected; era variants open |
+| M09 | Street, Stage 2 | Added WIL +10 and removed extra Scrounge. | 2265–2267 | Corrected |
 | M10 | Born Mercenary Brat | Core years before 3132 retain Dark Age cost 245, EDG 4+, Reputation -75. Core cost 270, no EDG prerequisite, Reputation -50. Dark Age rule is applied outside its era. 2750 branch has its own replacement. | 1666–1680; [2750 606–614](../atow-transcripts/erareport2750.md); [3145 1241–1249](../atow-transcripts/erareport3145.md) | Correction / now for era data; campaign context later |
 | M11 | Agitator | Missing Toughness +80. | 2937 | Correction / now |
 | M12 | Explorer | Martial Arts +30 → +25; missing Melee Weapons +30; Clan Scientist alternative absent from prerequisite. | 3303–3317 | Numeric now; caste dependency |
 | M13 | Covert Operations | Cost 1000 → 900; Survival +50 → +75; Capellan Interrogation +60 → +50; Combine Training +30 → +25. Only Capellan/Combine conditional packages entered: FedSuns, ComStar/WoB/Terran, FWL, FRR, Lyran, Periphery and optional Independent packages absent. | 3172–3268 | Correction/addition / now for explicit packages; optional selection/repetition rules later |
-| M14 | Covert Operations | `Not(Combat Paralysis <= 0)` rejects absence and every legal negative level. The intended no-Combat-Paralysis rule is not encoded correctly. Other modules use different incorrect sign tests. | 3181 | Correction / now; signed-trait tests first |
+| M14 | Covert Operations | `Not(Combat Paralysis <= 0)` rejected absence and every legal negative level. Corrected to require level 0 in both timeline versions; regression coverage added. | 3181 | Corrected |
 | M15 | Guerilla Insurgent | General conditional package present; FRR-specific package missing (Bloodmark -35, Combat Sense +40, Lost Limb -50, Prosthetic +50, and listed six skill awards). | 3370–3382 | Addition / now; FRR origin dependency |
 | M16 | Organized Crime | After initial entries, JSON resembles Ne'er-Do-Well: wrong language/martial/streetwise awards, missing Leadership, Melee, Perception, Protocol, Security Systems, Small Arms, Stealth, etc.; wrong flexible pool 145/no traits instead of 100 any. Career should reflect syndicate, not fixed “Criminal”. Clan prerequisite/trait suppression incomplete. | 3484–3506 | Replace full package / now; syndicate/caste context later |
-| M17 | Cloister Training | At 3101 `Set.Experience` is **only Reputation -100**, replacing and deleting all original awards. Intended modifier is additional Reputation, not loss of training. | [3145 1279–1283](../atow-transcripts/erareport3145.md); [Dark Age 329–333](../atow-transcripts/eradigestdarkage.md) | Correction / now; source cost ambiguity S05 |
+| M17 | Cloister Training | The current 3101 `Set.Experience` already preserves the complete preceding award and adds Reputation -100. Regression coverage now guards the full resolved array. | [3145 1279–1283](../atow-transcripts/erareport3145.md); [Dark Age 329–333](../atow-transcripts/eradigestdarkage.md) | Award verified; source cost ambiguity S05 remains |
 | M18 | Tour of Duty | 3132/3133 duration disagreement S04. Skill picks approximate “up to N existing military skills” with exactly N generic skills. | 3690–3740 | Boundary clarification; model/application work |
 | M19 | Freeborn / Trueborn Sibko | Named branches/flattened XP exist, with rebates mixed into flexible XP; six Clan Field identities not granted as actual fields. Next-stage requirement, field prerequisites, caste tags, Steel Viper age adjustment, optional Aerospace naval schooling not faithfully represented. | 2044–2117; 2277–2377 | Model/application work; not absent modules |
 | M20 | Civilian Job, Merchant, Cloister, Covert, Washout, postgraduate, Solaris, Tour, police service | Many source awards are constrained to a character's specific fields/career skills. Existing generic `Pick`/`Set` approximations lose “from these fields”, “already possesses”, “up to”, field-level and branch semantics. | 2962, 3016, 3082, 3189, 3417–3440, 3531, 3614, 3644, 3712–3728, 3759 | Model/application work; do not claim generic XP is equivalent |
 | M21 | Repeated Stage 4 | Core repeat handling exists; Ne'er-Do-Well already conditions its flexible pool on not previously holding the module. Solaris repeats still need their extra In For Life awards; those would be discarded by current fixed-trait repeat filtering. Shared helper narrows flexible pools to skills, although source says flexible awards repeat separately from fixed attributes/traits. No-repeat restrictions can use existing `Not` module-tag prerequisites. | 2915, 3058, 3092, 3475, 3535, 3568, 3624, 3654 | Reuse existing conditions/no-repeat prerequisites; application work for repeat-specific fixed awards/flexible behavior |
-| M22 | Negative-trait exclusions | `<= 0` and `Not(> 0)` do not prohibit legal negative TP levels. Affects Illiterate/TDS checks in modules/fields and ProtoMech exclusions. Check minimum-level allowances for ComStar service separately from total prohibition. | 2130, 2207, 2233, 2288, 3131, 3550, 3776 | Correction / now; evaluate absent/partial/full negative XP fixtures |
+| M22 | Negative-trait exclusions | Corrected signed-level tests for Illiterate, TDS, Combat Paralysis and ProtoMech exclusions in modules and fields. ComStar service permits the minimum listed level rather than treating the rule as a total prohibition. Partial XP below an attained level remains allowed. | 2130, 2207, 2233, 2288, 3131, 3550, 3776 | Corrected; see negative-trait prerequisite tests |
 
 Other direct numeric awards were sampled, not exhaustively certified. In particular, multi-branch Clan Watch/Washout, Merchant, Scientist Caste Service, ComStar service, Dark Caste, Solaris and DOME require full branch-by-branch expected-award fixtures before being marked verified.
 
@@ -129,7 +129,7 @@ Targets: [schools.json](./src/rules/schools.json), [fields.json](./src/rules/fie
 | E08 | Analysis field | JSON adds Communications and Cryptography, omits Investigation. Source six skills vs JSON seven. | 2864 | Correction / now; affects field cost/rebate |
 | E09 | Covert Operations field | Extra Strategy; Protocol/Any and Streetwise/Any forced to Affiliation. | 2865 | Correction / now |
 | E10 | Intelligence field | Extra Investigation. | 2867 | Correction / now |
-| E11 | Basic Training (Naval) | Missing RFL 3+ prerequisite; TDS sign problem M22. | 2876 | Correction / now |
+| E11 | Basic Training (Naval) | Missing RFL 3+ prerequisite; TDS sign problem M22 is corrected. | 2876 | RFL correction / now |
 | E12 | Cavalry | Gunnery/Any Vehicle narrowed to Ground; Tactics/Land or Sea narrowed to Land. Notes admit removed Sea option. | 2877 | Correction / now |
 | E13 | Combat aircraft pilot | Missing Tactics/Land; adds VTOL option where supplied field says Air Vehicle. | 2885 | Correction / now; reconcile catalog terminology |
 | E14 | Battle Armor pilot | Extra Tactics/Land. | 2886 | Correction / now |

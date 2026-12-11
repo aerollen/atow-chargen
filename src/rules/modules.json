@@ -284,6 +284,7 @@
               {
                 "Or": [
                   {"Stat":"trait:combat-sense"},
+                  {"Stat":"trait:fit"},
                   {"Stat":"trait:good-hearing"},
                   {"Stat":"trait:good-vision"},
                   {"Stat":"trait:patient"},
@@ -380,6 +381,9 @@
               {"Stat":"attribute:intelligence","Quantity":-50},
               {"Stat":"attribute:willpower","Quantity":-50},
               {"Stat":"trait:equipped","Quantity":-100},
+              {"Stat":"trait:illiterate","Quantity":-90},
+              {"Stat":"trait:patient","Quantity":100},
+              {"Stat":"trait:reputation","Quantity":-100},
               {"Stat":"trait:wealth","Quantity":-200},
               {
                 "Pick": {
@@ -395,7 +399,7 @@
               {"Stat":"skill:career","Params":{"subskill":{"Choose":true}},"Quantity":15},
               {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":10},
               {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":15},
-              {"Stat":"skill:stealth","Quantity":10},
+              {"Stat":"skill:stealth","Quantity":15},
               {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":15},
               {
                 "Or": [
@@ -446,6 +450,7 @@
               {"Stat":"skill:martial-arts","Quantity":15},
               {"Stat":"skill:melee-weapons","Quantity":5},
               {"Stat":"skill:perception","Quantity":10},
+              {"Stat":"skill:running","Quantity":10},
               {"Stat":"skill:stealth","Quantity":10},
               {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":10},
               {
@@ -528,7 +533,7 @@
               {"Stat":"attribute:intelligence","Quantity":50},
               {"Stat":"attribute:willpower","Quantity":100},
               {"Stat":"attribute:edge","Quantity":100},
-              {"Stat":"trait:compulsion","Params":{"trigger":"Traumatic Memories"},"Quantity":-50},
+              {"Stat":"trait:compulsion","Params":{"trigger":"Traumatic Memories"},"Quantity":-100},
               {"Stat":"trait:illiterate","Quantity":-25},
               {"Stat":"trait:introvert","Quantity":-50},
               {"Stat":"trait:reputation","Quantity":-50},
@@ -568,24 +573,11 @@
               {"Stat":"trait:extra-income","Quantity":50},
               {"Stat":"trait:glass-jaw","Quantity":-50},
               {"Stat":"trait:reputation","Quantity":50},
-              {"Stat":"trait:wealth","Quantity":10},
+              {"Stat":"trait:wealth","Quantity":100},
               {"Stat":"skill:art","Params":{"subskill":{"Choose":true}},"Quantity":10},
               {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":10},
               {"Stat":"skill:language","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":5},
-              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":10},
-              {
-                "Or": [
-                  {"Stat":"skill:technician","Params":{"subskill":"aeronautics"}},
-                  {"Stat":"skill:technician","Params":{"subskill":"cybernetics"}},
-                  {"Stat":"skill:technician","Params":{"subskill":"electronics"}},
-                  {"Stat":"skill:technician","Params":{"subskill":"jets"}},
-                  {"Stat":"skill:technician","Params":{"subskill":"mechanical"}},
-                  {"Stat":"skill:technician","Params":{"subskill":"myomer"}},
-                  {"Stat":"skill:technician","Params":{"subskill":"nuclear"}},
-                  {"Stat":"skill:technician","Params":{"subskill":"weapons"}}
-                ],
-                "Quantity": 5
-              },
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":5},
               {
                 "Pick": {"Count":3,"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},
                 "Quantity": 5
@@ -628,7 +620,7 @@
               {"Stat":"skill:small-arms","Quantity":20},
               {"Stat":"skill:stealth","Quantity":30},
               {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":45},
-              {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":45},
+              {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":25},
               {
                 "Set": {
                   "Options": [
@@ -758,7 +750,7 @@
             "Label": "High School",
             "Cost": 400,
             "Duration": 6,
-            "Prereq": {"And":[{"Not":{"Tag":"location:clan"}},{"Stat":"trait:illiterate","Op":"<=","Level":0}]},
+            "Prereq": {"And":[{"Not":{"Tag":"location:clan"}},{"Stat":"trait:illiterate","Op":"=","Level":0}]},
             "Experience": [
               {"Stat":"attribute:charisma","Quantity":25},
               {"Stat":"attribute:intelligence","Quantity":25},
@@ -767,7 +759,7 @@
               {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":40},
               {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":35},
               {"Stat":"skill:language","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":10},
-              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":30},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":20},
               {"Stat":"skill:swimming","Quantity":20},
               {
                 "Set": {
@@ -808,11 +800,12 @@
               {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":30},
               {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":20},
               {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":30},
+              {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":20},
               {"Stat":"skill:martial-arts","Quantity":30},
-              {"Stat":"skill:medtech","Params":{"subskill":"general"},"Quantity":15},
+              {"Stat":"skill:medtech","Params":{"subskill":"general"},"Quantity":10},
               {"Stat":"skill:negotiation","Quantity":50},
               {"Stat":"skill:perception","Quantity":30},
-              {"Stat":"skill:streetwise","Params":{"subskill":{"Choose":true}},"Quantity":20},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Choose":true}},"Quantity":50},
               {
                 "Or": [
                   {"Stat":"skill:tactics","Params":{"subskill":"infantry"}},
@@ -911,7 +904,7 @@
               "And": [
                 {"Not":{"Tag":"module-1:back-woods"}},
                 {"Not":{"Tag":"module-1:fugitives"}},
-                {"Stat":"trait:illiterate","Op":"<=","Level":0}
+                {"Stat":"trait:illiterate","Op":"=","Level":0}
               ]
             },
             "Experience": [
@@ -959,7 +952,7 @@
             "Duration": 6,
             "Prereq": {
               "And": [
-                {"Stat":"trait:tds","Op":"<=","Level":0},
+                {"Stat":"trait:tds","Op":"=","Level":0},
                 {"Stat":"attribute:reflexes","Op":">=","Level":4},
                 {"Stat":"attribute:dexterity","Op":">=","Level":4},
                 {"Stat":"attribute:intelligence","Op":">=","Level":4},
@@ -1018,6 +1011,7 @@
             "Tags": ["upbringing:hard-knock"],
             "Experience": [
               {"Stat":"attribute:body","Quantity":20},
+              {"Stat":"attribute:willpower","Quantity":10},
               {"Stat":"attribute:edge","Quantity":40},
               {"Stat":"attribute:charisma","Quantity":-20},
               {"Stat":"trait:combat-sense","Quantity":15},
@@ -1037,7 +1031,6 @@
               {"Stat":"skill:negotiation","Quantity":20},
               {"Stat":"skill:perception","Quantity":25},
               {"Stat":"skill:running","Quantity":25},
-              {"Stat":"skill:scrounge","Quantity":10},
               {"Stat":"skill:small-arms","Quantity":20},
               {"Stat":"skill:stealth","Quantity":15},
               {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":40},
@@ -1752,11 +1745,11 @@
                     {"Stat":"attribute:dexterity","Op":">=","Level":3},
                     {"Stat":"attribute:reflexes","Op":">=","Level":4},
                     {"Stat":"attribute:willpower","Op":">=","Level":4},
-                    {"Not":{"Stat":"trait:combat-paralysis","Op":">","Level":0}},
-                    {"Not":{"Stat":"trait:glass-jaw","Op":">","Level":0}},
-                    {"Not":{"Stat":"trait:lost-limb","Op":">","Level":0}},
-                    {"Not":{"Stat":"trait:poor-hearing","Op":">","Level":0}},
-                    {"Not":{"Stat":"trait:poor-vision","Op":">","Level":0}}
+                    {"Stat":"trait:combat-paralysis","Op":"=","Level":0},
+                    {"Stat":"trait:glass-jaw","Op":"=","Level":0},
+                    {"Stat":"trait:lost-limb","Op":"=","Level":0},
+                    {"Stat":"trait:poor-hearing","Op":"=","Level":0},
+                    {"Stat":"trait:poor-vision","Op":"=","Level":0}
                   ]
                 },
                 "Experience": [
@@ -1810,11 +1803,11 @@
                     {"Stat":"attribute:dexterity","Op":">=","Level":3},
                     {"Stat":"attribute:reflexes","Op":">=","Level":4},
                     {"Stat":"attribute:willpower","Op":">=","Level":4},
-                    {"Not":{"Stat":"trait:combat-paralysis","Op":">","Level":0}},
-                    {"Not":{"Stat":"trait:glass-jaw","Op":">","Level":0}},
-                    {"Not":{"Stat":"trait:lost-limb","Op":">","Level":0}},
-                    {"Not":{"Stat":"trait:poor-hearing","Op":">","Level":0}},
-                    {"Not":{"Stat":"trait:poor-vision","Op":">","Level":0}}
+                    {"Stat":"trait:combat-paralysis","Op":"=","Level":0},
+                    {"Stat":"trait:glass-jaw","Op":"=","Level":0},
+                    {"Stat":"trait:lost-limb","Op":"=","Level":0},
+                    {"Stat":"trait:poor-hearing","Op":"=","Level":0},
+                    {"Stat":"trait:poor-vision","Op":"=","Level":0}
                   ]
                 },
                 "Experience": [
@@ -2015,7 +2008,7 @@
               "And": [
                 {"Not":{"Tag":"location:clan"}},
                 {"Tag":"field:journalist"},
-                {"Stat":"trait:combat-paralysis","Op":"<=","Level":0}
+                {"Stat":"trait:combat-paralysis","Op":"=","Level":0}
               ]
             },
             "Experience": [
@@ -2064,7 +2057,7 @@
               "And": [
                 {"Not":{"Tag":"location:clan"}},
                 {"Tag":"field:journalist"},
-                {"Stat":"trait:combat-paralysis","Op":"<=","Level":0}
+                {"Stat":"trait:combat-paralysis","Op":"=","Level":0}
               ]
             },
             "Experience": [
@@ -2137,7 +2130,7 @@
                     }
                   ]
                 },
-                {"Not":{"Stat":"trait:combat-paralysis","Op":"<=","Level":0}}
+                {"Stat":"trait:combat-paralysis","Op":"=","Level":0}
               ]
             },
             "Experience": [
@@ -2286,7 +2279,7 @@
                     }
                   ]
                 },
-                {"Not":{"Stat":"trait:combat-paralysis","Op":"<=","Level":0}}
+                {"Stat":"trait:combat-paralysis","Op":"=","Level":0}
               ]
             },
             "Experience": [
@@ -2419,7 +2412,7 @@
             "Duration": 6,
             "Prereq": {
               "And": [
-                {"Stat":"trait:tds","Op":"<=","Level":0},
+                {"Stat":"trait:tds","Op":"=","Level":0},
                 {
                   "Or": [
                     {"And":[{"Tag":"location:inner-sphere"},{"Stat":"trait:connections","Op":">=","Exp":150}]},
@@ -2955,7 +2948,7 @@
                     {"Tag":"location:clan"},
                     {"Tag":"affiliation:clan-diamond-shark"},
                     {"Tag":"field:warrior-or-merchant-caste"},
-                    {"Not":{"Stat":"trait:tds","Op":">","Level":0}}
+                    {"Stat":"trait:tds","Op":"=","Level":0}
                   ]
                 },
                 "Experience": [
@@ -3007,7 +3000,7 @@
                     {"Tag":"location:clan"},
                     {"Tag":"affiliation:clan-sea-fox"},
                     {"Tag":"field:warrior-or-merchant-caste"},
-                    {"Not":{"Stat":"trait:tds","Op":">","Level":0}}
+                    {"Stat":"trait:tds","Op":"=","Level":0}
                   ]
                 },
                 "Experience": [
@@ -3660,10 +3653,10 @@
             "Prereq": {
               "And": [
                 {"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"}]},
-                {"Not":{"Stat":"trait:tds","Op":">","Level":0}},
-                {"Not":{"Stat":"trait:lost-limb","Op":">","Level":0}},
-                {"Not":{"Stat":"trait:poor-hearing","Op":">","Level":0}},
-                {"Not":{"Stat":"trait:poor-vision","Op":">","Level":0}}
+                {"Stat":"trait:tds","Op":">=","Level":-1},
+                {"Stat":"trait:lost-limb","Op":">=","Level":-1},
+                {"Stat":"trait:poor-hearing","Op":">=","Level":-1},
+                {"Stat":"trait:poor-vision","Op":">=","Level":-2}
               ]
             },
             "Experience": [
@@ -3706,10 +3699,10 @@
             "Prereq": {
               "And": [
                 {"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"}]},
-                {"Not":{"Stat":"trait:tds","Op":">","Level":0}},
-                {"Not":{"Stat":"trait:lost-limb","Op":">","Level":0}},
-                {"Not":{"Stat":"trait:poor-hearing","Op":">","Level":0}},
-                {"Not":{"Stat":"trait:poor-vision","Op":">","Level":0}}
+                {"Stat":"trait:tds","Op":">=","Level":-1},
+                {"Stat":"trait:lost-limb","Op":">=","Level":-1},
+                {"Stat":"trait:poor-hearing","Op":">=","Level":-1},
+                {"Stat":"trait:poor-vision","Op":">=","Level":-2}
               ]
             },
             "Experience": [
@@ -4173,12 +4166,12 @@
                 {"Tag":"field:clan-warrior-caste"},
                 {"Stat":"trait:phenotype","Params":{"phenotype":"aerospace"},"Present":true},
                 {"Stat":"trait:implant","Op":">","Level":0},
-                {"Not":{"Stat":"trait:combat-paralysis","Op":">","Level":0}},
-                {"Not":{"Stat":"trait:glass-jaw","Op":">","Level":0}},
-                {"Not":{"Stat":"trait:lost-limb","Op":">","Level":0}},
-                {"Not":{"Stat":"trait:poor-hearing","Op":">","Level":0}},
-                {"Not":{"Stat":"trait:poor-vision","Op":">","Level":0}},
-                {"Not":{"Stat":"trait:slow-learner","Op":">","Level":0}}
+                {"Stat":"trait:combat-paralysis","Op":"=","Level":0},
+                {"Stat":"trait:glass-jaw","Op":"=","Level":0},
+                {"Stat":"trait:lost-limb","Op":"=","Level":0},
+                {"Stat":"trait:poor-hearing","Op":"=","Level":0},
+                {"Stat":"trait:poor-vision","Op":"=","Level":0},
+                {"Stat":"trait:slow-learner","Op":"=","Level":0}
               ]
             },
             "Experience": [
@@ -5130,7 +5123,7 @@
             "Duration": 6,
             "Prereq": {
               "And": [
-                {"Not":{"Stat":"trait:tds","Op":">","Level":0}},
+                {"Stat":"trait:tds","Op":"=","Level":0},
                 {
                   "Or": [
                     {"Stat":"trait:extra-income","Op":">=","Level":2},
@@ -5175,7 +5168,7 @@
             "Duration": 6,
             "Prereq": {
               "And": [
-                {"Not":{"Stat":"trait:tds","Op":">","Level":0}},
+                {"Stat":"trait:tds","Op":"=","Level":0},
                 {
                   "Or": [
                     {"Stat":"trait:extra-income","Op":">=","Level":2},

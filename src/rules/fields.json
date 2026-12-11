@@ -991,7 +991,7 @@
               "And": [
                 {"Stat":"trait:rank","Op":">","Level":0},
                 {"Stat":"attribute:intelligence","Op":">=","Level":4},
-                {"Stat":"trait:tds","Op":"<=","Level":0}
+                {"Stat":"trait:tds","Op":"=","Level":0}
               ]
             },
             "Skills": [
@@ -1105,7 +1105,7 @@
           "From": 2398,
           "Add": {
             "Label": "Marine",
-            "Prereq": {"And":[{"Tag":"field:basic-training-naval"},{"Stat":"trait:tds","Op":"<=","Level":0}]},
+            "Prereq": {"And":[{"Tag":"field:basic-training-naval"},{"Stat":"trait:tds","Op":"=","Level":0}]},
             "Skills": [
               {"Stat":"skill:acrobatics","Params":{"subskill":"free-fall"}},
               {"Stat":"skill:demolitions"},
@@ -1231,7 +1231,7 @@
                 {"Or":[{"Tag":"field:basic-training"},{"Tag":"field:basic-training-naval"}]},
                 {"Stat":"attribute:dexterity","Op":">=","Level":4},
                 {"Stat":"attribute:reflexes","Op":">=","Level":4},
-                {"Stat":"trait:tds","Op":"<=","Level":0}
+                {"Stat":"trait:tds","Op":"=","Level":0}
               ]
             },
             "Skills": [
@@ -1322,7 +1322,7 @@
                 {"Tag":"field:pilot-dropship"},
                 {"Stat":"attribute:dexterity","Op":">=","Level":4},
                 {"Stat":"attribute:intelligence","Op":">=","Level":6},
-                {"Stat":"trait:tds","Op":"<=","Level":0}
+                {"Stat":"trait:tds","Op":"=","Level":0}
               ]
             },
             "Skills": [
@@ -1351,7 +1351,7 @@
                 {"Tag":"field:basic-training"},
                 {"Stat":"attribute:intelligence","Op":">=","Level":4},
                 {"Stat":"attribute:willpower","Op":">=","Level":3},
-                {"Stat":"trait:illiterate","Op":"<=","Level":0}
+                {"Stat":"trait:illiterate","Op":"=","Level":0}
               ]
             },
             "Skills": [
@@ -1389,7 +1389,7 @@
               "And": [
                 {"Tag":"field:basic-training-naval"},
                 {"Stat":"attribute:reflexes","Op":">=","Level":3},
-                {"Stat":"trait:tds","Op":"<=","Level":0}
+                {"Stat":"trait:tds","Op":"=","Level":0}
               ]
             },
             "Skills": [
