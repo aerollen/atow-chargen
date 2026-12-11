@@ -102,7 +102,9 @@ export type AffiliationInfo = Choice & {
 };
 
 export type SubaffiliationInfo = Omit<AffiliationInfo, 'Cost' | 'PrimaryLanguage' | 'SecondaryLanguages' | 'Protocol'>
-  & { Cost?: number };
+  & { Cost?: number, Overlays?: AffiliationOverlay[] };
+
+export type AffiliationOverlay = Choice & { Id: TagId, Experience: Experience[] };
 
 export type ModuleInfo = Choice & {
   Cost: number,

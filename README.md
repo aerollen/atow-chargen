@@ -54,6 +54,8 @@ Feedback on bugs and incorrect rules is welcome. Include the character's relevan
 
 Prefer shared functionality, focused regression tests for behavior changes, and clear explanations of the approach and checks performed. AI-assisted contributions are welcome when their changes and PR descriptions remain understandable.
 
+Choices tagged `rule:gm-permission` require GM permission in the source rules. The tag is informational: the generator does not request or verify approval, and choosing the option remains the player's responsibility.
+
 ## Longer-term ideas
 
 These are goals, not implemented features:

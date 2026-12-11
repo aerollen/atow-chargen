@@ -12,6 +12,8 @@ import { ExpComponent } from '../../../../utils/exp/exp.component';
   standalone: false
 })
 export class SubaffComponent {
+  @Input() selectorId = 'subaff';
+  @Input() label = 'Subaffiliation';
   private items: Subaffiliation[] = [];
   @Input({ required: true }) set subaffiliations(value: Subaffiliation[]) {
     const id = this.currentSubaffiliation?.Id;

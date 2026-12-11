@@ -9,4 +9,10 @@
     [bindings]="aff.currentAffiliation?.Bindings ?? {}"
     (subaffiliationChanged)="onSubaffiliationChanged()"
     (choice)="checkForComplete()" />
+
+  <app-stage0-subaff #overlay selectorId="caste" label="Caste"
+    [subaffiliations]="overlays"
+    [bindings]="bindings"
+    (subaffiliationChanged)="onOverlayChanged()"
+    (choice)="checkForComplete()" />
 </div>

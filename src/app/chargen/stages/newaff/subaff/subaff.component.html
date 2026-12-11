@@ -1,7 +1,7 @@
 <div data-reveal-section [hidden]="subaffiliations.length === 0">
   <span [class.incomplete]="currentSubaffiliationIndex === undefined"><form>
-    <label for="subaff"><h3>Subaffiliation</h3></label>
-    <select name="subaffiliations" id="subaff" [(ngModel)]="currentSubaffiliationIndex" (change)="currentSubaffiliationChanged()" required>
+    <label [for]="selectorId"><h3>{{ label }}</h3></label>
+    <select [name]="selectorId" [id]="selectorId" [(ngModel)]="currentSubaffiliationIndex" (change)="currentSubaffiliationChanged()" required>
       <option hidden disabled selected value [ngValue]="undefined"> -- select an option -- </option>
       @for (subaff of subaffiliations; track subaff.Id) {
         <option class="opt" [ngValue]="$index">{{ subaff.Label }}</option>

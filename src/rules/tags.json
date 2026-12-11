@@ -4,6 +4,7 @@
     {"Id":"location:inner-sphere","Label":"Inner Sphere"},
     {"Id":"location:periphery","Label":"Periphery"},
     {"Id":"policy:child-labor","Label":"Child labor"},
+    {"Id":"rule:gm-permission","Label":"Requires GM permission"},
     {"Id":"upbringing:privileged","Label":"Privileged life"},
     {"Id":"upbringing:low-class","Label":"Low-class life"},
     {"Id":"upbringing:hard-knock","Label":"Hard-knock life"},

@@ -10,6 +10,7 @@
         "location:inner-sphere",
         "location:periphery",
         "policy:child-labor",
+        "rule:gm-permission",
         "upbringing:privileged",
         "upbringing:low-class",
         "upbringing:hard-knock",
@@ -79,6 +80,15 @@
         "subaffiliation:draconis-march",
         "subaffiliation:outback",
         "subaffiliation:periphery-march",
+        "caste:mechwarrior",
+        "caste:elemental",
+        "caste:aerospace",
+        "caste:warrior-other",
+        "caste:scientist",
+        "caste:technician",
+        "caste:merchant",
+        "caste:laborer",
+        "caste:mystic",
         "module-1:back-woods",
         "module-1:blue-collar",
         "module-1:born-mercenary-brat",
@@ -197,6 +207,7 @@
         "Inner Sphere",
         "Periphery",
         "Child labor",
+        "Requires GM permission",
         "Privileged life",
         "Low-class life",
         "Hard-knock life",
@@ -266,6 +277,15 @@
         "subaffiliation:draconis-march",
         "subaffiliation:outback",
         "subaffiliation:periphery-march",
+        "MechWarrior",
+        "Elemental",
+        "Aerospace",
+        "Warrior (Other)",
+        "Scientist",
+        "Technician",
+        "Merchant",
+        "Laborer",
+        "Mystic",
         "module-1:back-woods",
         "module-1:blue-collar",
         "module-1:born-mercenary-brat",
@@ -3159,6 +3179,54 @@
       ],
       "additionalProperties": false
     },
+    "AffiliationOverlay": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "Label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "Tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TagId"
+          },
+          "uniqueItems": true,
+          "description": "Tags a character gets from this choice, besides the choice's own id."
+        },
+        "Prereq": {
+          "$ref": "#/$defs/Requirement"
+        },
+        "Citation": {
+          "$ref": "#/$defs/Citation"
+        },
+        "ArchetypeScore": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/ArchetypeId"
+          },
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "Experience": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Experience"
+          }
+        }
+      },
+      "required": [
+        "Id",
+        "Label",
+        "Experience"
+      ],
+      "additionalProperties": false
+    },
     "AffiliationInfo": {
       "type": "object",
       "properties": {
@@ -3312,6 +3380,13 @@
             "Options"
           ],
           "additionalProperties": false
+        },
+        "Overlays": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AffiliationOverlay"
+          },
+          "minItems": 1
         }
       },
       "additionalProperties": false
@@ -3772,7 +3847,8 @@
                         "ArchetypeScore",
                         "Cost",
                         "Bindings",
-                        "FlexibleExperience"
+                        "FlexibleExperience",
+                        "Overlays"
                       ]
                     },
                     "uniqueItems": true,

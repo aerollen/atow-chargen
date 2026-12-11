@@ -5,6 +5,7 @@ import { Award } from '../../../rules-engine/experience';
 import { provideTestRules } from '../../../rules-engine/testing/fixtures';
 import { chooseText, one, optionTexts } from '../../../testing/dom';
 import { NewaffComponent } from './newaff.component';
+import { affiliationTags } from '../affiliation';
 
 describe('NewaffComponent', () => {
   let fixture: ComponentFixture<NewaffComponent>;
@@ -76,6 +77,45 @@ describe('NewaffComponent', () => {
 
 describe('NewaffComponent campaign context', () => {
   beforeEach(() => TestBed.configureTestingModule({ imports: [AppModule] }));
+
+  it('requires a separate Nova Cat caste, grants its awards and restores it by id', async () => {
+    const make = () => {
+      const fixture = TestBed.createComponent(NewaffComponent);
+      fixture.componentRef.setInput('currentYear', 3090);
+      fixture.componentRef.setInput('birthYear', 3090);
+      fixture.componentRef.setInput('campaignYear', 3135);
+      fixture.detectChanges();
+      return fixture;
+    };
+    const fixture = make();
+    await chooseText(fixture, '#aff', 'Draconis Combine');
+    await chooseText(fixture, '#subaff', 'Nova Cat District');
+    expect(fixture.componentInstance.currentAffiliation?.overlay).toBeUndefined();
+    expect(fixture.componentInstance.overlay?.isComplete).toBe(false);
+    expect(optionTexts(one(fixture, '#caste'))).toContain('Merchant');
+    await chooseText(fixture, '#caste', 'Merchant');
+    expect(fixture.componentInstance.currentAffiliation?.overlay?.Id).toBe('caste:merchant');
+    expect(affiliationTags(fixture.componentInstance.currentAffiliation)).toContain('caste:merchant');
+    expect(fixture.componentInstance.experience).toContainEqual({ Stat: 'attribute:charisma', Quantity: 100 });
+    const saved = fixture.componentInstance.snapshot();
+    const restored = make();
+    restored.componentInstance.restore(saved, () => {});
+    restored.detectChanges();
+    expect(restored.componentInstance.currentAffiliation?.overlay?.Id).toBe('caste:merchant');
+    expect(restored.componentInstance.experience).toContainEqual({ Stat: 'attribute:charisma', Quantity: 100 });
+  });
+
+  it('marks Mystic as requiring GM permission without blocking its selection', async () => {
+    const fixture = TestBed.createComponent(NewaffComponent);
+    fixture.componentRef.setInput('currentYear', 3090);
+    fixture.componentRef.setInput('birthYear', 3090);
+    fixture.componentRef.setInput('campaignYear', 3135);
+    fixture.detectChanges();
+    await chooseText(fixture, '#aff', 'Draconis Combine');
+    await chooseText(fixture, '#subaff', 'Nova Cat District');
+    await chooseText(fixture, '#caste', 'Mystic');
+    expect(affiliationTags(fixture.componentInstance.currentAffiliation)).toContain('rule:gm-permission');
+  });
 
   it('restores a Capellan selection and updates its package when campaign age changes', async () => {
     const fixture = TestBed.createComponent(NewaffComponent);

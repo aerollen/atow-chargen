@@ -57,6 +57,9 @@ export class Rules {
     };
     define(files.affiliations.Affiliations);
     define(files.affiliations.Subaffiliations);
+    for (const sub of files.affiliations.Subaffiliations) for (const event of sub.Timeline) {
+      for (const overlay of eventInfo(event)?.Overlays ?? []) this.tags.define({ Id: overlay.Id, Label: overlay.Label });
+    }
     define(files.modules.Modules);
     define(files.fields.Fields);
     define(files.schools.Schools);

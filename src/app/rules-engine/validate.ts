@@ -200,6 +200,7 @@ export function validateRules(rules: Rules): string[] {
       const where = `${entity.Id} (${from})`;
       choice(set, where);
       set.FlexibleExperience?.Options.forEach(ref => stat(ref, where));
+      set.Overlays?.forEach(overlay => choice(overlay, `${where} / ${overlay.Id}`));
     }
   }
   for (const entity of files.modules.Modules) {

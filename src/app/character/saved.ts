@@ -29,6 +29,8 @@ export type SavedExperience = {
 export type SavedAffiliation = {
   affiliation?: TagId,
   subaffiliation?: TagId,
+  overlay?: TagId,
+  overlayExperience?: SavedExperience,
   experience: SavedExperience,
   subaffiliationExperience: SavedExperience
 };
@@ -138,6 +140,8 @@ const defs = {
     properties: {
       affiliation: id,
       subaffiliation: id,
+      overlay: id,
+      overlayExperience: { $ref: '#/$defs/experience' },
       experience: { $ref: '#/$defs/experience' },
       subaffiliationExperience: { $ref: '#/$defs/experience' }
     },

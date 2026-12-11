@@ -95,6 +95,10 @@ function knownTags(files: RulesFiles): { Id: string, Label?: string }[] {
     ...files.tags.Tags,
     ...labelled(files.affiliations.Affiliations),
     ...labelled(files.affiliations.Subaffiliations),
+    ...files.affiliations.Subaffiliations.flatMap(entity => entity.Timeline.flatMap(event => {
+      const info = 'Add' in event ? event.Add : 'Set' in event ? event.Set : undefined;
+      return (info?.Overlays ?? []).map(overlay => ({ Id: overlay.Id, Label: overlay.Label }));
+    })),
     ...labelled(files.modules.Modules),
     ...labelled(files.fields.Fields),
     ...labelled(files.schools.Schools),
@@ -211,7 +215,8 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
       Cost: integer,
       Bindings: { type: 'object', propertyNames: def('BindingId'), additionalProperties: text },
       Experience: experience,
-      FlexibleExperience: flexible
+      FlexibleExperience: flexible,
+      Overlays: array(def('AffiliationOverlay'), { minItems: 1 })
     },
     ModuleInfo: { ...choice, Cost: integer, Duration: { ...integer, description: 'Years.' }, Experience: experience },
     ModuleOptionInfo: { ...choice, Experience: experience, Cost: integer, DurationModifier: integer },
@@ -309,6 +314,8 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
       ]
     },
     Citation: closed({ Book: def('BookId'), Page: { type: 'integer', minimum: 0 }, Notes: array({ type: 'string' }) }, ['Book', 'Page']),
+
+    AffiliationOverlay: closed({ Id: tagId, ...choice, Experience: experience }, ['Id', 'Label', 'Experience']),
 
     ...Object.fromEntries(Object.entries(info).map(([name, properties]) => [name, closed(properties)])),
     AffiliationEntity: closed({

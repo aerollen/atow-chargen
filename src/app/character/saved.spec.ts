@@ -19,6 +19,12 @@ describe('parseSavedCharacter', () => {
     expect(parseSavedCharacter(JSON.stringify(character))).toEqual({ character });
   });
 
+  it('accepts saved caste choices without changing the legacy format', () => {
+    const withCaste: SavedCharacter = { ...character, stage0: { ...character.stage0,
+      affiliation: { ...character.stage0.affiliation, overlay: 'caste:merchant', overlayExperience: EMPTY_EXPERIENCE } } };
+    expect(parseSavedCharacter(JSON.stringify(withCaste))).toEqual({ character: withCaste });
+  });
+
   it('says when the text isn’t JSON', () => {
     const result = parseSavedCharacter('{ not json');
     expect('problems' in result && result.problems[0]).toMatch(/^The file isn't JSON/);
