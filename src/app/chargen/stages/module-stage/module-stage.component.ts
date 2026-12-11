@@ -71,7 +71,6 @@ export function moduleFits(
 export class ModuleStageComponent extends StageComponent implements OnInit, OnDestroy {
   @Input({ required: true }) stage!: number;
   @Input({ required: true }) startingYear!: Observable<Year | undefined>;
-  @Input() endingYear?: number;
   /** Emits when the player picks another module, since later stages may no longer fit. */
   @Output() selectionChanged = new EventEmitter<void>();
 
@@ -84,12 +83,13 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   private cache?: { key: string, modules: Module[] };
   private shownCache = new Map<string, Experience[]>();
 
+
   /** The modules the character can take in this stage now. */
   get modules(): Module[] {
     const year = this.currentStartingYear;
     if (year === undefined) return [];
     const context = this.context;
-    const key = JSON.stringify([year, context.tags, this.bindings]);
+    const key = JSON.stringify([year, context.years, context.tags, this.bindings]);
     if (this.cache?.key !== key) {
       this.cache = { key, modules: availableModules(this.rules, year, this.stage, context, this.bindings) };
     }
@@ -119,14 +119,14 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
 
   moduleEndsTooLate(module: Module): boolean {
     const start = this.currentStartingYear;
-    return start !== undefined && this.endingYear !== undefined &&
-      !moduleFits(module, start, this.birthYear, this.endingYear, this.context, this.bindings);
+    return start !== undefined && this.campaignYear !== undefined &&
+      !moduleFits(module, start, this.birthYear, this.campaignYear, this.context, this.bindings);
   }
 
   optionEndsTooLate(option: ModuleOption): boolean {
     const start = this.currentStartingYear;
-    return start !== undefined && this.endingYear !== undefined &&
-      moduleEndYear(start, this.birthYear, this.currentModule, option) > this.endingYear;
+    return start !== undefined && this.campaignYear !== undefined &&
+      moduleEndYear(start, this.birthYear, this.currentModule, option) > this.campaignYear;
   }
 
   get selectionEndsTooLate(): boolean {
@@ -244,7 +244,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   }
 
   private cachedShown(key: string, entries: readonly Experience[]): Experience[] {
-    const full = JSON.stringify([key, this.context.tags, this.bindings]);
+    const full = JSON.stringify([key, this.context.years, this.context.tags, this.bindings]);
     if (!this.shownCache.has(full)) {
       this.shownCache.clear();
       this.shownCache.set(full, this.shown(entries));

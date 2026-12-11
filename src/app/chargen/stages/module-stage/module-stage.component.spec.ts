@@ -6,6 +6,7 @@ import { Award } from '../../../rules-engine/experience';
 import { ModuleEntity, RulesFiles } from '../../../rules-engine/rules-data';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { provideTestRules, testRules, testWorld, year } from '../../../rules-engine/testing/fixtures';
+import { bundledRules } from '../../../rules-engine/rules-files';
 import { TagId } from '../../../rules-engine/tags/tags';
 import { all, chooseText, one, optionTexts, settle } from '../../../testing/dom';
 import { RngService } from '../../../utils/rng.service';
@@ -29,7 +30,7 @@ describe('ModuleStageComponent', () => {
     fixture.componentRef.setInput('affiliation', setup.affiliation ?? northCoast);
     fixture.componentRef.setInput('priorTags', setup.priorTags ?? []);
     fixture.componentRef.setInput('birthYear', year(setup.birthYear ?? 100));
-    if (setup.endingYear !== undefined) fixture.componentRef.setInput('endingYear', setup.endingYear);
+    if (setup.endingYear !== undefined) fixture.componentRef.setInput('campaignYear', setup.endingYear);
     completions = [];
     component.complete.subscribe(experience => completions.push(experience));
     await settle(fixture);
@@ -82,7 +83,7 @@ describe('ModuleStageComponent', () => {
     await settle(fixture);
     expect(one(fixture, '.stage-timeline').closest('[hidden]')).not.toBeNull();
 
-    fixture.componentRef.setInput('endingYear', 105);
+    fixture.componentRef.setInput('campaignYear', 105);
     await settle(fixture);
     expect(component.isComplete).toBe(false);
     expect(all(fixture, '#toggleVisibilityStage1')).toHaveLength(0);
@@ -148,7 +149,7 @@ describe('ModuleStageComponent', () => {
     await acceptLifeEvent();
     expect(component.isComplete).toBe(true);
 
-    fixture.componentRef.setInput('endingYear', 104);
+    fixture.componentRef.setInput('campaignYear', 104);
     await settle(fixture);
     expect(one<HTMLOptionElement>(fixture, '#bkgopt4 option.opt').disabled).toBe(true);
     expect(component.affYear).toBe(105);
@@ -221,5 +222,29 @@ describe('ModuleStageComponent', () => {
       expect(component.currentAffiliation.primary.Id).toBe('affiliation:south');
       expect(component.moduleExperience).toContainEqual(bonus);
     });
+  });
+});
+
+describe('ModuleStageComponent campaign restrictions', () => {
+  it('updates offered options when campaign year changes without changing the module year', async () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const rules = TestBed.inject(RulesService);
+    const primary = rules.affiliations(rules.year(3090)!, { birthYear: 3070, campaignYear: 3101 }).find(a => a.Id === 'affiliation:draconis-combine')!;
+    const subaffiliation = primary.Subaffiliations.find(s => s.Id === 'subaffiliation:nova-cat-district')!;
+    const fixture = TestBed.createComponent(ModuleStageComponent);
+    fixture.componentRef.setInput('stage', 2);
+    fixture.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(3090)));
+    fixture.componentRef.setInput('birthYear', rules.year(3070));
+    fixture.componentRef.setInput('campaignYear', 3100);
+    fixture.componentRef.setInput('affiliation', { primary, subaffiliation });
+    await settle(fixture);
+    await chooseText(fixture, '#bkg2', 'Trueborn Sibko');
+    expect(fixture.componentInstance.currentOptions.some(o => o.Id === 'protomech')).toBe(true);
+    await chooseText(fixture, '#bkgopt2', 'ProtoMech');
+    fixture.componentRef.setInput('campaignYear', 3101);
+    await settle(fixture);
+    expect(fixture.componentInstance.currentOptions.some(o => o.Id === 'protomech')).toBe(false);
+    expect(fixture.componentInstance.currentOption).toBeUndefined();
+    expect(fixture.componentInstance.isComplete).toBe(false);
   });
 });

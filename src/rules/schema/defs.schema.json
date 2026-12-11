@@ -11,6 +11,7 @@
         "location:periphery",
         "policy:child-labor",
         "rule:gm-permission",
+        "era:dark-age",
         "caste:warrior",
         "caste:warrior-or-merchant",
         "caste:warrior-scientist-or-technician",
@@ -206,6 +207,7 @@
         "Periphery",
         "Child labor",
         "Requires GM permission",
+        "Dark Age",
         "Warrior Caste",
         "Warrior or Merchant Caste",
         "Warrior, Scientist, or Technician Caste",
@@ -2835,6 +2837,13 @@
           "type": "integer",
           "minimum": 1
         },
+        "Year": {
+          "enum": [
+            "birth",
+            "module",
+            "campaign"
+          ]
+        },
         "Strict": {
           "type": "boolean",
           "description": "Must still hold at the end of character creation, not only when chosen."
@@ -2843,7 +2852,13 @@
       "required": [
         "Tag"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "not": {
+        "required": [
+          "Year",
+          "Count"
+        ]
+      }
     },
     "And": {
       "type": "object",

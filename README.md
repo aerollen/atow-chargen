@@ -56,6 +56,8 @@ Prefer shared functionality, focused regression tests for behavior changes, and 
 
 Choices tagged `rule:gm-permission` require GM permission in the source rules. The tag is informational: the generator does not request or verify approval, and choosing the option remains the player's responsibility.
 
+Era tags define inclusive `Years` ranges. A tag requirement selects the `birth`, `module`, or `campaign` year using `Year`; missing years leave the requirement unresolved. Era checks compose with ordinary `Or` and `If` conditions.
+
 ## Longer-term ideas
 
 These are goals, not implemented features:

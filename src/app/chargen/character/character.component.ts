@@ -218,7 +218,8 @@ export class CharacterComponent implements AfterViewInit {
     const context: EvaluationContext = {
       registry: this.rules.tags,
       tags: [...this.grantedTags, ...affiliationTags(affiliation)],
-      known: 'all'
+      known: 'all',
+      years: { birth: this.vitals?.yearOfBirth, module: year, campaign: this.vitals?.startingYear }
     };
     return lifeEventModifiers(this.rules.lifeEventModifiers(year), context, this.TotalExp - this.lifeEventExperience);
   }
@@ -232,7 +233,8 @@ export class CharacterComponent implements AfterViewInit {
       registry: this.rules.tags,
       tags: [...this.grantedTags, ...affiliationTags(this.currentAffiliation)],
       known: 'all',
-      stats: { catalog: this.rules.catalog, totals: this.ledger.totals, level: ref => this.ledger.level(ref) }
+      stats: { catalog: this.rules.catalog, totals: this.ledger.totals, level: ref => this.ledger.level(ref) },
+      years: { birth: this.vitals?.yearOfBirth, campaign: this.vitals?.startingYear }
     };
     return [
       ...(defaults ? [{ requirement: defaults, source: 'Character defaults' }] : []),
@@ -268,7 +270,7 @@ export class CharacterComponent implements AfterViewInit {
     const cutoff = vitals.startingYear;
     if (year === undefined || year >= cutoff) return false;
     const affiliation = previous.currentAffiliation;
-    const context = stageContext(this.rules, affiliation, this.tagsThrough(previous));
+    const context = { ...stageContext(this.rules, affiliation, this.tagsThrough(previous)), years: { birth: vitals.yearOfBirth, module: year, campaign: cutoff } };
     const bindings = affiliationBindings(affiliation);
     if (stage === 3) {
       const first = this.rules.levels.find(level => level.First);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, OnInit, QueryList, SimpleChanges, ViewChild, ViewChildren } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 import { EvaluationContext } from '../../../rules-engine/evaluate';
 import { Award, Bindings, experienceTotal, fieldExperience } from '../../../rules-engine/experience';
@@ -34,10 +34,8 @@ export function schoolCanStart(
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
-export class Stage3Component extends StageComponent implements OnInit, OnDestroy {
+export class Stage3Component extends StageComponent implements OnChanges, OnInit, OnDestroy {
   @Input({ required: true }) startingYear!: Observable<Year | undefined>;
-  /** The character's starting year, which the school must finish by. */
-  @Input({ required: true }) endingYear!: Observable<Year>;
 
   @ViewChild('exp') exp?: ExpComponent;
   @ViewChildren('fieldExp') fieldExps?: QueryList<ExpComponent>;
@@ -45,8 +43,7 @@ export class Stage3Component extends StageComponent implements OnInit, OnDestroy
   readonly stage = 3;
   currentSchoolId?: TagId;
   fieldSelections: FieldSelection[] = [];
-  currentEndingYear?: Year;
-  private subscriptions: Subscription[] = [];
+  private subscription?: Subscription;
   private cache?: { key: string, schools: School[] };
   private shownCache = new Map<string, Experience[]>();
 
@@ -62,7 +59,7 @@ export class Stage3Component extends StageComponent implements OnInit, OnDestroy
   get schools(): School[] {
     const year = this.currentStartingYear;
     if (year === undefined) return [];
-    const key = JSON.stringify([year, this.context.tags, this.bindings]);
+    const key = JSON.stringify([year, this.context.years, this.context.tags, this.bindings]);
     if (this.cache?.key !== key) {
       this.cache = { key, schools: this.available(this.rules.schools(year)) };
     }
@@ -137,7 +134,7 @@ export class Stage3Component extends StageComponent implements OnInit, OnDestroy
   canStartSchool(school: School): boolean {
     const start = this.currentStartingYear;
     return start !== undefined && schoolCanStart(school, this.firstLevel,
-      (this.currentEndingYear ?? Infinity) - start, this.context, this.bindings);
+      (this.campaignYear ?? Infinity) - start, this.context, this.bindings);
   }
 
   get schoolReq(): Requirement | undefined {
@@ -175,7 +172,7 @@ export class Stage3Component extends StageComponent implements OnInit, OnDestroy
 
   /** Whether a year is no later than the character's starting year. */
   private fits(year: number | undefined): boolean {
-    return year !== undefined && (this.currentEndingYear === undefined || year <= this.currentEndingYear);
+    return year !== undefined && (this.campaignYear === undefined || year <= this.campaignYear);
   }
 
   get selectedFieldsComplete(): boolean {
@@ -314,31 +311,31 @@ export class Stage3Component extends StageComponent implements OnInit, OnDestroy
     this.restoreCommon(saved, report);
   }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['campaignYear'] && !changes['campaignYear'].firstChange) {
+      this.yearChanged();
+      this.checkForComplete();
+    }
+  }
+
   ngOnInit(): void {
-    this.subscriptions.push(
-      this.endingYear.subscribe(year => {
-        this.currentEndingYear = year;
-        this.yearChanged();
-        this.checkForComplete();
-      }),
-      this.startingYear.subscribe(year => {
-        this.currentStartingYear = year;
-        if (this.currentSchoolId && !this.currentSchool) {
-          this.currentSchoolId = undefined;
-          this.fieldSelections = [];
-        }
-        this.yearChanged();
-        this.checkForComplete();
-      })
-    );
+    this.subscription = this.startingYear.subscribe(year => {
+      this.currentStartingYear = year;
+      if (this.currentSchoolId && !this.currentSchool) {
+        this.currentSchoolId = undefined;
+        this.fieldSelections = [];
+      }
+      this.yearChanged();
+      this.checkForComplete();
+    });
   }
 
   ngOnDestroy(): void {
-    this.subscriptions.forEach(subscription => subscription.unsubscribe());
+    this.subscription?.unsubscribe();
   }
 
   private cachedShown(key: string, entries: readonly Experience[]): Experience[] {
-    const full = JSON.stringify([key, this.context.tags, this.bindings]);
+    const full = JSON.stringify([key, this.context.years, this.context.tags, this.bindings]);
     if (!this.shownCache.has(full)) this.shownCache.set(full, this.shown(entries));
     return this.shownCache.get(full)!;
   }

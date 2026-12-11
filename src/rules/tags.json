@@ -5,6 +5,7 @@
     {"Id":"location:periphery","Label":"Periphery"},
     {"Id":"policy:child-labor","Label":"Child labor"},
     {"Id":"rule:gm-permission","Label":"Requires GM permission"},
+    {"Id":"era:dark-age","Label":"Dark Age","Years":[{"From":3101,"Through":3145}]},
     {"Id":"caste:warrior","Label":"Warrior Caste","Implies":["caste:warrior-or-merchant","caste:warrior-scientist-or-technician"]},
     {"Id":"caste:warrior-or-merchant","Label":"Warrior or Merchant Caste"},
     {"Id":"caste:warrior-scientist-or-technician","Label":"Warrior, Scientist, or Technician Caste"},

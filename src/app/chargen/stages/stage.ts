@@ -44,6 +44,8 @@ export abstract class StageComponent {
   /** Tags the character's earlier stages granted, besides its affiliation's. */
   @Input() priorTags: readonly TagId[] = [];
   @Input({ required: true }) birthYear!: Year;
+  /** The year play begins and life-path stages must finish by. */
+  @Input() campaignYear?: Year;
 
   @Output() complete = new EventEmitter<Award[]>();
   @Output() changed = new EventEmitter<void>();
@@ -115,7 +117,7 @@ export abstract class StageComponent {
 
   /** What the stage's choices are judged against: every tag the character holds so far. */
   get context(): EvaluationContext {
-    return stageContext(this.rules, this.affiliation, this.priorTags);
+    return { ...stageContext(this.rules, this.affiliation, this.priorTags), years: { birth: this.birthYear, module: this.currentStartingYear, campaign: this.campaignYear } };
   }
 
   /** The choices whose prerequisite the character's tags don't rule out. */

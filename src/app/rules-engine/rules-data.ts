@@ -16,7 +16,7 @@ export type StatRequirement = StatRef & { Op: Comparison } & ({ Level: number } 
 export type SumRequirement = { Sum: StatRef[], Op: Comparison, Level: number };
 
 /** The character holds a tag, at least `Count` times (default 1). */
-export type TagRequirement = { Tag: TagId, Count?: number };
+export type TagRequirement = { Tag: TagId, Count?: number, Year?: 'birth' | 'module' | 'campaign' };
 
 type RequirementNode =
   | (StatRef & { Present: boolean })

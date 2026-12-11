@@ -1741,6 +1741,7 @@
                 "Label": "ProtoMech",
                 "Prereq": {
                   "And": [
+                    {"If":[{"Tag":"era:dark-age","Year":"campaign"}],"Then":[{"Or":[{"Tag":"affiliation:clan-hells-horses"},{"Tag":"affiliation:clan-snow-raven"}]}]},
                     {"Stat":"trait:phenotype","Params":{"phenotype":"aerospace"},"Present":true},
                     {"Stat":"attribute:dexterity","Op":">=","Level":3},
                     {"Stat":"attribute:reflexes","Op":">=","Level":4},
@@ -1798,6 +1799,7 @@
                 "Label": "ProtoMech (Advanced)",
                 "Prereq": {
                   "And": [
+                    {"If":[{"Tag":"era:dark-age","Year":"campaign"}],"Then":[{"Or":[{"Tag":"affiliation:clan-hells-horses"},{"Tag":"affiliation:clan-snow-raven"}]}]},
                     {"Tag":"affiliation:clan-blood-spirit"},
                     {"Stat":"trait:phenotype","Params":{"phenotype":"aerospace"},"Present":true},
                     {"Stat":"attribute:dexterity","Op":">=","Level":3},
@@ -4173,6 +4175,7 @@
             "Duration": 2,
             "Prereq": {
               "And": [
+                    {"If":[{"Tag":"era:dark-age","Year":"campaign"}],"Then":[{"Or":[{"Tag":"affiliation:clan-hells-horses"},{"Tag":"affiliation:clan-snow-raven"}]}]},
                 {
                   "Or": [
                     {"Tag":"affiliation:clan-blood-spirit"},

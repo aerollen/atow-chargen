@@ -11,6 +11,17 @@ import { groupAwardsBySource, previewExperience, resolveExperience } from './exp
 describe('birth-bound phenotypes', () => {
   const catalog = new Catalog(bundledRules.catalog);
   const str = { Stat: 'attribute:strength' as const };
+  it('evaluates era eligibility using the actual birth year', () => {
+    const data = structuredClone(bundledRules.catalog);
+    const first = data.Phenotypes!.Entities[0].Timeline[0];
+    if (!('Add' in first)) throw new Error('fixture');
+    first.Add.Eligibility = { Tag: 'era:dark-age', Year: 'birth' };
+    const registry = new TagRegistry([{ Id: 'era:dark-age', Label: 'Dark Age', Years: [{ From: 3101, Through: 3145 }] }]);
+    const custom = new Catalog(data);
+    const context = { registry, tags: [], known: 'all' as const, years: { campaign: 3140 } };
+    expect(resolvePhenotype(custom, 'normal-human', { year: 3100, context }).problems.join()).toContain('not eligible');
+    expect(resolvePhenotype(custom, 'normal-human', { year: 3101, context }).problems).toEqual([]);
+  });
   it('treats the data-defined default as present and restricts core Clan phenotypes to trueborn births', () => {
     const rules = new Rules(bundledRules);
     const human = new XpLedger(catalog);

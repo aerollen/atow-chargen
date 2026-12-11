@@ -23,8 +23,8 @@ export class NewaffComponent {
   @Input() excludedAffiliations: readonly TagId[] = [];
   /** The year the choice is made in; nothing is offered without one. */
   @Input({ required: true }) currentYear!: Year | undefined;
-  @Input() birthYear?: number;
-  @Input() campaignYear?: number;
+  @Input() birthYear?: Year;
+  @Input() campaignYear?: Year;
 
   @Output() complete = new EventEmitter<Award[]>();
   @Output() changed = new EventEmitter<void>();

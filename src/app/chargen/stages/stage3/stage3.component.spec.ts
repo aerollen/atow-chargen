@@ -11,21 +11,29 @@ import { Stage3Component } from './stage3.component';
 describe('Stage3Component', () => {
   let fixture: ComponentFixture<Stage3Component>;
   let component: Stage3Component;
-  let endingYear: BehaviorSubject<number>;
 
   const [north] = testRules().affiliations(year(100));
 
   const create = async (priorTags: TagId[] = [], ending = 200) => {
-    endingYear = new BehaviorSubject(ending);
     fixture = TestBed.createComponent(Stage3Component);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('startingYear', new BehaviorSubject(100));
-    fixture.componentRef.setInput('endingYear', endingYear);
+    fixture.componentRef.setInput('campaignYear', year(ending));
     fixture.componentRef.setInput('affiliation', { primary: north });
     fixture.componentRef.setInput('priorTags', priorTags);
     fixture.componentRef.setInput('birthYear', 82);
     await settle(fixture);
   };
+
+  it('uses the shared campaign year input and responds to changes', async () => {
+    await create([], 103);
+    expect(component.context.years?.campaign).toBe(103);
+    await chooseText(fixture, '#bkg3', 'Academy');
+    fixture.componentRef.setInput('campaignYear', year(101));
+    await settle(fixture);
+    expect(component.context.years?.campaign).toBe(101);
+    expect(component.isComplete).toBe(false);
+  });
 
   const button = (text: string) => all<HTMLButtonElement>(fixture, 'button').find(element => element.textContent?.trim() === text);
 

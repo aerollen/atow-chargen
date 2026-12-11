@@ -282,7 +282,7 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
       Level: integer,
       ...strict
     }, ['Sum', 'Op', 'Level']),
-    TagRequirement: closed({ Tag: def('TagId'), Count: { type: 'integer', minimum: 1 }, ...strict }, ['Tag']),
+    TagRequirement: closed({ Tag: def('TagId'), Count: { type: 'integer', minimum: 1 }, Year: { enum: ['birth', 'module', 'campaign'] }, ...strict }, ['Tag'], { not: { required: ['Year', 'Count'] } }),
     And: closed({ And: array(def('Requirement')), ...strict }, ['And']),
     Or: closed({
       Or: array(def('Requirement'), { minItems: 1 }),
@@ -413,7 +413,8 @@ export function rulesSchemas(files: RulesFiles): Record<string, JsonSchema> {
         Id: { type: 'string', pattern: NAMESPACED },
         Label: text,
         Implies: array(shared('TagId'), { uniqueItems: true, description: 'Tags a character also holds whenever it holds this one.' }),
-        Planned: { type: 'boolean', description: 'Named by requirements, but nothing in the rule data grants it yet.' }
+        Planned: { type: 'boolean', description: 'Named by requirements, but nothing in the rule data grants it yet.' },
+        Years: array(closed({ From: integer, Through: integer }, ['From', 'Through']), { minItems: 1, description: 'Inclusive year ranges defining this era.' })
       }, ['Id', 'Label'])),
       Exclusive: array(closed({ Name: text, Tags: array(shared('TagId'), { minItems: 2, uniqueItems: true }) }, ['Name', 'Tags']), {
         description: 'Sets of tags of which a character may hold at most one.'
