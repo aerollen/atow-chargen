@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { bundledRules } from '../../rules-engine/rules-files';
-import { SourcedAward } from '../stages/wrap-up-step/wrap-up-step.component';
+import { SourcedAward, WrapUpStepComponent } from '../stages/wrap-up-step/wrap-up-step.component';
 import { AppModule } from '../../app.module';
 import { Character, Option } from '../../character/character';
 import { provideTestRules, testWorld, year } from '../../rules-engine/testing/fixtures';
@@ -153,6 +153,43 @@ describe('CharacterComponent', () => {
     expect(component.Experience).toEqual([{ Stat: 'attribute:might', Quantity: 100 }]);
     expect(component.ledger.xp({ Stat: 'attribute:might' })).toBe(100);
     expect(component.wrapUpState.xpPool).toBe(4900);
+  });
+
+  it('round-trips an optional trait purchase and can undo it after loading', async () => {
+    await finishStageZero();
+    const originalPool = component.wrapUpState.xpPool;
+    const wrapup = TestBed.createComponent(WrapUpStepComponent);
+    const bind = (owner: CharacterComponent) => {
+      const state = owner.wrapUpState;
+      wrapup.componentRef.setInput('BaseAwards', state.baseAwards);
+      wrapup.componentRef.setInput('Adjustments', state.adjustments);
+      wrapup.componentRef.setInput('XpPool', state.xpPool);
+      wrapup.componentRef.setInput('Reqs', []);
+      wrapup.detectChanges();
+    };
+    // A persisted partial trait supplies the existing row being improved.
+    component.onWrapUpAdjustments([{ Stat: 'trait:fortune', Quantity: 25, source: 'Requirements' }]);
+    bind(component);
+    const purchase = vi.fn();
+    wrapup.componentInstance.adjustmentsChange.subscribe(purchase);
+    wrapup.componentInstance.increaseTrait(wrapup.componentInstance.TraitSummaries.find(item => item.ref.Stat === 'trait:fortune')!);
+    component.onWrapUpAdjustments(purchase.mock.lastCall![0]);
+    await settle(fixture);
+    const saved = component.snapshot()!;
+    const parsed = parseSavedCharacter(JSON.stringify(saved));
+    if (!('character' in parsed)) throw new Error(parsed.problems.join());
+    const loaded = TestBed.createComponent(CharacterComponent);
+    loaded.componentRef.setInput('character', new Character({ Option: Option.Create }));
+    await settle(loaded);
+    expect(loaded.componentInstance.restore(parsed.character)).toEqual([]);
+    await settle(loaded);
+    expect(loaded.componentInstance.snapshot()).toEqual(saved);
+    bind(loaded.componentInstance);
+    wrapup.componentInstance.decreaseTrait(wrapup.componentInstance.TraitSummaries.find(item => item.ref.Stat === 'trait:fortune')!);
+    loaded.componentInstance.onWrapUpAdjustments(purchase.mock.lastCall![0]);
+    expect(loaded.componentInstance.ledger.xp({ Stat: 'trait:fortune' })).toBe(25);
+    expect(loaded.componentInstance.wrapUpState.xpPool).toBe(originalPool - 25);
+    expect(purchase.mock.lastCall![0]).toEqual([{ Stat: 'trait:fortune', Quantity: 25, source: 'Requirements' }]);
   });
 
   it('recalculates the wrap-up pool when target experience changes', async () => {

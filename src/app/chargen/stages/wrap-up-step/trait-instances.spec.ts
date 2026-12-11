@@ -52,6 +52,41 @@ describe('trait instance wrap-up', () => {
     expect(fixture.nativeElement.textContent).toContain('Exceptional Attribute/Dexterity');
   });
 
+  it('buys and reverses multiple variable levels without losing initial partial EXP', async () => {
+    const fixture = await setup();
+    fixture.componentRef.setInput('BaseAwards', [{ Stat: 'trait:implant', Quantity: 150, source: 'Stage 1' }]);
+    fixture.componentRef.setInput('XpPool', 150);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    const row = () => component.TraitSummaries.find(item => item.ref.Stat === 'trait:implant')!;
+    component.increaseTrait(row());
+    expect(row()).toMatchObject({ level: 2, totalXp: 200 });
+    component.increaseTrait(row());
+    expect(row()).toMatchObject({ level: 3, totalXp: 300, canIncrease: false });
+    expect(component.remainingXpPool).toBe(0);
+    component.decreaseTrait(row());
+    expect(row().totalXp).toBe(200);
+    component.decreaseTrait(row());
+    expect(row()).toMatchObject({ level: 1, totalXp: 150 });
+    expect(component.remainingXpPool).toBe(150);
+  });
+
+  it('undoes a parameterized purchase without changing another instance', async () => {
+    const fixture = await setup();
+    fixture.componentRef.setInput('XpPool', 50);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    const strength = () => component.TraitSummaries.find(item => item.ref.Params?.['attribute'] === 'attribute:strength')!;
+    const dexterity = () => component.TraitSummaries.find(item => item.ref.Params?.['attribute'] === 'attribute:dexterity')!;
+    component.increaseTrait(strength());
+    expect(strength()).toMatchObject({ totalXp: 200, undoXp: 50 });
+    expect(dexterity()).toMatchObject({ totalXp: 200, undoXp: 0 });
+    component.decreaseTrait(strength());
+    expect(strength().totalXp).toBe(150);
+    expect(dexterity().totalXp).toBe(200);
+    expect(component.remainingXpPool).toBe(50);
+  });
+
   it('uses the correct instance and fully valid purchase level to match requirements', async () => {
     const fixture = await setup();
     fixture.componentRef.setInput('XpPool', 200);
