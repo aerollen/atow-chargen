@@ -28,7 +28,7 @@ References below use transcript line numbers, not printed page numbers. Resolve 
 | [Life events](./src/rules/life-events.json) | 11 outcomes; 10 modifier rules | Dice and all four stage XP columns match the supplied table. Allocation restrictions do not. |
 | [Books](./src/rules/books.json) | 11 | Dark Age is missing; Companion, House Arano and Best Guess are also registered. Registration is not coverage. |
 | [Archetypes](./src/rules/archetypes.json) | 20 | Labels exist; complete archetype packages/scoring cannot be certified from the supplied excerpts. Treat scores as application guidance unless independently sourced. |
-| [Tags](./src/rules/tags.json) | 47; 28 planned; 1 exclusive group | Planned identifiers do not grant selectable affiliations, castes, fields, or residence. These are real dependencies, not completed content. |
+| [Tags](./src/rules/tags.json) | 46; 27 planned; 1 exclusive group | Planned identifiers do not grant selectable affiliations, castes, fields, or residence. These are real dependencies, not completed content. |
 | [Schemas](./src/rules/schema/) | All 11 supplied schemas | Current generator output matches committed schemas; every bundled file passes schema validation. Semantic/source defects below still pass. |
 
 ### Specific verified portions
@@ -119,20 +119,20 @@ Targets: [schools.json](./src/rules/schools.json), [fields.json](./src/rules/fie
 
 | ID | Item | Observed JSON → supplied rule | Lines | Class |
 | --- | --- | --- | --- | --- |
-| E01 | Police Academy | Missing Rank +100. Driving is fixed Ground instead of Any. | 2628–2629 | Correction / now |
-| E02 | Military Academy | Missing Interest/Military History +15; Protocol +20 → +15; Swimming +10 → +15. | 2703 | Correction / now |
-| E03 | Military Enlistment | Swimming +10 → +20; advanced duration 1 → 1.5 years; special duration 2 → 1 year; missing Detective special field. | 2735, 2748–2749 | Correction / now |
-| E04 | Family Training | Advanced duration 1 → 1.5 years; special list incorrectly includes Special Forces and omits Pilot/Battle Armor. Driving fixed Ground rather than Any. | 2769, 2782–2783 | Correction / now |
+| E01 | Police Academy | Missing Rank +100. Driving is fixed Ground instead of Any. | 2628–2629 | Corrected; source regression tests added |
+| E02 | Military Academy | Missing Interest/Military History +15; Protocol +20 → +15; Swimming +10 → +15. | 2703 | Corrected; source regression tests added |
+| E03 | Military Enlistment | Swimming +10 → +20; advanced duration 1 → 1.5 years; special duration 2 → 1 year; missing Detective special field. | 2735, 2748–2749 | Corrected; source regression tests added |
+| E04 | Family Training | Advanced duration 1 → 1.5 years; special list incorrectly includes Special Forces and omits Pilot/Battle Armor. Driving fixed Ground rather than Any. | 2769, 2782–2783 | Corrected; source regression tests added |
 | E05 | Family Training, Dark Age | No Republic prohibition or other-character Connections 2+, or Connections 1+ plus Military School prerequisite; no 3133–3135 Republic Splinter exception. | [3145 1269–1275](../atow-transcripts/erareport3145.md); [Dark Age 320–325](../atow-transcripts/eradigestdarkage.md) | Date/context rules; ordinary prerequisite components supported |
-| E06 | University | Conditional extra awards already encoded. Citation note says “not currently applied”, now stale/misleading. | 2540; JSON citation notes | Documentation correction / now |
-| E07 | Solaris Internship | Streetwise/Any forced to Solaris. Internship tag actually granted differs from planned `school:solaris-stable-internship` used by later modules. | 2587, 3605, 3636 | Data/reference correction / now; retain ID compatibility |
-| E08 | Analysis field | JSON adds Communications and Cryptography, omits Investigation. Source six skills vs JSON seven. | 2864 | Correction / now; affects field cost/rebate |
-| E09 | Covert Operations field | Extra Strategy; Protocol/Any and Streetwise/Any forced to Affiliation. | 2865 | Correction / now |
-| E10 | Intelligence field | Extra Investigation. | 2867 | Correction / now |
-| E11 | Basic Training (Naval) | Missing RFL 3+ prerequisite; TDS sign problem M22 is corrected. | 2876 | RFL correction / now |
-| E12 | Cavalry | Gunnery/Any Vehicle narrowed to Ground; Tactics/Land or Sea narrowed to Land. Notes admit removed Sea option. | 2877 | Correction / now |
-| E13 | Combat aircraft pilot | Missing Tactics/Land; adds VTOL option where supplied field says Air Vehicle. | 2885 | Correction / now; reconcile catalog terminology |
-| E14 | Battle Armor pilot | Extra Tactics/Land. | 2886 | Correction / now |
+| E06 | University | Conditional extra awards already encoded. Citation note says “not currently applied”, now stale/misleading. | 2540; JSON citation notes | Corrected; source regression tests added |
+| E07 | Solaris Internship | Streetwise/Any forced to Solaris. Internship tag actually granted differs from planned `school:solaris-stable-internship` used by later modules. | 2587, 3605, 3636 | Corrected; source regression tests added |
+| E08 | Analysis field | JSON adds Communications and Cryptography, omits Investigation. Source six skills vs JSON seven. | 2864 | Corrected; source regression tests added |
+| E09 | Covert Operations field | Extra Strategy; Protocol/Any and Streetwise/Any forced to Affiliation. | 2865 | Corrected; source regression tests added |
+| E10 | Intelligence field | Extra Investigation. | 2867 | Corrected; source regression tests added |
+| E11 | Basic Training (Naval) | Missing RFL 3+ prerequisite; TDS sign problem M22 is corrected. | 2876 | Corrected; source regression tests added |
+| E12 | Cavalry | Gunnery/Any Vehicle narrowed to Ground; Tactics/Land or Sea narrowed to Land. Notes admit removed Sea option. | 2877 | Corrected; source regression tests added |
+| E13 | Combat aircraft pilot | Added Tactics/Land. Both Aircraft and VTOL choices remain: the source treats VTOL as an Air Vehicle, while the catalog separates their identities. | 2885; Piloting 8154–8190 | Award corrected; catalog identity reconciliation open |
+| E14 | Battle Armor pilot | Extra Tactics/Land. | 2886 | Corrected; source regression tests added |
 | E15 | Combat aerospace pilot | Added TDS exclusion not in supplied field; check global TDS rules before treating as unjustified. | 2884; [TDS 6425–6441](../atow-transcripts/atimeofwar.md) | Source/context review |
 | E16 | Officer Training | Source Rank **O1+**, JSON generic Rank level 1. These are not equivalent without a rank-grade mapping. | 2883, 2797, 2821 | Model/application work |
 | E17 | Six missing Clan fields | Clan Aerospace Warrior, Clan Basic Training, Clan Cavalry, Clan Elemental, Clan MechWarrior, Clan ProtoMech Warrior. Data can hold their prerequisites/skills; modules still need field grants/rebates/aptitudes. | 2897–2902 | Addition / now; integration later |

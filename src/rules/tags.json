@@ -61,8 +61,7 @@
     {"Id":"field:protomech-warrior","Label":"ProtoMech Warrior","Planned":true},
     {"Id":"field:scientist-caste","Label":"Scientist Caste","Planned":true},
     {"Id":"field:warrior-or-merchant-caste","Label":"Warrior or Merchant Caste","Planned":true},
-    {"Id":"residence:solaris-vii","Label":"Solaris VII","Planned":true},
-    {"Id":"school:solaris-stable-internship","Label":"Solaris Stable Internship","Planned":true}
+    {"Id":"residence:solaris-vii","Label":"Solaris VII","Planned":true}
   ],
   "Exclusive": [{"Name":"Location","Tags":["location:inner-sphere","location:periphery"]}]
 }

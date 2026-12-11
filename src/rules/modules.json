@@ -4345,7 +4345,7 @@
             "Cost": 825,
             "Duration": 4,
             "Prereq": {
-              "Or": [{"Tag":"school:solaris-stable-internship"},{"Stat":"trait:connections","Op":">=","Exp":200}]
+              "Or": [{"Tag":"school:solaris-internship"},{"Stat":"trait:connections","Op":">=","Exp":200}]
             },
             "Experience": [
               {"Stat":"attribute:willpower","Quantity":50},
@@ -4400,7 +4400,7 @@
             "Cost": 825,
             "Duration": 4,
             "Prereq": {
-              "Or": [{"Tag":"school:solaris-stable-internship"},{"Stat":"trait:connections","Op":">=","Exp":200}]
+              "Or": [{"Tag":"school:solaris-internship"},{"Stat":"trait:connections","Op":">=","Exp":200}]
             },
             "Experience": [
               {"Stat":"attribute:willpower","Quantity":50},
@@ -4461,7 +4461,7 @@
             "Duration": 4,
             "Prereq": {
               "Or": [
-                {"Tag":"school:solaris-stable-internship"},
+                {"Tag":"school:solaris-internship"},
                 {"Tag":"module-4:tour-of-duty"},
                 {"Tag":"field:mechwarrior-cavalry-or-battle-armor-training"}
               ]
@@ -4524,7 +4524,7 @@
             "Duration": 4,
             "Prereq": {
               "Or": [
-                {"Tag":"school:solaris-stable-internship"},
+                {"Tag":"school:solaris-internship"},
                 {"Tag":"module-4:tour-of-duty"},
                 {"Tag":"field:mechwarrior-cavalry-or-battle-armor-training"}
               ]

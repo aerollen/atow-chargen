@@ -750,9 +750,8 @@
               ]
             },
             "Skills": [
-              {"Stat":"skill:communications","Params":{"subskill":"conventional"}},
               {"Stat":"skill:computers"},
-              {"Stat":"skill:cryptography"},
+              {"Stat":"skill:investigation"},
               {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}},
               {"Stat":"skill:sensor-operations"},
               {"Stat":"skill:strategy"},
@@ -796,9 +795,8 @@
               {"Stat":"skill:escape-artist"},
               {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}},
               {"Stat":"skill:perception"},
-              {"Stat":"skill:strategy"},
-              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}}},
-              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}}},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Choose":true}}},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Choose":true}}},
               {
                 "Or": [
                   {"Stat":"skill:tracking","Params":{"subskill":"urban"}},
@@ -878,7 +876,6 @@
               {"Stat":"skill:communications","Params":{"subskill":"conventional"}},
               {"Stat":"skill:computers"},
               {"Stat":"skill:cryptography"},
-              {"Stat":"skill:investigation"},
               {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}},
               {"Stat":"skill:sensor-operations"}
             ],
@@ -991,6 +988,7 @@
               "And": [
                 {"Stat":"trait:rank","Op":">","Level":0},
                 {"Stat":"attribute:intelligence","Op":">=","Level":4},
+                {"Stat":"attribute:reflexes","Op":">=","Level":3},
                 {"Stat":"trait:tds","Op":"=","Level":0}
               ]
             },
@@ -1038,19 +1036,14 @@
                   {"Stat":"skill:driving","Params":{"subskill":"sea"}}
                 ]
               },
-              {"Stat":"skill:gunnery","Params":{"subskill":"ground"}},
+              {"Or":[{"Stat":"skill:gunnery","Params":{"subskill":"ground"}},{"Stat":"skill:gunnery","Params":{"subskill":"air"}},{"Stat":"skill:gunnery","Params":{"subskill":"sea"}}]},
               {"Stat":"skill:sensor-operations"},
-              {"Stat":"skill:tactics","Params":{"subskill":"land"}},
+              {"Or":[{"Stat":"skill:tactics","Params":{"subskill":"land"}},{"Stat":"skill:tactics","Params":{"subskill":"sea"}}]},
               {"Stat":"skill:technician","Params":{"subskill":"mechanical"}}
             ],
             "Citation": {
               "Book": "book:a-time-of-war",
-              "Page": 84,
-              "Notes": [
-                "Added subskill General for MedTech as none was provided.",
-                "Changed Gunnery subskill from \"Any Vehicle\" to Ground.",
-                "Removed Tactics subskill option of Sea."
-              ]
+              "Page": 84
             }
           }
         }
@@ -1272,7 +1265,8 @@
                 ]
               },
               {"Stat":"skill:sensor-operations"},
-              {"Stat":"skill:tactics","Params":{"subskill":"air"}}
+              {"Stat":"skill:tactics","Params":{"subskill":"air"}},
+              {"Stat":"skill:tactics","Params":{"subskill":"land"}}
             ],
             "Citation": {"Book":"book:a-time-of-war","Page":84}
           }
@@ -1298,8 +1292,7 @@
               {"Stat":"skill:gunnery","Params":{"subskill":"battlesuit"}},
               {"Stat":"skill:martial-arts"},
               {"Stat":"skill:piloting","Params":{"subskill":"battlesuit"}},
-              {"Stat":"skill:sensor-operations"},
-              {"Stat":"skill:tactics","Params":{"subskill":"land"}}
+              {"Stat":"skill:sensor-operations"}
             ],
             "Citation": {
               "Book": "book:a-time-of-war",

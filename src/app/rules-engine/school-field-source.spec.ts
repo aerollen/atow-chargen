@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+import { Rules } from './rules';
+import { bundledRules } from './rules-files';
+
+// A Time of War transcript: school tables 2531–2783, field tables 2864–2886.
+const rules = new Rules(bundledRules);
+const year = rules.year(3076)!;
+const school = (id: string) => rules.schools(year).find(item => item.Id === `school:${id}`)!;
+const field = (id: string) => rules.fields(year).find(item => item.Id === `field:${id}`)!;
+const choose = { subskill: { Choose: true as const } };
+
+describe('school and field source data', () => {
+  it('gives Police Academy Rank and a Driving subskill choice', () => {
+    expect(school('police-academy').Experience).toEqual(expect.arrayContaining([
+      { Stat: 'trait:rank', Quantity: 100 }, { Stat: 'skill:driving', Params: choose, Quantity: 20 }
+    ]));
+  });
+  it('gives Military Academy its source skill awards', () => {
+    expect(school('military-academy').Experience).toEqual(expect.arrayContaining([
+      { Stat: 'skill:interest', Params: { subskill: 'Military History' }, Quantity: 15 },
+      { Stat: 'skill:protocol', Params: { subskill: { Bind: 'affiliation' } }, Quantity: 15 },
+      { Stat: 'skill:swimming', Quantity: 15 }
+    ]));
+  });
+  it('uses source Military Enlistment field durations and Detective option', () => {
+    const item = school('military-enlistment');
+    expect(item.Experience).toContainEqual({ Stat: 'skill:swimming', Quantity: 20 });
+    expect(item.Levels.find(level => level.Id === 'advanced')!.Duration).toBe(1.5);
+    const special = item.Levels.find(level => level.Id === 'special')!;
+    expect(special.Duration).toBe(1);
+    expect(special.Fields.map(entry => entry.Id)).toContain('field:detective');
+  });
+  it('uses source Family Training fields and Driving choice', () => {
+    const item = school('family-training');
+    expect(item.Experience).toContainEqual({ Stat: 'skill:driving', Params: choose, Quantity: 15 });
+    expect(item.Levels.find(level => level.Id === 'advanced')!.Duration).toBe(1.5);
+    const fields = item.Levels.find(level => level.Id === 'special')!.Fields.map(entry => entry.Id);
+    expect(fields).toContain('field:pilot-battle-armor');
+    expect(fields).not.toContain('field:special-forces');
+  });
+  it('offers any Streetwise specialization at Solaris Internship', () => {
+    expect(school('solaris-internship').Experience).toContainEqual({ Stat: 'skill:streetwise', Params: choose, Quantity: 25 });
+  });
+  it('uses the source Analysis field list', () => {
+    const skills = field('analysis').Skills;
+    expect(skills).toHaveLength(6);
+    expect(skills).toContainEqual({ Stat: 'skill:investigation' });
+    expect(skills).not.toContainEqual({ Stat: 'skill:cryptography' });
+    expect(skills).not.toContainEqual({ Stat: 'skill:communications', Params: { subskill: 'conventional' } });
+  });
+  it('uses unrestricted Protocol and Streetwise for Covert Operations', () => {
+    const skills = field('covert-operations').Skills;
+    expect(skills).toHaveLength(7);
+    expect(skills).toContainEqual({ Stat: 'skill:protocol', Params: choose });
+    expect(skills).toContainEqual({ Stat: 'skill:streetwise', Params: choose });
+    expect(skills).not.toContainEqual({ Stat: 'skill:strategy' });
+  });
+  it('does not add Investigation to Intelligence', () => {
+    const skills = field('intelligence').Skills;
+    expect(skills).toHaveLength(5);
+    expect(skills).not.toContainEqual({ Stat: 'skill:investigation' });
+  });
+  it('requires Reflexes 3 for Naval Basic Training', () => {
+    expect(field('basic-training-naval').Prereq).toEqual(expect.objectContaining({ And: expect.arrayContaining([
+      { Stat: 'attribute:reflexes', Op: '>=', Level: 3 }
+    ]) }));
+  });
+  it('offers vehicle Gunnery and Land or Sea Tactics for Cavalry', () => {
+    const skills = field('cavalry').Skills;
+    expect(skills).toContainEqual({ Or: ['ground', 'air', 'sea'].map(subskill => ({ Stat: 'skill:gunnery', Params: { subskill } })) });
+    expect(skills).toContainEqual({ Or: ['land', 'sea'].map(subskill => ({ Stat: 'skill:tactics', Params: { subskill } })) });
+  });
+  it('includes Tactics/Land in Combat Aircraft and not Battle Armor', () => {
+    expect(field('pilot-aircraft-combat').Skills).toContainEqual({ Stat: 'skill:tactics', Params: { subskill: 'land' } });
+    expect(field('pilot-battle-armor').Skills).not.toContainEqual({ Stat: 'skill:tactics', Params: { subskill: 'land' } });
+  });
+  it('recognizes Solaris Internship in later module prerequisites', () => {
+    for (const id of ['module-4:solaris-insider', 'module-4:solaris-vii-games']) {
+      const item = rules.modules(year, 4).find(module => module.Id === id)!;
+      expect(JSON.stringify(item.Prereq)).toContain('school:solaris-internship');
+      expect(JSON.stringify(item.Prereq)).not.toContain('school:solaris-stable-internship');
+    }
+  });
+});
