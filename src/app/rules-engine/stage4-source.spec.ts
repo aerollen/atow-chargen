@@ -24,7 +24,7 @@ describe('Stage 4 source awards', () => {
     const ledger = new XpLedger(rules.catalog);
     const ctx = { registry: rules.tags, known: 'all' as const, stats: { catalog: rules.catalog, totals: ledger.totals } };
     const prereq = moduleAt('explorer').Prereq!;
-    expect(evaluate(prereq, { ...ctx, tags: ['location:clan', 'field:scientist-caste'] })).toBe(true);
+    expect(evaluate(prereq, { ...ctx, tags: ['location:clan', 'caste:scientist'] })).toBe(true);
     expect(evaluate(prereq, { ...ctx, tags: ['location:clan'] })).toBe(false);
   });
   it.each([2799, 2951, 3076])('uses Covert Operations source cost and awards in %s', year => {

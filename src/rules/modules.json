@@ -2455,7 +2455,7 @@
                   "Or": [
                     {"And":[{"Tag":"location:inner-sphere"},{"Stat":"trait:connections","Op":">=","Exp":150}]},
                     {"Tag":"location:periphery"},
-                    {"And":[{"Tag":"location:clan"},{"Tag":"field:scientist-caste"}]}
+                    {"And":[{"Tag":"location:clan"},{"Tag":"caste:scientist"}]}
                   ]
                 }
               ]
@@ -2987,7 +2987,7 @@
                   "And": [
                     {"Tag":"location:clan"},
                     {"Tag":"affiliation:clan-diamond-shark"},
-                    {"Tag":"field:warrior-or-merchant-caste"},
+                    {"Tag":"caste:warrior-or-merchant"},
                     {"Stat":"trait:tds","Op":"=","Level":0}
                   ]
                 },
@@ -3039,7 +3039,7 @@
                   "And": [
                     {"Tag":"location:clan"},
                     {"Tag":"affiliation:clan-sea-fox"},
-                    {"Tag":"field:warrior-or-merchant-caste"},
+                    {"Tag":"caste:warrior-or-merchant"},
                     {"Stat":"trait:tds","Op":"=","Level":0}
                   ]
                 },
@@ -3271,7 +3271,7 @@
             "Label": "Clan Watch Operative",
             "Cost": 1200,
             "Duration": 3,
-            "Prereq": {"And":[{"Tag":"location:clan"},{"Tag":"field:clan-warrior-scientist-or-technician-caste"}]},
+            "Prereq": {"And":[{"Tag":"location:clan"},{"Tag":"caste:warrior-scientist-or-technician"}]},
             "Experience": [
               {"Stat":"attribute:intelligence","Quantity":70},
               {"Stat":"attribute:reflexes","Quantity":50},
@@ -3571,7 +3571,7 @@
               "And": [
                 {"Tag":"location:clan"},
                 {"Stat":"attribute:willpower","Op":">=","Level":5},
-                {"Tag":"field:clan-warrior"},
+                {"Tag":"caste:warrior"},
                 {
                   "Or": [{"Tag":"affiliation:clan-cloud-cobra"},{"Stat":"trait:connections","Op":">=","Level":2}]
                 }
@@ -3604,7 +3604,7 @@
               "And": [
                 {"Tag":"location:clan"},
                 {"Stat":"attribute:willpower","Op":">=","Level":5},
-                {"Tag":"field:clan-warrior"},
+                {"Tag":"caste:warrior"},
                 {
                   "Or": [{"Tag":"affiliation:clan-cloud-cobra"},{"Stat":"trait:connections","Op":">=","Level":2}]
                 }
@@ -3635,7 +3635,7 @@
                 {"Tag":"location:clan"},
                 {"Tag":"location:inner-sphere"},
                 {"Stat":"attribute:willpower","Op":">=","Level":5},
-                {"Tag":"field:clan-warrior"},
+                {"Tag":"caste:warrior"},
                 {
                   "Or": [{"Tag":"affiliation:clan-cloud-cobra"},{"Stat":"trait:connections","Op":">=","Level":2}]
                 }
@@ -4094,7 +4094,7 @@
               "And": [
                 {"Tag":"location:clan"},
                 {"Tag":"affiliation:clan-goliath-scorpion"},
-                {"Tag":"field:clan-warrior-caste"}
+                {"Tag":"caste:warrior"}
               ]
             },
             "Experience": [
@@ -4183,7 +4183,7 @@
                   ]
                 },
                 {"Tag":"location:clan"},
-                {"Tag":"field:clan-warrior-caste"},
+                {"Tag":"caste:warrior"},
                 {"Stat":"trait:phenotype","Params":{"phenotype":"aerospace"},"Present":true},
                 {"Stat":"trait:implant","Op":">","Level":0},
                 {"Stat":"trait:combat-paralysis","Op":"=","Level":0},
@@ -4234,7 +4234,7 @@
             "Cost": 1200,
             "Duration": 4,
             "Tags": ["class:warrior"],
-            "Prereq": {"And":[{"Tag":"location:clan"},{"Tag":"field:scientist-caste"}]},
+            "Prereq": {"And":[{"Tag":"location:clan"},{"Tag":"caste:scientist"}]},
             "Experience": [
               {"Stat":"attribute:intelligence","Quantity":75},
               {"Stat":"attribute:willpower","Quantity":50},

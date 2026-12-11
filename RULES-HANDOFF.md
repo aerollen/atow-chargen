@@ -20,17 +20,18 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 - F05: Federated Suns age profiles use 3145 below 50 and 3085 at 50+; the obsolete 3145 primary prerequisite is removed. Younger Combine profiles use 3145, with Dieron and Nova Cat campaign dates. Older Combine selection remains unresolved due to the source citation conflict; Nova Cat language/caste and Rasalhague removal are not complete.
 - A10/Nova Cat: removed unsupported 3145 Swedish and the literal “Any Nova Cat Language”; a free-entry language choice is available but does not enforce the Nova Cat-only restriction. Added missing Interest/Clan Nova Cat +35 and corrected its citation.
 - F01: added a separate, data-defined affiliation overlay selector with XP, tags, and backwards-compatible save/load. Nova Cat has its eight source-listed castes plus Mystic, tagged `rule:gm-permission`. This tag marks a GM-dependent choice but does not verify or enforce approval. The supplied Mystic modifiers are additional; the underlying caste definition is not supplied. Other Clan affiliations, caste prerequisites, phenotype restrictions, and sub-castes remain open.
+- F01: caste identities now imply warrior, scientist/technician, and warrior/merchant categories; source-backed caste-only module requirements use those instead of fake field tags. Freeborn Sibko phenotype exemption and Nova Cat advanced/naval caste exclusions are covered by tests. Do not add blanket phenotype restrictions to freeborn characters.
 
 ## Recommended next work
 
-1. Connect caste identities to source-backed caste prerequisites and implement Clan affiliation/phenotype and sub-caste restrictions (F01); do not equate a caste with a military field. Obtain FM:3058 or an authoritative correction, a Nova Cat language list, and Rasalhague removal evidence (S06, A10–A11, F05).
+1. Implement campaign-context-aware ProtoMech/TankWarrior sub-caste and training restrictions (F01/F05), preserving the freeborn phenotype exemption and distinguishing choice year from campaign year. Obtain FM:3058 or an authoritative correction, a Nova Cat language list, and Rasalhague removal evidence (S06, A10–A11).
 2. Resolve A12's 2750 Natural Aptitude prerequisite and FedSuns transitions between 2750 and 3076 from actual sources. Avoid inferring a transition solely from a sourcebook title. Preserve save compatibility when correcting IDs (A01).
 3. Implement missing shared mechanics before claiming full coverage: castes/overlays, field-restricted XP and rebates, context/age, linked syndicate identity, sequence/repeat handling, and trait subtypes. Covert Operations' remaining faction packages and restricted field XP are tracked in M13; Organized Crime's Career/Language identity is not linked (M16).
 4. Address S01–S08 source questions and the missing Golden Century phenotype table. `eradigestageofwar.md` appears to contain core material rather than a reliable Age of War transcript. Do not silently resolve contradictory dates or printed/transcribed values.
 
 ## Verification and working state
 
-Latest full run: `npx vitest run` — 406 tests passed across 48 files; `npx tsc --noEmit -p tsconfig.spec.json` passed. The development build previously passed.
+Latest full run: `npx vitest run` — 410 tests passed across 49 files; `npx tsc --noEmit -p tsconfig.spec.json` passed. The development build previously passed.
 
 Each correction should have source-derived regression tests, including timeline boundaries and full resolved packages where practical. Generated schemas are produced with `npm run rules:schema`; do not hand-edit them. Presence, schema validity, selectability and source correctness are distinct statuses.
 

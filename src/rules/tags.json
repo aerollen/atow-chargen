@@ -5,6 +5,16 @@
     {"Id":"location:periphery","Label":"Periphery"},
     {"Id":"policy:child-labor","Label":"Child labor"},
     {"Id":"rule:gm-permission","Label":"Requires GM permission"},
+    {"Id":"caste:warrior","Label":"Warrior Caste","Implies":["caste:warrior-or-merchant","caste:warrior-scientist-or-technician"]},
+    {"Id":"caste:warrior-or-merchant","Label":"Warrior or Merchant Caste"},
+    {"Id":"caste:warrior-scientist-or-technician","Label":"Warrior, Scientist, or Technician Caste"},
+    {"Id":"caste:mechwarrior","Label":"MechWarrior","Implies":["caste:warrior"]},
+    {"Id":"caste:elemental","Label":"Elemental","Implies":["caste:warrior"]},
+    {"Id":"caste:aerospace","Label":"Aerospace","Implies":["caste:warrior"]},
+    {"Id":"caste:warrior-other","Label":"Warrior (Other)","Implies":["caste:warrior"]},
+    {"Id":"caste:scientist","Label":"Scientist","Implies":["caste:warrior-scientist-or-technician"]},
+    {"Id":"caste:technician","Label":"Technician","Implies":["caste:warrior-scientist-or-technician"]},
+    {"Id":"caste:merchant","Label":"Merchant","Implies":["caste:warrior-or-merchant"]},
     {"Id":"upbringing:privileged","Label":"Privileged life"},
     {"Id":"upbringing:low-class","Label":"Low-class life"},
     {"Id":"upbringing:hard-knock","Label":"Hard-knock life"},
@@ -36,13 +46,6 @@
     {"Id":"affiliation:star-league-defense-force","Label":"Star League Defense Force","Planned":true},
     {"Id":"affiliation:terran-hegemony","Label":"Terran Hegemony","Planned":true},
     {"Id":"affiliation:word-of-blake","Label":"Word of Blake","Planned":true},
-    {"Id":"field:clan-warrior","Label":"Clan Warrior","Planned":true},
-    {"Id":"field:clan-warrior-caste","Label":"Clan Warrior Caste","Planned":true},
-    {
-      "Id": "field:clan-warrior-scientist-or-technician-caste",
-      "Label": "Clan Warrior, Scientist, or Technician Caste",
-      "Planned": true
-    },
     {
       "Id": "field:level-2-in-analysis-engineer-planetary-surveyor-or-scientist",
       "Label": "Level 2+ in Analysis, Engineer, Planetary Surveyor, or Scientist",
@@ -60,8 +63,6 @@
       "Planned": true
     },
     {"Id":"field:protomech-warrior","Label":"ProtoMech Warrior","Planned":true},
-    {"Id":"field:scientist-caste","Label":"Scientist Caste","Planned":true},
-    {"Id":"field:warrior-or-merchant-caste","Label":"Warrior or Merchant Caste","Planned":true},
     {"Id":"residence:solaris-vii","Label":"Solaris VII","Planned":true}
   ],
   "Exclusive": [{"Name":"Location","Tags":["location:inner-sphere","location:periphery"]}]
