@@ -1863,6 +1863,7 @@
               {"Stat":"attribute:willpower","Quantity":75},
               {"Stat":"trait:bloodmark","Quantity":-50},
               {"Stat":"trait:gregarious","Quantity":80},
+              {"Stat":"trait:toughness","Quantity":80},
               {"Stat":"trait:reputation","Quantity":-150},
               {"Stat":"skill:acting","Quantity":50},
               {"Stat":"skill:disguise","Quantity":75},
@@ -1912,6 +1913,7 @@
               {"Stat":"attribute:willpower","Quantity":75},
               {"Stat":"trait:bloodmark","Quantity":-50},
               {"Stat":"trait:gregarious","Quantity":80},
+              {"Stat":"trait:toughness","Quantity":80},
               {"Stat":"trait:reputation","Quantity":-150},
               {"Stat":"skill:acting","Quantity":50},
               {"Stat":"skill:disguise","Quantity":75},
@@ -2105,7 +2107,7 @@
           "From": 2788,
           "Add": {
             "Label": "Covert Operations",
-            "Cost": 1000,
+            "Cost": 900,
             "Duration": 6,
             "Prereq": {
               "And": [
@@ -2152,7 +2154,7 @@
               {"Stat":"trait:sixth-sense","Quantity":50},
               {"Stat":"skill:acting","Quantity":25},
               {"Stat":"skill:perception","Quantity":50},
-              {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":50},
+              {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":75},
               {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":150},
               {"Stat":"attribute:dexterity","Quantity":25,"If":{"Tag":"affiliation:capellan-confideration"}},
               {"Stat":"trait:citizenship","Quantity":75,"If":{"Tag":"affiliation:capellan-confideration"}},
@@ -2162,7 +2164,7 @@
               {"Stat":"skill:climbing","Quantity":50,"If":{"Tag":"affiliation:capellan-confideration"}},
               {"Stat":"skill:demolitions","Quantity":60,"If":{"Tag":"affiliation:capellan-confideration"}},
               {"Stat":"skill:escape-artist","Quantity":35,"If":{"Tag":"affiliation:capellan-confideration"}},
-              {"Stat":"skill:interrogation","Quantity":60,"If":{"Tag":"affiliation:capellan-confideration"}},
+              {"Stat":"skill:interrogation","Quantity":50,"If":{"Tag":"affiliation:capellan-confideration"}},
               {"Stat":"skill:investigation","Quantity":15,"If":{"Tag":"affiliation:capellan-confideration"}},
               {"Stat":"skill:martial-arts","Quantity":75,"If":{"Tag":"affiliation:capellan-confideration"}},
               {"Stat":"skill:perception","Quantity":25,"If":{"Tag":"affiliation:capellan-confideration"}},
@@ -2244,7 +2246,25 @@
                 "Quantity": 35,
                 "If": {"Tag":"affiliation:draconis-combine"}
               },
-              {"Stat":"skill:training","Quantity":30,"If":{"Tag":"affiliation:draconis-combine"}}
+              {"Stat":"skill:training","Quantity":25,"If":{"Tag":"affiliation:draconis-combine"}},
+              {"Stat":"trait:combat-sense","Quantity":50,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"trait:compulsion","Params":{"trigger":{"Choose":"{} Addiction"}},"Quantity":-25,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"trait:connections","Quantity":40,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"trait:enemy","Quantity":-75,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"trait:rank","Quantity":50,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"skill:acrobatics","Params":{"subskill":"free-fall"},"Quantity":20,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"skill:climbing","Quantity":35,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"skill:computers","Quantity":45,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"skill:cryptography","Quantity":30,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"skill:driving","Params":{"subskill":{"Choose":true}},"Quantity":25,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"skill:interrogation","Quantity":25,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"skill:investigation","Quantity":65,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"skill:leadership","Quantity":20,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"skill:navigation","Params":{"subskill":{"Choose":true}},"Quantity":35,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"skill:security-system","Params":{"subskill":{"Choose":true}},"Quantity":50,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":50,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"skill:support-weapons","Quantity":30,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"skill:tactics","Params":{"subskill":{"Choose":true}},"Quantity":30,"If":{"Tag":"affiliation:federated-suns"}}
             ],
             "Citation": {"Book":"book:a-time-of-war","Page":76}
           }
@@ -2254,7 +2274,7 @@
           "From": 2951,
           "Add": {
             "Label": "Covert Operations",
-            "Cost": 1000,
+            "Cost": 900,
             "Duration": 6,
             "Prereq": {
               "And": [
@@ -2301,7 +2321,7 @@
               {"Stat":"trait:sixth-sense","Quantity":50},
               {"Stat":"skill:acting","Quantity":25},
               {"Stat":"skill:perception","Quantity":50},
-              {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":50},
+              {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":75},
               {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":150},
               {"Stat":"attribute:dexterity","Quantity":25,"If":{"Tag":"affiliation:capellan-confideration"}},
               {"Stat":"trait:citizenship","Quantity":75,"If":{"Tag":"affiliation:capellan-confideration"}},
@@ -2311,7 +2331,7 @@
               {"Stat":"skill:climbing","Quantity":50,"If":{"Tag":"affiliation:capellan-confideration"}},
               {"Stat":"skill:demolitions","Quantity":60,"If":{"Tag":"affiliation:capellan-confideration"}},
               {"Stat":"skill:escape-artist","Quantity":35,"If":{"Tag":"affiliation:capellan-confideration"}},
-              {"Stat":"skill:interrogation","Quantity":60,"If":{"Tag":"affiliation:capellan-confideration"}},
+              {"Stat":"skill:interrogation","Quantity":50,"If":{"Tag":"affiliation:capellan-confideration"}},
               {"Stat":"skill:investigation","Quantity":15,"If":{"Tag":"affiliation:capellan-confideration"}},
               {"Stat":"skill:martial-arts","Quantity":75,"If":{"Tag":"affiliation:capellan-confideration"}},
               {"Stat":"skill:perception","Quantity":25,"If":{"Tag":"affiliation:capellan-confideration"}},
@@ -2393,7 +2413,25 @@
                 "Quantity": 35,
                 "If": {"Tag":"affiliation:draconis-combine"}
               },
-              {"Stat":"skill:training","Quantity":30,"If":{"Tag":"affiliation:draconis-combine"}}
+              {"Stat":"skill:training","Quantity":25,"If":{"Tag":"affiliation:draconis-combine"}},
+              {"Stat":"trait:combat-sense","Quantity":50,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"trait:compulsion","Params":{"trigger":{"Choose":"{} Addiction"}},"Quantity":-25,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"trait:connections","Quantity":40,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"trait:enemy","Quantity":-75,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"trait:rank","Quantity":50,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"skill:acrobatics","Params":{"subskill":"free-fall"},"Quantity":20,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"skill:climbing","Quantity":35,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"skill:computers","Quantity":45,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"skill:cryptography","Quantity":30,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"skill:driving","Params":{"subskill":{"Choose":true}},"Quantity":25,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"skill:interrogation","Quantity":25,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"skill:investigation","Quantity":65,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"skill:leadership","Quantity":20,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"skill:navigation","Params":{"subskill":{"Choose":true}},"Quantity":35,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"skill:security-system","Params":{"subskill":{"Choose":true}},"Quantity":50,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":50,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"skill:support-weapons","Quantity":30,"If":{"Tag":"affiliation:federated-suns"}},
+              {"Stat":"skill:tactics","Params":{"subskill":{"Choose":true}},"Quantity":30,"If":{"Tag":"affiliation:federated-suns"}}
             ],
             "Citation": {"Book":"book:a-time-of-war","Page":76}
           }
@@ -2416,7 +2454,8 @@
                 {
                   "Or": [
                     {"And":[{"Tag":"location:inner-sphere"},{"Stat":"trait:connections","Op":">=","Exp":150}]},
-                    {"Tag":"location:periphery"}
+                    {"Tag":"location:periphery"},
+                    {"And":[{"Tag":"location:clan"},{"Tag":"field:scientist-caste"}]}
                   ]
                 }
               ]
@@ -2445,7 +2484,8 @@
               {"Stat":"skill:investigation","Quantity":35},
               {"Stat":"skill:language","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":25},
               {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":40},
-              {"Stat":"skill:martial-arts","Quantity":30},
+              {"Stat":"skill:martial-arts","Quantity":25},
+              {"Stat":"skill:melee-weapons","Quantity":30},
               {"Stat":"skill:medtech","Params":{"subskill":"general"},"Quantity":15},
               {
                 "Or": [
@@ -3182,55 +3222,35 @@
             "Label": "Organized Crime",
             "Cost": 1000,
             "Duration": 5,
+            "Prereq": {"Or":[{"Not":{"Tag":"location:clan"}},{"Tag":"module-4:dark-caste"}]},
             "Experience": [
               {"Stat":"attribute:edge","Quantity":85,"If":{"Not":{"Tag":"location:clan"}}},
-              {"Stat":"trait:alternative-id","Quantity":100},
-              {"Stat":"trait:in-for-life","Quantity":-150},
-              {
-                "Or": [
-                  {"Stat":"trait:dark-secret"},
-                  {"Stat":"trait:compulsion","Params":{"trigger":"Loyalty to Crime Boss"}}
-                ],
-                "Quantity": -85
-              },
+              {"Stat":"trait:alternative-id","Quantity":100,"If":{"Not":{"Tag":"location:clan"}}},
+              {"Stat":"trait:in-for-life","Quantity":-150,"If":{"Not":{"Tag":"location:clan"}}},
+              {"Or":[{"Stat":"trait:dark-secret"},{"Stat":"trait:compulsion","Params":{"trigger":"Loyalty to Crime Boss"}}],"Quantity":-85,"If":{"Not":{"Tag":"location:clan"}}},
               {"Stat":"skill:acting","Quantity":60},
-              {"Stat":"skill:career","Params":{"subskill":"Criminal"},"Quantity":100},
+              {"Stat":"skill:career","Params":{"subskill":{"Choose":true}},"Quantity":100},
               {"Stat":"skill:computers","Quantity":15},
               {"Stat":"skill:demolitions","Quantity":50},
-              {
-                "Or": [
-                  {"Stat":"skill:driving","Params":{"subskill":"ground"}},
-                  {"Stat":"skill:driving","Params":{"subskill":"rail"}},
-                  {"Stat":"skill:driving","Params":{"subskill":"sea"}}
-                ],
-                "Quantity": 30
-              },
+              {"Or":[{"Stat":"skill:driving","Params":{"subskill":"ground"}},{"Stat":"skill:driving","Params":{"subskill":"rail"}},{"Stat":"skill:driving","Params":{"subskill":"sea"}}],"Quantity":30},
               {"Stat":"skill:escape-artist","Quantity":35},
               {"Stat":"skill:forgery","Quantity":35},
-              {"Stat":"skill:interest","Params":{"subskill":"Sport"},"Quantity":55},
+              {"Stat":"skill:interest","Params":{"subskill":{"Choose":"{} Sport"}},"Quantity":55},
               {"Stat":"skill:interrogation","Quantity":85},
-              {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":40},
-              {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":20},
-              {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":25},
-              {"Stat":"skill:martial-arts","Quantity":20},
+              {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":50},
+              {"Stat":"skill:leadership","Quantity":25},
+              {"Stat":"skill:martial-arts","Quantity":30},
+              {"Stat":"skill:melee-weapons","Quantity":45},
               {"Stat":"skill:negotiation","Quantity":35},
-              {
-                "Or": [
-                  {"Stat":"skill:prestidigitation","Params":{"subskill":"pickpocket"}},
-                  {"Stat":"skill:prestidigitation","Params":{"subskill":"quickdraw"}},
-                  {"Stat":"skill:prestidigitation","Params":{"subskill":"sleight-of-hand"}}
-                ],
-                "Quantity": 25
-              },
-              {"Stat":"skill:running","Quantity":35},
-              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":25},
-              {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":35},
-              {"Stat":"skill:swimming","Quantity":10},
-              {
-                "Set": {"Options":[{"AnyOf":"attribute"},{"AnyOf":"skill"}]},
-                "Quantity": 145,
-                "If": {"Not":{"Tag":"module-4:neer-do-well"}}
-              }
+              {"Stat":"skill:perception","Quantity":35},
+              {"Or":[{"Stat":"skill:prestidigitation","Params":{"subskill":"pickpocket"}},{"Stat":"skill:prestidigitation","Params":{"subskill":"quickdraw"}},{"Stat":"skill:prestidigitation","Params":{"subskill":"sleight-of-hand"}}],"Quantity":35},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":25},
+              {"Or":[{"Stat":"skill:security-system","Params":{"subskill":"electrical"}},{"Stat":"skill:security-system","Params":{"subskill":"mechanical"}}],"Quantity":45},
+              {"Stat":"skill:small-arms","Quantity":75},
+              {"Stat":"skill:stealth","Quantity":35},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":50},
+              {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":100,"If":{"Not":{"Tag":"location:clan"}}},
+              {"Set":{"Options":[{"AnyOf":"skill"}]},"Quantity":100,"If":{"Tag":"location:clan"}}
             ],
             "Citation": {
               "Book": "book:a-time-of-war",

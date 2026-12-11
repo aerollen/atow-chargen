@@ -6,7 +6,7 @@
         {
           "From": 2398,
           "Add": {
-            "Label": "Capellan Confideration",
+            "Label": "Capellan Confederation",
             "Cost": 150,
             "Tags": ["location:inner-sphere","policy:child-labor"],
             "Bindings": {"affiliation":"Capellan"},
@@ -60,7 +60,7 @@
           }
         },
         {
-          "From": 3052,
+          "From": 3048,
           "Set": {
             "Cost": 100,
             "Experience": [
@@ -83,7 +83,7 @@
           }
         },
         {
-          "From": 3062,
+          "From": 3053,
           "Set": {
             "Cost": 125,
             "Experience": [
@@ -274,6 +274,7 @@
             "Citation": {"Book":"book:era-report-2750","Page":151}
           }
         },
+        {"From":3076,"Set":{"Bindings":{"affiliation":"FedSuns"},"Prereq":{"If":[{"Or":[{"Stat":"trait:natural-aptitude","Params":{"skill":"skill:protocol"},"Op":">","Level":0},{"Stat":"trait:natural-aptitude","Params":{"skill":"skill:strategy"},"Op":">","Level":0}]}],"Then":[{"Stat":"attribute:intelligence","Op":">=","Level":4}]},"Experience":[{"Or":[{"Stat":"trait:natural-aptitude","Params":{"skill":"skill:protocol"}},{"Stat":"trait:natural-aptitude","Params":{"skill":"skill:strategy"}}],"Quantity":100},{"Stat":"skill:protocol","Params":{"subskill":"FedSuns"},"Quantity":10}],"Protocol":{"Stat":"skill:protocol","Params":{"subskill":"FedSuns"}},"Citation":{"Book":"book:a-time-of-war","Page":54}}},
         {
           "From": 3085,
           "Set": {
@@ -399,7 +400,7 @@
                 ],
                 "Quantity": 5
               },
-              {"Stat":"skill:negotiation","Quantity":5}
+              {"Stat":"skill:protocol","Params":{"subskill":"FedSuns"},"Quantity":5}
             ],
             "Citation": {"Book":"book:a-time-of-war","Page":54}
           }
@@ -966,7 +967,7 @@
           "From": 3076,
           "Set": {
             "Experience": [
-              {"Stat":"attribute:edge","Quantity":50},
+              {"Stat":"attribute:intelligence","Quantity":50},
               {"Stat":"trait:reputation","Quantity":-25},
               {
                 "Or": [
@@ -1517,6 +1518,7 @@
             "Citation": {"Book":"book:era-report-2750","Page":151}
           }
         },
+        {"From":3076,"Set":{"Experience":[{"Stat":"attribute:willpower","Quantity":40},{"Stat":"trait:connections","Quantity":25},{"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Capellan Confederation"},"Quantity":-50},{"Stat":"skill:protocol","Params":{"subskill":"FedSuns"},"Quantity":10},{"Stat":"skill:interest","Params":{"subskill":"FedSuns History"},"Quantity":10},{"Or":[{"Stat":"skill:language","Params":{"subskill":"Cantonese"}},{"Stat":"skill:language","Params":{"subskill":"German"}},{"Stat":"skill:language","Params":{"subskill":"Mandarin"}},{"Stat":"skill:language","Params":{"subskill":"Spanish"}},{"Stat":"skill:language","Params":{"subskill":"Russian"}}],"Quantity":5}],"Citation":{"Book":"book:a-time-of-war","Page":54}}},
         {
           "From": 3085,
           "Set": {
@@ -1604,6 +1606,7 @@
             "Citation": {"Book":"book:era-report-2750","Page":151}
           }
         },
+        {"From":3076,"Set":{"Experience":[{"Stat":"attribute:willpower","Quantity":50},{"Stat":"attribute:edge","Quantity":-50},{"Stat":"skill:art","Params":{"subskill":{"Choose":true}},"Quantity":10},{"Stat":"skill:interest","Params":{"subskill":"FedSuns History"},"Quantity":15},{"Stat":"skill:protocol","Params":{"subskill":"FedSuns"},"Quantity":15}],"Citation":{"Book":"book:a-time-of-war","Page":54}}},
         {
           "From": 3085,
           "Set": {
@@ -1652,6 +1655,7 @@
             "Citation": {"Book":"book:era-report-2750","Page":151}
           }
         },
+        {"From":3076,"Set":{"Experience":[{"Stat":"attribute:edge","Quantity":25},{"Stat":"trait:connections","Quantity":20},{"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Draconis Combine"},"Quantity":-30},{"Stat":"skill:art","Params":{"subskill":{"Choose":true}},"Quantity":10},{"Stat":"skill:interest","Params":{"subskill":"FedSuns History"},"Quantity":10},{"Stat":"skill:protocol","Params":{"subskill":"FedSuns"},"Quantity":5}],"Citation":{"Book":"book:a-time-of-war","Page":54}}},
         {
           "From": 3085,
           "Set": {
@@ -1725,6 +1729,7 @@
             "Citation": {"Book":"book:era-report-2750","Page":151}
           }
         },
+        {"From":3076,"Set":{"Experience":[{"Stat":"attribute:strength","Quantity":50},{"Stat":"attribute:body","Quantity":150},{"Stat":"attribute:willpower","Quantity":100},{"Stat":"attribute:intelligence","Quantity":-100},{"Stat":"trait:illiterate","Quantity":-50},{"Stat":"trait:reputation","Quantity":-50},{"Stat":"trait:wealth","Quantity":-100},{"Or":[{"Stat":"skill:art","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}}}],"Quantity":10},{"Stat":"skill:streetwise","Params":{"subskill":"FedSuns"},"Quantity":10},{"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":20}],"Citation":{"Book":"book:a-time-of-war","Page":54}}},
         {"From":3080,"Remove":true}
       ]
     },
@@ -1736,25 +1741,7 @@
           "From": 3080,
           "Add": {
             "Label": "Periphery March",
-            "Experience": [
-              {"Stat":"attribute:body","Quantity":100},
-              {"Stat":"attribute:willpower","Quantity":100},
-              {"Stat":"attribute:intelligence","Quantity":-100},
-              {"Stat":"trait:wealth","Quantity":-100},
-              {
-                "Or": [
-                  {"Stat":"trait:illiterate"},
-                  {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Taurian Concordat"}},
-                  {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Bandits"}}
-                ],
-                "Quantity": -50
-              },
-              {"Stat":"skill:career","Params":{"subskill":{"Choose":true}},"Quantity":15},
-              {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":15},
-              {"Stat":"skill:perception","Quantity":15},
-              {"Stat":"skill:protocol","Params":{"subskill":"Federated Suns"},"Quantity":15},
-              {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":30}
-            ],
+            "Experience": [{"Stat":"attribute:strength","Quantity":50},{"Stat":"attribute:body","Quantity":150},{"Stat":"attribute:willpower","Quantity":100},{"Stat":"attribute:intelligence","Quantity":-100},{"Stat":"trait:illiterate","Quantity":-50},{"Stat":"trait:reputation","Quantity":-50},{"Stat":"trait:wealth","Quantity":-100},{"Or":[{"Stat":"skill:art","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}}}],"Quantity":10},{"Stat":"skill:streetwise","Params":{"subskill":"FedSuns"},"Quantity":10},{"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":20}],
             "Citation": {"Book":"book:field-manual-3085","Page":233}
           }
         },
