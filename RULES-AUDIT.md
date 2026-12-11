@@ -1,0 +1,199 @@
+# Rules data audit and processing plan
+
+Audit date: 2026-12-11. Baseline: the current checked-out rules data. No game data, schemas, or application behavior changed by this audit.
+
+## How to read this audit
+
+- **Verified** means the specific values identified below were checked against the supplied transcripts, not that an entire book or file is certified.
+- **Correction / now** means the existing model can express the correction. Implementation is deferred as requested.
+- **Addition / now** means missing ordinary records can use existing shapes; associated contextual rules may still require work.
+- **Model/application work** means data entry alone cannot faithfully implement the rule.
+- **Source clarification** means supplied evidence is contradictory, incomplete, or mislabeled. Do not silently choose a rule.
+- A positive XP award to a negative trait can be intentional cancellation. A partial trait award is not itself an error merely because it does not buy a complete TP level.
+
+This is a source-grounded discrepancy and coverage audit, **not an exhaustive certification of every XP award, prerequisite, skill rating, and historical boundary**. Unverified items remain explicitly open. The [source-section inventory](./RULES-AUDIT-INVENTORY.md) identifies affiliation/caste sections independently of existing JSON; an inventory match means a record exists, not that it is correct.
+
+References below use transcript line numbers, not printed page numbers. Resolve discrepancies against an authoritative printing/errata before changing disputed values. No external research was used.
+
+## 1. Current inventory and verification
+
+| Data | Present | Audit result |
+| --- | ---: | --- |
+| [Affiliations](./src/rules/affiliations.json) | 3 primary; 24 subaffiliation identities | Capellan, Combine, FedSuns only. Multiple incorrect packages and era transitions; most source affiliations absent. |
+| [Modules](./src/rules/modules.json) | 48 | 11 Stage 1, 12 Stage 2, 25 Stage 4, including DOME. Naming coverage is much better than mechanical fidelity. Branches/conditional awards are present but incomplete. |
+| [Fields](./src/rules/fields.json) | 50 | Ordinary civilian/police/military fields populated; six named Clan fields absent. Several skill lists/prerequisites differ. |
+| [Schools](./src/rules/schools.json) | 10; 3 training levels | All ten named core schools exist. Several awards, durations, and field offerings differ. |
+| [Catalog](./src/rules/catalog.json) | 120 stats; 3 kinds; 4 phenotypes | Eight attributes, named skill/trait catalog and core phenotype attribute tables present. A catalog label is not full trait/skill implementation. |
+| [Defaults](./src/rules/defaults.json) | Universal awards, vitals, stages | Eight +100 attribute awards, English +20, Perception +10 correct; affiliation language +20 is separate in affiliations. Together these represent the source's 850-XP universal awards. |
+| [Life events](./src/rules/life-events.json) | 11 outcomes; 10 modifier rules | Dice and all four stage XP columns match the supplied table. Allocation restrictions do not. |
+| [Books](./src/rules/books.json) | 11 | Dark Age is missing; Companion, House Arano and Best Guess are also registered. Registration is not coverage. |
+| [Archetypes](./src/rules/archetypes.json) | 20 | Labels exist; complete archetype packages/scoring cannot be certified from the supplied excerpts. Treat scores as application guidance unless independently sourced. |
+| [Tags](./src/rules/tags.json) | 47; 28 planned; 1 exclusive group | Planned identifiers do not grant selectable affiliations, castes, fields, or residence. These are real dependencies, not completed content. |
+| [Schemas](./src/rules/schema/) | All 11 supplied schemas | Current generator output matches committed schemas; every bundled file passes schema validation. Semantic/source defects below still pass. |
+
+### Specific verified portions
+
+- Core Capellan primary package at 3076: cost 150; WIL +50; Exceptional Attribute/EDG +100; Paranoia -100; secondary language +10; Protocol +10; Martial Arts +5. [AToW lines 455–474](../atow-transcripts/atimeofwar.md).
+- Core Combine primary numeric awards at 3076 and its +10 weapon choice are represented. Language identity problems are separate below. [AToW lines 534–598](../atow-transcripts/atimeofwar.md).
+- Capellan primary numeric packages at **3052** and **3062** match the respective tables. Their applicability starts too late; see A02. [3052 lines 278–297](../atow-transcripts/erareport3052.md), [3062 lines 330–349](../atow-transcripts/erareport3062.md).
+- Core Normal Human, Aerospace, Elemental, MechWarrior attribute modifiers/maxima match the transcript phenotype table. This does not verify bonus traits, aptitudes, or historical phenotype rules. [AToW lines 5082–5123](../atow-transcripts/atimeofwar.md).
+- Catalog trait TP ranges match the named trait-type headings, including Natural Aptitude's skill-dependent 3/5 TP values. Subtype tables, multiplicity, faction restrictions, rank/title meanings, and contextual effects are not thereby implemented. [AToW lines 4055–6710](../atow-transcripts/atimeofwar.md).
+- School base costs, global 30 XP per field skill, maximum three fields, and basic/advanced/special progression have representations. Do not infer correct rebates or individual school curricula from that. [AToW lines 2403–2439](../atow-transcripts/atimeofwar.md).
+- Affiliation-change Stage 1 full replacement and Stage 2 half/half awards are represented. [AToW lines 436–453](../atow-transcripts/atimeofwar.md).
+- Opposed-trait resolution, learning-trait XP changes, Language 4+ removal of Illiterate, and wrap-up optimization already have application code/tests. They are **not missing simply because they are outside the JSON**. See [experience](./src/app/rules-engine/experience.ts), [XP](./src/app/rules-engine/xp.ts), [XP regression tests](./src/app/rules-engine/xp-rules.spec.ts).
+
+## 2. Source problems: resolve before disputed data entry
+
+| ID | Evidence | Disposition |
+| --- | --- | --- |
+| S01 | [Age of War lines 1–4](../atow-transcripts/eradigestageofwar.md) identify the file as **A Time of War**, listing core/Companion pages. The body repeats core chargen/trait/skill material, including a Lyran Alliance section absent from the other core transcript. | Wrong/mixed source identity. Do not credit it as an independently verified Age of War rules source. Obtain/correct the actual era excerpt before certifying early-era dates/packages. |
+| S02 | [Core life-event notes, lines 386–388](../atow-transcripts/atimeofwar.md) limit extreme outcomes to one stat and near-extreme outcomes to two. JSON instead restricts half/third of XP to attributes/traits, and cites Companion p.77, not included in the stated excerpt page list. | Confirm intended printing/variant. Relative to supplied table, current restrictions differ; no silent rewrite. |
+| S03 | [3145 lines 1260–1262](../atow-transcripts/erareport3145.md) modifies Stage 2 Mercenary Brat with EDG -25; [Dark Age lines 309–313](../atow-transcripts/eradigestdarkage.md) says Reputation -25. | Preserve distinct source/era rules or resolve transcription; not interchangeable. |
+| S04 | [3145 lines 1300–1306](../atow-transcripts/erareport3145.md) makes Tour of Duty five years through 3132, returning to three in 3133. [Dark Age lines 353–359](../atow-transcripts/eradigestdarkage.md) returns to three in 3132. | Boundary disagreement; current data follows the latter date without a source profile. |
+| S05 | [3145 lines 1279–1283](../atow-transcripts/erareport3145.md) says Cloister cost “-100 XP”; [Dark Age lines 329–333](../atow-transcripts/eradigestdarkage.md) explicitly says reduce cost by 100 XP. | Likely modifier vs absolute-cost ambiguity. Preserve original wording and resolve; do not assume a negative-cost module. |
+| S06 | [Dark Age lines 23, 61, 142–158](../atow-transcripts/eradigestdarkage.md) uses both general 40+ guidance and specific 50+ affiliation rules; Combine entry cites “Field Manual: 3058”. | Use specific rules provisionally, flag bibliography/transcription; do not derive one universal campaign-year cutoff. |
+| S07 | [Golden Century lines 25–27](../atow-transcripts/eradigestgoldencentury.md) refers to a Golden Century Phenotypes Table not present in that file and overlaps at 2900; other unclear text includes Fire Mandrill's joined Natural Aptitude/Sixth Sense options and Hell's Horses' copied hatred note. | Missing/ambiguous expected values. Recover table and resolve boundaries/options before implementation. |
+| S08 | [Core lines 2316, 3587, 3758](../atow-transcripts/atimeofwar.md): “END” is not one of eight attributes; Scientist Caste Service and To Serve and Protect use ambiguous “or choose one” wording. | Do not silently normalize END or assume both trait-choice groups are mandatory. |
+
+## 3. Existing affiliations: corrections supported by the model
+
+Target: [affiliations.json](./src/rules/affiliations.json), with generated schema refresh after identity changes. Values below are **observed JSON → supplied source**, not applied edits.
+
+| ID | Record / finding | Source | Class |
+| --- | --- | --- | --- |
+| A01 | `capellan-confideration` and label “Confideration” are misspelled. A historical `chesterson-commonality` coexists with correctly spelled later `chesterton-commonality`. Renaming IDs needs save/reference migration, not just label edits. | [AToW 455; 2750 84](../atow-transcripts/erareport2750.md) | Label now; ID migration application work |
+| A02 | 3052 Capellan package starts at 3052, but 3052 source explicitly covers 3048–3052. 3062 package starts at 3062, but source covers 3053–3062. Existing data leaves the wrong package in intervening years. | [3052 182, 278–297](../atow-transcripts/erareport3052.md); [3062 318–349](../atow-transcripts/erareport3062.md) | Correction / now; boundary tests |
+| A03 | Capellan has no 3145 primary replacement: retains 150/core awards instead of cost 50, EDG +15, Connections +15, Wealth +15, specified language +15, Negotiation +10 and Protocol +10 choice. Secondary languages also differ. | [3145 114–133](../atow-transcripts/erareport3145.md) | Correction / now for package; applicability context later |
+| A04 | Core Capellan Commonality gives Negotiation +5; source gives Protocol/FedSuns +5. | [AToW 478–484](../atow-transcripts/atimeofwar.md) | Correction / now |
+| A05 | Core Liao gives EDG +50 rather than INT +50; language options include literal `TODO` and do not resolve the Lyran language set. | [AToW 486–492](../atow-transcripts/atimeofwar.md) | Correction / now after language evidence |
+| A06 | 3052 source explicitly includes Victoria, but JSON introduces that identity only in 3062. | [3052 329–335](../atow-transcripts/erareport3052.md) | Correction / now |
+| A07 | St. Ives Compact cost/prerequisites need era-specific review: source total 125 in early invasion, 150 in late invasion. JSON removes Compact at 3062 although the late source says “3062 or earlier.” Confirm transition within that year before choosing an exclusive boundary. | [3052 280, 321–350](../atow-transcripts/erareport3052.md); [3062 332, 377–411](../atow-transcripts/erareport3062.md) | Source/boundary review, then data |
+| A08 | Core Azami Japanese -10 → +10. Core Dieron Xenophobia +50 → -50. Core Pesht WIL +100 → +10, Connections +20 → +40, Protocol +20 → +10, Streetwise +20 → +10. | [AToW 555–592](../atow-transcripts/atimeofwar.md) | Correction / now |
+| A09 | Combine retains 2750 primary awards until 3076 even though 3052/3062 refer to core primary rules. Pesht similarly retains an old package; 3052 and 3062 have different pre-era hatred substitutions. | [3052 354–389](../atow-transcripts/erareport3052.md); [3062 415–450](../atow-transcripts/erareport3062.md) | Correction / now; resolve source ranges |
+| A10 | Combine language IDs include `Swedenese`/`Swedish`; supplied core says “Swedese”, 2750 uses Swedish/Swedanese. 3145 JSON adds Swedish although its source lists Arabic, English and any Nova Cat language. `Any Nova Cat Language` is stored as one literal language. | [AToW 543](../atow-transcripts/atimeofwar.md); [2750 145, 185, 193](../atow-transcripts/erareport2750.md); [3145 219–221](../atow-transcripts/erareport3145.md) | Normalize only after source clarification; no fake literal choice |
+| A11 | Rasalhague District is never removed and remains selectable in 3076/3145. The supplied later Combine lists omit it; source historical boundaries require explicit confirmation. Its 2750 Xenophobia is -50 in JSON vs +50 in supplied table; “House Kurtia” is misspelled. | [2750 188–194](../atow-transcripts/erareport2750.md); [AToW 553–592](../atow-transcripts/atimeofwar.md) | Numeric/spelling now; removal date unverified |
+| A12 | FedSuns 2750 primary package (Natural Aptitude Strategy/Tactics) persists through 3076; core requires Protocol/Strategy. Its INT prerequisite still names Protocol/Strategy even when awards name Strategy/Tactics. | [AToW 606–663](../atow-transcripts/atimeofwar.md); [2750 202–258](../atow-transcripts/erareport2750.md) | Correction / now |
+| A13 | All four FedSuns subregions inherit 2750 packages through core era. E.g. Crucis keeps Strategy +15 instead of Interest/FedSuns History +15; Outback lacks core STR +50/BOD +150 package; Draconis March keeps a substantially different language/survival package. Restore **complete** core subregion packages, not one changed value. | [AToW 626–655](../atow-transcripts/atimeofwar.md) | Correction / now |
+| A14 | Periphery March rename starts 3080 correctly, but inherits stale 2750 Outback awards, not the core Outback package referenced by FM3085. | [FM3085 2046–2056](../atow-transcripts/fieldmanual3085.md) | Correction / now |
+| A15 | Early/late Federated Commonwealth overlays missing from FedSuns: Pro-Davion -25/-50, Lyran language +10, Protocol/Lyran +15; Sarna March and Tamar Pact absent. Lyran parent also missing altogether. | [3052 393–443](../atow-transcripts/erareport3052.md); [3062 454–495](../atow-transcripts/erareport3062.md) | Addition / now for flattened parent variants; entitlement rules separately |
+| A16 | `TODO` languages appear in multiple subaffiliations. Open-string schema accepts them. These are incomplete content, not verified choices. Best Guess citations also explicitly acknowledge unsourced historical extrapolation. | [JSON](./src/rules/affiliations.json), search `TODO` and `book:best-guess` | Correction / now when evidence exists; otherwise unresolved |
+| A17 | Primary bindings `Capellan`, `Combine`, `FedSuns` are reused for **Language/Affiliation** awards, producing cultural names rather than a permitted language; same binding serves Protocol/Streetwise. | [AToW 198–206](../atow-transcripts/atimeofwar.md); [binding merger](./src/app/chargen/stages/affiliation.ts) | Separate existing binding IDs/data plus language-choice context; application review |
+| A18 | 3145 Sian awards WIL +75 in JSON, but source specifies INT +75. Its language choice also lacks the Canopian alternatives allowed by the source. | [3145 161–167](../atow-transcripts/erareport3145.md) | Correction / now after resolving language lists |
+
+Additional core subaffiliation packages resembling the source (e.g. St. Ives, Sian, Victoria, Benjamin, New Samarkand) must still have complete language/identity and effective-date checks. Their presence is not a blanket pass.
+
+## 4. Existing modules: data corrections and incomplete packages
+
+Target: [modules.json](./src/rules/modules.json). Unless noted, source is [AToW transcript](../atow-transcripts/atimeofwar.md), and discrepancies describe the core-era resolved package.
+
+| ID | Record | Observed mismatch / missing content | Source lines | Class |
+| --- | --- | --- | --- | --- |
+| M01 | Fugitives, Stage 1 | +100 trait choice omits Fit. | 1726 | Correction / now |
+| M02 | Slave, Stage 1 | Missing Illiterate -90, Patient +100, Reputation -100; Stealth +10 → +15. | 1779–1781 | Correction / now |
+| M03 | Street, Stage 1 | Missing Running +10. | 1805 | Correction / now |
+| M04 | War Orphan | Traumatic Memories -50 → -100. | 1862 | Correction / now |
+| M05 | White Collar | Wealth +10 → +100; Protocol +10 → +5; extra Technician +5 not in supplied package. | 1888–1890 | Correction / now |
+| M06 | Adolescent Warfare | Survival +45 → +25. Dark Age origin restrictions missing. | 1927; [Dark Age 298–307](../atow-transcripts/eradigestdarkage.md) | Quantity now; contextual rules later |
+| M07 | High School | Streetwise +30 → +20. Illiterate exclusion uses `<= 0`, which permits negative-level Illiterate. | 2129–2138 | Correction / now |
+| M08 | Mercenary Brat, Stage 2 | Missing second Language +20; MedTech +15 → +10; Streetwise +20 → +50. No 2750 cost 550/EDG -50 or Dark Age cost 575/modifier variant. | 2160–2162; [2750 634–641](../atow-transcripts/erareport2750.md); S03 | Correction / now after source variant decision |
+| M09 | Street, Stage 2 | Missing WIL +10; extra Scrounge +10 not in supplied table. | 2265–2267 | Correction / now |
+| M10 | Born Mercenary Brat | Core years before 3132 retain Dark Age cost 245, EDG 4+, Reputation -75. Core cost 270, no EDG prerequisite, Reputation -50. Dark Age rule is applied outside its era. 2750 branch has its own replacement. | 1666–1680; [2750 606–614](../atow-transcripts/erareport2750.md); [3145 1241–1249](../atow-transcripts/erareport3145.md) | Correction / now for era data; campaign context later |
+| M11 | Agitator | Missing Toughness +80. | 2937 | Correction / now |
+| M12 | Explorer | Martial Arts +30 → +25; missing Melee Weapons +30; Clan Scientist alternative absent from prerequisite. | 3303–3317 | Numeric now; caste dependency |
+| M13 | Covert Operations | Cost 1000 → 900; Survival +50 → +75; Capellan Interrogation +60 → +50; Combine Training +30 → +25. Only Capellan/Combine conditional packages entered: FedSuns, ComStar/WoB/Terran, FWL, FRR, Lyran, Periphery and optional Independent packages absent. | 3172–3268 | Correction/addition / now for explicit packages; optional selection/repetition rules later |
+| M14 | Covert Operations | `Not(Combat Paralysis <= 0)` rejects absence and every legal negative level. The intended no-Combat-Paralysis rule is not encoded correctly. Other modules use different incorrect sign tests. | 3181 | Correction / now; signed-trait tests first |
+| M15 | Guerilla Insurgent | General conditional package present; FRR-specific package missing (Bloodmark -35, Combat Sense +40, Lost Limb -50, Prosthetic +50, and listed six skill awards). | 3370–3382 | Addition / now; FRR origin dependency |
+| M16 | Organized Crime | After initial entries, JSON resembles Ne'er-Do-Well: wrong language/martial/streetwise awards, missing Leadership, Melee, Perception, Protocol, Security Systems, Small Arms, Stealth, etc.; wrong flexible pool 145/no traits instead of 100 any. Career should reflect syndicate, not fixed “Criminal”. Clan prerequisite/trait suppression incomplete. | 3484–3506 | Replace full package / now; syndicate/caste context later |
+| M17 | Cloister Training | At 3101 `Set.Experience` is **only Reputation -100**, replacing and deleting all original awards. Intended modifier is additional Reputation, not loss of training. | [3145 1279–1283](../atow-transcripts/erareport3145.md); [Dark Age 329–333](../atow-transcripts/eradigestdarkage.md) | Correction / now; source cost ambiguity S05 |
+| M18 | Tour of Duty | 3132/3133 duration disagreement S04. Skill picks approximate “up to N existing military skills” with exactly N generic skills. | 3690–3740 | Boundary clarification; model/application work |
+| M19 | Freeborn / Trueborn Sibko | Named branches/flattened XP exist, with rebates mixed into flexible XP; six Clan Field identities not granted as actual fields. Next-stage requirement, field prerequisites, caste tags, Steel Viper age adjustment, optional Aerospace naval schooling not faithfully represented. | 2044–2117; 2277–2377 | Model/application work; not absent modules |
+| M20 | Civilian Job, Merchant, Cloister, Covert, Washout, postgraduate, Solaris, Tour, police service | Many source awards are constrained to a character's specific fields/career skills. Existing generic `Pick`/`Set` approximations lose “from these fields”, “already possesses”, “up to”, field-level and branch semantics. | 2962, 3016, 3082, 3189, 3417–3440, 3531, 3614, 3644, 3712–3728, 3759 | Model/application work; do not claim generic XP is equivalent |
+| M21 | Repeated Stage 4 | Core repeat handling exists; Ne'er-Do-Well already conditions its flexible pool on not previously holding the module. Solaris repeats still need their extra In For Life awards; those would be discarded by current fixed-trait repeat filtering. Shared helper narrows flexible pools to skills, although source says flexible awards repeat separately from fixed attributes/traits. No-repeat restrictions can use existing `Not` module-tag prerequisites. | 2915, 3058, 3092, 3475, 3535, 3568, 3624, 3654 | Reuse existing conditions/no-repeat prerequisites; application work for repeat-specific fixed awards/flexible behavior |
+| M22 | Negative-trait exclusions | `<= 0` and `Not(> 0)` do not prohibit legal negative TP levels. Affects Illiterate/TDS checks in modules/fields and ProtoMech exclusions. Check minimum-level allowances for ComStar service separately from total prohibition. | 2130, 2207, 2233, 2288, 3131, 3550, 3776 | Correction / now; evaluate absent/partial/full negative XP fixtures |
+
+Other direct numeric awards were sampled, not exhaustively certified. In particular, multi-branch Clan Watch/Washout, Merchant, Scientist Caste Service, ComStar service, Dark Caste, Solaris and DOME require full branch-by-branch expected-award fixtures before being marked verified.
+
+## 5. Schools and fields
+
+Targets: [schools.json](./src/rules/schools.json), [fields.json](./src/rules/fields.json). Source: [AToW](../atow-transcripts/atimeofwar.md).
+
+| ID | Item | Observed JSON → supplied rule | Lines | Class |
+| --- | --- | --- | --- | --- |
+| E01 | Police Academy | Missing Rank +100. Driving is fixed Ground instead of Any. | 2628–2629 | Correction / now |
+| E02 | Military Academy | Missing Interest/Military History +15; Protocol +20 → +15; Swimming +10 → +15. | 2703 | Correction / now |
+| E03 | Military Enlistment | Swimming +10 → +20; advanced duration 1 → 1.5 years; special duration 2 → 1 year; missing Detective special field. | 2735, 2748–2749 | Correction / now |
+| E04 | Family Training | Advanced duration 1 → 1.5 years; special list incorrectly includes Special Forces and omits Pilot/Battle Armor. Driving fixed Ground rather than Any. | 2769, 2782–2783 | Correction / now |
+| E05 | Family Training, Dark Age | No Republic prohibition or other-character Connections 2+, or Connections 1+ plus Military School prerequisite; no 3133–3135 Republic Splinter exception. | [3145 1269–1275](../atow-transcripts/erareport3145.md); [Dark Age 320–325](../atow-transcripts/eradigestdarkage.md) | Date/context rules; ordinary prerequisite components supported |
+| E06 | University | Conditional extra awards already encoded. Citation note says “not currently applied”, now stale/misleading. | 2540; JSON citation notes | Documentation correction / now |
+| E07 | Solaris Internship | Streetwise/Any forced to Solaris. Internship tag actually granted differs from planned `school:solaris-stable-internship` used by later modules. | 2587, 3605, 3636 | Data/reference correction / now; retain ID compatibility |
+| E08 | Analysis field | JSON adds Communications and Cryptography, omits Investigation. Source six skills vs JSON seven. | 2864 | Correction / now; affects field cost/rebate |
+| E09 | Covert Operations field | Extra Strategy; Protocol/Any and Streetwise/Any forced to Affiliation. | 2865 | Correction / now |
+| E10 | Intelligence field | Extra Investigation. | 2867 | Correction / now |
+| E11 | Basic Training (Naval) | Missing RFL 3+ prerequisite; TDS sign problem M22. | 2876 | Correction / now |
+| E12 | Cavalry | Gunnery/Any Vehicle narrowed to Ground; Tactics/Land or Sea narrowed to Land. Notes admit removed Sea option. | 2877 | Correction / now |
+| E13 | Combat aircraft pilot | Missing Tactics/Land; adds VTOL option where supplied field says Air Vehicle. | 2885 | Correction / now; reconcile catalog terminology |
+| E14 | Battle Armor pilot | Extra Tactics/Land. | 2886 | Correction / now |
+| E15 | Combat aerospace pilot | Added TDS exclusion not in supplied field; check global TDS rules before treating as unjustified. | 2884; [TDS 6425–6441](../atow-transcripts/atimeofwar.md) | Source/context review |
+| E16 | Officer Training | Source Rank **O1+**, JSON generic Rank level 1. These are not equivalent without a rank-grade mapping. | 2883, 2797, 2821 | Model/application work |
+| E17 | Six missing Clan fields | Clan Aerospace Warrior, Clan Basic Training, Clan Cavalry, Clan Elemental, Clan MechWarrior, Clan ProtoMech Warrior. Data can hold their prerequisites/skills; modules still need field grants/rebates/aptitudes. | 2897–2902 | Addition / now; integration later |
+| E18 | Rebates | Source gives 6 XP per ordinary field skill; Sibko fields have different rebates. School schema has FieldSkillXp but no rebate amount; Stage 3 component exposes field awards, not explicit source rebate transactions. Verify total-budget path before declaring it correct. | 2429–2431, 3956, 2062–2097, 2296–2339 | Application accounting investigation; model extension for data-driven rebates |
+
+All other field rows remain **present, not fully verified**. Technician/medical/security aliases and field prerequisites must be compared semantically, not only by skill count.
+
+## 6. Missing content and schema/application gaps
+
+### Additions that can begin with existing shapes
+
+| ID | Missing work | Existing capability / qualification |
+| --- | --- | --- |
+| N01 | Remaining core affiliations/subaffiliations: FWL; FRR; Major/Minor/Deep Periphery; Invading/Homeworld Clans; Terran; Independent; ComStar/WoB. Lyran appears in the mislabeled Age file, not the other supplied core excerpt. | Ordinary timelines, costs, XP choices, tags and prerequisites fit. Full lists are in the [inventory](./RULES-AUDIT-INVENTORY.md). Do not omit their special notes. |
+| N02 | 2750: FWL/Stewart; Lyran provinces; Terran Hegemony/Hegemony Citizen, Belter, Lunar, Terraformer; Rim Worlds/Apollo, Erdvynn, Finmark, Timbuktu; era Periphery packages. | Flat packages fit. DOME is **already present**, not a missing module; its placeholder field-level predicates are not implemented. [2750](../atow-transcripts/erareport2750.md). |
+| N03 | Golden Century Homeworld base and Clan subpackages, including Burrock, Mongoose, Smoke Jaguar, Sea Fox and other named Clans. | Most flat XP packages fit. Castes, trueborn restrictions, early phenotypes and mandatory transitions do not become complete by entering affiliations. [Golden Century](../atow-transcripts/eradigestgoldencentury.md). |
+| N04 | 3052/3062: Federated Commonwealth parent-state overlays, early Periphery states, full Clan era packages, FRR variants, ComStar/WoB, Second Star League. | Explicit flattened variants can fit. “Birth affiliation plus order membership” and cross-parent access need separate design. [3052](../atow-transcripts/erareport3052.md), [3062](../atow-transcripts/erareport3062.md). |
+| N05 | 3085: Former League successor states; Lyran; Inner Sphere Clans; Ghost Bear Dominion; Raven Alliance; Filtvelt/Lothian; Terran/ComStar; Republic First Generation. | Most base/subpackages fit; hybrid ancestry/caste and citizenship exchanges need additional mechanics. [FM3085](../atow-transcripts/fieldmanual3085.md). |
+| N06 | 3145: Republic/Core, Terran System, Outer Prefecture; reformed/former League; Lyran; Inner Sphere Clans/Sea Fox; Rasalhague Dominion; Raven Alliance; Calderon/Filtvelt/Fronc; expanded Minor Periphery. | Base packages fit. Region-dependent substitutions and formation/removal dates need evidence and boundary fixtures. [3145](../atow-transcripts/erareport3145.md). |
+| N07 | Dark Age: Republic splinters Bannson's Raiders, Dragon's Fury, Highlanders, Spirit Cats, Steel Wolves, Stormhammers, Swordsworn, Other Splinters; +50 overlay and 3133+ availability. | Fixed overlay awards fit if flattened into selectable alternatives; “Outer Prefecture **plus** splinter” and restricted field picks need model/UI work. Swordsworn Introvert is explicitly inferred in transcript; do not promote inference to rule. [Dark Age 59–138](../atow-transcripts/eradigestdarkage.md). |
+| N08 | Dark Age book registration; source-backed missing options/conditional awards; six Clan fields; planned-tag implications for real, implemented fields. | Existing data/schema generation supports this. A planned tag must not be cleared until something actually grants its meaning. |
+
+### Future work: cannot be completed faithfully by entering ordinary JSON records
+
+| ID | Mechanic / gap | Reason and suggested boundary |
+| --- | --- | --- |
+| F01 | Clan caste/sub-caste packages | Affiliation supports one optional subaffiliation; source often requires Clan identity **and** caste plus phenotype. Need a separate selection/overlay axis and real grantable caste tags. [AToW 1251–1333](../atow-transcripts/atimeofwar.md). |
+| F02 | Field grants outside schooling; field skill pools | Module model has only generic XP entries and options, no field grant/reference, minimum field skill level, dynamic known-field skill selectors, or field-linked rebate. Reuse existing field definitions rather than copy skills or invent “field exists” tags. M19–20. |
+| F03 | Repetition and sequence | Requirement tags mean “ever held”, not “immediately previous stage”; source requires next Clan Stage 4, immediately prior Sibko and special repeat awards. Need explicit sequence context and correct repeat processing. **No-repeat itself needs no new schema:** reuse `Not` module-tag prerequisites. [AToW 2054, 2117, 3006, 3058–3061](../atow-transcripts/atimeofwar.md). |
+| F04 | Flexible XP group constraints | Per-option Limit does not encode “max 80 total to traits” across different traits, “up to four skills from University's fields”, noncombat/nonmilitary only, or a single-field grouping. **Spacer Family's minimum 100 to skills is already represented by two pools (100 skill-only +75 general)**; reuse this decomposition where equivalent, not a new mechanism for every restriction. [AToW 2221, 2249, 3531, 3686](../atow-transcripts/atimeofwar.md). |
+| F05 | Birth vs module vs campaign context | Ordinary entity timelines use one queried year. Dark Age uses character age and campaign state; Golden Century uses birth year, and field access can use a training year. Current phenotype birth resolver is reusable; do not replace every rule with campaign-year cutoffs. [Dark Age 140–160](../atow-transcripts/eradigestdarkage.md); [Golden Century 17–29](../atow-transcripts/eradigestgoldencentury.md). |
+| F06 | Golden Century phenotype effects | Historical attribute modifiers/maxima can use existing phenotype timelines once missing table recovered. Pre-2860 Reputation +100/CHA -50 and phenotype-linked grants need award support; 2900–2950 CHA modifier/max needs data, not a new phenotype engine. Source restrictions still require Clan/caste coverage. |
+| F07 | Phenotype bonus traits and Field Aptitude | Attribute tables exist; phenotype shape lacks bonus-trait grants and field-wide TN modifiers. Aerospace G-Tolerance/Glass Jaw, Elemental Toughness and all Field Aptitudes need explicit implementation. [AToW 5094–5112](../atow-transcripts/atimeofwar.md). |
+| F08 | Trait identities, subtypes, restrictions, ranks/titles | Many multiple traits lack identity parameters; Implant/Prosthetic loses subtype/EI identity; Natural Aptitude targets skill ID without a subskill instance. Rank TP is not a faction rank grade; Title/Bloodname meanings vary by faction. Generic levels do not encode these tables/effects. [AToW 4008–4039, 4885–4976, 5267–6411](../atow-transcripts/atimeofwar.md). |
+| F09 | Character-wide triggered era effects | FM3085 anti-Blakist trait without changing XP totals; Republic vehicle-to-Citizenship/Property exchange; League bionics/Nobility reputation penalties triggered by later choices. Affiliation awards evaluated in a stage cannot automatically enforce all later-character effects. [FM3085 2747–2765](../atow-transcripts/fieldmanual3085.md); [3145 462–464, 529](../atow-transcripts/erareport3145.md). |
+| F10 | Life-event allocation variants, points-only | Current outcome shape lacks max-one/max-two target restriction and points-only percentage results. “Great House or Inner Sphere Clan” is approximated with broad Inner Sphere tag, “Minor Periphery” with broad Periphery; will misclassify additional affiliations. Outcome label “Medicore” should be “Mediocre”. [AToW 370–408](../atow-transcripts/atimeofwar.md). |
+| F11 | Specialties and new trait purchases | Already deferred in [BACKLOG](./BACKLOG.md); do not create duplicate implementation tracks. Specialty add/remove costs and single-specialty identity not encoded by a free parameter. [AToW 3827–3832, 3895–3905](../atow-transcripts/atimeofwar.md). |
+| F12 | Aging; points-only creation; equipment/economy | No corresponding JSON domains in supplied schemas for aging effects, equipment/availability/RATs, currencies, salaries or Wealth-derived assets. These are separate feature areas, not ordinary affiliation omissions. All era sources include economic sections; several contain combat unit tables. [AToW 96–102, 130–142](../atow-transcripts/atimeofwar.md). |
+| F13 | Missing source detail | Master Skills List ratings are referenced rather than fully tabulated in supplied core excerpts; actual Age of War evidence and Golden Century phenotype table missing/mislabeled. Skill rating/complexity completeness and all early-era assumptions cannot be certified. |
+
+## 7. Processing plan (no implementation performed)
+
+1. **Establish evidence.** Fix S01 source identity, recover missing tables, decide S02–S08 source variants. Keep raw quoted rule meaning distinct from interpretation; record source, printed page, transcript line, applicable years/context, and confidence per fixture.
+2. **Fix existing records first.** For each A/M/E correction, write a source-derived expected fixture that fails against current data. Check the whole resolved package, not only the edited number. Correct data, rerun parser/semantic checks, regenerate schemas only when needed. Start with negative-trait signs, dropped/replaced XP arrays, wrong school/field awards, stale core-era FedSuns and Capellan packages, and literal TODO choices.
+3. **Boundary fixtures.** Test immediately before/on/after every affected transition, especially 3048, 3052/3053, 3057, 3062/3063, 3076, 3081/3082, 3101, 3132/3133, 3135, 3143/3144, 3145/3146. Test age 49/50 separately from calendar year. Do not set dates merely from book titles.
+4. **Add straightforward missing data.** Process N01–N08 in source order; reuse existing stats, fields, choices, conditions, timelines and binding machinery. Keep additions with unsupported special rules explicitly **partial**, not complete. Add book IDs/citations; regenerate schemas through [rules-schema tool](./tools/rules-schema.mts), not hand edits to generated files.
+5. **Implement shared mechanics before duplicating content.** Prioritize F01–F05 and F08: caste/overlay choices, field grants/selectors/rebates, sequence/repeat rules, group XP constraints, trait subtype/rank meaning. Then connect Clan modules, advanced schooling, hybrid affiliations and Dark Age overlays to these mechanisms.
+6. **Complete secondary systems.** Resolve life-event variants, phenotype bonus traits/aptitudes, triggered finalization rules; integrate existing specialty/trait backlog. Keep equipment/economy/aging/points-only as separately scoped future work.
+7. **Completion gate.** Every source inventory entry has a disposition, every implemented package has independent expected awards/prerequisites/durations/cost, and every unsupported note has a tracked dependency. Schema-valid, present, selectable and source-correct are four separate statuses.
+
+### Required regression scenarios
+
+- Negative traits: absent, partially accumulated, fully attained, opposed/cancelled; validate exclusions rather than only catalog existence.
+- Timeline changes: complete expected arrays after `Set`; original awards must survive when source adds a modifier. [Timeline implementation](./src/app/rules-engine/timeline.ts) deliberately replaces properties, not array entries.
+- Field choices: skill identity and choice domain, duplicate-subskill handling, full XP, rebate, age and granted tags; generic skill picks must not satisfy restricted field awards.
+- Clan origins: phenotype/caste combinations, freeborn exemptions, trueborn paths, grantable military-field tags and subsequent module access.
+- Finalization: source trait limits, all subtype identities, faction restrictions, repeat exceptions and save/load preservation.
+
+## 8. Checks run
+
+- `npx vitest run src/app/rules-engine/schema.spec.ts src/app/rules-engine/bundled-data.spec.ts src/app/rules-engine/validate.spec.ts`: **19 tests passed**.
+- `npx vitest run src/app/rules-engine`: **107 tests passed across 13 files** (includes the above).
+- Existing tests confirm schema freshness/acceptance, references, timeline mechanics, XP behavior, phenotype handling, and structural prerequisite checks. They do **not** establish rulebook correctness. No deliberately failing source-correction tests were committed during a notes-only audit.
+- No production build necessary: only audit documents were added. Source transcripts and rules/schema/application files were left unchanged.
