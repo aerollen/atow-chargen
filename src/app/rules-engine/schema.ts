@@ -95,6 +95,7 @@ function knownTags(files: RulesFiles): { Id: string, Label?: string }[] {
     ...files.tags.Tags,
     ...labelled(files.affiliations.Affiliations),
     ...labelled(files.affiliations.Subaffiliations),
+    ...(files.affiliations.OverlaySets ?? []).flatMap(set => set.Overlays.map(overlay => ({ Id: overlay.Id, Label: overlay.Label }))),
     ...files.affiliations.Subaffiliations.flatMap(entity => entity.Timeline.flatMap(event => {
       const info = 'Add' in event ? event.Add : 'Set' in event ? event.Set : undefined;
       return (info?.Overlays ?? []).map(overlay => ({ Id: overlay.Id, Label: overlay.Label }));
@@ -216,7 +217,9 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
       Bindings: { type: 'object', propertyNames: def('BindingId'), additionalProperties: text },
       Experience: experience,
       FlexibleExperience: flexible,
-      Overlays: array(def('AffiliationOverlay'), { minItems: 1 })
+      Overlays: array(def('AffiliationOverlay'), { minItems: 1 }),
+      OverlaySet: text,
+      AdditionalOverlaySets: array(text)
     },
     ModuleInfo: { ...choice, Cost: integer, Duration: { ...integer, description: 'Years.' }, Experience: experience },
     ModuleOptionInfo: { ...choice, Experience: experience, Cost: integer, DurationModifier: integer },
@@ -263,8 +266,8 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
 
     AttributeBounds: closed({ Modifier: integer, Minimum: integer, Maximum: integer, PurchasedMinimum: integer }, ['Modifier', 'Minimum', 'Maximum']),
     PhenotypeAttributes: { type: 'object', propertyNames: { enum: files.catalog.Stats.filter(stat => stat.Id.startsWith('attribute:')).map(stat => stat.Id) }, additionalProperties: def('AttributeBounds') },
-    PhenotypeInfo: closed({ Label: text, Citation: def('Citation'), Eligibility: def('Requirement'), Attributes: def('PhenotypeAttributes'), Variants: array(closed({ When: def('Requirement'), Attributes: def('PhenotypeAttributes') }, ['When', 'Attributes'])) }),
-    PhenotypeEntity: closed({ Id: { type: 'string', pattern: '^phenotype:' }, Timeline: timeline('PhenotypeInfo', ['Label','Citation','Eligibility','Attributes','Variants'], ['Label','Attributes']) }, ['Id','Timeline']),
+    PhenotypeInfo: closed({ Label: text, Citation: def('Citation'), Eligibility: def('Requirement'), Attributes: def('PhenotypeAttributes'), BonusTraits: array(def('StatRef')), FieldAptitude: text, FieldAptitudeField: text, BonusRulesUnverified: { type: 'boolean' }, Variants: array(closed({ When: def('Requirement'), Attributes: def('PhenotypeAttributes') }, ['When', 'Attributes'])) }),
+    PhenotypeEntity: closed({ Id: { type: 'string', pattern: '^phenotype:' }, Timeline: timeline('PhenotypeInfo', ['Label','Citation','Eligibility','Attributes','BonusTraits','FieldAptitude','FieldAptitudeField','BonusRulesUnverified','Variants'], ['Label','Attributes']) }, ['Id','Timeline']),
     AttributeEffect: closed({ Citation: def('Citation'), Attribute: { anyOf: [text, closed({ Param: text }, ['Param'])] }, Modifier: integer, MaximumAdjustment: integer, When: def('Requirement') }, ['Attribute','When']),
     Requirement: {
       anyOf: ['PresenceRequirement', 'StatRequirement', 'SumRequirement', 'TagRequirement', 'And', 'Or', 'Not', 'If'].map(def)
@@ -421,6 +424,7 @@ export function rulesSchemas(files: RulesFiles): Record<string, JsonSchema> {
       })
     }, ['Tags']),
     [RULE_FILES.affiliations]: file('Affiliations', {
+      OverlaySets: array(closed({ Id: text, Overlays: array(shared('AffiliationOverlay'), { minItems: 1 }) }, ['Id', 'Overlays'])),
       Affiliations: array(shared('AffiliationEntity')),
       Subaffiliations: array(shared('SubaffiliationEntity')),
       Language: { ...closed({ Quantity: integer }, ['Quantity']), description: 'XP in one language the affiliation offers.' },

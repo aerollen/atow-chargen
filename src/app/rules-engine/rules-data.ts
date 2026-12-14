@@ -102,7 +102,7 @@ export type AffiliationInfo = Choice & {
 };
 
 export type SubaffiliationInfo = Omit<AffiliationInfo, 'Cost' | 'PrimaryLanguage' | 'SecondaryLanguages' | 'Protocol'>
-  & { Cost?: number, Overlays?: AffiliationOverlay[] };
+  & { Cost?: number, Overlays?: AffiliationOverlay[], OverlaySet?: string, AdditionalOverlaySets?: string[] };
 
 export type AffiliationOverlay = Choice & { Id: TagId, Experience: Experience[] };
 
@@ -193,6 +193,7 @@ export type RulesFiles = {
   archetypes: { Archetypes: Archetype[] },
   tags: { Tags: TagDefinition[], Exclusive?: ExclusiveTagGroup[] },
   affiliations: {
+    OverlaySets?: { Id: string, Overlays: AffiliationOverlay[] }[],
     Affiliations: AffiliationEntity[],
     Subaffiliations: (TimelineEntity<SubaffiliationInfo> & { Parent: TagId })[],
     /** XP in one language the affiliation offers. */

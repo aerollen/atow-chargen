@@ -180,7 +180,7 @@ export class WrapUpStepComponent implements OnChanges {
 
   private changeCost(ref: StatRef, quantity: number): number {
     const change = Number.isFinite(quantity) && toAward(this.rules.catalog, ref, quantity);
-    return change ? previewExperience(this.rules.catalog, this.rawSourcedAwards, change).poolCost : Infinity;
+    return change ? previewExperience(this.rules.catalog, this.rawSourcedAwards, change, this.Birth).poolCost : Infinity;
   }
 
   private preservesRequirements(after: XpLedger): boolean {
@@ -261,6 +261,7 @@ export class WrapUpStepComponent implements OnChanges {
     const context = this.evalContext;
     const requirements = this.TraitReqs;
     const refs = new Map(ledger.all.filter(({ Ref }) => Ref.Stat.startsWith('trait:')).map(({ Ref }) => [catalog.key(Ref), Ref]));
+    for (const ref of [...ledger.phenotype.bonusTraits, ...this.normalizedAdjustments.filter(award => award.Stat.startsWith('trait:'))]) refs.set(catalog.key(ref), ref);
     for (const { requirement } of requirements) {
       collectRefs(decideConditions(requirement, context), 'trait:', refs, catalog);
     }
@@ -269,7 +270,9 @@ export class WrapUpStepComponent implements OnChanges {
       if (!trait) return [];
       const relevant = requirements.filter(({ requirement }) => requirementMatches(decideConditions(requirement, context), ref));
       const totalXp = ledger.xp(ref);
-      if (!totalXp && !relevant.length && (!catalog.validLevels(ref)?.includes(0) ||
+      const phenotypeGrant = ledger.phenotype.bonusTraits.some(bonus => catalog.key(bonus) === catalog.key(ref));
+      const adjusted = this.normalizedAdjustments.some(award => catalog.key(award) === catalog.key(ref));
+      if (!totalXp && !relevant.length && !phenotypeGrant && !adjusted && (!catalog.validLevels(ref)?.includes(0) ||
         !this.rawSourcedAwards.some(award => catalog.key(award) === catalog.key(ref)))) return [];
       const baseline = Math.min(0, ...(catalog.validLevels(ref) ?? []));
       const requested = Math.max(baseline, ...requirements.map(({ requirement }) => minimumLevel(decideConditions(requirement, context), ref, baseline)));
@@ -294,8 +297,11 @@ export class WrapUpStepComponent implements OnChanges {
       const purchasedXp = this.normalizedAdjustments
         .filter(award => catalog.key(award) === key && award.source === 'Wrap-up adjustment')
         .reduce((sum, award) => sum + award.Quantity, 0);
-      const previousLevel = Math.max(0, ...(catalog.validLevels(ref) ?? []).filter(value => value < level));
-      const undoTarget = Math.max(totalXp - purchasedXp, catalog.xpAtLevel(ref, previousLevel) ?? 0);
+      const previousLevels = (catalog.validLevels(ref) ?? []).filter(value => value < level);
+      if (level > 0) previousLevels.push(0);
+      const previousLevel = previousLevels.length ? Math.max(...previousLevels) : 0;
+      const undoTarget = totalXp === 0 && level === 0 && purchasedXp > 0
+        ? -purchasedXp : Math.max(totalXp - purchasedXp, catalog.xpAtLevel(ref, previousLevel) ?? 0);
       const afterUndo = this.previewChange(ref, undoTarget - totalXp);
       const preservesOtherLevels = ledger.all.every(({ Ref }) => catalog.key(Ref) === key ||
         (afterUndo.level(Ref) ?? -Infinity) >= (ledger.level(Ref) ?? -Infinity));

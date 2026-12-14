@@ -1,6 +1,8 @@
 import type { Catalog, StatId, StatRef } from './catalog';
 import { evaluate, EvaluationContext } from './evaluate';
 import type { Citation, Requirement, TimelineEntity } from './rules-data';
+import type { Field } from './rules';
+import { matches } from './xp';
 import { at } from './timeline';
 import { Year } from './year';
 
@@ -9,11 +11,12 @@ export type AttributeEffect = { Citation?: Citation, Attribute: StatId | { Param
 export type PhenotypeInfo = {
   Label: string, Citation?: Citation, Eligibility?: Requirement,
   Attributes: Partial<Record<StatId, AttributeBounds>>,
+  BonusTraits?: StatRef[], FieldAptitude?: string, FieldAptitudeField?: string, BonusRulesUnverified?: boolean,
   Variants?: { When: Requirement, Attributes: Partial<Record<StatId, AttributeBounds>> }[]
 };
 export type PhenotypeRules = { Default: string, Selection: { Stat: StatId, Param: string }, Entities: TimelineEntity<PhenotypeInfo>[] };
 export type BirthContext = { year: number, context: EvaluationContext };
-export type PhenotypeResolution = { id: string, label: string, from?: number, birthYear: number, attributes: Partial<Record<StatId, AttributeBounds>>, problems: string[], citation?: Citation };
+export type PhenotypeResolution = { id: string, label: string, from?: number, birthYear: number, attributes: Partial<Record<StatId, AttributeBounds>>, bonusTraits: StatRef[], bonusRulesUnverified: boolean, fieldAptitude?: string, fieldAptitudeField?: string, problems: string[], citation?: Citation };
 
 /** Only birth facts enter this path. Current affiliation/campaign year never do. */
 export function resolvePhenotype(catalog: Catalog, selected?: string, birth?: BirthContext): PhenotypeResolution {
@@ -29,10 +32,11 @@ export function resolvePhenotype(catalog: Catalog, selected?: string, birth?: Bi
   const result: PhenotypeResolution = {
     id, label: info?.Label ?? id, birthYear: year,
     from: entity?.Timeline.filter(event => event.From <= year).at(-1)?.From,
-    attributes: { ...defaultInfo?.Attributes, ...info?.Attributes }, problems: [], citation: info?.Citation
+    attributes: { ...defaultInfo?.Attributes, ...info?.Attributes }, bonusTraits: info?.BonusTraits ?? [], bonusRulesUnverified: !info || !!info.BonusRulesUnverified, fieldAptitude: info?.FieldAptitude, fieldAptitudeField: info?.FieldAptitudeField, problems: [], citation: info?.Citation
   };
   if (!rules) return result;
   if (!info) { result.problems.push(`${id}: unavailable at birth in ${year} (missing historical definition)`); return result; }
+  if (info.BonusRulesUnverified) result.problems.push(`${id}: bonus rules unverified for birth in ${year}`);
   // Eligibility may inspect purchased birth traits, never phenotype-adjusted attributes.
   if (!defaultInfo) result.problems.push('Missing default phenotype definition at birth in ' + year);
   const context = birth && { ...birth.context, years: { ...birth.context.years, birth: birth.year }, stats: birth.context.stats && { ...birth.context.stats, level: undefined } };
@@ -49,6 +53,27 @@ export function resolvePhenotype(catalog: Catalog, selected?: string, birth?: Bi
       result.problems.push(`${id}: impossible bounds for ${attribute}`);
   }
   return result;
+}
+
+/** TN modifier for a concrete skill instance; unresolved field identities do not match. */
+export function fieldAptitudeModifier(phenotype: PhenotypeResolution, fields: readonly Field[], skill: StatRef, chosenSkills?: readonly StatRef[]): number | undefined {
+  if (phenotype.bonusRulesUnverified) return undefined;
+  if (!phenotype.fieldAptitude) return 0;
+  const field = fields.find(item => item.Id === phenotype.fieldAptitudeField);
+  if (!field) return undefined;
+  let unresolved = false;
+  for (const entry of field.Skills) {
+    const options = 'Or' in entry ? entry.Or : 'Pick' in entry ? entry.Pick.Options : [entry];
+    for (const option of options) {
+      const matched = 'AnyOf' in option ? skill.Stat.startsWith(option.AnyOf + ':') : matches(option, skill);
+      if (!matched) continue;
+      const choice = 'Or' in entry || 'Pick' in entry || 'AnyOf' in option || Object.values(option.Params ?? {}).some(value => typeof value !== 'string');
+      if (!choice) return -1;
+      if (!chosenSkills) unresolved = true;
+      else if (chosenSkills.some(chosen => matches(chosen, skill) && matches(skill, chosen))) return -1;
+    }
+  }
+  return unresolved ? undefined : 0;
 }
 
 /** Effective bounds must leave at least one legal purchased score. */

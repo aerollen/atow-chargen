@@ -11,6 +11,17 @@ import { CharacterComponent } from './character.component';
 import { SavedCharacter, parseSavedCharacter } from '../../character/saved';
 
 describe('CharacterComponent resolved core experience', () => {
+  it('exposes the field aptitude modifier for matching character skills', () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const component = TestBed.createComponent(CharacterComponent).componentInstance;
+    Object.assign(component, { vitals: { yearOfBirth: 3076, startingYear: 3096 } });
+    const raw: SourcedAward[] = [{ Stat: 'trait:phenotype', Params: { phenotype: 'elemental' }, Quantity: 0, source: 'Birth' }];
+    vi.spyOn(component as unknown as { baseAwards: SourcedAward[] }, 'baseAwards', 'get').mockReturnValue(raw);
+    expect(component.aptitudeModifier({ Stat: 'skill:small-arms', Quantity: 20 })).toBe(-1);
+    expect(component.aptitudeModifier({ Stat: 'skill:negotiation', Quantity: 20 })).toBe(0);
+    raw[0].Params = { phenotype: 'aerospace' };
+    expect(component.aptitudeUnresolved).toBe(true);
+  });
   it('retains raw purchases when phenotype and cap-trait rules are edited', () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const component = TestBed.createComponent(CharacterComponent).componentInstance;

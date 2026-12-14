@@ -59,9 +59,21 @@
         "field:natural-aptitude-in-one-of-the-eligible-fields",
         "field:protomech-warrior",
         "residence:solaris-vii",
+        "affiliation:invading-clan",
+        "affiliation:homeworld-clan",
         "affiliation:capellan-confideration",
         "affiliation:draconis-combine",
         "affiliation:federated-suns",
+        "subaffiliation:clan-star-adder",
+        "subaffiliation:clan-steel-viper",
+        "subaffiliation:clan-nova-cat",
+        "subaffiliation:clan-wolf",
+        "subaffiliation:clan-jade-falcon",
+        "subaffiliation:clan-diamond-shark",
+        "subaffiliation:clan-ghost-bear",
+        "subaffiliation:clan-snow-raven",
+        "subaffiliation:clan-hells-horses",
+        "subaffiliation:clan-blood-spirit",
         "subaffiliation:andurien-commonality",
         "subaffiliation:capella-commonality",
         "subaffiliation:chesterson-commonality",
@@ -136,6 +148,8 @@
         "module-4:star-league-department-of-mega-engineering-dome",
         "module-4:to-serve-and-protect",
         "module-4:travel",
+        "field:clan-elemental",
+        "field:clan-mechwarrior",
         "field:anthropologist",
         "field:archaeologist",
         "field:cartographer",
@@ -255,9 +269,21 @@
         "Natural Aptitude in one of the eligible Fields",
         "ProtoMech Warrior",
         "Solaris VII",
+        "affiliation:invading-clan",
+        "affiliation:homeworld-clan",
         "affiliation:capellan-confideration",
         "affiliation:draconis-combine",
         "affiliation:federated-suns",
+        "subaffiliation:clan-star-adder",
+        "subaffiliation:clan-steel-viper",
+        "subaffiliation:clan-nova-cat",
+        "subaffiliation:clan-wolf",
+        "subaffiliation:clan-jade-falcon",
+        "subaffiliation:clan-diamond-shark",
+        "subaffiliation:clan-ghost-bear",
+        "subaffiliation:clan-snow-raven",
+        "subaffiliation:clan-hells-horses",
+        "subaffiliation:clan-blood-spirit",
         "subaffiliation:andurien-commonality",
         "subaffiliation:capella-commonality",
         "subaffiliation:chesterson-commonality",
@@ -332,6 +358,8 @@
         "module-4:star-league-department-of-mega-engineering-dome",
         "module-4:to-serve-and-protect",
         "module-4:travel",
+        "field:clan-elemental",
+        "field:clan-mechwarrior",
         "field:anthropologist",
         "field:archaeologist",
         "field:cartographer",
@@ -742,11 +770,15 @@
     },
     "AffiliationId": {
       "enum": [
+        "affiliation:invading-clan",
+        "affiliation:homeworld-clan",
         "affiliation:capellan-confideration",
         "affiliation:draconis-combine",
         "affiliation:federated-suns"
       ],
       "enumDescriptions": [
+        "affiliation:invading-clan",
+        "affiliation:homeworld-clan",
         "affiliation:capellan-confideration",
         "affiliation:draconis-combine",
         "affiliation:federated-suns"
@@ -754,6 +786,8 @@
     },
     "FieldId": {
       "enum": [
+        "field:clan-elemental",
+        "field:clan-mechwarrior",
         "field:anthropologist",
         "field:archaeologist",
         "field:cartographer",
@@ -806,6 +840,8 @@
         "field:technician-military"
       ],
       "enumDescriptions": [
+        "field:clan-elemental",
+        "field:clan-mechwarrior",
         "field:anthropologist",
         "field:archaeologist",
         "field:cartographer",
@@ -2528,6 +2564,23 @@
         "Attributes": {
           "$ref": "#/$defs/PhenotypeAttributes"
         },
+        "BonusTraits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StatRef"
+          }
+        },
+        "FieldAptitude": {
+          "type": "string",
+          "minLength": 1
+        },
+        "FieldAptitudeField": {
+          "type": "string",
+          "minLength": 1
+        },
+        "BonusRulesUnverified": {
+          "type": "boolean"
+        },
         "Variants": {
           "type": "array",
           "items": {
@@ -2618,6 +2671,10 @@
                       "enum": [
                         "Citation",
                         "Eligibility",
+                        "BonusTraits",
+                        "FieldAptitude",
+                        "FieldAptitudeField",
+                        "BonusRulesUnverified",
                         "Variants"
                       ]
                     },
@@ -3398,6 +3455,17 @@
             "$ref": "#/$defs/AffiliationOverlay"
           },
           "minItems": 1
+        },
+        "OverlaySet": {
+          "type": "string",
+          "minLength": 1
+        },
+        "AdditionalOverlaySets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "additionalProperties": false
@@ -3859,7 +3927,9 @@
                         "Cost",
                         "Bindings",
                         "FlexibleExperience",
-                        "Overlays"
+                        "Overlays",
+                        "OverlaySet",
+                        "AdditionalOverlaySets"
                       ]
                     },
                     "uniqueItems": true,

@@ -60,6 +60,7 @@ export class Rules {
     for (const sub of files.affiliations.Subaffiliations) for (const event of sub.Timeline) {
       for (const overlay of eventInfo(event)?.Overlays ?? []) this.tags.define({ Id: overlay.Id, Label: overlay.Label });
     }
+    for (const set of files.affiliations.OverlaySets ?? []) for (const overlay of set.Overlays) this.tags.define({ Id: overlay.Id, Label: overlay.Label });
     define(files.modules.Modules);
     define(files.fields.Fields);
     define(files.schools.Schools);
@@ -145,7 +146,8 @@ export class Rules {
           if (profile?.ExcludeBefore?.some(exclusion => exclusion.Id === sub.Id && context!.campaignYear < exclusion.Year)) return [];
           const subYear = profile?.SubaffiliationCampaignYears?.includes(sub.Id) && context ? this.year(context.campaignYear) ?? rulesYear : rulesYear;
           const info = present(sub, subYear);
-          return info ? [{ ...info, Parent: sub.Parent }] : [];
+          const shared = [info?.OverlaySet, ...(info?.AdditionalOverlaySets ?? [])].flatMap(id => this.files.affiliations.OverlaySets?.find(set => set.Id === id)?.Overlays ?? []);
+          return info ? [{ ...info, ...(shared.length ? { Overlays: [...shared, ...(info.Overlays ?? [])] } : {}), Parent: sub.Parent }] : [];
         });
       return [{ ...affiliation, Subaffiliations: subaffiliations }];
     });

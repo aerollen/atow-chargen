@@ -4,7 +4,7 @@ import { kindOf } from '../../rules-engine/catalog';
 import { EvaluationContext, decideConditions, isSatisfied } from '../../rules-engine/evaluate';
 import { Award, resolveExperience, toAward } from '../../rules-engine/experience';
 import { SuggestedModifier, lifeEventModifiers } from '../../rules-engine/life-events';
-import { BirthContext, selectedPhenotype } from '../../rules-engine/phenotypes';
+import { BirthContext, fieldAptitudeModifier, selectedPhenotype } from '../../rules-engine/phenotypes';
 import { Requirement } from '../../rules-engine/rules-data';
 import { RulesService } from '../../rules-engine/rules.service';
 import { TagId } from '../../rules-engine/tags/tags';
@@ -174,6 +174,17 @@ export class CharacterComponent implements AfterViewInit {
 
   get TotalExp(): number {
     return this.ledger.total;
+  }
+
+  aptitudeModifier(award: Award): number | undefined {
+    const year = this.vitals?.startingYear;
+    return year === undefined ? 0 : fieldAptitudeModifier(this.ledger.phenotype, this.rules.fields(year), award);
+  }
+
+  get aptitudeUnresolved(): boolean {
+    const aptitude = this.ledger.phenotype;
+    const year = this.vitals?.startingYear;
+    return !!aptitude.fieldAptitude && (year === undefined || !this.rules.fields(year).some(field => field.Id === aptitude.fieldAptitudeField));
   }
 
   /** XP by stat, by kind and then in catalog order. */

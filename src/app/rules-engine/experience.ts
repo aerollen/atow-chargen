@@ -6,7 +6,7 @@
 import { Catalog, ParamDomain, ParamOption, StatId, StatRef, isBinding, isChoice, phenotypeOptions } from './catalog';
 import { EvaluationContext, evaluate } from './evaluate';
 import { Experience, FieldSkill, OptionEntry, Requirement } from './rules-data';
-import { BirthContext } from './phenotypes';
+import { BirthContext, resolvePhenotype, selectedPhenotype } from './phenotypes';
 import { resolveBindings, XpLedger } from './xp';
 
 /** XP the character gets in one stat. Every parameter has a value. */
@@ -272,12 +272,23 @@ function withAwardTotal<T extends Award>(awards: readonly T[], target: number): 
   return result;
 }
 
-export type ResolvedExperience<T extends Award = Award> = OpposedResolutionResult<T> & { ledger: XpLedger };
+export type PhenotypeGrant = Award & { source: string };
+export type ResolvedExperience<T extends Award = Award> = OpposedResolutionResult<T | PhenotypeGrant> & { ledger: XpLedger };
 
 /** Canonical resolved state for display, prerequisites, previews and pool accounting. */
 export function resolveExperience<T extends Award>(catalog: Catalog, raw: readonly T[], birth?: BirthContext): ResolvedExperience<T> {
-  const result = resolveOpposedTraits(catalog, raw);
-  return { ...result, ledger: XpLedger.fromAwards(catalog, result.awards, birth) };
+  const phenotype = resolvePhenotype(catalog, selectedPhenotype(catalog, raw), birth);
+  const grants = phenotype.bonusTraits.map(ref => {
+    const levels = catalog.validLevels(ref);
+    if (!levels || levels.length !== 1) throw new Error(`Phenotype bonus trait ${ref.Stat} needs exactly one level`);
+    const Quantity = catalog.xpAtLevel(ref, levels[0]);
+    const award = Quantity === undefined ? undefined : toAward(catalog, ref, Quantity);
+    if (!award) throw new Error(`Invalid phenotype bonus trait ${ref.Stat}`);
+    return { ...award, source: phenotype.label };
+  });
+  const result = resolveOpposedTraits(catalog, [...raw, ...grants]);
+  const freeXp = grants.reduce((sum, grant) => sum + grant.Quantity, 0);
+  return { ...result, ledger: XpLedger.fromAwards(catalog, result.awards, birth, freeXp) };
 }
 
 export function previewExperience(catalog: Catalog, raw: readonly Award[], change: Award, birth?: BirthContext):

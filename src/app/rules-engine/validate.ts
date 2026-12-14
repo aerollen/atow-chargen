@@ -84,6 +84,16 @@ export function validateRules(rules: Rules): string[] {
   const sets = <T extends object>(entity: { Timeline: TimelineEntity<T>['Timeline'] }) =>
     entity.Timeline.flatMap(event => { const set = eventInfo(event); return set ? [{ from: event.From, set }] : []; });
 
+  const overlaySets = files.affiliations.OverlaySets ?? [];
+  for (const set of overlaySets) {
+    if (overlaySets.filter(other => other.Id === set.Id).length > 1) problems.push(`Duplicate overlay set '${set.Id}'`);
+    set.Overlays.forEach(overlay => choice(overlay, `overlay set ${set.Id} / ${overlay.Id}`));
+  }
+  for (const sub of files.affiliations.Subaffiliations) for (const { set } of sets(sub)) {
+    if (set.OverlaySet && !overlaySets.some(entry => entry.Id === set.OverlaySet)) problems.push(`${sub.Id}: unknown overlay set '${set.OverlaySet}'`);
+    for (const id of set.AdditionalOverlaySets ?? []) if (!overlaySets.some(entry => entry.Id === id)) problems.push(`${sub.Id}: unknown overlay set '${id}'`);
+  }
+
   const ids = new Set<string>();
   const unique = (id: string) => {
     if (ids.has(id)) problems.push(`${id}: id is used twice`);
@@ -111,6 +121,11 @@ export function validateRules(rules: Rules): string[] {
       problems.push(...checkTimeline(entity.Timeline, ['Label', 'Attributes'], entity.Id));
       for (const { from, set } of sets(entity)) {
         citation(set.Citation, entity.Id);
+        for (const bonus of set.BonusTraits ?? []) {
+          stat(bonus, entity.Id);
+          if (!bonus.Stat.startsWith('trait:') || !isResolved(bonus) || rules.catalog.validLevels(bonus)?.length !== 1) problems.push(`${entity.Id}: bonus trait must be a concrete, fixed-level trait`);
+        }
+        if (set.FieldAptitudeField && !fieldIds.has(set.FieldAptitudeField as TagId)) problems.push(`${entity.Id}: unknown aptitude field '${set.FieldAptitudeField}'`);
         if (set.Eligibility) birthRequirement(set.Eligibility, entity.Id);
         const variants = set.Variants ?? [];
         variants.forEach(variant => birthRequirement(variant.When, entity.Id));
@@ -163,7 +178,7 @@ export function validateRules(rules: Rules): string[] {
         };
         inspect(0, []);
         if (overlap) problems.push(`${entity.Id} (${from}): overlapping birth variants`);
-        problems.push(...resolvePhenotype(rules.catalog, entity.Id, { year: from, context: { registry: rules.tags, tags: [], known: 'all' } }).problems.filter(problem => !problem.includes('not eligible') && !problem.includes('eligibility unresolved')));
+        problems.push(...resolvePhenotype(rules.catalog, entity.Id, { year: from, context: { registry: rules.tags, tags: [], known: 'all' } }).problems.filter(problem => !problem.includes('not eligible') && !problem.includes('eligibility unresolved') && !problem.includes('bonus rules unverified')));
         for (const variant of variants) {
           for (const [id, bounds] of Object.entries(variant.Attributes)) {
             if (!rules.catalog.statsOfKind('attribute').some(stat => stat.Id === id)) problems.push(`${entity.Id}: invalid attribute '${id}'`);

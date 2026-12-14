@@ -1,5 +1,42 @@
 {
+  "OverlaySets": [{"Id":"core-clan-civilian","Overlays":[
+    {"Id":"caste:scientist","Label":"Scientist","Experience":[{"Stat":"attribute:intelligence","Quantity":100},{"Stat":"attribute:willpower","Quantity":-50},{"Stat":"attribute:edge","Quantity":-50},{"Stat":"trait:equipped","Quantity":50},{"Stat":"trait:introvert","Quantity":-50},{"Stat":"skill:interest","Quantity":25,"Params":{"subskill":{"Choose":true}}},{"Stat":"skill:technician","Quantity":25,"Params":{"subskill":{"Choose":true}}}],"Citation":{"Book":"book:era-report-3145","Page":185,"Notes":["Uses core Clan caste awards; core printing page unverified."]}},
+    {"Id":"caste:technician","Label":"Technician","Experience":[{"Stat":"attribute:intelligence","Quantity":50},{"Stat":"attribute:willpower","Quantity":-25},{"Stat":"attribute:edge","Quantity":-25},{"Stat":"trait:equipped","Quantity":25},{"Stat":"trait:introvert","Quantity":-25},{"Stat":"skill:technician","Quantity":25,"Params":{"subskill":{"Choose":true}}}],"Citation":{"Book":"book:era-report-3145","Page":185,"Notes":["Uses core Clan caste awards; core printing page unverified."]}},
+    {"Id":"caste:merchant","Label":"Merchant","Experience":[{"Stat":"attribute:charisma","Quantity":100},{"Stat":"attribute:willpower","Quantity":-50},{"Stat":"attribute:edge","Quantity":-50},{"Stat":"trait:gregarious","Quantity":50},{"Stat":"trait:wealth","Quantity":50},{"Stat":"skill:negotiation","Quantity":25},{"Stat":"skill:protocol","Quantity":10,"Params":{"subskill":"Clan"}}],"Citation":{"Book":"book:era-report-3145","Page":185,"Notes":["Uses core Clan caste awards; core printing page unverified."]}},
+    {"Id":"caste:laborer","Label":"Laborer","Experience":[{"Stat":"attribute:strength","Quantity":50},{"Stat":"attribute:body","Quantity":50},{"Stat":"attribute:willpower","Quantity":-25},{"Stat":"attribute:edge","Quantity":-25},{"Stat":"trait:toughness","Quantity":50},{"Stat":"skill:survival","Quantity":25,"Params":{"subskill":{"Choose":true}}}],"Citation":{"Book":"book:era-report-3145","Page":185,"Notes":["Uses core Clan caste awards; core printing page unverified."]}}
+  ]},{"Id":"core-clan-warrior","Overlays":[
+    {"Id":"caste:mechwarrior","Label":"MechWarrior","Experience":[{"Stat":"attribute:dexterity","Quantity":50},{"Stat":"attribute:strength","Quantity":50},{"Stat":"attribute:charisma","Quantity":-50},{"Stat":"trait:combat-sense","Quantity":50},{"Stat":"trait:compulsion","Quantity":-50,"Params":{"trigger":"Glory-Hound"}},{"Stat":"trait:reputation","Quantity":50},{"Stat":"skill:gunnery","Quantity":25,"Params":{"subskill":{"Choose":true}}},{"Stat":"skill:protocol","Quantity":10,"Params":{"subskill":"Clan"}}],"Citation":{"Book":"book:era-report-3145","Page":185,"Notes":["Uses core Clan caste awards; core printing page unverified."]}},
+    {"Id":"caste:elemental","Label":"Elemental","Experience":[{"Stat":"attribute:strength","Quantity":100},{"Stat":"attribute:body","Quantity":100},{"Stat":"attribute:willpower","Quantity":-50},{"Stat":"attribute:edge","Quantity":-50},{"Stat":"trait:compulsion","Quantity":-50,"Params":{"trigger":"Glory-Hound"}},{"Stat":"trait:toughness","Quantity":100},{"Stat":"skill:gunnery","Quantity":10,"Params":{"subskill":{"Choose":true}}},{"Stat":"skill:martial-arts","Quantity":10},{"Stat":"skill:protocol","Quantity":10,"Params":{"subskill":"Clan"}}],"Citation":{"Book":"book:era-report-3145","Page":185,"Notes":["Uses core Clan caste awards; core printing page unverified."]}},
+    {"Id":"caste:aerospace","Label":"Aerospace","Experience":[{"Stat":"attribute:dexterity","Quantity":50},{"Stat":"attribute:reflexes","Quantity":50},{"Stat":"attribute:willpower","Quantity":-50},{"Stat":"attribute:edge","Quantity":-50},{"Stat":"trait:compulsion","Quantity":-50,"Params":{"trigger":"Glory-Hound"}},{"Stat":"skill:gunnery","Quantity":25,"Params":{"subskill":"air"}},{"Stat":"skill:protocol","Quantity":10,"Params":{"subskill":"Clan"}}],"Citation":{"Book":"book:era-report-3145","Page":185,"Notes":["Uses core Clan caste awards; core printing page unverified."]}},
+    {"Id":"caste:warrior-other","Label":"Warrior (Other)","Experience":[{"Stat":"attribute:dexterity","Quantity":25},{"Stat":"attribute:strength","Quantity":25},{"Stat":"attribute:willpower","Quantity":-25},{"Stat":"attribute:edge","Quantity":-25},{"Stat":"trait:compulsion","Quantity":-25,"Params":{"trigger":"Glory-Hound"}},{"Stat":"skill:gunnery","Quantity":10,"Params":{"subskill":{"Choose":true}}},{"Stat":"skill:protocol","Quantity":10,"Params":{"subskill":"Clan"}}],"Citation":{"Book":"book:era-report-3145","Page":185,"Notes":["Uses core Clan caste awards; core printing page unverified."]}}
+  ]}],
   "Affiliations": [
+    {
+      "Id":"affiliation:invading-clan",
+      "Timeline":[{"From":3076,"Add":{
+        "Label":"Invading Clan","Cost":75,"Tags":["location:clan"],
+        "PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},
+        "Experience":[
+          {"Stat":"trait:compulsion","Params":{"trigger":"Arrogance"},"Quantity":-50},
+          {"Stat":"trait:compulsion","Params":{"trigger":"Distrust of Inner Sphere"},"Quantity":-100},
+          {"Stat":"skill:interest","Params":{"subskill":"Clan Remembrance"},"Quantity":25},
+          {"Stat":"skill:protocol","Params":{"subskill":"Clan"},"Quantity":25}
+        ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation; printed page unverified. Later-year continuity has not been verified."]}
+      }}]
+    },
+    {
+      "Id":"affiliation:homeworld-clan",
+      "Timeline":[{"From":3053,"Add":{
+        "Label":"Homeworld Clan","Cost":50,"Tags":["location:clan"],
+        "PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},
+        "Experience":[
+          {"Stat":"trait:compulsion","Params":{"trigger":"Distrust of Inner Sphere"},"Quantity":-100},
+          {"Stat":"trait:compulsion","Params":{"trigger":"Hate Invading Clans"},"Quantity":-100},
+          {"Stat":"skill:interest","Params":{"subskill":"Clan Remembrance"},"Quantity":25},
+          {"Stat":"skill:protocol","Params":{"subskill":"Clan"},"Quantity":25}
+        ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation; printed page unverified. Later-year continuity has not been verified."]}
+      }}]
+    },
     {
       "Id": "affiliation:capellan-confideration",
       "CampaignProfiles": [
@@ -380,6 +417,106 @@
     }
   ],
   "Subaffiliations": [
+    {"Id":"subaffiliation:clan-star-adder","Parent":"affiliation:homeworld-clan","Timeline":[{"From":3076,"Add":{
+      "Label":"Star Adder","OverlaySet":"core-clan-civilian","Experience":[
+        {"Stat":"attribute:intelligence","Quantity":50},{"Stat":"attribute:willpower","Quantity":75},{"Stat":"attribute:charisma","Quantity":-75},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Clan Honor"},"Quantity":-100},{"Stat":"trait:equipped","Quantity":25},{"Stat":"trait:reputation","Quantity":25},
+        {"Or":[{"Stat":"trait:compulsion","Params":{"trigger":"Adder Arrogance"}},{"Stat":"trait:compulsion","Params":{"trigger":"Burrock Forever"}}],"Quantity":60},
+        {"Stat":"skill:leadership","Quantity":10},{"Stat":"skill:perception","Quantity":10},{"Stat":"skill:protocol","Params":{"subskill":"Star Adder"},"Quantity":10}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation; printed page unverified."]}
+    }}]},
+    {"Id":"subaffiliation:clan-steel-viper","Parent":"affiliation:homeworld-clan","Timeline":[{"From":3076,"Add":{
+      "Label":"Steel Viper","OverlaySet":"core-clan-civilian","Experience":[
+        {"Stat":"attribute:intelligence","Quantity":75},{"Stat":"attribute:willpower","Quantity":100},{"Stat":"attribute:charisma","Quantity":-50},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Clan Honor"},"Quantity":-100},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Hate Jade Falcon"},"Quantity":-50},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Hate Snow Raven"},"Quantity":-50},
+        {"Stat":"trait:reputation","Quantity":25},{"Stat":"trait:equipped","Quantity":50},
+        {"Stat":"skill:negotiation","Quantity":15},{"Stat":"skill:protocol","Params":{"subskill":"Steel Viper"},"Quantity":15}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation; printed page unverified."]}
+    }}]},
+    {"Id":"subaffiliation:clan-nova-cat","Parent":"affiliation:invading-clan","Timeline":[{"From":3076,"Add":{
+      "Label":"Nova Cat","OverlaySet":"core-clan-civilian","Prereq":{"If":[{"Tag":"era:dark-age","Year":"campaign"}],"Then":[{"Not":{"And":[]}}]},"Experience":[
+        {"Stat":"attribute:edge","Quantity":120},{"Stat":"trait:enemy","Params":{"identity":"The Clans"},"Quantity":-100},
+        {"Stat":"trait:enemy","Params":{"identity":"Draconis Combine"},"Quantity":-50},{"Stat":"trait:equipped","Quantity":50},
+        {"Stat":"trait:reputation","Quantity":-100},{"Stat":"trait:sixth-sense","Quantity":100},
+        {"Stat":"skill:interest","Params":{"subskill":"Nova Cat Vision Quest"},"Quantity":10},
+        {"Stat":"skill:language","Params":{"subskill":"Japanese"},"Quantity":5},
+        {"Stat":"skill:protocol","Params":{"subskill":"Draconis Combine"},"Quantity":5},
+        {"Stat":"skill:protocol","Params":{"subskill":"Nova Cat"},"Quantity":10}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation; printed page unverified; later district membership needs its own era rules."]}
+    }}]},
+    {"Id":"subaffiliation:clan-wolf","Parent":"affiliation:invading-clan","Timeline":[{"From":3076,"Add":{
+      "Label":"Wolf","OverlaySet":"core-clan-civilian","Experience":[
+        {"Stat":"attribute:intelligence","Quantity":25},{"Stat":"attribute:willpower","Quantity":25},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Wolf Pride"},"Quantity":-50},{"Stat":"trait:equipped","Quantity":50},
+        {"Stat":"trait:enemy","Quantity":-100},{"Stat":"trait:reputation","Quantity":70},
+        {"Stat":"skill:protocol","Params":{"subskill":"Wolf"},"Quantity":10},
+        {"Pick":{"Count":2,"Options":[{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:leadership"},{"Stat":"skill:negotiation"},{"Stat":"skill:perception"},{"Stat":"skill:strategy"}]},"Quantity":10}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation includes Wolf-in-Exile; printed page unverified."]}
+    }}]},
+    {"Id":"subaffiliation:clan-jade-falcon","Parent":"affiliation:invading-clan","Timeline":[{"From":3076,"Add":{
+      "Label":"Jade Falcon","OverlaySet":"core-clan-civilian","Experience":[
+        {"Stat":"attribute:willpower","Quantity":25},{"Stat":"trait:compulsion","Params":{"trigger":"Falcon Pride"},"Quantity":-75},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Hate Steel Vipers"},"Quantity":-50},{"Stat":"trait:reputation","Quantity":100},
+        {"Stat":"skill:acting","Quantity":10},{"Stat":"skill:martial-arts","Quantity":15},
+        {"Stat":"skill:protocol","Params":{"subskill":"Jade Falcon"},"Quantity":15},{"Stat":"skill:survival","Params":{"subskill":"Forests"},"Quantity":10}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation; printed page unverified."]}
+    }}]},
+    {"Id":"subaffiliation:clan-diamond-shark","Parent":"affiliation:invading-clan","Timeline":[{"From":3076,"Add":{
+      "Label":"Diamond Shark","Tags":["affiliation:clan-diamond-shark"],"OverlaySet":"core-clan-civilian","Experience":[
+        {"Stat":"attribute:strength","Quantity":-45},{"Stat":"attribute:intelligence","Quantity":25},{"Stat":"attribute:edge","Quantity":-50},
+        {"Stat":"trait:connections","Quantity":25},{"Stat":"trait:equipped","Quantity":25},{"Stat":"trait:wealth","Quantity":30},
+        {"Stat":"skill:negotiation","Quantity":20},{"Stat":"skill:perception","Quantity":10},{"Stat":"skill:protocol","Params":{"subskill":"Diamond Shark"},"Quantity":10}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation; printed page unverified."]}
+    }}]},
+    {"Id":"subaffiliation:clan-ghost-bear","Parent":"affiliation:invading-clan","Timeline":[{"From":3076,"Add":{
+      "Label":"Ghost Bear","Tags":["affiliation:clan-ghost-bear"],"OverlaySet":"core-clan-civilian","Experience":[
+        {"Stat":"attribute:strength","Quantity":25},{"Stat":"attribute:body","Quantity":25},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Hate Hell's Horses"},"Quantity":-25},
+        {"Stat":"trait:exceptional-attribute","Params":{"attribute":"attribute:strength"},"Quantity":50},
+        {"Stat":"trait:slow-learner","Quantity":-50},{"Stat":"skill:art","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Ghost Bear"},"Quantity":10},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Rasalhague"},"Quantity":5}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation; printed page unverified; caste overlay not yet implemented."]}
+    }}]},
+    {"Id":"subaffiliation:clan-snow-raven","Parent":"affiliation:invading-clan","Timeline":[{"From":3076,"Add":{
+      "Label":"Snow Raven","Tags":["affiliation:clan-snow-raven"],"OverlaySet":"core-clan-civilian","Experience":[
+        {"Stat":"attribute:intelligence","Quantity":20},{"Stat":"trait:compulsion","Params":{"trigger":"Raven Pride"},"Quantity":-50},
+        {"Stat":"trait:connections","Quantity":50},{"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Snow Raven"},"Quantity":10},{"Stat":"skill:zero-g-operations","Quantity":10}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation; printed page unverified; caste overlay not yet implemented."]}
+    }}]},
+    {"Id":"subaffiliation:clan-hells-horses","Parent":"affiliation:invading-clan","Timeline":[{"From":3076,"Add":{
+      "Label":"Hell's Horses","Tags":["affiliation:clan-hells-horses"],"OverlaySet":"core-clan-civilian","Experience":[
+        {"Stat":"attribute:strength","Quantity":25},{"Stat":"attribute:body","Quantity":25},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Hate Ghost Bears"},"Quantity":-25},
+        {"Stat":"trait:introvert","Quantity":-30},{"Stat":"skill:melee-weapons","Quantity":10},
+        {"Stat":"skill:navigation","Params":{"subskill":"ground"},"Quantity":15},
+        {"Stat":"skill:protocol","Params":{"subskill":"Hell's Horses"},"Quantity":15},
+        {"Stat":"skill:survival","Params":{"subskill":"Desert"},"Quantity":15}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation; printed page unverified; caste overlay not yet implemented."]}
+    }}]},
+    {"Id":"subaffiliation:clan-blood-spirit","Parent":"affiliation:homeworld-clan","Timeline":[{"From":3053,"Add":{
+      "Label":"Blood Spirit","Tags":["affiliation:clan-blood-spirit"],"OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
+        {"Stat":"attribute:body","Quantity":25},{"Stat":"attribute:willpower","Quantity":100},{"Stat":"attribute:charisma","Quantity":-50},
+        {"Stat":"trait:combat-sense","Quantity":50},{"Stat":"trait:compulsion","Params":{"trigger":"Blood Spirit Fanaticism"},"Quantity":-75},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Hate Clan Burrock"},"Quantity":-25},{"Stat":"trait:compulsion","Params":{"trigger":"Hate Star Adder"},"Quantity":-50},
+        {"Stat":"trait:equipped","Quantity":-65},{"Stat":"trait:exceptional-attribute","Params":{"attribute":"attribute:willpower"},"Quantity":150},
+        {"Stat":"trait:introvert","Quantity":-50},{"Stat":"skill:interest","Params":{"subskill":"Clan History"},"Quantity":25},
+        {"Stat":"skill:martial-arts","Quantity":15},{"Stat":"skill:protocol","Params":{"subskill":"Blood Spirit"},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-3062","Page":0,"Notes":["3053–3062 package; printed page unverified."]}
+    }},{"From":3063,"Remove":true},{"From":3076,"Add":{
+      "Label":"Blood Spirit","Tags":["affiliation:clan-blood-spirit"],"OverlaySet":"core-clan-civilian","Experience":[
+        {"Stat":"attribute:body","Quantity":25},{"Stat":"attribute:willpower","Quantity":100},{"Stat":"attribute:charisma","Quantity":-50},
+        {"Stat":"trait:combat-sense","Quantity":100},{"Stat":"trait:compulsion","Params":{"trigger":"Blood Spirit Fanaticism"},"Quantity":-100},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Hate Star Adder"},"Quantity":-100},{"Stat":"trait:equipped","Quantity":-65},
+        {"Stat":"trait:exceptional-attribute","Params":{"attribute":"attribute:willpower"},"Quantity":200},
+        {"Stat":"trait:introvert","Quantity":-50},{"Stat":"trait:reputation","Quantity":-50},
+        {"Stat":"skill:interest","Params":{"subskill":"Clan History"},"Quantity":25},{"Stat":"skill:martial-arts","Quantity":15},
+        {"Stat":"skill:small-arms","Quantity":15},{"Stat":"skill:protocol","Params":{"subskill":"Blood Spirit"},"Quantity":10}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation; printed page unverified; caste overlay not yet implemented."]}
+    }}]},
     {
       "Id": "subaffiliation:andurien-commonality",
       "Parent": "affiliation:capellan-confideration",
@@ -1550,15 +1687,9 @@
           "Add": {
             "Label": "Nova Cat District",
             "Tags": ["location:clan"],
+            "OverlaySet": "core-clan-civilian",
+            "AdditionalOverlaySets": ["core-clan-warrior"],
             "Overlays": [
-              {"Id":"caste:mechwarrior","Label":"MechWarrior","Experience":[{"Stat":"attribute:dexterity","Quantity":50},{"Stat":"attribute:strength","Quantity":50},{"Stat":"attribute:charisma","Quantity":-50},{"Stat":"trait:combat-sense","Quantity":50},{"Stat":"trait:compulsion","Quantity":-50,"Params":{"trigger":"Glory-Hound"}},{"Stat":"trait:reputation","Quantity":50},{"Stat":"skill:gunnery","Quantity":25,"Params":{"subskill":{"Choose":true}}},{"Stat":"skill:protocol","Quantity":10,"Params":{"subskill":"Clan"}}],"Citation":{"Book":"book:era-report-3145","Page":185,"Notes":["Uses core Clan caste awards; core printing page unverified."]}},
-              {"Id":"caste:elemental","Label":"Elemental","Experience":[{"Stat":"attribute:strength","Quantity":100},{"Stat":"attribute:body","Quantity":100},{"Stat":"attribute:willpower","Quantity":-50},{"Stat":"attribute:edge","Quantity":-50},{"Stat":"trait:compulsion","Quantity":-50,"Params":{"trigger":"Glory-Hound"}},{"Stat":"trait:toughness","Quantity":100},{"Stat":"skill:gunnery","Quantity":10,"Params":{"subskill":{"Choose":true}}},{"Stat":"skill:martial-arts","Quantity":10},{"Stat":"skill:protocol","Quantity":10,"Params":{"subskill":"Clan"}}],"Citation":{"Book":"book:era-report-3145","Page":185,"Notes":["Uses core Clan caste awards; core printing page unverified."]}},
-              {"Id":"caste:aerospace","Label":"Aerospace","Experience":[{"Stat":"attribute:dexterity","Quantity":50},{"Stat":"attribute:reflexes","Quantity":50},{"Stat":"attribute:willpower","Quantity":-50},{"Stat":"attribute:edge","Quantity":-50},{"Stat":"trait:compulsion","Quantity":-50,"Params":{"trigger":"Glory-Hound"}},{"Stat":"skill:gunnery","Quantity":25,"Params":{"subskill":"air"}},{"Stat":"skill:protocol","Quantity":10,"Params":{"subskill":"Clan"}}],"Citation":{"Book":"book:era-report-3145","Page":185,"Notes":["Uses core Clan caste awards; core printing page unverified."]}},
-              {"Id":"caste:warrior-other","Label":"Warrior (Other)","Experience":[{"Stat":"attribute:dexterity","Quantity":25},{"Stat":"attribute:strength","Quantity":25},{"Stat":"attribute:willpower","Quantity":-25},{"Stat":"attribute:edge","Quantity":-25},{"Stat":"trait:compulsion","Quantity":-25,"Params":{"trigger":"Glory-Hound"}},{"Stat":"skill:gunnery","Quantity":10,"Params":{"subskill":{"Choose":true}}},{"Stat":"skill:protocol","Quantity":10,"Params":{"subskill":"Clan"}}],"Citation":{"Book":"book:era-report-3145","Page":185,"Notes":["Uses core Clan caste awards; core printing page unverified."]}},
-              {"Id":"caste:scientist","Label":"Scientist","Experience":[{"Stat":"attribute:intelligence","Quantity":100},{"Stat":"attribute:willpower","Quantity":-50},{"Stat":"attribute:edge","Quantity":-50},{"Stat":"trait:equipped","Quantity":50},{"Stat":"trait:introvert","Quantity":-50},{"Stat":"skill:interest","Quantity":25,"Params":{"subskill":{"Choose":true}}},{"Stat":"skill:technician","Quantity":25,"Params":{"subskill":{"Choose":true}}}],"Citation":{"Book":"book:era-report-3145","Page":185,"Notes":["Uses core Clan caste awards; core printing page unverified."]}},
-              {"Id":"caste:technician","Label":"Technician","Experience":[{"Stat":"attribute:intelligence","Quantity":50},{"Stat":"attribute:willpower","Quantity":-25},{"Stat":"attribute:edge","Quantity":-25},{"Stat":"trait:equipped","Quantity":25},{"Stat":"trait:introvert","Quantity":-25},{"Stat":"skill:technician","Quantity":25,"Params":{"subskill":{"Choose":true}}}],"Citation":{"Book":"book:era-report-3145","Page":185,"Notes":["Uses core Clan caste awards; core printing page unverified."]}},
-              {"Id":"caste:merchant","Label":"Merchant","Experience":[{"Stat":"attribute:charisma","Quantity":100},{"Stat":"attribute:willpower","Quantity":-50},{"Stat":"attribute:edge","Quantity":-50},{"Stat":"trait:gregarious","Quantity":50},{"Stat":"trait:wealth","Quantity":50},{"Stat":"skill:negotiation","Quantity":25},{"Stat":"skill:protocol","Quantity":10,"Params":{"subskill":"Clan"}}],"Citation":{"Book":"book:era-report-3145","Page":185,"Notes":["Uses core Clan caste awards; core printing page unverified."]}},
-              {"Id":"caste:laborer","Label":"Laborer","Experience":[{"Stat":"attribute:strength","Quantity":50},{"Stat":"attribute:body","Quantity":50},{"Stat":"attribute:willpower","Quantity":-25},{"Stat":"attribute:edge","Quantity":-25},{"Stat":"trait:toughness","Quantity":50},{"Stat":"skill:survival","Quantity":25,"Params":{"subskill":{"Choose":true}}}],"Citation":{"Book":"book:era-report-3145","Page":185,"Notes":["Uses core Clan caste awards; core printing page unverified."]}},
               {"Id":"caste:mystic","Label":"Mystic","Tags":["rule:gm-permission"],"Experience":[{"Stat":"attribute:body","Quantity":50},{"Stat":"attribute:strength","Quantity":-50},{"Stat":"attribute:intelligence","Quantity":-100},{"Stat":"attribute:edge","Quantity":100},{"Stat":"trait:compulsion","Quantity":-50,"Params":{"trigger":"Arrogance"}},{"Stat":"trait:compulsion","Quantity":300,"Params":{"trigger":"Visions"}},{"Stat":"trait:sixth-sense","Quantity":300},{"Stat":"trait:reputation","Quantity":-100},{"Stat":"skill:interest","Quantity":25,"Params":{"subskill":"Nova Cat Vision Quest"}},{"Stat":"skill:interest","Quantity":25,"Params":{"subskill":"Probability Analysis"}}],"Citation":{"Book":"book:era-report-3145","Page":185}}
             ],
             "Experience": [

@@ -78,6 +78,27 @@ describe('NewaffComponent', () => {
 describe('NewaffComponent campaign context', () => {
   beforeEach(() => TestBed.configureTestingModule({ imports: [AppModule] }));
 
+  it('restores a shared Clan caste selection and its awards', async () => {
+    const make = () => {
+      const fixture = TestBed.createComponent(NewaffComponent);
+      fixture.componentRef.setInput('currentYear', 3076);
+      fixture.componentRef.setInput('birthYear', 3076);
+      fixture.componentRef.setInput('campaignYear', 3096);
+      fixture.detectChanges();
+      return fixture;
+    };
+    const fixture = make();
+    await chooseText(fixture, '#aff', 'Invading Clan');
+    await chooseText(fixture, '#subaff', "Hell's Horses");
+    await chooseText(fixture, '#caste', 'Merchant');
+    const saved = fixture.componentInstance.snapshot();
+    const restored = make();
+    restored.componentInstance.restore(saved, () => {});
+    restored.detectChanges();
+    expect(restored.componentInstance.currentAffiliation?.overlay?.Id).toBe('caste:merchant');
+    expect(restored.componentInstance.experience).toContainEqual({ Stat: 'attribute:charisma', Quantity: 100 });
+  });
+
   it('requires a separate Nova Cat caste, grants its awards and restores it by id', async () => {
     const make = () => {
       const fixture = TestBed.createComponent(NewaffComponent);

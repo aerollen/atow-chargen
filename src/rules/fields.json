@@ -1,5 +1,13 @@
 {
   "Fields": [
+    {"Id":"field:clan-elemental","Timeline":[{"From":3076,"Add":{
+      "Label":"Clan Elemental","Prereq":{"And":[{"Tag":"location:clan"},{"Stat":"trait:phenotype","Params":{"phenotype":"elemental"},"Present":true},{"Stat":"attribute:body","Op":">=","Level":5},{"Stat":"attribute:dexterity","Op":">=","Level":3},{"Stat":"attribute:reflexes","Op":">=","Level":3},{"Stat":"attribute:willpower","Op":">=","Level":4}]},
+      "Skills":[{"Stat":"skill:climbing"},{"Stat":"skill:gunnery","Params":{"subskill":"battlesuit"}},{"Stat":"skill:melee-weapons"},{"Stat":"skill:piloting","Params":{"subskill":"battlesuit"}},{"Stat":"skill:sensor-operations"},{"Stat":"skill:small-arms"},{"Stat":"skill:tactics","Params":{"subskill":"infantry"}}],"Citation":{"Book":"book:a-time-of-war","Page":84}
+    }}]},
+    {"Id":"field:clan-mechwarrior","Timeline":[{"From":3076,"Add":{
+      "Label":"Clan MechWarrior","Prereq":{"And":[{"Tag":"location:clan"},{"Stat":"trait:phenotype","Params":{"phenotype":"mechwarrior"},"Present":true},{"Stat":"attribute:body","Op":">=","Level":4},{"Stat":"attribute:dexterity","Op":">=","Level":3},{"Stat":"attribute:reflexes","Op":">=","Level":4},{"Stat":"attribute:willpower","Op":">=","Level":5}]},
+      "Skills":[{"Stat":"skill:gunnery","Params":{"subskill":"mech"}},{"Stat":"skill:leadership"},{"Stat":"skill:navigation","Params":{"subskill":"ground"}},{"Stat":"skill:piloting","Params":{"subskill":"mech"}},{"Stat":"skill:sensor-operations"},{"Stat":"skill:tactics","Params":{"subskill":"land"}}],"Citation":{"Book":"book:a-time-of-war","Page":84}
+    }}]},
     {
       "Id": "field:anthropologist",
       "Timeline": [

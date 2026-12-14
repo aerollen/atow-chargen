@@ -8,6 +8,9 @@
     <div id="character-summary-panel" class="summary-panel" [hidden]="!summaryExpanded">
       <div class="character-summary">
         @for (problem of ledger.phenotype.problems; track $index) { <p class="incomplete">{{ problem }}</p> }
+        @if (ledger.phenotype.fieldAptitude; as aptitude) {
+          <p>Field Aptitude: {{ aptitude }}@if (aptitudeUnresolved) { (field mapping unresolved for this year) }</p>
+        }
         <app-vitals #vitals [character]="character" />
         <h4 class="river-exp-total"><span>Total Exp </span><span class="river-exp-value">{{ TotalExp }}</span></h4>
         <div class="summary-toggle experience-toggle">
@@ -20,6 +23,7 @@
         @if (exp.Quantity !== 0) {
         <span class="wrapper itemized experience-item">
           <span class="experience-label">{{ exp | exp:'label' }}</span>
+          @if (aptitudeModifier(exp); as modifier) { <span>TN {{ modifier }}</span> }
           <span class="experience-amount">{{ exp | exp:'amount' }}</span>
         </span>
         }

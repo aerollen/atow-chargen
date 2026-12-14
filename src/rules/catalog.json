@@ -85,6 +85,7 @@
           "From": 2819,
           "Add": {
             "Label": "Aerospace",
+            "BonusRulesUnverified": true,
             "Citation": {
               "Book": "book:a-time-of-war",
               "Page": 122
@@ -152,7 +153,8 @@
               }
             }
           }
-        }
+        },
+        {"From":2951,"Set":{"BonusTraits":[{"Stat":"trait:g-tolerance"},{"Stat":"trait:glass-jaw"}],"FieldAptitude":"Clan Fighter Pilot"},"Unset":["BonusRulesUnverified"]}
       ]
     },
     {
@@ -162,6 +164,7 @@
           "From": 2819,
           "Add": {
             "Label": "Elemental",
+            "BonusRulesUnverified": true,
             "Citation": {
               "Book": "book:a-time-of-war",
               "Page": 122
@@ -229,7 +232,8 @@
               }
             }
           }
-        }
+        },
+        {"From":2951,"Set":{"BonusTraits":[{"Stat":"trait:toughness"}],"FieldAptitude":"Elemental","FieldAptitudeField":"field:clan-elemental"},"Unset":["BonusRulesUnverified"]}
       ]
     },
     {
@@ -239,6 +243,7 @@
           "From": 2819,
           "Add": {
             "Label": "MechWarrior",
+            "BonusRulesUnverified": true,
             "Citation": {
               "Book": "book:a-time-of-war",
               "Page": 122
@@ -306,7 +311,8 @@
               }
             }
           }
-        }
+        },
+        {"From":2951,"Set":{"FieldAptitude":"Clan MechWarrior","FieldAptitudeField":"field:clan-mechwarrior"},"Unset":["BonusRulesUnverified"]}
       ]
     }
   ]

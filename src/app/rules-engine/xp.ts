@@ -68,10 +68,10 @@ export function matches(ref: StatRef, stored: StatRef): boolean {
 export class XpLedger {
   private readonly entries = new Map<string, { Ref: StatRef, Xp: number }>();
 
-  constructor(private readonly catalog: Catalog, readonly birth?: BirthContext) {}
+  constructor(private readonly catalog: Catalog, readonly birth?: BirthContext, private readonly freeXp = 0) {}
 
-  static fromAwards(catalog: Catalog, awards: readonly (StatRef & { Quantity: number })[], birth?: BirthContext): XpLedger {
-    const ledger = new XpLedger(catalog, birth);
+  static fromAwards(catalog: Catalog, awards: readonly (StatRef & { Quantity: number })[], birth?: BirthContext, freeXp = 0): XpLedger {
+    const ledger = new XpLedger(catalog, birth, freeXp);
     awards.forEach(award => ledger.add(award, award.Quantity));
     return ledger;
   }
@@ -99,7 +99,7 @@ export class XpLedger {
   }
 
   get total(): number {
-    return this.all.reduce((sum, entry) => sum + entry.Xp, 0);
+    return this.all.reduce((sum, entry) => sum + entry.Xp, 0) - this.freeXp;
   }
 
   /** For the evaluator: the XP of every stored stat a reference names. */

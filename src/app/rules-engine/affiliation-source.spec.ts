@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Rules } from './rules';
 import { bundledRules } from './rules-files';
+import { evaluate } from './evaluate';
 
 // A Time of War transcript 455–492, 606–655; Era Reports 3052 and 3062 affiliation sections.
 const rules = new Rules(bundledRules);
@@ -8,6 +9,64 @@ const affiliation = (id: string, year: number) => rules.affiliations(rules.year(
 const sub = (id: string, year: number) => affiliation('federated-suns', year).Subaffiliations.find(item => item.Id === `subaffiliation:${id}`)!;
 
 describe('affiliation source boundaries', () => {
+  it('provides the core Clan parent packages and source-backed Blood Spirit and Horses', () => {
+    const invading = affiliation('invading-clan', 3076);
+    const homeworld = affiliation('homeworld-clan', 3076);
+    expect(invading.Cost).toBe(75);
+    expect(homeworld.Cost).toBe(50);
+    expect(invading.Experience).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Arrogance' }, Quantity: -50 });
+    expect(homeworld.Experience).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Hate Invading Clans' }, Quantity: -100 });
+    const horses = invading.Subaffiliations.find(s => s.Id === 'subaffiliation:clan-hells-horses')!;
+    const blood = homeworld.Subaffiliations.find(s => s.Id === 'subaffiliation:clan-blood-spirit')!;
+    expect(horses.Tags).toContain('affiliation:clan-hells-horses');
+    expect(horses.Overlays?.map(item => item.Id)).toContain('caste:merchant');
+    expect(horses.Overlays?.map(item => item.Id)).not.toContain('caste:mechwarrior');
+    expect(horses.Overlays?.map(item => item.Id)).not.toContain('caste:mystic');
+    expect(blood.Tags).toContain('affiliation:clan-blood-spirit');
+    expect(horses.Experience).toContainEqual({ Stat: 'skill:navigation', Params: { subskill: 'ground' }, Quantity: 15 });
+    expect(blood.Experience).toContainEqual({ Stat: 'trait:exceptional-attribute', Params: { attribute: 'attribute:willpower' }, Quantity: 200 });
+    const ghost = invading.Subaffiliations.find(s => s.Id === 'subaffiliation:clan-ghost-bear')!;
+    const raven = invading.Subaffiliations.find(s => s.Id === 'subaffiliation:clan-snow-raven')!;
+    expect(ghost.Tags).toContain('affiliation:clan-ghost-bear');
+    expect(ghost.Experience).toContainEqual({ Stat: 'trait:slow-learner', Quantity: -50 });
+    expect(raven.Tags).toContain('affiliation:clan-snow-raven');
+    expect(raven.Experience).toContainEqual({ Stat: 'skill:zero-g-operations', Quantity: 10 });
+    const diamond = invading.Subaffiliations.find(s => s.Id === 'subaffiliation:clan-diamond-shark')!;
+    expect(diamond.Tags).toContain('affiliation:clan-diamond-shark');
+    expect(diamond.Experience).toContainEqual({ Stat: 'trait:wealth', Quantity: 30 });
+    const jade = invading.Subaffiliations.find(s => s.Id === 'subaffiliation:clan-jade-falcon')!;
+    expect(jade.Experience).toContainEqual({ Stat: 'trait:reputation', Quantity: 100 });
+    expect(jade.Experience).toContainEqual({ Stat: 'skill:survival', Params: { subskill: 'Forests' }, Quantity: 10 });
+    const wolf = invading.Subaffiliations.find(s => s.Id === 'subaffiliation:clan-wolf')!;
+    expect(wolf.Experience).toContainEqual({ Pick: { Count: 2, Options: [
+      { Stat: 'skill:interest', Params: { subskill: { Choose: true } } }, { Stat: 'skill:leadership' },
+      { Stat: 'skill:negotiation' }, { Stat: 'skill:perception' }, { Stat: 'skill:strategy' }
+    ] }, Quantity: 10 });
+    const nova = invading.Subaffiliations.find(s => s.Id === 'subaffiliation:clan-nova-cat')!;
+    expect(nova.Experience).toContainEqual({ Stat: 'trait:sixth-sense', Quantity: 100 });
+    expect(nova.Experience).toContainEqual({ Stat: 'skill:interest', Params: { subskill: 'Nova Cat Vision Quest' }, Quantity: 10 });
+    const context = (campaign: number) => ({ registry: rules.tags, tags: [], known: 'all' as const, years: { campaign } });
+    expect(evaluate(nova.Prereq!, context(3100))).toBe(true);
+    expect(evaluate(nova.Prereq!, context(3101))).toBe(false);
+    expect(evaluate(nova.Prereq!, { registry: rules.tags, tags: [], known: 'all' })).toBeUndefined();
+    const viper = homeworld.Subaffiliations.find(s => s.Id === 'subaffiliation:clan-steel-viper')!;
+    expect(viper.Experience).toContainEqual({ Stat: 'skill:negotiation', Quantity: 15 });
+    expect(viper.Experience).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Hate Jade Falcon' }, Quantity: -50 });
+    const adder = homeworld.Subaffiliations.find(s => s.Id === 'subaffiliation:clan-star-adder')!;
+    expect(adder.Experience).toContainEqual({ Or: [
+      { Stat: 'trait:compulsion', Params: { trigger: 'Adder Arrogance' } },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Burrock Forever' } }
+    ], Quantity: 60 });
+  });
+  it('uses the 3053–3062 Blood Spirit package and keeps the intervening years unasserted', () => {
+    const home = (year: number) => rules.affiliations(rules.year(year)!).find(item => item.Id === 'affiliation:homeworld-clan');
+    const blood = home(3062)!.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-blood-spirit')!;
+    expect(blood.Experience).toContainEqual({ Stat: 'trait:combat-sense', Quantity: 50 });
+    expect(blood.Experience).toContainEqual({ Stat: 'trait:exceptional-attribute', Params: { attribute: 'attribute:willpower' }, Quantity: 150 });
+    expect(blood.Overlays?.map(item => item.Id)).toContain('caste:aerospace');
+    expect(home(3063)!.Subaffiliations.some(item => item.Id === 'subaffiliation:clan-blood-spirit')).toBe(false);
+    expect(home(3076)!.Subaffiliations.some(item => item.Id === 'subaffiliation:clan-blood-spirit')).toBe(true);
+  });
   it('uses source-backed 3145 Combine languages and Nova Cat district awards', () => {
     const combine = affiliation('draconis-combine', 3145);
     expect(combine.SecondaryLanguages).toEqual([
