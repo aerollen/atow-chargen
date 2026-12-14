@@ -1213,6 +1213,9 @@
           "From": 2784,
           "Add": {
             "Label": "Freeborn Sibko",
+            "NextStage": 4,
+            "Tags": ["field:clan-basic-training"],
+            "IgnoreFieldPhenotype": true,
             "Cost": 950,
             "Duration": 6,
             "Prereq": {
@@ -1224,27 +1227,58 @@
                 {"Stat":"attribute:willpower","Op":">=","Level":4}
               ]
             },
+            "FieldAwards": [{"Field":"field:clan-basic-training","Quantity":30,"InsertAt":9,"RulesYear":3076}],
             "Experience": [
-              {"Stat":"attribute:body","Quantity":50},
-              {"Stat":"attribute:willpower","Quantity":50},
-              {"Stat":"attribute:charisma","Quantity":-30},
-              {"Stat":"trait:compulsion","Params":{"trigger":"Clan Honor"},"Quantity":-30},
-              {"Stat":"trait:rank","Quantity":100},
-              {"Stat":"trait:reputation","Quantity":20},
-              {"Stat":"skill:career","Params":{"subskill":"Soldier"},"Quantity":50},
-              {"Stat":"skill:interest","Params":{"subskill":"Clan Remembrance"},"Quantity":20},
-              {"Stat":"skill:negotiation","Quantity":50},
-              {"Stat":"skill:martial-arts","Quantity":30},
-              {"Stat":"skill:medtech","Params":{"subskill":"general"},"Quantity":30},
-              {"Stat":"skill:melee-weapons","Quantity":30},
-              {"Stat":"skill:navigation","Params":{"subskill":"ground"},"Quantity":30},
-              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":30},
-              {"Stat":"skill:small-arms","Quantity":30}
+              {
+                "Stat": "attribute:body",
+                "Quantity": 50
+              },
+              {
+                "Stat": "attribute:willpower",
+                "Quantity": 50
+              },
+              {
+                "Stat": "attribute:charisma",
+                "Quantity": -30
+              },
+              {
+                "Stat": "trait:compulsion",
+                "Params": {
+                  "trigger": "Clan Honor"
+                },
+                "Quantity": -30
+              },
+              {
+                "Stat": "trait:rank",
+                "Quantity": 100
+              },
+              {
+                "Stat": "trait:reputation",
+                "Quantity": 20
+              },
+              {
+                "Stat": "skill:career",
+                "Params": {
+                  "subskill": "Soldier"
+                },
+                "Quantity": 50
+              },
+              {
+                "Stat": "skill:interest",
+                "Params": {
+                  "subskill": "Clan Remembrance"
+                },
+                "Quantity": 20
+              },
+              {
+                "Stat": "skill:negotiation",
+                "Quantity": 50
+              }
             ],
             "Citation": {
               "Book": "book:a-time-of-war",
               "Page": 71,
-              "Notes": ["Field XP rebates are included in flexible XP; Stage 2 does not model field prerequisites."]
+              "Notes": ["Legacy saves retain field rebates in flexible XP; new selections return them to the XP pool."]
             }
           }
         }
@@ -1257,6 +1291,8 @@
               "From": 2784,
               "Add": {
                 "Label": "Aerospace",
+                "FieldRebate": 86,
+                "Tags": ["field:clan-aerospace-warrior"],
                 "Prereq": {
                   "And": [
                     {"Stat":"attribute:dexterity","Op":">=","Level":5},
@@ -1264,19 +1300,27 @@
                     {"Stat":"attribute:willpower","Op":">=","Level":4}
                   ]
                 },
+                "FieldAwards": [{"Field":"field:clan-aerospace-warrior","Quantity":50,"InsertAt":1,"RulesYear":3076}],
                 "Experience": [
-                  {"Stat":"trait:vehicle-level","Quantity":100},
-                  {"Stat":"skill:gunnery","Params":{"subskill":"aerospace"},"Quantity":50},
-                  {"Stat":"skill:navigation","Params":{"subskill":"space"},"Quantity":50},
-                  {"Stat":"skill:piloting","Params":{"subskill":"aerospace"},"Quantity":50},
-                  {"Stat":"skill:sensor-operations","Quantity":50},
-                  {"Stat":"skill:tactics","Params":{"subskill":"space"},"Quantity":50},
+                  {
+                    "Stat": "trait:vehicle-level",
+                    "Quantity": 100
+                  },
                   {
                     "Set": {
                       "Options": [
-                        {"AnyOf":"attribute","Limit":200},
-                        {"AnyOf":"trait","Limit":200},
-                        {"AnyOf":"skill","Limit":35}
+                        {
+                          "AnyOf": "attribute",
+                          "Limit": 200
+                        },
+                        {
+                          "AnyOf": "trait",
+                          "Limit": 200
+                        },
+                        {
+                          "AnyOf": "skill",
+                          "Limit": 35
+                        }
                       ]
                     },
                     "Quantity": 286
@@ -1286,7 +1330,7 @@
                   "Book": "book:a-time-of-war",
                   "Page": 71,
                   "Notes": [
-                    "Field XP rebates are included in flexible XP; Stage 2 does not model field prerequisites."
+                    "Legacy saves retain field rebates in flexible XP; new selections return them to the XP pool."
                   ]
                 }
               }
@@ -1300,49 +1344,39 @@
               "From": 2784,
               "Add": {
                 "Label": "Cavalry",
+                "FieldRebate": 86,
+                "Tags": ["field:clan-cavalry"],
+                "FieldAwards": [{"Field":"field:clan-cavalry","Quantity":50,"InsertAt":1,"RulesYear":3076}],
                 "Experience": [
-                  {"Stat":"trait:vehicle-level","Quantity":100},
                   {
-                    "Or": [
-                      {"Stat":"skill:driving","Params":{"subskill":"ground"}},
-                      {"Stat":"skill:driving","Params":{"subskill":"rail"}},
-                      {"Stat":"skill:driving","Params":{"subskill":"sea"}},
-                      {"Stat":"skill:piloting","Params":{"subskill":"aircraft"}}
-                    ],
-                    "Quantity": 50
-                  },
-                  {
-                    "Or": [
-                      {"Stat":"skill:gunnery","Params":{"subskill":"ground"}},
-                      {"Stat":"skill:gunnery","Params":{"subskill":"air"}},
-                      {"Stat":"skill:gunnery","Params":{"subskill":"sea"}}
-                    ],
-                    "Quantity": 50
-                  },
-                  {"Stat":"skill:sensor-operations","Quantity":50},
-                  {
-                    "Or": [
-                      {"Stat":"skill:tactics","Params":{"subskill":"land"}},
-                      {"Stat":"skill:tactics","Params":{"subskill":"air"}}
-                    ],
-                    "Quantity": 50
+                    "Stat": "trait:vehicle-level",
+                    "Quantity": 100
                   },
                   {
                     "Set": {
                       "Options": [
-                        {"AnyOf":"attribute","Limit":200},
-                        {"AnyOf":"trait","Limit":200},
-                        {"AnyOf":"skill","Limit":35}
+                        {
+                          "AnyOf": "attribute",
+                          "Limit": 200
+                        },
+                        {
+                          "AnyOf": "trait",
+                          "Limit": 200
+                        },
+                        {
+                          "AnyOf": "skill",
+                          "Limit": 35
+                        }
                       ]
                     },
-                    "Quantity": 276
+                    "Quantity": 286
                   }
                 ],
                 "Citation": {
                   "Book": "book:a-time-of-war",
                   "Page": 71,
                   "Notes": [
-                    "Field XP rebates are included in flexible XP; Stage 2 does not model field prerequisites."
+                    "Legacy saves retain field rebates in flexible XP; new selections return them to the XP pool."
                   ]
                 }
               }
@@ -1356,6 +1390,8 @@
               "From": 2784,
               "Add": {
                 "Label": "Elemental",
+                "FieldRebate": 106,
+                "Tags": ["field:clan-elemental"],
                 "Prereq": {
                   "And": [
                     {"Stat":"attribute:body","Op":">=","Level":5},
@@ -1364,21 +1400,27 @@
                     {"Stat":"attribute:willpower","Op":">=","Level":4}
                   ]
                 },
+                "FieldAwards": [{"Field":"field:clan-elemental","Quantity":50,"InsertAt":1,"RulesYear":3076}],
                 "Experience": [
-                  {"Stat":"trait:vehicle-level","Quantity":100},
-                  {"Stat":"skill:climbing","Quantity":50},
-                  {"Stat":"skill:gunnery","Params":{"subskill":"battlesuit"},"Quantity":50},
-                  {"Stat":"skill:melee-weapons","Quantity":50},
-                  {"Stat":"skill:piloting","Params":{"subskill":"battlesuit"},"Quantity":50},
-                  {"Stat":"skill:sensor-operations","Quantity":50},
-                  {"Stat":"skill:small-arms","Quantity":50},
-                  {"Stat":"skill:tactics","Params":{"subskill":"infantry"},"Quantity":50},
+                  {
+                    "Stat": "trait:vehicle-level",
+                    "Quantity": 100
+                  },
                   {
                     "Set": {
                       "Options": [
-                        {"AnyOf":"attribute","Limit":200},
-                        {"AnyOf":"trait","Limit":200},
-                        {"AnyOf":"skill","Limit":35}
+                        {
+                          "AnyOf": "attribute",
+                          "Limit": 200
+                        },
+                        {
+                          "AnyOf": "trait",
+                          "Limit": 200
+                        },
+                        {
+                          "AnyOf": "skill",
+                          "Limit": 35
+                        }
                       ]
                     },
                     "Quantity": 206
@@ -1388,7 +1430,7 @@
                   "Book": "book:a-time-of-war",
                   "Page": 71,
                   "Notes": [
-                    "Field XP rebates are included in flexible XP; Stage 2 does not model field prerequisites."
+                    "Legacy saves retain field rebates in flexible XP; new selections return them to the XP pool."
                   ]
                 }
               }
@@ -1402,20 +1444,29 @@
               "From": 2784,
               "Add": {
                 "Label": "Infantry (Non-Elemental)",
+                "FieldRebate": 96,
+                "Tags": ["field:infantry"],
+                "FieldAwards": [{"Field":"field:infantry","Quantity":50,"InsertAt":1,"RulesYear":3076}],
                 "Experience": [
-                  {"Stat":"trait:equipped","Quantity":100},
-                  {"Stat":"skill:acrobatics","Params":{"subskill":"free-fall"},"Quantity":50},
-                  {"Stat":"skill:artillery","Quantity":50},
-                  {"Stat":"skill:climbing","Quantity":50},
-                  {"Stat":"skill:communications","Params":{"subskill":"conventional"},"Quantity":50},
-                  {"Stat":"skill:support-weapons","Quantity":50},
-                  {"Stat":"skill:tactics","Params":{"subskill":"infantry"},"Quantity":50},
+                  {
+                    "Stat": "trait:equipped",
+                    "Quantity": 100
+                  },
                   {
                     "Set": {
                       "Options": [
-                        {"AnyOf":"attribute","Limit":200},
-                        {"AnyOf":"trait","Limit":200},
-                        {"AnyOf":"skill","Limit":35}
+                        {
+                          "AnyOf": "attribute",
+                          "Limit": 200
+                        },
+                        {
+                          "AnyOf": "trait",
+                          "Limit": 200
+                        },
+                        {
+                          "AnyOf": "skill",
+                          "Limit": 35
+                        }
                       ]
                     },
                     "Quantity": 246
@@ -1425,7 +1476,7 @@
                   "Book": "book:a-time-of-war",
                   "Page": 71,
                   "Notes": [
-                    "Field XP rebates are included in flexible XP; Stage 2 does not model field prerequisites."
+                    "Legacy saves retain field rebates in flexible XP; new selections return them to the XP pool."
                   ]
                 }
               }
@@ -1439,6 +1490,8 @@
               "From": 2784,
               "Add": {
                 "Label": "MechWarrior",
+                "FieldRebate": 96,
+                "Tags": ["field:clan-mechwarrior"],
                 "Prereq": {
                   "And": [
                     {"Stat":"attribute:body","Op":">=","Level":4},
@@ -1447,20 +1500,27 @@
                     {"Stat":"attribute:willpower","Op":">=","Level":5}
                   ]
                 },
+                "FieldAwards": [{"Field":"field:clan-mechwarrior","Quantity":50,"InsertAt":1,"RulesYear":3076}],
                 "Experience": [
-                  {"Stat":"trait:vehicle-level","Quantity":100},
-                  {"Stat":"skill:gunnery","Params":{"subskill":"mech"},"Quantity":50},
-                  {"Stat":"skill:leadership","Quantity":50},
-                  {"Stat":"skill:navigation","Params":{"subskill":"ground"},"Quantity":50},
-                  {"Stat":"skill:piloting","Params":{"subskill":"mech"},"Quantity":50},
-                  {"Stat":"skill:sensor-operations","Quantity":50},
-                  {"Stat":"skill:tactics","Params":{"subskill":"land"},"Quantity":50},
+                  {
+                    "Stat": "trait:vehicle-level",
+                    "Quantity": 100
+                  },
                   {
                     "Set": {
                       "Options": [
-                        {"AnyOf":"attribute","Limit":200},
-                        {"AnyOf":"trait","Limit":200},
-                        {"AnyOf":"skill","Limit":35}
+                        {
+                          "AnyOf": "attribute",
+                          "Limit": 200
+                        },
+                        {
+                          "AnyOf": "trait",
+                          "Limit": 200
+                        },
+                        {
+                          "AnyOf": "skill",
+                          "Limit": 35
+                        }
                       ]
                     },
                     "Quantity": 246
@@ -1470,7 +1530,7 @@
                   "Book": "book:a-time-of-war",
                   "Page": 71,
                   "Notes": [
-                    "Field XP rebates are included in flexible XP; Stage 2 does not model field prerequisites."
+                    "Legacy saves retain field rebates in flexible XP; new selections return them to the XP pool."
                   ]
                 }
               }
@@ -1487,9 +1547,10 @@
           "From": 2819,
           "Add": {
             "Label": "Trueborn Sibko",
+            "NextStage": 4,
             "Cost": 1600,
             "Duration": 6,
-            "Tags": ["upbringing:privileged"],
+            "Tags": ["upbringing:privileged", "field:clan-basic-training"],
             "Prereq": {
               "And": [
                 {"Tag":"location:clan"},
@@ -1506,28 +1567,62 @@
                 {"Stat":"attribute:willpower","Op":">=","Level":3}
               ]
             },
+            "FieldAwards": [{"Field":"field:clan-basic-training","Quantity":50,"InsertAt":10,"RulesYear":3076}],
             "Experience": [
-              {"Stat":"attribute:body","Quantity":40},
-              {"Stat":"attribute:dexterity","Quantity":60},
-              {"Stat":"attribute:reflexes","Quantity":50},
-              {"Stat":"attribute:willpower","Quantity":20},
-              {"Stat":"attribute:charisma","Quantity":-30},
-              {"Stat":"trait:compulsion","Params":{"trigger":"Clan Honor"},"Quantity":-50},
-              {"Stat":"trait:rank","Quantity":200},
-              {"Stat":"skill:career","Params":{"subskill":"Soldier"},"Quantity":80},
-              {"Stat":"skill:interest","Params":{"subskill":"Clan Remembrance"},"Quantity":50},
-              {"Stat":"skill:negotiation","Quantity":50},
-              {"Stat":"skill:martial-arts","Quantity":50},
-              {"Stat":"skill:medtech","Params":{"subskill":"general"},"Quantity":50},
-              {"Stat":"skill:melee-weapons","Quantity":50},
-              {"Stat":"skill:navigation","Params":{"subskill":"ground"},"Quantity":50},
-              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":50},
-              {"Stat":"skill:small-arms","Quantity":50}
+              {
+                "Stat": "attribute:body",
+                "Quantity": 40
+              },
+              {
+                "Stat": "attribute:dexterity",
+                "Quantity": 60
+              },
+              {
+                "Stat": "attribute:reflexes",
+                "Quantity": 50
+              },
+              {
+                "Stat": "attribute:willpower",
+                "Quantity": 20
+              },
+              {
+                "Stat": "attribute:charisma",
+                "Quantity": -30
+              },
+              {
+                "Stat": "trait:compulsion",
+                "Params": {
+                  "trigger": "Clan Honor"
+                },
+                "Quantity": -50
+              },
+              {
+                "Stat": "trait:rank",
+                "Quantity": 200
+              },
+              {
+                "Stat": "skill:career",
+                "Params": {
+                  "subskill": "Soldier"
+                },
+                "Quantity": 80
+              },
+              {
+                "Stat": "skill:interest",
+                "Params": {
+                  "subskill": "Clan Remembrance"
+                },
+                "Quantity": 50
+              },
+              {
+                "Stat": "skill:negotiation",
+                "Quantity": 50
+              }
             ],
             "Citation": {
               "Book": "book:a-time-of-war",
               "Page": 72,
-              "Notes": ["Field XP rebates are included in flexible XP; Stage 2 does not model field prerequisites."]
+              "Notes": ["Legacy saves retain field rebates in flexible XP; new selections return them to the XP pool."]
             }
           }
         }
@@ -1540,6 +1635,8 @@
               "From": 2819,
               "Add": {
                 "Label": "Aerospace",
+                "FieldRebate": 140,
+                "Tags": ["field:clan-aerospace-warrior"],
                 "Prereq": {
                   "And": [
                     {"Stat":"trait:phenotype","Params":{"phenotype":"aerospace"},"Present":true},
@@ -1548,22 +1645,48 @@
                     {"Stat":"attribute:willpower","Op":">=","Level":4}
                   ]
                 },
+                "FieldAwards": [{"Field":"field:clan-aerospace-warrior","Quantity":80,"InsertAt":4,"RulesYear":3076}],
                 "Experience": [
-                  {"Stat":"trait:custom-vehicle","Quantity":200},
-                  {"Stat":"skill:gunnery","Params":{"subskill":"spacecraft"},"Quantity":20},
-                  {"Stat":"skill:piloting","Params":{"subskill":"spacecraft"},"Quantity":20},
-                  {"Stat":"skill:navigation","Params":{"subskill":"air"},"Quantity":40},
-                  {"Stat":"skill:gunnery","Params":{"subskill":"aerospace"},"Quantity":80},
-                  {"Stat":"skill:navigation","Params":{"subskill":"space"},"Quantity":80},
-                  {"Stat":"skill:piloting","Params":{"subskill":"aerospace"},"Quantity":80},
-                  {"Stat":"skill:sensor-operations","Quantity":80},
-                  {"Stat":"skill:tactics","Params":{"subskill":"space"},"Quantity":80},
+                  {
+                    "Stat": "trait:custom-vehicle",
+                    "Quantity": 200
+                  },
+                  {
+                    "Stat": "skill:gunnery",
+                    "Params": {
+                      "subskill": "spacecraft"
+                    },
+                    "Quantity": 20
+                  },
+                  {
+                    "Stat": "skill:piloting",
+                    "Params": {
+                      "subskill": "spacecraft"
+                    },
+                    "Quantity": 20
+                  },
+                  {
+                    "Stat": "skill:navigation",
+                    "Params": {
+                      "subskill": "air"
+                    },
+                    "Quantity": 40
+                  },
                   {
                     "Set": {
                       "Options": [
-                        {"AnyOf":"attribute","Limit":200},
-                        {"AnyOf":"trait","Limit":200},
-                        {"AnyOf":"skill","Limit":35}
+                        {
+                          "AnyOf": "attribute",
+                          "Limit": 200
+                        },
+                        {
+                          "AnyOf": "trait",
+                          "Limit": 200
+                        },
+                        {
+                          "AnyOf": "skill",
+                          "Limit": 35
+                        }
                       ]
                     },
                     "Quantity": 290
@@ -1573,7 +1696,7 @@
                   "Book": "book:a-time-of-war",
                   "Page": 72,
                   "Notes": [
-                    "Field XP rebates are included in flexible XP; Stage 2 does not model field prerequisites."
+                    "Legacy saves retain field rebates in flexible XP; new selections return them to the XP pool."
                   ]
                 },
                 "DurationModifier": 2
@@ -1588,6 +1711,8 @@
               "From": 2819,
               "Add": {
                 "Label": "Elemental",
+                "FieldRebate": 172,
+                "Tags": ["field:clan-elemental"],
                 "Prereq": {
                   "And": [
                     {"Stat":"trait:phenotype","Params":{"phenotype":"elemental"},"Present":true},
@@ -1597,21 +1722,27 @@
                     {"Stat":"attribute:willpower","Op":">=","Level":4}
                   ]
                 },
+                "FieldAwards": [{"Field":"field:clan-elemental","Quantity":80,"InsertAt":1,"RulesYear":3076}],
                 "Experience": [
-                  {"Stat":"trait:vehicle-level","Quantity":120},
-                  {"Stat":"skill:climbing","Quantity":80},
-                  {"Stat":"skill:gunnery","Params":{"subskill":"battlesuit"},"Quantity":80},
-                  {"Stat":"skill:melee-weapons","Quantity":80},
-                  {"Stat":"skill:piloting","Params":{"subskill":"battlesuit"},"Quantity":80},
-                  {"Stat":"skill:sensor-operations","Quantity":80},
-                  {"Stat":"skill:small-arms","Quantity":80},
-                  {"Stat":"skill:tactics","Params":{"subskill":"infantry"},"Quantity":80},
+                  {
+                    "Stat": "trait:vehicle-level",
+                    "Quantity": 120
+                  },
                   {
                     "Set": {
                       "Options": [
-                        {"AnyOf":"attribute","Limit":200},
-                        {"AnyOf":"trait","Limit":200},
-                        {"AnyOf":"skill","Limit":35}
+                        {
+                          "AnyOf": "attribute",
+                          "Limit": 200
+                        },
+                        {
+                          "AnyOf": "trait",
+                          "Limit": 200
+                        },
+                        {
+                          "AnyOf": "skill",
+                          "Limit": 35
+                        }
                       ]
                     },
                     "Quantity": 322
@@ -1621,7 +1752,7 @@
                   "Book": "book:a-time-of-war",
                   "Page": 72,
                   "Notes": [
-                    "Field XP rebates are included in flexible XP; Stage 2 does not model field prerequisites."
+                    "Legacy saves retain field rebates in flexible XP; new selections return them to the XP pool."
                   ]
                 }
               }
@@ -1635,6 +1766,8 @@
               "From": 2871,
               "Add": {
                 "Label": "Elemental (Advanced)",
+                "FieldRebate": 172,
+                "Tags": ["field:clan-elemental"],
                 "Prereq": {
                   "And": [
                     {"Stat":"trait:phenotype","Params":{"phenotype":"elemental"},"Present":true},
@@ -1645,28 +1778,64 @@
                     {"Stat":"attribute:willpower","Op":">=","Level":4}
                   ]
                 },
+                "FieldAwards": [{"Field":"field:clan-elemental","Quantity":80,"InsertAt":8,"RulesYear":3076}],
                 "Experience": [
-                  {"Stat":"attribute:charisma","Quantity":-30},
-                  {"Stat":"trait:toughness","Quantity":30},
-                  {"Stat":"trait:equipped","Quantity":50},
-                  {"Stat":"trait:vehicle-level","Quantity":185},
-                  {"Stat":"skill:gunnery","Params":{"subskill":"battlesuit"},"Quantity":15},
-                  {"Stat":"skill:piloting","Params":{"subskill":"battlesuit"},"Quantity":10},
-                  {"Stat":"skill:swimming","Quantity":10},
-                  {"Stat":"skill:tactics","Params":{"subskill":"infantry"},"Quantity":10},
-                  {"Stat":"skill:climbing","Quantity":80},
-                  {"Stat":"skill:gunnery","Params":{"subskill":"battlesuit"},"Quantity":80},
-                  {"Stat":"skill:melee-weapons","Quantity":80},
-                  {"Stat":"skill:piloting","Params":{"subskill":"battlesuit"},"Quantity":80},
-                  {"Stat":"skill:sensor-operations","Quantity":80},
-                  {"Stat":"skill:small-arms","Quantity":80},
-                  {"Stat":"skill:tactics","Params":{"subskill":"infantry"},"Quantity":80},
+                  {
+                    "Stat": "attribute:charisma",
+                    "Quantity": -30
+                  },
+                  {
+                    "Stat": "trait:toughness",
+                    "Quantity": 30
+                  },
+                  {
+                    "Stat": "trait:equipped",
+                    "Quantity": 50
+                  },
+                  {
+                    "Stat": "trait:vehicle-level",
+                    "Quantity": 185
+                  },
+                  {
+                    "Stat": "skill:gunnery",
+                    "Params": {
+                      "subskill": "battlesuit"
+                    },
+                    "Quantity": 15
+                  },
+                  {
+                    "Stat": "skill:piloting",
+                    "Params": {
+                      "subskill": "battlesuit"
+                    },
+                    "Quantity": 10
+                  },
+                  {
+                    "Stat": "skill:swimming",
+                    "Quantity": 10
+                  },
+                  {
+                    "Stat": "skill:tactics",
+                    "Params": {
+                      "subskill": "infantry"
+                    },
+                    "Quantity": 10
+                  },
                   {
                     "Set": {
                       "Options": [
-                        {"AnyOf":"attribute","Limit":200},
-                        {"AnyOf":"trait","Limit":200},
-                        {"AnyOf":"skill","Limit":35}
+                        {
+                          "AnyOf": "attribute",
+                          "Limit": 200
+                        },
+                        {
+                          "AnyOf": "trait",
+                          "Limit": 200
+                        },
+                        {
+                          "AnyOf": "skill",
+                          "Limit": 35
+                        }
                       ]
                     },
                     "Quantity": 222
@@ -1676,7 +1845,7 @@
                   "Book": "book:a-time-of-war",
                   "Page": 72,
                   "Notes": [
-                    "Field XP rebates are included in flexible XP; Stage 2 does not model field prerequisites."
+                    "Legacy saves retain field rebates in flexible XP; new selections return them to the XP pool."
                   ]
                 }
               }
@@ -1690,6 +1859,8 @@
               "From": 2819,
               "Add": {
                 "Label": "MechWarrior",
+                "FieldRebate": 156,
+                "Tags": ["field:clan-mechwarrior"],
                 "Prereq": {
                   "And": [
                     {"Stat":"trait:phenotype","Params":{"phenotype":"mechwarrior"},"Present":true},
@@ -1699,23 +1870,45 @@
                     {"Stat":"attribute:willpower","Op":">=","Level":5}
                   ]
                 },
+                "FieldAwards": [{"Field":"field:clan-mechwarrior","Quantity":80,"InsertAt":4,"RulesYear":3076}],
                 "Experience": [
-                  {"Stat":"trait:custom-vehicle","Quantity":200},
-                  {"Stat":"trait:vehicle-level","Quantity":70},
-                  {"Stat":"skill:gunnery","Params":{"subskill":"mech"},"Quantity":15},
-                  {"Stat":"skill:piloting","Params":{"subskill":"mech"},"Quantity":15},
-                  {"Stat":"skill:gunnery","Params":{"subskill":"mech"},"Quantity":80},
-                  {"Stat":"skill:leadership","Quantity":80},
-                  {"Stat":"skill:navigation","Params":{"subskill":"ground"},"Quantity":80},
-                  {"Stat":"skill:piloting","Params":{"subskill":"mech"},"Quantity":80},
-                  {"Stat":"skill:sensor-operations","Quantity":80},
-                  {"Stat":"skill:tactics","Params":{"subskill":"land"},"Quantity":80},
+                  {
+                    "Stat": "trait:custom-vehicle",
+                    "Quantity": 200
+                  },
+                  {
+                    "Stat": "trait:vehicle-level",
+                    "Quantity": 70
+                  },
+                  {
+                    "Stat": "skill:gunnery",
+                    "Params": {
+                      "subskill": "mech"
+                    },
+                    "Quantity": 15
+                  },
+                  {
+                    "Stat": "skill:piloting",
+                    "Params": {
+                      "subskill": "mech"
+                    },
+                    "Quantity": 15
+                  },
                   {
                     "Set": {
                       "Options": [
-                        {"AnyOf":"attribute","Limit":200},
-                        {"AnyOf":"trait","Limit":200},
-                        {"AnyOf":"skill","Limit":35}
+                        {
+                          "AnyOf": "attribute",
+                          "Limit": 200
+                        },
+                        {
+                          "AnyOf": "trait",
+                          "Limit": 200
+                        },
+                        {
+                          "AnyOf": "skill",
+                          "Limit": 35
+                        }
                       ]
                     },
                     "Quantity": 206
@@ -1725,7 +1918,7 @@
                   "Book": "book:a-time-of-war",
                   "Page": 72,
                   "Notes": [
-                    "Field XP rebates are included in flexible XP; Stage 2 does not model field prerequisites."
+                    "Legacy saves retain field rebates in flexible XP; new selections return them to the XP pool."
                   ]
                 }
               }
@@ -1739,6 +1932,8 @@
               "From": 3060,
               "Add": {
                 "Label": "ProtoMech",
+                "FieldRebate": 110,
+                "Tags": ["field:clan-protomech-warrior"],
                 "Prereq": {
                   "And": [
                     {"If":[{"Tag":"era:dark-age","Year":"campaign"}],"Then":[{"Or":[{"Tag":"affiliation:clan-hells-horses"},{"Tag":"affiliation:clan-snow-raven"}]}]},
@@ -1753,26 +1948,67 @@
                     {"Stat":"trait:poor-vision","Op":"=","Level":0}
                   ]
                 },
+                "FieldAwards": [{"Field":"field:clan-protomech-warrior","Quantity":50,"InsertAt":8,"RulesYear":3076}],
                 "Experience": [
-                  {"Stat":"trait:compulsion","Params":{"trigger":"Chemical Addiction"},"Quantity":-100},
-                  {"Stat":"trait:implant","Quantity":200},
-                  {"Stat":"trait:reputation","Quantity":-100},
-                  {"Stat":"trait:toughness","Quantity":100},
-                  {"Stat":"trait:vehicle-level","Quantity":100},
-                  {"Stat":"skill:navigation","Params":{"subskill":"ground"},"Quantity":30},
-                  {"Stat":"skill:tactics","Params":{"subskill":"infantry"},"Quantity":30},
-                  {"Stat":"skill:tactics","Params":{"subskill":"land"},"Quantity":30},
-                  {"Stat":"skill:gunnery","Params":{"subskill":"protomech"},"Quantity":50},
-                  {"Stat":"skill:navigation","Params":{"subskill":"ground"},"Quantity":50},
-                  {"Stat":"skill:piloting","Params":{"subskill":"protomech"},"Quantity":50},
-                  {"Stat":"skill:sensor-operations","Quantity":50},
-                  {"Stat":"skill:tactics","Params":{"subskill":"land"},"Quantity":50},
+                  {
+                    "Stat": "trait:compulsion",
+                    "Params": {
+                      "trigger": "Chemical Addiction"
+                    },
+                    "Quantity": -100
+                  },
+                  {
+                    "Stat": "trait:implant",
+                    "Quantity": 200
+                  },
+                  {
+                    "Stat": "trait:reputation",
+                    "Quantity": -100
+                  },
+                  {
+                    "Stat": "trait:toughness",
+                    "Quantity": 100
+                  },
+                  {
+                    "Stat": "trait:vehicle-level",
+                    "Quantity": 100
+                  },
+                  {
+                    "Stat": "skill:navigation",
+                    "Params": {
+                      "subskill": "ground"
+                    },
+                    "Quantity": 30
+                  },
+                  {
+                    "Stat": "skill:tactics",
+                    "Params": {
+                      "subskill": "infantry"
+                    },
+                    "Quantity": 30
+                  },
+                  {
+                    "Stat": "skill:tactics",
+                    "Params": {
+                      "subskill": "land"
+                    },
+                    "Quantity": 30
+                  },
                   {
                     "Set": {
                       "Options": [
-                        {"AnyOf":"attribute","Limit":200},
-                        {"AnyOf":"trait","Limit":200},
-                        {"AnyOf":"skill","Limit":35}
+                        {
+                          "AnyOf": "attribute",
+                          "Limit": 200
+                        },
+                        {
+                          "AnyOf": "trait",
+                          "Limit": 200
+                        },
+                        {
+                          "AnyOf": "skill",
+                          "Limit": 35
+                        }
                       ]
                     },
                     "Quantity": 300
@@ -1782,7 +2018,7 @@
                   "Book": "book:a-time-of-war",
                   "Page": 72,
                   "Notes": [
-                    "Field XP rebates are included in flexible XP; Stage 2 does not model field prerequisites."
+                    "Legacy saves retain field rebates in flexible XP; new selections return them to the XP pool."
                   ]
                 },
                 "Cost": 1500
@@ -1797,9 +2033,10 @@
               "From": 3060,
               "Add": {
                 "Label": "ProtoMech (Advanced)",
+                "FieldRebate": 135,
+                "Tags": ["field:clan-protomech-warrior"],
                 "Prereq": {
                   "And": [
-                    {"If":[{"Tag":"era:dark-age","Year":"campaign"}],"Then":[{"Or":[{"Tag":"affiliation:clan-hells-horses"},{"Tag":"affiliation:clan-snow-raven"}]}]},
                     {"Tag":"affiliation:clan-blood-spirit"},
                     {"Stat":"trait:phenotype","Params":{"phenotype":"aerospace"},"Present":true},
                     {"Stat":"attribute:dexterity","Op":">=","Level":3},
@@ -1812,26 +2049,67 @@
                     {"Stat":"trait:poor-vision","Op":"=","Level":0}
                   ]
                 },
+                "FieldAwards": [{"Field":"field:clan-protomech-warrior","Quantity":75,"InsertAt":8,"RulesYear":3076}],
                 "Experience": [
-                  {"Stat":"trait:compulsion","Params":{"trigger":"Chemical Addiction"},"Quantity":-100},
-                  {"Stat":"trait:implant","Quantity":200},
-                  {"Stat":"trait:reputation","Quantity":-100},
-                  {"Stat":"trait:toughness","Quantity":125},
-                  {"Stat":"trait:vehicle-level","Quantity":125},
-                  {"Stat":"skill:navigation","Params":{"subskill":"ground"},"Quantity":30},
-                  {"Stat":"skill:tactics","Params":{"subskill":"infantry"},"Quantity":30},
-                  {"Stat":"skill:tactics","Params":{"subskill":"land"},"Quantity":30},
-                  {"Stat":"skill:gunnery","Params":{"subskill":"protomech"},"Quantity":75},
-                  {"Stat":"skill:navigation","Params":{"subskill":"ground"},"Quantity":75},
-                  {"Stat":"skill:piloting","Params":{"subskill":"protomech"},"Quantity":75},
-                  {"Stat":"skill:sensor-operations","Quantity":75},
-                  {"Stat":"skill:tactics","Params":{"subskill":"land"},"Quantity":75},
+                  {
+                    "Stat": "trait:compulsion",
+                    "Params": {
+                      "trigger": "Chemical Addiction"
+                    },
+                    "Quantity": -100
+                  },
+                  {
+                    "Stat": "trait:implant",
+                    "Quantity": 200
+                  },
+                  {
+                    "Stat": "trait:reputation",
+                    "Quantity": -100
+                  },
+                  {
+                    "Stat": "trait:toughness",
+                    "Quantity": 125
+                  },
+                  {
+                    "Stat": "trait:vehicle-level",
+                    "Quantity": 125
+                  },
+                  {
+                    "Stat": "skill:navigation",
+                    "Params": {
+                      "subskill": "ground"
+                    },
+                    "Quantity": 30
+                  },
+                  {
+                    "Stat": "skill:tactics",
+                    "Params": {
+                      "subskill": "infantry"
+                    },
+                    "Quantity": 30
+                  },
+                  {
+                    "Stat": "skill:tactics",
+                    "Params": {
+                      "subskill": "land"
+                    },
+                    "Quantity": 30
+                  },
                   {
                     "Set": {
                       "Options": [
-                        {"AnyOf":"attribute","Limit":200},
-                        {"AnyOf":"trait","Limit":200},
-                        {"AnyOf":"skill","Limit":35}
+                        {
+                          "AnyOf": "attribute",
+                          "Limit": 200
+                        },
+                        {
+                          "AnyOf": "trait",
+                          "Limit": 200
+                        },
+                        {
+                          "AnyOf": "skill",
+                          "Limit": 35
+                        }
                       ]
                     },
                     "Quantity": 150
@@ -1841,7 +2119,7 @@
                   "Book": "book:a-time-of-war",
                   "Page": 72,
                   "Notes": [
-                    "Field XP rebates are included in flexible XP; Stage 2 does not model field prerequisites."
+                    "Legacy saves retain field rebates in flexible XP; new selections return them to the XP pool."
                   ]
                 },
                 "Cost": 1500
@@ -3389,6 +3667,7 @@
             "Label": "Clan Warrior Washout",
             "Cost": 400,
             "Duration": 2,
+            "PreviousStageTags": ["module-2:freeborn-sibko", "module-2:trueborn-sibko"],
             "Prereq": {
               "And": [
                 {"Tag":"location:clan"},

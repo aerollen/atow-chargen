@@ -98,7 +98,9 @@ export type OpenParam = {
 
 /** The parameters of a stat that still need a value: `{ Choose }` ones, and required ones left out. */
 export function openParams(catalog: Catalog, ref: StatRef): OpenParam[] {
-  return catalog.params(ref.Stat).flatMap(([name, domain]) => {
+  return catalog.params(ref.Stat).flatMap(([name, originalDomain]) => {
+    const skill = ref.Stat === 'trait:natural-aptitude' && name === 'subskill' ? ref.Params?.['skill'] : undefined;
+    const domain = typeof skill === 'string' ? catalog.param(skill as StatId, 'subskill') ?? originalDomain : originalDomain;
     const value = ref.Params?.[name];
     if (isChoice(value)) {
       if (Array.isArray(value.Choose) && 'Open' in domain) {

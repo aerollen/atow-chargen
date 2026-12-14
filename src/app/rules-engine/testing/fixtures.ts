@@ -46,6 +46,7 @@ export const testRulesFiles: RulesFiles = {
   schools: {
     Citation: { Book: 'book:core', Page: 3 },
     FieldSkillXp: 30,
+    FieldSkillRebate: 6,
     MaxFields: 3,
     Levels: [{ Id: 'basic', Label: 'Basic', First: true }, { Id: 'advanced', Label: 'Advanced' }],
     Schools: []

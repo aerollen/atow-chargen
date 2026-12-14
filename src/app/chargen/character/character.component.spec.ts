@@ -9,8 +9,25 @@ import { all, choose, chooseText, one, optionTexts, settle, type } from '../../t
 import { RngService } from '../../utils/rng.service';
 import { CharacterComponent } from './character.component';
 import { SavedCharacter, parseSavedCharacter } from '../../character/saved';
+import { QueryList } from '@angular/core';
+import { Stage3Component } from '../stages/stage3/stage3.component';
 
 describe('CharacterComponent resolved core experience', () => {
+  it('adds field rebates to the wrap-up pool without changing awarded skill XP', () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const component = TestBed.createComponent(CharacterComponent).componentInstance;
+    const stage = TestBed.createComponent(Stage3Component).componentInstance;
+    vi.spyOn(stage, 'fieldRebate', 'get').mockReturnValue(12);
+    const realLife = new QueryList<Stage3Component>();
+    realLife.reset([stage]);
+    component.realLife = realLife;
+    vi.spyOn(component as unknown as { baseAwards: SourcedAward[] }, 'baseAwards', 'get')
+      .mockReturnValue([{ Stat: 'skill:running', Quantity: 60, source: 'Stage 3' }]);
+    expect(component.ledger.total).toBe(60);
+    expect(component.wrapUpState.xpPool).toBe(4952);
+    component.onWrapUpAdjustments([{ Stat: 'skill:running', Quantity: 12, source: 'Wrap-up adjustment' }]);
+    expect(component.wrapUpState.xpPool).toBe(4940);
+  });
   it('exposes the field aptitude modifier for matching character skills', () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const component = TestBed.createComponent(CharacterComponent).componentInstance;
@@ -295,6 +312,25 @@ describe('CharacterComponent', () => {
     expect(all(fixture, 'input[title="AddStage4"]')).toHaveLength(0);
     component.addRealLife(4);
     expect(component.RealLife).toHaveLength(0);
+  });
+
+  it('requires a specified next stage before allowing wrap-up', async () => {
+    await finishChildhood();
+    vi.spyOn(component.stageTwo!, 'nextStage', 'get').mockReturnValue(4);
+    expect(component.canOfferRealLifeStage(3)).toBe(false);
+    expect(component.canOfferRealLifeStage(4)).toBe(true);
+    await setCampaignYear(93);
+    expect(component.canOfferRealLifeStage(4)).toBe(false);
+    expect(component.readyForWrapupStep).toBe(false);
+  });
+
+  it('reports a saved stage that violates the required sequence', async () => {
+    await finishChildhood();
+    const saved = component.snapshot()!;
+    saved.stages.push({ stage: 3, school: 'school:academy', fields: [], experience: { or: [], params: [], picks: [], shares: [] }, lifeEvent: { roll: 7, rerolls: 0, applyModifiers: true, accepted: false, modifiers: [], shares: [] } });
+    vi.spyOn(component.stageTwo!, 'nextStage', 'get').mockReturnValue(4);
+    expect(component.restore(saved).join()).toContain('Stage 4 must immediately follow');
+    expect(component.RealLife).toEqual([]);
   });
 
   it('opens Wrap-up when time remains but no eligible next stage fits', async () => {

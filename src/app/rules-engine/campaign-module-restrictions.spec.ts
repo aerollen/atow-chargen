@@ -19,16 +19,14 @@ describe('campaign-dependent ProtoMech restrictions', () => {
     const tags = affiliationTags({ primary: parent, subaffiliation, overlay });
     const option = rules.modules(rules.year(3060)!, 2).find(item => item.Id === 'module-2:trueborn-sibko')!.Options.find(item => item.Id === 'protomech-advanced')!;
     expect(evaluate(option.Prereq!, { registry: rules.tags, tags, known: 'all', years: { campaign: 3062 } })).not.toBe(false);
-    expect(evaluate(option.Prereq!, { registry: rules.tags, tags, known: 'all', years: { campaign: 3101 } })).toBe(false);
+    expect(evaluate(option.Prereq!, { registry: rules.tags, tags, known: 'all', years: { campaign: 3101 } })).not.toBe(false);
   });
-  it.each(['protomech', 'protomech-advanced'])('restricts %s in the Dark Age by campaign, not module year', id => {
-    const option = rules.modules(year, 2).find(m => m.Id === 'module-2:trueborn-sibko')!.Options.find(o => o.Id === id)!;
+  it('restricts standard ProtoMech in the Dark Age by campaign, not module year', () => {
+    const option = rules.modules(year, 2).find(m => m.Id === 'module-2:trueborn-sibko')!.Options.find(o => o.Id === 'protomech')!;
     expect(permitted(option.Prereq!, 'affiliation:clan-blood-spirit', 3100)).not.toBe(false);
     expect(permitted(option.Prereq!, 'affiliation:clan-blood-spirit', 3101)).toBe(false);
-    if (id === 'protomech') {
-      expect(permitted(option.Prereq!, 'affiliation:clan-snow-raven', 3135)).not.toBe(false);
-      expect(permitted(option.Prereq!, 'affiliation:clan-hells-horses', 3145)).not.toBe(false);
-    } else expect(permitted(option.Prereq!, 'affiliation:clan-snow-raven', 3135)).toBe(false);
+    expect(permitted(option.Prereq!, 'affiliation:clan-snow-raven', 3135)).not.toBe(false);
+    expect(permitted(option.Prereq!, 'affiliation:clan-hells-horses', 3145)).not.toBe(false);
     expect(permitted(option.Prereq!, 'affiliation:clan-blood-spirit', 3146)).not.toBe(false);
   });
   it('applies the same campaign restriction to ProtoMech Pilot Training', () => {
@@ -36,9 +34,12 @@ describe('campaign-dependent ProtoMech restrictions', () => {
     expect(permitted(module.Prereq!, 'affiliation:clan-goliath-scorpion', 3101)).toBe(false);
     expect(permitted(module.Prereq!, 'affiliation:clan-goliath-scorpion', 3100)).not.toBe(false);
   });
-  it('preserves the conflicting advanced training restrictions for each single Clan affiliation', () => {
+  it('reserves advanced training for Blood Spirit regardless of campaign year', () => {
     const option = rules.modules(year, 2).find(m => m.Id === 'module-2:trueborn-sibko')!.Options.find(o => o.Id === 'protomech-advanced')!;
-    for (const clan of ['affiliation:clan-blood-spirit', 'affiliation:clan-hells-horses', 'affiliation:clan-snow-raven'] as const) {
+    for (const campaign of [3100, 3101, 3135, 3145, 3146, undefined]) {
+      expect(permitted(option.Prereq!, 'affiliation:clan-blood-spirit', campaign)).not.toBe(false);
+    }
+    for (const clan of ['affiliation:clan-hells-horses', 'affiliation:clan-snow-raven'] as const) {
       expect(permitted(option.Prereq!, clan, 3135)).toBe(false);
     }
   });

@@ -24,6 +24,7 @@
         <span class="wrapper itemized experience-item">
           <span class="experience-label">{{ exp | exp:'label' }}</span>
           @if (aptitudeModifier(exp); as modifier) { <span>TN {{ modifier }}</span> }
+          @if (naturalAptitude(exp)) { <span>3D6, keep best 2</span> }
           <span class="experience-amount">{{ exp | exp:'amount' }}</span>
         </span>
         }
@@ -68,6 +69,7 @@
                 [lifeEventModifiers]="modifiersFor(rl.previous.changeYear, rl.previous.currentAffiliation)" />
               } @else {
               <app-module-stage #realLife data-reveal-section [stage]="4" [startingYear]="rl.previous.affYearChanged"
+                [previousTags]="rl.previous.grantedTags"
                 [campaignYear]="vitals.startingYear"
                 [birthYear]="vitals.yearOfBirth" [affiliation]="rl.previous.currentAffiliation"
                 [priorTags]="tagsThrough(rl.previous)"
@@ -75,6 +77,9 @@
               }
             }
             <span class="real-life-controls" data-reveal-section>
+              @if (latestStage?.nextStage; as requiredStage) {
+                <p>Stage {{ requiredStage }} must follow the selected module. Adjust the starting age or year if it cannot fit.</p>
+              }
               @if (readyForWrapupStep) {
                 <input type="button" title="Wrapup" value="Wrapup" [disabled]="hasWrapupTab" (click)="wrapup()"/>
               }

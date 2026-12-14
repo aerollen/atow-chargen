@@ -78,6 +78,9 @@ export abstract class StageComponent {
   /** Whether anything is chosen yet. */
   abstract get hasSelection(): boolean;
 
+  /** Required type of the immediately following stage, if any. */
+  get nextStage(): 3 | 4 | undefined { return undefined; }
+
   get stageEndYear(): number | undefined {
     return this.hasSelection ? this.affYear : undefined;
   }

@@ -1,5 +1,5 @@
 import { isResolved, StatRef } from './catalog';
-import { ArchetypeId, Citation, Experience, FieldSkill, OptionEntry, Requirement, TimelineEntity } from './rules-data';
+import { ArchetypeId, Citation, Experience, FieldSkill, ModuleFieldAward, OptionEntry, Requirement, TimelineEntity } from './rules-data';
 import { Rules } from './rules';
 import { REQUIRED_KEYS } from './schema';
 import { TagId } from './tags/tags';
@@ -20,6 +20,15 @@ export function validateRules(rules: Rules): string[] {
   const kinds = new Set(files.catalog.Kinds.map(kind => kind.Id));
   const levels = new Set(files.schools.Levels.map(level => level.Id));
   const fieldIds = new Set(files.fields.Fields.map(field => field.Id));
+  const fieldAwards = (awards: ModuleFieldAward[] | undefined, entries: Experience[] | undefined, where: string) => {
+    for (const award of awards ?? []) {
+      const year = rules.year(award.RulesYear);
+      if (year === undefined || !rules.fields(year).some(field => field.Id === award.Field))
+        problems.push(`${where}: field '${award.Field}' is unavailable in ${award.RulesYear}`);
+      if (entries && award.InsertAt > entries.length)
+        problems.push(`${where}: field '${award.Field}' insertion exceeds the experience list`);
+    }
+  };
   const affiliationIds = new Set(files.affiliations.Affiliations.map(affiliation => affiliation.Id));
   const books = new Set(files.books.Books.map(book => book.Id));
 
@@ -218,6 +227,7 @@ export function validateRules(rules: Rules): string[] {
       choice(set, where);
       set.FlexibleExperience?.Options.forEach(ref => stat(ref, where));
       set.Overlays?.forEach(overlay => choice(overlay, `${where} / ${overlay.Id}`));
+      set.SecondaryLanguages?.forEach(option => { stat(option.Language, where); if (option.Prereq) requirement(option.Prereq, where); });
     }
   }
   for (const entity of files.modules.Modules) {
@@ -225,6 +235,7 @@ export function validateRules(rules: Rules): string[] {
     problems.push(...checkTimeline(entity.Timeline, REQUIRED_KEYS.module, entity.Id));
     for (const { from, set } of sets(entity)) {
       choice(set, `${entity.Id} (${from})`);
+      fieldAwards(set.FieldAwards, set.Experience, `${entity.Id} (${from})`);
     }
     const optionIds = new Set<string>();
     for (const option of entity.Options ?? []) {
@@ -234,6 +245,7 @@ export function validateRules(rules: Rules): string[] {
       problems.push(...checkTimeline(option.Timeline, REQUIRED_KEYS.moduleOption, where));
       for (const { from, set } of sets(option)) {
         choice(set, `${where} (${from})`);
+        fieldAwards(set.FieldAwards, set.Experience, `${where} (${from})`);
       }
     }
     for (const offer of entity.AlsoOffered ?? []) {

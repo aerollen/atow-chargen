@@ -18,6 +18,11 @@
 
 <h2><button class="panel-toggle" type="button" aria-label="Trait section" aria-controls="wrapup-traits" [attr.aria-expanded]="!collapsedSections.has('traits')" (click)="toggleSection('traits')">{{ collapsedSections.has('traits') ? '▸' : '▾' }}</button>Trait Requirements and Experience</h2>
 <div class="atts" id="wrapup-traits" [hidden]="collapsedSections.has('traits')">
+  <button type="button" (click)="showAptitudeChoice = !showAptitudeChoice">Add Natural Aptitude</button>
+  @if (showAptitudeChoice) {
+    <app-stat-choice #newAptitude [ref]="aptitudeChoice" [quantity]="0" [showQuantity]="false" />
+    <button type="button" [disabled]="!newAptitude.isComplete" (click)="purchaseNaturalAptitude(newAptitude.filled)">Purchase aptitude</button>
+  }
   @for (item of TraitSummaries; track item.key) {
     <app-wrap-up-stat-row [row]="statRow(item)" (adjustment)="adjustRow($event)" />
   }

@@ -1,5 +1,21 @@
 {
   "Fields": [
+    {"Id":"field:clan-basic-training","Timeline":[{"From":3076,"Add":{
+      "Label":"Clan Basic Training","Prereq":{"Tag":"location:clan"},
+      "Skills":[{"Stat":"skill:martial-arts"},{"Stat":"skill:medtech","Params":{"subskill":"general"}},{"Stat":"skill:melee-weapons"},{"Stat":"skill:navigation","Params":{"subskill":"ground"}},{"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}}},{"Stat":"skill:small-arms"}],"Citation":{"Book":"book:a-time-of-war","Page":85}
+    }}]},
+    {"Id":"field:clan-cavalry","Timeline":[{"From":3076,"Add":{
+      "Label":"Clan Cavalry","Prereq":{"And":[{"Tag":"location:clan"},{"Tag":"field:clan-basic-training"}]},
+      "Skills":[{"Stat":"skill:artillery"},{"Or":[{"Stat":"skill:driving","Params":{"subskill":"ground"}},{"Stat":"skill:driving","Params":{"subskill":"rail"}},{"Stat":"skill:driving","Params":{"subskill":"sea"}},{"Stat":"skill:piloting","Params":{"subskill":"aircraft"}}]},{"Or":[{"Stat":"skill:gunnery","Params":{"subskill":"ground"}},{"Stat":"skill:gunnery","Params":{"subskill":"air"}},{"Stat":"skill:gunnery","Params":{"subskill":"sea"}}]},{"Stat":"skill:sensor-operations"},{"Or":[{"Stat":"skill:tactics","Params":{"subskill":"land"}},{"Stat":"skill:tactics","Params":{"subskill":"air"}}]}],"Citation":{"Book":"book:a-time-of-war","Page":85}
+    }}]},
+    {"Id":"field:clan-aerospace-warrior","Timeline":[{"From":3076,"Add":{
+      "Label":"Clan Aerospace Warrior","Prereq":{"And":[{"Tag":"location:clan"},{"Stat":"trait:phenotype","Params":{"phenotype":"aerospace"},"Present":true},{"Stat":"attribute:dexterity","Op":">=","Level":5},{"Stat":"attribute:reflexes","Op":">=","Level":5},{"Stat":"attribute:willpower","Op":">=","Level":4}]},
+      "Skills":[{"Stat":"skill:gunnery","Params":{"subskill":"aerospace"}},{"Stat":"skill:navigation","Params":{"subskill":"space"}},{"Stat":"skill:piloting","Params":{"subskill":"aerospace"}},{"Stat":"skill:sensor-operations"},{"Stat":"skill:tactics","Params":{"subskill":"space"}}],"Citation":{"Book":"book:a-time-of-war","Page":85}
+    }}]},
+    {"Id":"field:clan-protomech-warrior","Timeline":[{"From":3076,"Add":{
+      "Label":"Clan ProtoMech Warrior","Prereq":{"And":[{"Tag":"location:clan"},{"Stat":"trait:phenotype","Params":{"phenotype":"aerospace"},"Present":true},{"Stat":"trait:implant","Present":true},{"Stat":"attribute:dexterity","Op":">=","Level":3},{"Stat":"attribute:reflexes","Op":">=","Level":4},{"Stat":"attribute:willpower","Op":">=","Level":4}]},
+      "Skills":[{"Stat":"skill:gunnery","Params":{"subskill":"protomech"}},{"Stat":"skill:navigation","Params":{"subskill":"ground"}},{"Stat":"skill:piloting","Params":{"subskill":"protomech"}},{"Stat":"skill:sensor-operations"},{"Stat":"skill:tactics","Params":{"subskill":"land"}}],"Citation":{"Book":"book:a-time-of-war","Page":85,"Notes":["The source requires an EI neural implant; implant subtypes are not yet modeled."]}
+    }}]},
     {"Id":"field:clan-elemental","Timeline":[{"From":3076,"Add":{
       "Label":"Clan Elemental","Prereq":{"And":[{"Tag":"location:clan"},{"Stat":"trait:phenotype","Params":{"phenotype":"elemental"},"Present":true},{"Stat":"attribute:body","Op":">=","Level":5},{"Stat":"attribute:dexterity","Op":">=","Level":3},{"Stat":"attribute:reflexes","Op":">=","Level":3},{"Stat":"attribute:willpower","Op":">=","Level":4}]},
       "Skills":[{"Stat":"skill:climbing"},{"Stat":"skill:gunnery","Params":{"subskill":"battlesuit"}},{"Stat":"skill:melee-weapons"},{"Stat":"skill:piloting","Params":{"subskill":"battlesuit"}},{"Stat":"skill:sensor-operations"},{"Stat":"skill:small-arms"},{"Stat":"skill:tactics","Params":{"subskill":"infantry"}}],"Citation":{"Book":"book:a-time-of-war","Page":84}

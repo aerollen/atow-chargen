@@ -60,6 +60,7 @@ describe('Stage3Component', () => {
     await chooseText(fixture, '#field-0', 'Woodwork');
     expect(component.affYear).toBe(102);
     expect(component.fieldSubtotal(component.fieldSelections[0])).toBe(60);
+    expect(component.fieldRebate).toBe(12);
     expect(component.grantedTags).toEqual(['school:academy', 'field:woodwork', 'field-level:basic', 'stage:3']);
     one<HTMLInputElement>(fixture, '#accept').click();
     await settle(fixture);

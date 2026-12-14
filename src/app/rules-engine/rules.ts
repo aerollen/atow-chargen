@@ -6,6 +6,7 @@ import {
 import { TagId, TagRegistry } from './tags/tags';
 import { at, eventInfo } from './timeline';
 import { Year, YearRange, clampYear, toYear } from './year';
+import { fieldExperience } from './experience';
 
 /* What the rest of the app sees: an entity as it stands in one year, with its id. */
 
@@ -110,9 +111,9 @@ export class Rules {
     return this.files.affiliations.Language.Quantity;
   }
 
-  get schoolRules(): { Citation: Citation, FieldSkillXp: number, MaxFields: number } {
-    const { Citation, FieldSkillXp, MaxFields } = this.files.schools;
-    return { Citation, FieldSkillXp, MaxFields };
+  get schoolRules(): { Citation: Citation, FieldSkillXp: number, FieldSkillRebate: number, MaxFields: number } {
+    const { Citation, FieldSkillXp, FieldSkillRebate, MaxFields } = this.files.schools;
+    return { Citation, FieldSkillXp, FieldSkillRebate, MaxFields };
   }
 
   bookLabel(id: string): string {
@@ -176,9 +177,20 @@ export class Rules {
     if (!info) return undefined;
     const options = (entity.Options ?? []).flatMap(option => {
       const optionInfo = at(option.Timeline, year);
-      return optionInfo ? [{ ...optionInfo, Id: option.Id }] : [];
+      return optionInfo ? [{ ...optionInfo, Experience: this.moduleExperience(optionInfo), Id: option.Id }] : [];
     });
-    return { ...info, Stage: entity.Stage, Options: options };
+    return { ...info, Experience: this.moduleExperience(info), Stage: entity.Stage, Options: options };
+  }
+
+  private moduleExperience(info: ModuleInfo | ModuleOptionInfo) {
+    const entries = [...info.Experience];
+    for (const grant of [...(info.FieldAwards ?? [])].sort((a, b) => b.InsertAt - a.InsertAt)) {
+      const year = this.year(grant.RulesYear);
+      const field = year === undefined ? undefined : this.fields(year).find(item => item.Id === grant.Field);
+      if (!field) throw new Error(`Missing field ${grant.Field} in ${grant.RulesYear}`);
+      entries.splice(grant.InsertAt, 0, ...fieldExperience(field.Skills, grant.Quantity));
+    }
+    return entries;
   }
 
   fields(year: Year): Field[] {

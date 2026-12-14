@@ -1,6 +1,7 @@
 {
   "Citation": {"Book":"book:a-time-of-war","Page":70},
   "FieldSkillXp": 30,
+  "FieldSkillRebate": 6,
   "MaxFields": 3,
   "Levels": [
     {"Id":"basic","Label":"Basic","First":true},

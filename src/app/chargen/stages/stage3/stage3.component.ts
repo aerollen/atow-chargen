@@ -162,6 +162,12 @@ export class Stage3Component extends StageComponent implements OnChanges, OnInit
     return experienceTotal(this.fieldExperience(selection));
   }
 
+  /** Rebates belong to the pool, not to the purchased skills or the XP ledger. */
+  get fieldRebate(): number {
+    return (this.fieldExps?.toArray() ?? []).reduce((total, experience) =>
+      total + (experience.isComplete ? experience.experience.filter(award => award.Stat.startsWith('skill:')).length : 0) * this.rules.schoolRules.FieldSkillRebate, 0);
+  }
+
   fieldAlreadySelected(field: Field, selection: FieldSelection): boolean {
     return this.fieldSelections.some(other => other !== selection && other.fieldId === field.Id);
   }

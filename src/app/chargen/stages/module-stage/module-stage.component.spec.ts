@@ -226,6 +226,63 @@ describe('ModuleStageComponent', () => {
 });
 
 describe('ModuleStageComponent campaign restrictions', () => {
+  it('offers Washout only immediately after Sibko, including on restore', async () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const rules = TestBed.inject(RulesService);
+    const primary = rules.affiliations(rules.year(3076)!).find(a => a.Id === 'affiliation:invading-clan')!;
+    const subaffiliation = primary.Subaffiliations.find(s => s.Id === 'subaffiliation:clan-hells-horses')!;
+    const fixture = TestBed.createComponent(ModuleStageComponent);
+    fixture.componentRef.setInput('stage', 4);
+    fixture.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(3076)));
+    fixture.componentRef.setInput('birthYear', rules.year(3058));
+    fixture.componentRef.setInput('campaignYear', 3100);
+    fixture.componentRef.setInput('affiliation', { primary, subaffiliation });
+    fixture.componentRef.setInput('priorTags', ['module-2:freeborn-sibko']);
+    for (const previous of [['module-2:freeborn-sibko'], ['module-2:trueborn-sibko']]) {
+      fixture.componentRef.setInput('previousTags', previous);
+      await settle(fixture);
+      expect(fixture.componentInstance.modules.some(m => m.Id === 'module-4:clan-warrior-washout')).toBe(true);
+    }
+    const saved = { ...fixture.componentInstance.snapshot(), module: 'module-4:clan-warrior-washout' as TagId };
+    fixture.componentInstance.restore(saved, () => {});
+    expect(fixture.componentInstance.currentModuleId).toBe(saved.module);
+    for (const previous of [['module-4:other'], ['stage:3']]) {
+      fixture.componentRef.setInput('previousTags', previous);
+      await settle(fixture);
+      expect(fixture.componentInstance.modules.some(m => m.Id === saved.module)).toBe(false);
+      const reports: string[] = [];
+      fixture.componentInstance.restore(saved, message => reports.push(message));
+      expect(reports.join()).toContain("isn't offered");
+    }
+  });
+  it('keeps legacy Sibko allocations on restore and marks new saves as separate rebates', async () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const rules = TestBed.inject(RulesService);
+    const primary = rules.affiliations(rules.year(3090)!).find(a => a.Id === 'affiliation:invading-clan')!;
+    const subaffiliation = primary.Subaffiliations.find(s => s.Id === 'subaffiliation:clan-hells-horses')!;
+    const make = async () => {
+      const fixture = TestBed.createComponent(ModuleStageComponent);
+      fixture.componentRef.setInput('stage', 2);
+      fixture.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(3090)));
+      fixture.componentRef.setInput('birthYear', rules.year(3070));
+      fixture.componentRef.setInput('campaignYear', 3100);
+      fixture.componentRef.setInput('affiliation', { primary, subaffiliation });
+      await settle(fixture);
+      return fixture;
+    };
+    const first = await make();
+    await chooseText(first, '#bkg2', 'Freeborn Sibko');
+    await chooseText(first, '#bkgopt2', 'Cavalry');
+    const fresh = first.componentInstance.snapshot();
+    expect(fresh.separateFieldRebate).toBe(true);
+    expect(first.componentInstance.optionExperience.find(e => 'Set' in e)?.Quantity).toBe(200);
+    const { separateFieldRebate: _, ...legacy } = fresh;
+    const restored = await make();
+    restored.componentInstance.restore(legacy, () => {});
+    expect(restored.componentInstance.optionExperience.find(e => 'Set' in e)?.Quantity).toBe(286);
+    expect(restored.componentInstance.fieldRebate).toBe(0);
+    expect(restored.componentInstance.snapshot().separateFieldRebate).toBe(false);
+  });
   it('updates offered options when campaign year changes without changing the module year', async () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const rules = TestBed.inject(RulesService);

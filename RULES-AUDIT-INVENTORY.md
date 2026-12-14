@@ -67,11 +67,11 @@ SHA-256: `f9ff0233da2a0a9dfd74b86ab2e8ff706db3f179d04a5e2331f3402a1efea3f5`
 | 1110 | Wolf | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 1145 | **Homeworld Clan** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 1167 | Blood Spirit | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1175 | Cloud Cobra | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1183 | Coyote | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1191 | Fire Mandrill | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1200 | Goliath Scorpion | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1209 | Ice Hellion | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 1175 | Cloud Cobra | **Present, partial** — core package and civilian castes; Theology and other-skill choice restrictions remain unenforced; era transitions unverified. |
+| 1183 | Coyote | **Present, partial** — core package and civilian castes; era transitions unverified. |
+| 1191 | Fire Mandrill | **Present, partial** — core package, civilian castes and secondary languages; choice restrictions incomplete; era transitions unverified. |
+| 1200 | Goliath Scorpion | **Present, partial** — core package, civilian castes and secondary languages; era transitions unverified. |
+| 1209 | Ice Hellion | **Present, partial** — core 3076 package and civilian castes; earlier and later era transitions unverified. |
 | 1217 | Star Adder | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 1225 | Steel Viper | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 1251 | **Clan Castes** | **Missing selection axis** — F01; do not confuse these with one regional subaffiliation. |

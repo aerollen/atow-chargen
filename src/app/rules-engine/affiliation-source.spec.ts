@@ -9,6 +9,99 @@ const affiliation = (id: string, year: number) => rules.affiliations(rules.year(
 const sub = (id: string, year: number) => affiliation('federated-suns', year).Subaffiliations.find(item => item.Id === `subaffiliation:${id}`)!;
 
 describe('affiliation source boundaries', () => {
+  it('provides the core Fire Mandrill awards and civilian castes from the core snapshot', () => {
+    const mandrill = (year: number) => affiliation('homeworld-clan', year).Subaffiliations.find(item => item.Id === 'subaffiliation:clan-fire-mandrill');
+    const attrs = ['strength', 'body', 'dexterity', 'reflexes', 'intelligence', 'charisma', 'edge'].map(id => ({ Stat: `attribute:${id}` }));
+    expect(mandrill(3075)).toBeUndefined();
+    expect(mandrill(3076)?.Experience).toEqual([
+      { Stat: 'attribute:willpower', Quantity: 25 }, { Or: attrs, Quantity: 75 }, { Or: attrs, Quantity: -20 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Fire Mandrill Fanaticism' }, Quantity: -100 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Kindraa Fanaticism' }, Quantity: -100 },
+      { Stat: 'trait:enemy', Params: { identity: 'Rival Kindraa' }, Quantity: -25 }, { Stat: 'trait:reputation', Quantity: -25 },
+      { Or: [{ Stat: 'trait:combat-sense' }, { Stat: 'trait:exceptional-attribute', Params: { attribute: { Choose: true } } },
+        { Stat: 'trait:fast-learner' }, { Stat: 'trait:natural-aptitude', Params: { skill: { Choose: true } } }, { Stat: 'trait:sixth-sense' }], Quantity: 150 },
+      { Stat: 'skill:language', Params: { subskill: { Choose: ['Chinese', 'French', 'German', 'Japanese', 'Russian', 'Spanish'] } }, Quantity: 20 },
+      { Stat: 'skill:martial-arts', Quantity: 15 }, { Stat: 'skill:protocol', Params: { subskill: 'Fire Mandrill' }, Quantity: 15 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Kindraa' }, Quantity: 25 },
+      { Pick: { Count: 2, Options: [{ Stat: 'skill:leadership' }, { Stat: 'skill:melee-weapons' }, { Stat: 'skill:negotiation' },
+        { Stat: 'skill:perception' }, { Stat: 'skill:tactics', Params: { subskill: { Choose: true } } }] }, Quantity: 10 }
+    ]);
+    expect(mandrill(3076)?.Tags).toContain('affiliation:clan-fire-mandrill');
+    expect(mandrill(3076)?.Overlays?.map(item => item.Id)).toEqual(expect.arrayContaining(['caste:scientist', 'caste:technician', 'caste:merchant', 'caste:laborer']));
+    expect(mandrill(3076)?.Overlays?.map(item => item.Id)).not.toContain('caste:mechwarrior');
+    expect(mandrill(3077)).toBeDefined(); // Provisional carry-forward only.
+  });
+  it('provides the core Goliath Scorpion package and civilian castes from the core snapshot', () => {
+    const scorpion = (year: number) => affiliation('homeworld-clan', year).Subaffiliations.find(item => item.Id === 'subaffiliation:clan-goliath-scorpion');
+    expect(scorpion(3075)).toBeUndefined();
+    expect(scorpion(3076)?.Experience).toEqual([
+      { Stat: 'attribute:dexterity', Quantity: 50 }, { Stat: 'attribute:intelligence', Quantity: 50 },
+      { Stat: 'attribute:willpower', Quantity: -50 }, { Stat: 'attribute:edge', Quantity: -50 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Necrosia Addiction' }, Quantity: -50 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Nostalgic' }, Quantity: -50 },
+      { Stat: 'trait:fit', Quantity: 55 }, { Stat: 'trait:reputation', Quantity: -25 },
+      { Or: [
+        { Stat: 'trait:exceptional-attribute', Params: { attribute: 'attribute:intelligence' } },
+        { Stat: 'trait:natural-aptitude', Params: { skill: 'skill:gunnery', subskill: { Choose: true } } },
+        { Stat: 'trait:natural-aptitude', Params: { skill: 'skill:melee-weapons' } },
+        { Stat: 'trait:natural-aptitude', Params: { skill: 'skill:interest', subskill: { Choose: true } } }
+      ], Quantity: 100 },
+      { Stat: 'skill:interest', Params: { subskill: 'Star League History' }, Quantity: 20 },
+      { Stat: 'skill:melee-weapons', Quantity: 15 }, { Stat: 'skill:protocol', Params: { subskill: 'Goliath Scorpion' }, Quantity: 10 }
+    ]);
+    expect(scorpion(3076)?.Tags).toContain('affiliation:clan-goliath-scorpion');
+    expect(scorpion(3076)?.Overlays?.map(item => item.Id)).toEqual(expect.arrayContaining(['caste:scientist', 'caste:technician', 'caste:merchant', 'caste:laborer']));
+    expect(scorpion(3076)?.Overlays?.map(item => item.Id)).not.toContain('caste:mechwarrior');
+    expect(scorpion(3077)).toBeDefined(); // Provisional carry-forward only.
+  });
+  it('provides the core Coyote package and civilian castes from the core snapshot', () => {
+    const coyote = (year: number) => affiliation('homeworld-clan', year).Subaffiliations.find(item => item.Id === 'subaffiliation:clan-coyote');
+    expect(coyote(3075)).toBeUndefined();
+    expect(coyote(3076)?.Experience).toEqual([
+      { Stat: 'attribute:intelligence', Quantity: 100 }, { Stat: 'attribute:willpower', Quantity: -60 }, { Stat: 'attribute:edge', Quantity: 25 },
+      { Stat: 'trait:equipped', Quantity: 25 }, { Stat: 'trait:reputation', Quantity: -60 },
+      { Or: [{ Stat: 'trait:custom-vehicle' }, { Stat: 'trait:natural-aptitude', Params: { skill: 'skill:computers' } },
+        { Stat: 'trait:natural-aptitude', Params: { skill: 'skill:technician', subskill: { Choose: true } } }, { Stat: 'trait:vehicle-level' }], Quantity: 10 },
+      { Stat: 'skill:interest', Params: { subskill: 'Coyote Rituals' }, Quantity: 15 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Coyote' }, Quantity: 10 },
+      { Stat: 'skill:survival', Params: { subskill: { Choose: true } }, Quantity: 10 }
+    ]);
+    expect(coyote(3076)?.Overlays?.map(item => item.Id)).toEqual(expect.arrayContaining(['caste:scientist', 'caste:technician', 'caste:merchant', 'caste:laborer']));
+    expect(coyote(3076)?.Overlays?.map(item => item.Id)).not.toContain('caste:mechwarrior');
+    expect(coyote(3077)).toBeDefined(); // Provisional carry-forward only.
+  });
+  it('provides the core Cloud Cobra package and civilian castes from the core snapshot', () => {
+    const cobra = (year: number) => affiliation('homeworld-clan', year).Subaffiliations.find(item => item.Id === 'subaffiliation:clan-cloud-cobra');
+    expect(cobra(3075)).toBeUndefined();
+    expect(cobra(3076)?.Experience).toEqual([
+      { Stat: 'attribute:intelligence', Quantity: 50 }, { Stat: 'attribute:willpower', Quantity: 50 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Religious Faith' }, Quantity: -75 },
+      { Stat: 'trait:equipped', Quantity: -25 }, { Stat: 'trait:patient', Quantity: 100 }, { Stat: 'trait:reputation', Quantity: -75 },
+      { Stat: 'skill:interest', Params: { subskill: { Choose: true } }, Quantity: 20 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Cloud Cobra' }, Quantity: 20 },
+      { Pick: { Count: 1, Options: [{ AnyOf: 'skill' }] }, Quantity: 10 }
+    ]);
+    expect(cobra(3076)?.Tags).toContain('affiliation:clan-cloud-cobra');
+    expect(cobra(3076)?.Overlays?.map(item => item.Id)).toEqual(expect.arrayContaining(['caste:scientist', 'caste:technician', 'caste:merchant', 'caste:laborer']));
+    expect(cobra(3076)?.Overlays?.map(item => item.Id)).not.toContain('caste:mechwarrior');
+    expect(cobra(3077)).toBeDefined(); // Provisional carry-forward only.
+  });
+  it('provides the core Ice Hellion package and civilian castes from the core snapshot', () => {
+    const hellion = (year: number) => affiliation('homeworld-clan', year).Subaffiliations.find(item => item.Id === 'subaffiliation:clan-ice-hellion');
+    expect(hellion(3075)).toBeUndefined();
+    expect(hellion(3076)?.Experience).toEqual([
+      { Stat: 'attribute:dexterity', Quantity: 75 }, { Stat: 'attribute:reflexes', Quantity: 100 },
+      { Stat: 'attribute:willpower', Quantity: -50 }, { Stat: 'attribute:charisma', Quantity: -75 },
+      { Stat: 'trait:combat-sense', Quantity: 50 }, { Stat: 'trait:impatient', Quantity: -100 },
+      { Stat: 'trait:reputation', Quantity: -95 },
+      { Stat: 'skill:interest', Params: { subskill: 'Clan Remembrance' }, Quantity: 10 },
+      { Stat: 'skill:melee-weapons', Quantity: 10 }, { Stat: 'skill:protocol', Params: { subskill: 'Ice Hellion' }, Quantity: 10 },
+      { Stat: 'skill:swimming', Quantity: 10 }, { Stat: 'skill:survival', Params: { subskill: 'Arctic' }, Quantity: 10 }
+    ]);
+    expect(hellion(3076)?.Overlays?.map(item => item.Id)).toEqual(expect.arrayContaining(['caste:scientist', 'caste:technician', 'caste:merchant', 'caste:laborer']));
+    expect(hellion(3076)?.Overlays?.map(item => item.Id)).not.toContain('caste:mechwarrior');
+    expect(hellion(3077)).toBeDefined(); // Provisional carry-forward, not an asserted historical transition.
+  });
   it('uses the late-invasion Ghost Bear package only in its stated 3053–3062 window', () => {
     const ghost = (year: number) => rules.affiliations(rules.year(year)!).find(item => item.Id === 'affiliation:invading-clan')?.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-ghost-bear');
     expect(ghost(3052)).toBeUndefined();

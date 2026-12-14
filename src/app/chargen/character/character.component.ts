@@ -5,6 +5,7 @@ import { EvaluationContext, decideConditions, isSatisfied } from '../../rules-en
 import { Award, resolveExperience, toAward } from '../../rules-engine/experience';
 import { SuggestedModifier, lifeEventModifiers } from '../../rules-engine/life-events';
 import { BirthContext, fieldAptitudeModifier, selectedPhenotype } from '../../rules-engine/phenotypes';
+import { naturalAptitudeApplies } from '../../rules-engine/natural-aptitude';
 import { Requirement } from '../../rules-engine/rules-data';
 import { RulesService } from '../../rules-engine/rules.service';
 import { TagId } from '../../rules-engine/tags/tags';
@@ -14,7 +15,7 @@ import { Affiliation, affiliationBindings, affiliationTags } from '../stages/aff
 import { availableModules, moduleFits, ModuleStageComponent } from '../stages/module-stage/module-stage.component';
 import { Year } from '../../rules-engine/year';
 import { availableChoices, stageContext, StageComponent } from '../stages/stage';
-import { schoolCanStart } from '../stages/stage3/stage3.component';
+import { schoolCanStart, Stage3Component } from '../stages/stage3/stage3.component';
 import { Stage0Component } from '../stages/stage0/stage0.component';
 import { VitalsComponent } from './vitals/vitals.component';
 import { SAVED_FORMAT, SAVED_VERSION, SavedCharacter, within } from '../../character/saved';
@@ -181,6 +182,10 @@ export class CharacterComponent implements AfterViewInit {
     return year === undefined ? 0 : fieldAptitudeModifier(this.ledger.phenotype, this.rules.fields(year), award);
   }
 
+  naturalAptitude(award: Award): boolean {
+    return naturalAptitudeApplies(this.rules.catalog, this.ledger, award);
+  }
+
   get aptitudeUnresolved(): boolean {
     const aptitude = this.ledger.phenotype;
     const year = this.vitals?.startingYear;
@@ -277,6 +282,7 @@ export class CharacterComponent implements AfterViewInit {
     const previous = this.latestStage;
     const vitals = this.vitals;
     if (!previous || !vitals) return false;
+    if (previous.nextStage !== undefined && previous.nextStage !== stage) return false;
     const year = previous.changeYear;
     const cutoff = vitals.startingYear;
     if (year === undefined || year >= cutoff) return false;
@@ -288,7 +294,7 @@ export class CharacterComponent implements AfterViewInit {
       return availableChoices(this.rules.schools(year), context, bindings)
         .some(school => schoolCanStart(school, first, cutoff - year, context, bindings));
     }
-    return availableModules(this.rules, year, stage, context, bindings)
+    return availableModules(this.rules, year, stage, context, bindings, previous.grantedTags)
       .some(module => moduleFits(module, year, vitals.yearOfBirth, cutoff, context, bindings));
   }
 
@@ -364,6 +370,10 @@ export class CharacterComponent implements AfterViewInit {
         if (lost) problems.push(`The remaining ${lost} stage(s) couldn\u2019t be loaded, since the one before isn\u2019t complete.`);
         break;
       }
+      if (index >= 2 && previous?.nextStage !== undefined && previous.nextStage !== stage.stage) {
+        report(`Stage ${previous.nextStage} must immediately follow ${previous.title}; the remaining stages could not be loaded.`);
+        break;
+      }
       if (index >= 2 && previous) this.appendRealLife(stage.stage === 3 ? 3 : 4, previous);
       const target = index === 0 ? this.stageOne : index === 1 ? this.stageTwo : this.realLife?.last;
       if (!target) break;
@@ -404,6 +414,7 @@ export class CharacterComponent implements AfterViewInit {
     if (!this.vitals || !this.stageZero?.isComplete || !this.stageOne || !this.stageTwo || this.ledger.phenotype.problems.length) return false;
     const cutoff = this.vitals.startingYear;
     if (!this.stages.every(stage => stage.isComplete && !this.stageOverruns(stage, cutoff))) return false;
+    if (this.latestStage?.nextStage !== undefined) return false;
     if (this.canAddRealLifeStage) return false;
     // In Theory a character could be ready to start at the end of stage 2
     //  For example, a capellan could take civilian job stage 2 and start at age 18.
@@ -431,7 +442,9 @@ export class CharacterComponent implements AfterViewInit {
   get wrapUpState(): { baseAwards: SourcedAward[]; adjustments: SourcedAward[]; xpPool: number } {
     const startingXp = this.vitals?.targetExperience ?? this.rules.vitals.TargetExperience;
     // The resolved ledger already excludes refunded XP; do not add it again.
-    const xpPool = startingXp - this.ledger.total;
+    const fieldRebates = this.stages.reduce((total, stage) =>
+      total + (stage instanceof Stage3Component || stage instanceof ModuleStageComponent ? stage.fieldRebate : 0), 0);
+    const xpPool = startingXp - this.ledger.total + fieldRebates;
     // Preserve raw inputs so removing an adjustment can restore canceled traits.
     return { baseAwards: this.baseAwards, adjustments: this.wrapUpAdjustments, xpPool };
   }

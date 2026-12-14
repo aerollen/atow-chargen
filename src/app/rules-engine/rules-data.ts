@@ -102,18 +102,30 @@ export type AffiliationInfo = Choice & {
 };
 
 export type SubaffiliationInfo = Omit<AffiliationInfo, 'Cost' | 'PrimaryLanguage' | 'SecondaryLanguages' | 'Protocol'>
-  & { Cost?: number, Overlays?: AffiliationOverlay[], OverlaySet?: string, AdditionalOverlaySets?: string[] };
+  & { Cost?: number, SecondaryLanguages?: { Language: StatRef, Prereq?: Requirement }[], Overlays?: AffiliationOverlay[], OverlaySet?: string, AdditionalOverlaySets?: string[] };
 
 export type AffiliationOverlay = Choice & { Id: TagId, Experience: Experience[] };
+
+export type ModuleFieldAward = { Field: TagId, Quantity: number, InsertAt: number, RulesYear: number };
 
 export type ModuleInfo = Choice & {
   Cost: number,
   Duration: number,
+  /** The stage that must immediately follow this module, if specified. */
+  NextStage?: 3 | 4,
+  /** One of these tags must be granted by the immediately preceding stage. */
+  PreviousStageTags?: TagId[],
+  /** Field phenotype prerequisites waived by this module. */
+  IgnoreFieldPhenotype?: boolean,
+  FieldAwards?: ModuleFieldAward[],
   Experience: Experience[]
 };
 
 export type ModuleOptionInfo = Choice & {
   Experience: Experience[],
+  FieldAwards?: ModuleFieldAward[],
+  /** Field rebate included in the legacy flexible XP amount. */
+  FieldRebate?: number,
   Cost?: number,
   DurationModifier?: number
 };
@@ -210,6 +222,8 @@ export type RulesFiles = {
     Citation: Citation,
     /** XP each skill of a field gives. */
     FieldSkillXp: number,
+    /** XP returned to the pool for each purchased field skill. */
+    FieldSkillRebate: number,
     /** The most fields one school can teach a character. */
     MaxFields: number,
     Levels: SchoolLevelDefinition[],

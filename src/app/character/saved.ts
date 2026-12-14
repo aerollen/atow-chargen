@@ -55,6 +55,7 @@ type SavedStageCommon = { lifeEvent: SavedLifeEvent, newAffiliation?: SavedAffil
 /** Stages 1, 2 and 4: a life module and one of its options. */
 export type SavedModuleStage = SavedStageCommon & {
   stage: 1 | 2 | 4,
+  separateFieldRebate?: boolean,
   module?: TagId,
   option?: string,
   experience: SavedExperience,
@@ -172,6 +173,7 @@ const defs = {
     required: ['stage', 'lifeEvent', 'experience'],
     properties: {
       stage: { enum: [1, 2, 4] },
+      separateFieldRebate: { type: 'boolean' },
       module: id,
       option: { type: 'string' },
       experience: { $ref: '#/$defs/experience' },

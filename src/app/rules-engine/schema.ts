@@ -217,12 +217,13 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
       Bindings: { type: 'object', propertyNames: def('BindingId'), additionalProperties: text },
       Experience: experience,
       FlexibleExperience: flexible,
+      SecondaryLanguages: array(closed({ Language: def('StatRef'), Prereq: def('Requirement') }, ['Language'])),
       Overlays: array(def('AffiliationOverlay'), { minItems: 1 }),
       OverlaySet: text,
       AdditionalOverlaySets: array(text)
     },
-    ModuleInfo: { ...choice, Cost: integer, Duration: { ...integer, description: 'Years.' }, Experience: experience },
-    ModuleOptionInfo: { ...choice, Experience: experience, Cost: integer, DurationModifier: integer },
+    ModuleInfo: { ...choice, Cost: integer, Duration: { ...integer, description: 'Years.' }, NextStage: { enum: [3, 4] }, PreviousStageTags: array(def('TagId'), { minItems: 1 }), IgnoreFieldPhenotype: { type: 'boolean' }, FieldAwards: array(def('ModuleFieldAward')), Experience: experience },
+    ModuleOptionInfo: { ...choice, Experience: experience, Cost: integer, DurationModifier: integer, FieldAwards: array(def('ModuleFieldAward')), FieldRebate: { type: 'integer', minimum: 0 } },
     FieldInfo: { ...choice, Skills: array(def('FieldSkill')) },
     SchoolInfo: {
       ...choice,
@@ -317,6 +318,7 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
       ]
     },
     Citation: closed({ Book: def('BookId'), Page: { type: 'integer', minimum: 0 }, Notes: array({ type: 'string' }) }, ['Book', 'Page']),
+    ModuleFieldAward: closed({ Field: def('TagId'), Quantity: integer, InsertAt: { type: 'integer', minimum: 0 }, RulesYear: integer }, ['Field', 'Quantity', 'InsertAt', 'RulesYear']),
 
     AffiliationOverlay: closed({ Id: tagId, ...choice, Experience: experience }, ['Id', 'Label', 'Experience']),
 
@@ -449,6 +451,7 @@ export function rulesSchemas(files: RulesFiles): Record<string, JsonSchema> {
     [RULE_FILES.schools]: file('Schools', {
       Citation: shared('Citation'),
       FieldSkillXp: { ...integer, description: 'XP each skill of a field gives.' },
+      FieldSkillRebate: { type: 'integer', minimum: 0, description: 'XP returned to the pool per purchased field skill.' },
       MaxFields: { type: 'integer', minimum: 1, description: 'The most fields one school can teach a character.' },
       Levels: array(closed({
         Id: { type: 'string', pattern: `^${SLUG}$` },
@@ -457,7 +460,7 @@ export function rulesSchemas(files: RulesFiles): Record<string, JsonSchema> {
         Requires: { type: 'string', pattern: `^${SLUG}$`, description: 'A level of field that must be taken first.' }
       }, ['Id', 'Label'])),
       Schools: array(shared('SchoolEntity'))
-    }, ['Citation', 'FieldSkillXp', 'MaxFields', 'Levels', 'Schools']),
+    }, ['Citation', 'FieldSkillXp', 'FieldSkillRebate', 'MaxFields', 'Levels', 'Schools']),
     [RULE_FILES.defaults]: file('What every character starts with', {
       Citation: shared('Citation'),
       Experience: array(shared('Experience')),

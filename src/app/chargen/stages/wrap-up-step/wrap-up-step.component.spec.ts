@@ -10,6 +10,19 @@ import { bundledRules } from '../../../rules-engine/rules-files';
 import { TagRegistry } from '../../../rules-engine/tags/tags';
 
 describe('WrapUpStepComponent with core trait rules', () => {
+  it('protects a stage requirement satisfied by a free phenotype trait', async () => {
+    await TestBed.configureTestingModule({ declarations: [WrapUpStepComponent, WrapUpStatRowComponent, ReqDisplayComponent, ReqPipe], providers: [provideTestRules(bundledRules)] }).compileComponents();
+    const fixture = TestBed.createComponent(WrapUpStepComponent);
+    fixture.componentRef.setInput('Reqs', [{ requirement: { Stat: 'trait:glass-jaw', Op: '<=', Level: -3 }, source: 'Stage 2' }]);
+    fixture.componentRef.setInput('Birth', { year: 3076, context: { registry: new TagRegistry([]), tags: [], known: 'all' } });
+    fixture.componentRef.setInput('BaseAwards', [{ Stat: 'trait:phenotype', Params: { phenotype: 'aerospace' }, Quantity: 0, source: 'Birth' }]);
+    fixture.componentRef.setInput('XpPool', 300);
+    fixture.detectChanges();
+    const glass = fixture.componentInstance.TraitSummaries.find(item => item.ref.Stat === 'trait:glass-jaw')!;
+    expect(glass.level).toBe(-3);
+    expect(glass.canIncrease).toBe(false);
+    expect(fixture.componentInstance.remainingXpPool).toBe(300);
+  });
   it('charges once to remove a free phenotype drawback and restores it on undo', async () => {
     await TestBed.configureTestingModule({ declarations: [WrapUpStepComponent, WrapUpStatRowComponent, ReqDisplayComponent, ReqPipe], providers: [provideTestRules(bundledRules)] }).compileComponents();
     const fixture = TestBed.createComponent(WrapUpStepComponent);

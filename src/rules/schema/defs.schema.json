@@ -64,6 +64,11 @@
         "affiliation:capellan-confideration",
         "affiliation:draconis-combine",
         "affiliation:federated-suns",
+        "subaffiliation:clan-fire-mandrill",
+        "subaffiliation:clan-goliath-scorpion",
+        "subaffiliation:clan-coyote",
+        "subaffiliation:clan-cloud-cobra",
+        "subaffiliation:clan-ice-hellion",
         "subaffiliation:clan-burrock",
         "subaffiliation:clan-sea-fox",
         "subaffiliation:clan-star-adder",
@@ -151,6 +156,10 @@
         "module-4:star-league-department-of-mega-engineering-dome",
         "module-4:to-serve-and-protect",
         "module-4:travel",
+        "field:clan-basic-training",
+        "field:clan-cavalry",
+        "field:clan-aerospace-warrior",
+        "field:clan-protomech-warrior",
         "field:clan-elemental",
         "field:clan-mechwarrior",
         "field:anthropologist",
@@ -277,6 +286,11 @@
         "affiliation:capellan-confideration",
         "affiliation:draconis-combine",
         "affiliation:federated-suns",
+        "subaffiliation:clan-fire-mandrill",
+        "subaffiliation:clan-goliath-scorpion",
+        "subaffiliation:clan-coyote",
+        "subaffiliation:clan-cloud-cobra",
+        "subaffiliation:clan-ice-hellion",
         "subaffiliation:clan-burrock",
         "subaffiliation:clan-sea-fox",
         "subaffiliation:clan-star-adder",
@@ -364,6 +378,10 @@
         "module-4:star-league-department-of-mega-engineering-dome",
         "module-4:to-serve-and-protect",
         "module-4:travel",
+        "field:clan-basic-training",
+        "field:clan-cavalry",
+        "field:clan-aerospace-warrior",
+        "field:clan-protomech-warrior",
         "field:clan-elemental",
         "field:clan-mechwarrior",
         "field:anthropologist",
@@ -792,6 +810,10 @@
     },
     "FieldId": {
       "enum": [
+        "field:clan-basic-training",
+        "field:clan-cavalry",
+        "field:clan-aerospace-warrior",
+        "field:clan-protomech-warrior",
         "field:clan-elemental",
         "field:clan-mechwarrior",
         "field:anthropologist",
@@ -846,6 +868,10 @@
         "field:technician-military"
       ],
       "enumDescriptions": [
+        "field:clan-basic-training",
+        "field:clan-cavalry",
+        "field:clan-aerospace-warrior",
+        "field:clan-protomech-warrior",
         "field:clan-elemental",
         "field:clan-mechwarrior",
         "field:anthropologist",
@@ -2370,6 +2396,21 @@
                         "$ref": "#/$defs/Bind"
                       }
                     ]
+                  },
+                  "subskill": {
+                    "description": "Sub-skill",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      {
+                        "$ref": "#/$defs/ChooseText"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -3262,6 +3303,31 @@
       ],
       "additionalProperties": false
     },
+    "ModuleFieldAward": {
+      "type": "object",
+      "properties": {
+        "Field": {
+          "$ref": "#/$defs/TagId"
+        },
+        "Quantity": {
+          "type": "integer"
+        },
+        "InsertAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "RulesYear": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "Field",
+        "Quantity",
+        "InsertAt",
+        "RulesYear"
+      ],
+      "additionalProperties": false
+    },
     "AffiliationOverlay": {
       "type": "object",
       "properties": {
@@ -3464,6 +3530,24 @@
           ],
           "additionalProperties": false
         },
+        "SecondaryLanguages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "Language": {
+                "$ref": "#/$defs/StatRef"
+              },
+              "Prereq": {
+                "$ref": "#/$defs/Requirement"
+              }
+            },
+            "required": [
+              "Language"
+            ],
+            "additionalProperties": false
+          }
+        },
         "Overlays": {
           "type": "array",
           "items": {
@@ -3522,6 +3606,28 @@
           "type": "integer",
           "description": "Years."
         },
+        "NextStage": {
+          "enum": [
+            3,
+            4
+          ]
+        },
+        "PreviousStageTags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TagId"
+          },
+          "minItems": 1
+        },
+        "IgnoreFieldPhenotype": {
+          "type": "boolean"
+        },
+        "FieldAwards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ModuleFieldAward"
+          }
+        },
         "Experience": {
           "type": "array",
           "items": {
@@ -3572,6 +3678,16 @@
         },
         "DurationModifier": {
           "type": "integer"
+        },
+        "FieldAwards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ModuleFieldAward"
+          }
+        },
+        "FieldRebate": {
+          "type": "integer",
+          "minimum": 0
         }
       },
       "additionalProperties": false
@@ -3942,6 +4058,7 @@
                         "Cost",
                         "Bindings",
                         "FlexibleExperience",
+                        "SecondaryLanguages",
                         "Overlays",
                         "OverlaySet",
                         "AdditionalOverlaySets"
@@ -4068,7 +4185,11 @@
                         "Tags",
                         "Prereq",
                         "Citation",
-                        "ArchetypeScore"
+                        "ArchetypeScore",
+                        "NextStage",
+                        "PreviousStageTags",
+                        "IgnoreFieldPhenotype",
+                        "FieldAwards"
                       ]
                     },
                     "uniqueItems": true,
@@ -4184,7 +4305,9 @@
                               "Citation",
                               "ArchetypeScore",
                               "Cost",
-                              "DurationModifier"
+                              "DurationModifier",
+                              "FieldAwards",
+                              "FieldRebate"
                             ]
                           },
                           "uniqueItems": true,

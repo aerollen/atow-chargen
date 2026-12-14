@@ -6,6 +6,7 @@ import { AwardChange } from '../../rules-engine/experience';
 import { provideTestRules } from '../../rules-engine/testing/fixtures';
 import { all, choose, one, optionTexts } from '../../testing/dom';
 import { OrExpComponent } from './or-exp.component';
+import { bundledRules } from '../../rules-engine/rules-files';
 
 describe('OrExpComponent', () => {
   let fixture: ComponentFixture<OrExpComponent>;
@@ -44,6 +45,23 @@ describe('OrExpComponent', () => {
     ]);
   });
 
+  it('preserves a selected option across reordering and invalidates it when removed', async () => {
+    create([{ Stat: 'attribute:might' }, { Stat: 'attribute:wit' }]);
+    await choose(fixture, 'select[title="or"]', 2);
+    const saved = component.snapshot();
+    fixture.componentRef.setInput('options', [{ Stat: 'attribute:wit' }, { Stat: 'attribute:might' }]);
+    fixture.detectChanges();
+    expect(component.experience).toEqual({ Stat: 'attribute:wit', Quantity: 25 });
+    expect(component.snapshot()).toEqual(saved);
+    fixture.componentRef.setInput('options', [{ Stat: 'attribute:might' }]);
+    fixture.detectChanges();
+    expect(component.isComplete).toBe(false);
+    expect(changes.at(-1)).toEqual({ add: [], remove: [{ Stat: 'attribute:wit', Quantity: -25 }] });
+    const reports: string[] = [];
+    component.restore(saved, report => reports.push(report));
+    expect(reports).toHaveLength(1);
+  });
+
   it('asks for the rest of a stat picked with parameters still open', async () => {
     create([{ Stat: 'attribute:might' }, { Stat: 'skill:craft' }]);
     await choose(fixture, 'select[title="or"]', 2);
@@ -68,5 +86,30 @@ describe('OrExpComponent', () => {
     expect(optionTexts(one<HTMLSelectElement>(fixture, 'select'))).toEqual(['Wood', 'Metal']);
     await choose(fixture, 'select', 2);
     expect(component.experience).toEqual({ Stat: 'skill:craft', Params: { subskill: 'metal' }, Quantity: 25 });
+  });
+});
+
+describe('Natural Aptitude subtype restoration', () => {
+  it('restores subtype choices and reports legacy choices that need a subtype', () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const make = () => {
+      const fixture = TestBed.createComponent(OrExpComponent);
+      fixture.componentRef.setInput('options', [{ Stat: 'trait:natural-aptitude', Params: { skill: 'skill:technician', subskill: { Choose: true } } }]);
+      fixture.componentRef.setInput('quantity', 10);
+      fixture.detectChanges();
+      return fixture;
+    };
+    const first = make();
+    first.componentInstance.restore({ option: 'trait:natural-aptitude{skill=skill:technician,subskill={"Choose":true}}', params: { subskill: 'mechanical' } }, () => {});
+    expect(first.componentInstance.experience?.Params?.['subskill']).toBe('mechanical');
+    const saved = first.componentInstance.snapshot();
+    const second = make();
+    second.componentInstance.restore(saved, () => {});
+    expect(second.componentInstance.experience).toEqual(first.componentInstance.experience);
+    const legacy = make();
+    const problems: string[] = [];
+    legacy.componentInstance.restore({ option: 'trait:natural-aptitude{skill=skill:technician}' }, message => problems.push(message));
+    expect(problems.join()).toContain('needs a sub-skill');
+    expect(legacy.componentInstance.isComplete).toBe(false);
   });
 });

@@ -14,7 +14,18 @@ import { StatChoiceComponent } from '../stat-choice/stat-choice.component';
   standalone: false
 })
 export class OrExpComponent {
-  @Input({ required: true }) options!: readonly StatRef[];
+  private optionValues: readonly StatRef[] = [];
+  @Input({ required: true }) set options(value: readonly StatRef[]) {
+    const selected = this.selectedValue;
+    const key = selected && this.rules.catalog.key(selected);
+    this.optionValues = value;
+    if (key) {
+      const index = value.findIndex(option => this.rules.catalog.key(option) === key);
+      this.selectedIndex = index + 1;
+      if (index < 0) this.update();
+    }
+  }
+  get options(): readonly StatRef[] { return this.optionValues; }
   @Input({ required: true }) quantity!: number;
   @Input() showQuantity = true;
   /** Show each option's full label; otherwise only what follows the stat's name. */
@@ -76,7 +87,16 @@ export class OrExpComponent {
   /** Picks a saved option again; one this list no longer offers is reported and left unpicked. */
   restore(saved: SavedPick, report: Report): void {
     if (saved.option === undefined) return;
-    const index = this.options.findIndex(option => this.rules.catalog.key(option) === saved.option);
+    let index = this.options.findIndex(option => this.rules.catalog.key(option) === saved.option);
+    let needsSubtype = false;
+    if (index < 0) {
+      index = this.options.findIndex(option => {
+        if (option.Stat !== 'trait:natural-aptitude' || typeof option.Params?.['subskill'] !== 'object') return false;
+        const { subskill: _, ...params } = option.Params;
+        return this.rules.catalog.key({ ...option, Params: params }) === saved.option;
+      });
+      needsSubtype = index >= 0;
+    }
     if (index < 0 || this.isDisabled(index)) {
       report(`'${saved.option}' is no longer offered`);
       return;
@@ -84,6 +104,7 @@ export class OrExpComponent {
     this.selectedIndex = index + 1;
     this.ref.detectChanges();
     if (saved.params) this.detail?.restore(saved.params, report);
+    if (needsSubtype && !saved.params?.['subskill']) report('Natural Aptitude needs a sub-skill selection');
     this.picked.emit(index);
     this.update();
   }

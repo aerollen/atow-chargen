@@ -646,7 +646,7 @@
     {
       "Id": "trait:natural-aptitude",
       "Label": "Natural Aptitude","Levels":[3,5],"LevelsBySkill":{"Basic":[3],"Advanced":[5],"Tiered":[5]},
-      "Params": {"skill":{"Label":"Skill","Required":true,"Ref":"skill"}}
+      "Params": {"skill":{"Label":"Skill","Required":true,"Ref":"skill"},"subskill":{"Label":"Sub-skill","Open":true}}
     },
     {"Id":"trait:pain-resistance","Label":"Pain Resistance","Levels":[3]},
     {"Id":"trait:patient","Label":"Patient","Levels":[1]},

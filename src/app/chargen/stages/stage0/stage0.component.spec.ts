@@ -4,7 +4,8 @@ import { AppModule } from '../../../app.module';
 import { provideTestRules } from '../../../rules-engine/testing/fixtures';
 import { choose, chooseText, one, optionTexts } from '../../../testing/dom';
 import { bundledRules } from '../../../rules-engine/rules-files';
-import { Stage0Component } from './stage0.component';
+import { affiliationLanguages, Stage0Component } from './stage0.component';
+import { Rules } from '../../../rules-engine/rules';
 
 describe('Stage0Component', () => {
   let fixture: ComponentFixture<Stage0Component>;
@@ -68,6 +69,40 @@ describe('Stage0Component', () => {
 });
 
  describe('Stage0 birth phenotype', () => {
+  it('restores a subaffiliation language selection', async () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const make = () => {
+      const fixture = TestBed.createComponent(Stage0Component);
+      fixture.componentRef.setInput('startingYear', 3076);
+      fixture.detectChanges();
+      return fixture;
+    };
+    const original = make();
+    await chooseText(original, '#aff', 'Homeworld Clan');
+    await chooseText(original, '#subaff', 'Goliath Scorpion');
+    await chooseText(original, '#caste', 'Merchant');
+    await chooseText(original, 'li.lang select[title="or"]', 'Russian');
+    const saved = original.componentInstance.snapshot();
+    const restored = make();
+    const problems: string[] = [];
+    restored.componentInstance.restore(saved, problem => problems.push(problem));
+    expect(problems).toEqual([]);
+    expect(restored.componentInstance.language).toEqual(original.componentInstance.language);
+    expect(restored.componentInstance.language?.Params?.['subskill']).toBe('Russian');
+  });
+  it('adds eligible subaffiliation languages without duplicating primary languages', () => {
+    const rules = new Rules(bundledRules);
+    const primary = rules.affiliations(rules.year(3076)!).find(item => item.Id === 'affiliation:homeworld-clan')!;
+    const scorpion = primary.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-goliath-scorpion')!;
+    const languageNames = (overlay?: typeof scorpion.Overlays extends (infer T)[] | undefined ? T : never) =>
+      affiliationLanguages(rules, { primary, subaffiliation: scorpion, overlay }, {}).map(item => item.Params?.['subskill']);
+    expect(languageNames()).toContain('Russian');
+    expect(languageNames()).not.toContain('Goliath Scorpion Battle Language');
+    const warrior = { Id: 'caste:mechwarrior' as const, Label: 'MechWarrior', Experience: [] };
+    expect(languageNames(warrior)).toContain('Goliath Scorpion Battle Language');
+    const mandrill = primary.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-fire-mandrill')!;
+    expect(affiliationLanguages(rules, { primary, subaffiliation: mandrill }, {}).map(item => item.Params?.['subskill'])).toEqual(expect.arrayContaining(['Chinese', 'French', 'German', 'Japanese', 'Russian', 'Spanish']));
+  });
   it('shows the catalog default once without saving an explicit choice', async () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const fixture = TestBed.createComponent(Stage0Component);

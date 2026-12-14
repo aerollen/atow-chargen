@@ -1,0 +1,93 @@
+import { describe, expect, it } from 'vitest';
+import { Rules } from './rules';
+import { bundledRules } from './rules-files';
+import { moduleFieldRequirements, separateFieldRebate } from '../chargen/stages/module-stage/module-stage.component';
+import { validateRules } from './validate';
+import { evaluate } from './evaluate';
+
+describe('Sibko field awards', () => {
+  it('derives Sibko awards from the shared field definition', () => {
+    const files = structuredClone(bundledRules);
+    const basic = files.fields.Fields.find(field => field.Id === 'field:clan-basic-training')!;
+    const first = basic.Timeline[0];
+    if (!('Add' in first)) throw new Error('missing field definition');
+    first.Add.Skills[0] = { Stat: 'skill:running' };
+    const rules = new Rules(files);
+    const module = rules.modules(rules.year(3076)!, 2).find(entry => entry.Id === 'module-2:freeborn-sibko')!;
+    expect(module.Experience).toContainEqual({ Stat: 'skill:running', Quantity: 30 });
+    expect(module.Experience).not.toContainEqual({ Stat: 'skill:martial-arts', Quantity: 30 });
+  });
+  it('reports field awards that cannot be resolved', () => {
+    const files = structuredClone(bundledRules);
+    const module = files.modules.Modules.find(entry => entry.Id === 'module-2:freeborn-sibko')!;
+    const first = module.Timeline[0];
+    if (!('Add' in first)) throw new Error('missing module');
+    first.Add.FieldAwards![0].RulesYear = 2800;
+    expect(validateRules(new Rules(files)).join()).toContain('field:clan-basic-training');
+  });
+  it('defines the core Clan training fields and their source skills', () => {
+    const rules = new Rules(bundledRules);
+    const fields = rules.fields(rules.year(3076)!);
+    const basic = fields.find(field => field.Id === 'field:clan-basic-training')!;
+    const cavalry = fields.find(field => field.Id === 'field:clan-cavalry')!;
+    const aerospace = fields.find(field => field.Id === 'field:clan-aerospace-warrior')!;
+    const protomech = fields.find(field => field.Id === 'field:clan-protomech-warrior')!;
+    expect(basic.Skills).toHaveLength(6);
+    expect(cavalry.Skills).toHaveLength(5);
+    expect(cavalry.Skills).toContainEqual({ Stat: 'skill:artillery' });
+    expect(aerospace.Skills).toHaveLength(5);
+    expect(protomech.Skills).toHaveLength(5);
+  });
+  it('includes Artillery and all five Cavalry field rebates', () => {
+    const rules = new Rules(bundledRules);
+    const sibko = rules.modules(rules.year(3076)!, 2).find(module => module.Id === 'module-2:freeborn-sibko')!;
+    const cavalry = sibko.Options.find(option => option.Id === 'cavalry')!;
+    expect(cavalry.Experience).toContainEqual({ Stat: 'skill:artillery', Quantity: 50 });
+    expect(cavalry.Experience.find(entry => 'Set' in entry)?.Quantity).toBe(286);
+  });
+  it('records field identities for Sibko training branches', () => {
+    const rules = new Rules(bundledRules);
+    for (const id of ['module-2:freeborn-sibko', 'module-2:trueborn-sibko']) {
+      const sibko = rules.modules(rules.year(3076)!, 2).find(module => module.Id === id)!;
+      expect(sibko.NextStage).toBe(4);
+      expect(sibko.Tags).toContain('field:clan-basic-training');
+      expect(sibko.Options.find(option => option.Id === 'aerospace')!.Tags).toContain('field:clan-aerospace-warrior');
+      expect(sibko.Options.find(option => option.Id === 'elemental')!.Tags).toContain('field:clan-elemental');
+      expect(sibko.Options.find(option => option.Id === 'mechwarrior')!.Tags).toContain('field:clan-mechwarrior');
+    }
+  });
+  it('applies shared field requirements while exempting freeborn phenotype only', () => {
+    const rules = new Rules(bundledRules);
+    const elemental = rules.fields(rules.year(3076)!).find(field => field.Id === 'field:clan-elemental')!;
+    const freeborn = moduleFieldRequirements([elemental], ['field:clan-elemental'], true);
+    const trueborn = moduleFieldRequirements([elemental], ['field:clan-elemental'], false);
+    expect(JSON.stringify(freeborn)).not.toContain('trait:phenotype');
+    expect(JSON.stringify(freeborn)).toContain('attribute:body');
+    expect(JSON.stringify(trueborn)).toContain('trait:phenotype');
+  });
+  it('keeps Infantry Basic Training distinct from Clan Basic Training', () => {
+    const rules = new Rules(bundledRules);
+    const infantry = rules.fields(rules.year(3076)!).find(field => field.Id === 'field:infantry')!;
+    const requirement = moduleFieldRequirements([infantry], ['field:infantry'], true)[0];
+    expect(evaluate(requirement, { registry: rules.tags, tags: ['field:clan-basic-training'], known: 'all' })).toBe(false);
+    expect(evaluate(requirement, { registry: rules.tags, tags: ['field:basic-training'], known: 'all' })).toBe(true);
+  });
+  it('separates new rebates from flexible XP without altering legacy awards', () => {
+    const rules = new Rules(bundledRules);
+    const option = rules.modules(rules.year(3076)!, 2).find(m => m.Id === 'module-2:freeborn-sibko')!.Options.find(o => o.Id === 'cavalry')!;
+    expect(option.FieldRebate).toBe(86);
+    expect(separateFieldRebate(option.Experience, 86, false).find(entry => 'Set' in entry)?.Quantity).toBe(200);
+    expect(separateFieldRebate(option.Experience, 86, true).find(entry => 'Set' in entry)?.Quantity).toBe(286);
+  });
+  it.each([
+    ['freeborn-sibko', 'aerospace', 200], ['freeborn-sibko', 'cavalry', 200],
+    ['freeborn-sibko', 'elemental', 100], ['freeborn-sibko', 'infantry-non-elemental', 150], ['freeborn-sibko', 'mechwarrior', 150],
+    ['trueborn-sibko', 'aerospace', 150], ['trueborn-sibko', 'elemental', 150],
+    ['trueborn-sibko', 'elemental-advanced', 50], ['trueborn-sibko', 'mechwarrior', 50],
+    ['trueborn-sibko', 'protomech', 190], ['trueborn-sibko', 'protomech-advanced', 15]
+  ])('preserves the source flexible pool for %s / %s', (module, optionId, flexible) => {
+    const rules = new Rules(bundledRules);
+    const choice = rules.modules(rules.year(3076)!, 2).find(m => m.Id === `module-2:${module}`)!.Options.find(o => o.Id === optionId)!;
+    expect(separateFieldRebate(choice.Experience, choice.FieldRebate!, false).find(entry => 'Set' in entry)?.Quantity).toBe(flexible);
+  });
+});

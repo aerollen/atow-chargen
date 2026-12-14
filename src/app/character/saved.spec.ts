@@ -19,6 +19,13 @@ describe('parseSavedCharacter', () => {
     expect(parseSavedCharacter(JSON.stringify(character))).toEqual({ character });
   });
 
+  it('round-trips whether Sibko rebates were separated', () => {
+    for (const separateFieldRebate of [true, false]) {
+      const saved = { ...character, stages: [stage(1), { ...stage(2), separateFieldRebate }] };
+      expect(parseSavedCharacter(JSON.stringify(saved))).toEqual({ character: saved });
+    }
+  });
+
   it('accepts saved caste choices without changing the legacy format', () => {
     const withCaste: SavedCharacter = { ...character, stage0: { ...character.stage0,
       affiliation: { ...character.stage0.affiliation, overlay: 'caste:merchant', overlayExperience: EMPTY_EXPERIENCE } } };

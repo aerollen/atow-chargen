@@ -102,6 +102,20 @@ describe('trait instance wrap-up', () => {
     expect(component.remainingXpPool).toBe(0);
   });
 
+  it('purchases a specific Natural Aptitude subskill and rejects an unspecified subskill', async () => {
+    const fixture = await setup();
+    fixture.componentRef.setInput('BaseAwards', [{ Stat: 'attribute:intelligence', Quantity: 400, source: 'Stage 1' }]);
+    fixture.componentRef.setInput('XpPool', 500);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    const emit = vi.spyOn(component.adjustmentsChange, 'emit');
+    component.purchaseNaturalAptitude({ Stat: 'trait:natural-aptitude', Params: { skill: 'skill:technician' } });
+    expect(emit).not.toHaveBeenCalled();
+    component.purchaseNaturalAptitude({ Stat: 'trait:natural-aptitude', Params: { skill: 'skill:technician', subskill: 'mechanical' } });
+    expect(emit).toHaveBeenCalledWith(expect.arrayContaining([{ Stat: 'trait:natural-aptitude', Params: { skill: 'skill:technician', subskill: 'mechanical' }, Quantity: 500, source: 'Wrap-up adjustment' }]));
+    expect(component.remainingXpPool).toBe(0);
+  });
+
   it('restores raw awards on undo and does not change totals on repeated renders', async () => {
     const fixture = await setup();
     const component = fixture.componentInstance;

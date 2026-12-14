@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild, inject } from '@angular/core';
 import { StatDefinition, StatId, StatRef, isResolved, StatSummary } from '../../../rules-engine/catalog';
 import { Award, resolveExperience, previewExperience, groupAwardsBySource, toAward } from '../../../rules-engine/experience';
 import { EvaluationContext, decideConditions, evaluate } from '../../../rules-engine/evaluate';
@@ -8,6 +8,7 @@ import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId } from '../../../rules-engine/tags/tags';
 import { XpLedger, matches } from '../../../rules-engine/xp';
 import { requirementsForDisplay } from '../../../utils/reqs/requirements';
+import { StatChoiceComponent } from '../../../utils/stat-choice/stat-choice.component';
 import type { WrapUpStatRow, WrapUpStatRowChange } from './wrap-up-stat-row.component';
 
 type ReqType = 'Stat' | 'Sum' | 'And' | 'Or' | 'Not' | 'If' | 'Tag';
@@ -127,6 +128,24 @@ const optimization: string = 'Optimization';
 })
 /* So this isn't exactly a life stage its more wraping up details about the character to be ready to commit to a game */
 export class WrapUpStepComponent implements OnChanges {
+  @ViewChild('newAptitude') newAptitude?: StatChoiceComponent;
+  readonly aptitudeChoice: StatRef = { Stat: 'trait:natural-aptitude', Params: { skill: { Choose: true } } };
+  showAptitudeChoice = false;
+
+  purchaseNaturalAptitude(ref: StatRef): void {
+    const skill = ref.Params?.['skill'];
+    if (ref.Stat !== 'trait:natural-aptitude' || typeof skill !== 'string' || !skill.startsWith('skill:')) return;
+    const domain = this.rules.catalog.param(skill as StatId, 'subskill');
+    const subskill = ref.Params?.['subskill'];
+    if (domain?.Required && (typeof subskill !== 'string' || !subskill.trim())) return;
+    if (typeof subskill === 'string' && this.rules.catalog.validate({ Stat: skill as StatId, Params: { subskill } }, 'Skill').length) return;
+    if (this.rules.catalog.validate(ref, 'Natural Aptitude').length || this.effectiveLedger.xp(ref) > 0) return;
+    const count = this.effectiveLedger.all.filter(({ Ref }) => Ref.Stat === 'trait:natural-aptitude' && (this.effectiveLedger.level(Ref) ?? 0) > 0).length;
+    if (count >= this.effectiveLedger.attributeState('attribute:intelligence').effective) return;
+    const level = this.rules.catalog.validLevels(ref)?.filter(value => value > 0).sort((a, b) => a - b)[0];
+    if (!level) return;
+    this.applyAdjustment(ref, level * 100, 'Wrap-up adjustment');
+  }
   readonly collapsedSections = new Set<string>();
   toggleSection(key: string): void {
     if (this.collapsedSections.has(key)) this.collapsedSections.delete(key);

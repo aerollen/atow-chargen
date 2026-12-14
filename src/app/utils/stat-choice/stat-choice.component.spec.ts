@@ -4,8 +4,9 @@ import { AppModule } from '../../app.module';
 import { StatRef } from '../../rules-engine/catalog';
 import { AwardChange } from '../../rules-engine/experience';
 import { provideTestRules } from '../../rules-engine/testing/fixtures';
-import { all, choose, one, optionTexts, type } from '../../testing/dom';
+import { all, choose, chooseText, one, optionTexts, type } from '../../testing/dom';
 import { StatChoiceComponent } from './stat-choice.component';
+import { bundledRules } from '../../rules-engine/rules-files';
 
 describe('StatChoiceComponent', () => {
   let fixture: ComponentFixture<StatChoiceComponent>;
@@ -90,5 +91,30 @@ describe('StatChoiceComponent', () => {
     fixture.componentRef.setInput('assignedIndex', 2);
     fixture.detectChanges();
     expect(one(fixture, 'input#subskill-2')).toBeTruthy();
+  });
+});
+
+describe('Natural Aptitude skill selection', () => {
+  it('requires a matching subskill when needed and clears it on a skill change', async () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const fixture = TestBed.createComponent(StatChoiceComponent);
+    fixture.componentRef.setInput('ref', { Stat: 'trait:natural-aptitude', Params: { skill: { Choose: true } } });
+    fixture.componentRef.setInput('quantity', 150);
+    fixture.detectChanges();
+    await chooseText(fixture, 'select#skill', 'Technician');
+    expect(fixture.componentInstance.isComplete).toBe(false);
+    await chooseText(fixture, 'select#subskill', 'Mechanical');
+    expect(fixture.componentInstance.experience?.Params).toEqual({ skill: 'skill:technician', subskill: 'mechanical' });
+    const saved = fixture.componentInstance.snapshot();
+    const other = TestBed.createComponent(StatChoiceComponent);
+    other.componentRef.setInput('ref', { Stat: 'trait:natural-aptitude', Params: { skill: { Choose: true } } });
+    other.componentRef.setInput('quantity', 150);
+    other.detectChanges();
+    other.componentInstance.restore(saved, () => {});
+    expect(other.componentInstance.experience).toEqual(fixture.componentInstance.experience);
+    await chooseText(fixture, 'select#skill', 'Computers');
+    expect(fixture.componentInstance.experience?.Params).toEqual({ skill: 'skill:computers' });
+    await chooseText(fixture, 'select#skill', 'Gunnery');
+    expect(fixture.componentInstance.isComplete).toBe(false);
   });
 });

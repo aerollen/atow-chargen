@@ -3,7 +3,7 @@ import { Observable, Subscription } from 'rxjs';
 import { EvaluationContext, evaluate } from '../../../rules-engine/evaluate';
 import { Award, Bindings, experienceTotal } from '../../../rules-engine/experience';
 import { Experience, OptionEntry, Requirement } from '../../../rules-engine/rules-data';
-import { Module, ModuleOption } from '../../../rules-engine/rules';
+import { Field, Module, ModuleOption } from '../../../rules-engine/rules';
 import { kindOf } from '../../../rules-engine/catalog';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId } from '../../../rules-engine/tags/tags';
@@ -12,11 +12,30 @@ import { ExpComponent } from '../../../utils/exp/exp.component';
 import { availableChoices, StageComponent } from '../stage';
 import { EMPTY_EXPERIENCE, Report, SavedModuleStage, SavedStage } from '../../../character/saved';
 
+/** Field requirements for a module's actual field identities. */
+export function moduleFieldRequirements(fields: readonly Field[], tags: readonly TagId[], ignorePhenotype: boolean): Requirement[] {
+  return fields.filter(field => tags.includes(field.Id)).flatMap(field => {
+    const req = field.Prereq;
+    if (!req) return [];
+    if (!ignorePhenotype) return [req];
+    if ('Stat' in req && req.Stat === 'trait:phenotype') return [];
+    if (!('And' in req)) return [req];
+    return [{ ...req, And: req.And.filter(part => !('Stat' in part && part.Stat === 'trait:phenotype')) }];
+  });
+}
+
+/** Old saves already spent the rebate as flexible XP; new selections leave it in the pool. */
+export function separateFieldRebate(entries: readonly Experience[], rebate: number, legacy: boolean): Experience[] {
+  if (legacy || !rebate) return [...entries];
+  return entries.map(entry => 'Set' in entry ? { ...entry, Quantity: entry.Quantity - rebate } : entry);
+}
+
 export function availableModules(
-  rules: RulesService, year: Year, stage: number, context: EvaluationContext, bindings: Bindings
+  rules: RulesService, year: Year, stage: number, context: EvaluationContext, bindings: Bindings, previousTags: readonly TagId[] = []
 ): Module[] {
   return availableChoices(rules.modules(year, stage)
-    .filter(module => !module.OfferedWhen || evaluate(module.OfferedWhen, context) === true), context, bindings);
+    .filter(module => (!module.PreviousStageTags || module.PreviousStageTags.some(tag => previousTags.includes(tag))) &&
+      (!module.OfferedWhen || evaluate(module.OfferedWhen, context) === true)), context, bindings);
 }
 
 function moduleEndYear(start: number, birth: number, module?: Module, option?: ModuleOption): number {
@@ -71,6 +90,7 @@ export function moduleFits(
 export class ModuleStageComponent extends StageComponent implements OnInit, OnDestroy {
   @Input({ required: true }) stage!: number;
   @Input({ required: true }) startingYear!: Observable<Year | undefined>;
+  @Input() previousTags: readonly TagId[] = [];
   /** Emits when the player picks another module, since later stages may no longer fit. */
   @Output() selectionChanged = new EventEmitter<void>();
 
@@ -82,6 +102,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   private subscription?: Subscription;
   private cache?: { key: string, modules: Module[] };
   private shownCache = new Map<string, Experience[]>();
+  private legacyFieldRebate = false;
 
 
   /** The modules the character can take in this stage now. */
@@ -89,9 +110,9 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     const year = this.currentStartingYear;
     if (year === undefined) return [];
     const context = this.context;
-    const key = JSON.stringify([year, context.years, context.tags, this.bindings]);
+    const key = JSON.stringify([year, context.years, context.tags, this.bindings, this.previousTags]);
     if (this.cache?.key !== key) {
-      this.cache = { key, modules: availableModules(this.rules, year, this.stage, context, this.bindings) };
+      this.cache = { key, modules: availableModules(this.rules, year, this.stage, context, this.bindings, this.previousTags) };
     }
     return this.cache.modules;
   }
@@ -110,6 +131,10 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
 
   get hasSelection(): boolean {
     return !!this.currentModule;
+  }
+
+  override get nextStage(): 3 | 4 | undefined {
+    return this.currentModule?.NextStage;
   }
 
   get affYear(): number | undefined {
@@ -143,7 +168,14 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
 
   get optionExperience(): Experience[] {
     const repeated = this.stage === 4 && !!this.currentModule && this.priorTags.includes(this.currentModule.Id);
-    return this.cachedShown(`option:${this.currentModule?.Id}:${this.currentOption?.Id}:${repeated}`, repeatedStage4Experience(this.currentOption?.Experience ?? [], repeated));
+    const option = this.currentOption;
+    const entries = separateFieldRebate(option?.Experience ?? [], option?.FieldRebate ?? 0, this.legacyFieldRebate);
+    return this.cachedShown(`option:${this.currentModule?.Id}:${option?.Id}:${repeated}:${this.legacyFieldRebate}`, repeatedStage4Experience(entries, repeated));
+  }
+
+  get fieldRebate(): number {
+    return !this.legacyFieldRebate && this.exp?.isComplete && this.optionalexp?.isComplete
+      ? this.currentOption?.FieldRebate ?? 0 : 0;
   }
 
   get subtotal(): number {
@@ -176,7 +208,16 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   }
 
   protected get selectionPrereqs(): Requirement[] {
-    return [this.currentModule?.Prereq, this.currentOption?.Prereq].flatMap(prereq => prereq ? [prereq] : []);
+    const fields = this.currentStartingYear === undefined ? [] : this.rules.fields(this.currentStartingYear);
+    const granted = [...(this.currentModule?.Tags ?? []), ...(this.currentOption?.Tags ?? [])];
+    return [this.currentModule?.Prereq, this.currentOption?.Prereq, ...moduleFieldRequirements(fields, granted, !!this.currentModule?.IgnoreFieldPhenotype)]
+      .flatMap(prereq => prereq ? [prereq] : []);
+  }
+
+  protected override get remainingPrereqs(): Requirement[] {
+    const context = this.context;
+    const fields = [...(this.currentModule?.Tags ?? []), ...(this.currentOption?.Tags ?? [])].filter(tag => tag.startsWith('field:'));
+    return this.selectionPrereqs.flatMap(prereq => this.remaining(prereq, { ...context, tags: [...context.tags, ...fields] }) ?? []);
   }
 
   get grantedTags(): TagId[] {
@@ -191,6 +232,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
       stage: this.stage === 1 || this.stage === 2 ? this.stage : 4,
       ...(this.currentModule ? { module: this.currentModule.Id } : {}),
       ...(this.currentOption ? { option: this.currentOption.Id } : {}),
+      ...(this.currentOption?.FieldRebate !== undefined ? { separateFieldRebate: !this.legacyFieldRebate } : {}),
       experience: this.exp?.snapshot() ?? EMPTY_EXPERIENCE,
       ...(optionExperience ? { optionExperience } : {}),
       ...this.snapshotCommon()
@@ -211,6 +253,8 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
       if (this.currentOptions.some(option => option.Id === saved.option)) {
         this.currentOptionId = saved.option;
         this.optionChanged();
+        this.legacyFieldRebate = this.currentOption?.FieldRebate !== undefined && saved.separateFieldRebate !== true;
+        this.ref.detectChanges();
         if (saved.optionExperience) this.optionalexp?.restore(saved.optionExperience, report);
       } else {
         report(`the option '${saved.option}' isn't offered`);
@@ -232,6 +276,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   }
 
   moduleChanged(): void {
+    this.legacyFieldRebate = false;
     this.currentOptionId = undefined;
     this.yearChanged();
     this.selectionChanged.emit();
@@ -239,6 +284,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   }
 
   optionChanged(): void {
+    this.legacyFieldRebate = false;
     this.yearChanged();
     this.checkForComplete();
   }
