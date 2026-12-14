@@ -95,6 +95,7 @@
                 {
                   "Tag": "location:clan"
                 },
+                {"Not":{"Tag":"affiliation:clan-ghost-bear"}},
                 {
                   "Stat": "trait:trueborn",
                   "Op": ">=",

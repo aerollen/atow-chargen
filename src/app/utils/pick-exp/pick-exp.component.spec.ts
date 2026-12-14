@@ -45,6 +45,13 @@ describe('PickExpComponent', () => {
     expect(component.disabledFor(0)).toEqual([]);
   });
 
+  it('treats a restricted subskill choice as one pick, not one pick per value', async () => {
+    create(2, [{ Stat: 'skill:lore', Params: { subskill: { Choose: ['German', 'Swedish'] } } }, { Stat: 'skill:running' }]);
+    await choose(fixture, selects()[0], 1);
+    expect(component.disabledFor(1)).toContain(0);
+    expect([...selects()[1].options].map(option => option.disabled)).toEqual([false, true, false]);
+  });
+
   it('asks only for the text when every option is the same open stat', async () => {
     create(2, [{ Stat: 'skill:lore' }, { Stat: 'skill:lore' }]);
     expect(component.isDirectFreeformOption).toBe(true);

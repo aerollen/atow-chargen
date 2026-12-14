@@ -64,6 +64,8 @@
         "affiliation:capellan-confideration",
         "affiliation:draconis-combine",
         "affiliation:federated-suns",
+        "subaffiliation:clan-burrock",
+        "subaffiliation:clan-sea-fox",
         "subaffiliation:clan-star-adder",
         "subaffiliation:clan-steel-viper",
         "subaffiliation:clan-nova-cat",
@@ -99,6 +101,7 @@
         "subaffiliation:outback",
         "subaffiliation:periphery-march",
         "caste:laborer",
+        "caste:elemental-advanced",
         "caste:mystic",
         "module-1:back-woods",
         "module-1:blue-collar",
@@ -269,11 +272,13 @@
         "Natural Aptitude in one of the eligible Fields",
         "ProtoMech Warrior",
         "Solaris VII",
-        "affiliation:invading-clan",
+        "Inner Sphere Clans",
         "affiliation:homeworld-clan",
         "affiliation:capellan-confideration",
         "affiliation:draconis-combine",
         "affiliation:federated-suns",
+        "subaffiliation:clan-burrock",
+        "subaffiliation:clan-sea-fox",
         "subaffiliation:clan-star-adder",
         "subaffiliation:clan-steel-viper",
         "subaffiliation:clan-nova-cat",
@@ -309,6 +314,7 @@
         "subaffiliation:outback",
         "subaffiliation:periphery-march",
         "Laborer",
+        "Elemental (Advanced)",
         "Mystic",
         "module-1:back-woods",
         "module-1:blue-collar",
@@ -777,7 +783,7 @@
         "affiliation:federated-suns"
       ],
       "enumDescriptions": [
-        "affiliation:invading-clan",
+        "Inner Sphere Clans",
         "affiliation:homeworld-clan",
         "affiliation:capellan-confideration",
         "affiliation:draconis-combine",
@@ -939,6 +945,15 @@
             {
               "type": "string",
               "pattern": "^[^{}]*\\{\\}[^{}]*$"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
             }
           ]
         }
@@ -947,7 +962,7 @@
         "Choose"
       ],
       "additionalProperties": false,
-      "description": "The player picks the value, or the part of a template where {} stands."
+      "description": "The player picks a free value, a template part, or one of the listed values."
     },
     "Bind": {
       "type": "object",

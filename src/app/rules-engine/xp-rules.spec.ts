@@ -92,10 +92,28 @@ describe('purchased levels and optimization (core rules)', () => {
     const slow = new XpLedger(catalog).add({ Stat: 'trait:slow-learner' }, -300);
     const gremlins = new XpLedger(catalog).add({ Stat: 'trait:gremlins' }, -300);
     expect(slow.skillThresholds('skill:computers')[4]).toBe(144);
-    expect(gremlins.skillThresholds('skill:technician')[4]).toBe(132);
+    expect(gremlins.skillThresholds('skill:technician')[4]).toBe(120);
     expect(gremlins.skillThresholds('skill:computers')[4]).toBe(120);
     expect(new XpLedger(catalog).add({ Stat: 'trait:fast-learner' }, 250)
       .skillThresholds('skill:computers')[4]).toBe(120);
+  });
+
+  it.each([
+    ['trait:tech-empathy', 300], ['trait:gremlins', -300]
+  ] as const)('does not apply %s to Technician costs during character creation', (trait, xp) => {
+    const plain = new XpLedger(catalog).add({ Stat: trait }, xp);
+    expect(plain.skillThresholds('skill:technician')[4]).toBe(120);
+    expect(plain.add({ Stat: 'trait:fast-learner' }, 300).skillThresholds('skill:technician')[4]).toBe(96);
+    const slow = new XpLedger(catalog).add({ Stat: trait }, xp).add({ Stat: 'trait:slow-learner' }, -300);
+    expect(slow.skillThresholds('skill:technician')[4]).toBe(144);
+    const illiterate = new XpLedger(catalog).add({ Stat: trait }, xp).add({ Stat: 'trait:illiterate' }, -100);
+    expect(illiterate.skillThresholds('skill:technician')[4]).toBe(132);
+    illiterate.add({ Stat: 'trait:fast-learner' }, 300);
+    expect(illiterate.skillThresholds('skill:technician')[4]).toBe(106);
+    const technician = { Stat: 'skill:technician' as const, Params: { subskill: 'mechanical' } };
+    slow.add(technician, 144);
+    expect(slow.level(technician)).toBe(4);
+    expect(evaluate({ ...technician, Op: '>=', Level: 4 }, { registry: new TagRegistry([]), tags: [], known: 'all', stats: { catalog, totals: slow.totals } })).toBe(true);
   });
 
   it('uses the catalog skill progression instead of a second hardcoded table', () => {

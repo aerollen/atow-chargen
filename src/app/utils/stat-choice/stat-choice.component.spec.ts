@@ -51,6 +51,17 @@ describe('StatChoiceComponent', () => {
     expect(optionTexts(one(fixture, 'select'))).toEqual(['Craft', 'Lore', 'Running', 'Language']);
   });
 
+  it('limits an open parameter to listed choices and rejects an obsolete restored value', async () => {
+    create({ Stat: 'skill:lore', Params: { subskill: { Choose: ['German', 'Swedish'] } } });
+    expect(optionTexts(one(fixture, 'select#subskill'))).toEqual(['German', 'Swedish']);
+    const reports: string[] = [];
+    component.restore({ subskill: 'French' }, message => reports.push(message));
+    expect(reports).toHaveLength(1);
+    expect(component.isComplete).toBe(false);
+    await choose(fixture, 'select#subskill', 2);
+    expect(component.experience).toEqual({ Stat: 'skill:lore', Params: { subskill: 'Swedish' }, Quantity: 20 });
+  });
+
   it('takes free text, put into the template', async () => {
     create({ Stat: 'trait:vow', Params: { trigger: { Choose: 'Oath to {}' } } }, 100);
     const input = one<HTMLInputElement>(fixture, 'input#trigger');

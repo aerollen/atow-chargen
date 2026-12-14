@@ -4,17 +4,18 @@ import { BirthContext, resolvePhenotype, selectedPhenotype } from './phenotypes'
 import { TagRegistry } from './tags/tags';
 
 // Purchasing table (core rules): Fast/Slow Learner modify costs by 20%.
-const LEARNING_MODIFIERS: readonly [StatId, number, StatId?][] = [
+// Tech Empathy and Gremlins affect Technician costs only after character creation
+// (A Time of War errata v4.0, p. 2); this engine calculates creation costs.
+const LEARNING_MODIFIERS: readonly [StatId, number][] = [
   ['trait:fast-learner', -0.2], ['trait:slow-learner', 0.2],
-  ['trait:tech-empathy', -0.1, 'skill:technician'], ['trait:gremlins', 0.1, 'skill:technician'],
 ];
 
 export function skillThresholds(catalog: Catalog, totals: StatTotals, skillId: StatId): number[] {
   const progression = catalog.progression(skillId);
   if (!progression || !('Thresholds' in progression)) return [];
-  const modifier = LEARNING_MODIFIERS.reduce((sum, [trait, change, skill]) => {
+  const modifier = LEARNING_MODIFIERS.reduce((sum, [trait, change]) => {
     const active = totals({ Stat: trait }).some(xp => (catalog.level(trait, xp) ?? 0) !== 0);
-    return sum + (active && (!skill || skill === skillId) ? change : 0);
+    return sum + (active ? change : 0);
   }, 1);
   const illiterate = totals({ Stat: 'trait:illiterate' }).some(xp => (catalog.level('trait:illiterate', xp) ?? 0) < 0);
   return progression.Thresholds.map((threshold, level) => {

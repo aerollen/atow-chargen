@@ -38,7 +38,7 @@
     {"Id":"affiliation:clan-ghost-bear","Label":"Clan Ghost Bear"},
     {"Id":"affiliation:clan-goliath-scorpion","Label":"Clan Goliath Scorpion","Planned":true},
     {"Id":"affiliation:clan-hells-horses","Label":"Clan Hell's Horses"},
-    {"Id":"affiliation:clan-sea-fox","Label":"Clan Sea Fox","Planned":true},
+    {"Id":"affiliation:clan-sea-fox","Label":"Clan Sea Fox"},
     {"Id":"affiliation:clan-snow-raven","Label":"Clan Snow Raven"},
     {"Id":"affiliation:comstar","Label":"ComStar","Planned":true},
     {"Id":"affiliation:free-rasalhague","Label":"Free Rasalhague","Planned":true},

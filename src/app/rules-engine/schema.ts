@@ -252,8 +252,8 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
 
     Choose: { ...closed({ Choose: { const: true } }, ['Choose']), description: 'The player picks the value.' },
     ChooseText: {
-      ...closed({ Choose: { anyOf: [{ const: true }, { type: 'string', pattern: '^[^{}]*\\{\\}[^{}]*$' }] } }, ['Choose']),
-      description: 'The player picks the value, or the part of a template where {} stands.'
+      ...closed({ Choose: { anyOf: [{ const: true }, { type: 'string', pattern: '^[^{}]*\\{\\}[^{}]*$' }, array(text, { minItems: 1, uniqueItems: true })] } }, ['Choose']),
+      description: 'The player picks a free value, a template part, or one of the listed values.'
     },
     Bind: { ...closed({ Bind: def('BindingId') }, ['Bind']), description: 'Filled from a value the character\'s choices supply.' },
     StatRefBase: {

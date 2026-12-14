@@ -9,6 +9,97 @@ const affiliation = (id: string, year: number) => rules.affiliations(rules.year(
 const sub = (id: string, year: number) => affiliation('federated-suns', year).Subaffiliations.find(item => item.Id === `subaffiliation:${id}`)!;
 
 describe('affiliation source boundaries', () => {
+  it('uses the late-invasion Ghost Bear package only in its stated 3053–3062 window', () => {
+    const ghost = (year: number) => rules.affiliations(rules.year(year)!).find(item => item.Id === 'affiliation:invading-clan')?.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-ghost-bear');
+    expect(ghost(3052)).toBeUndefined();
+    expect(ghost(3053)?.Experience).toEqual([
+      { Stat: 'attribute:strength', Quantity: 25 }, { Stat: 'attribute:body', Quantity: 25 },
+      { Stat: 'trait:compulsion', Params: { trigger: "Hate Hell's Horses" }, Quantity: -50 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Hate Mercenaries' }, Quantity: -50 },
+      { Stat: 'trait:equipped', Quantity: 20 }, { Stat: 'trait:exceptional-attribute', Params: { attribute: 'attribute:strength' }, Quantity: 50 },
+      { Stat: 'trait:patient', Quantity: 40 }, { Stat: 'trait:slow-learner', Quantity: -50 }, { Stat: 'trait:wealth', Quantity: 15 },
+      { Stat: 'skill:art', Params: { subskill: { Choose: true } }, Quantity: 10 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Ghost Bear' }, Quantity: 10 },
+      { Stat: 'skill:streetwise', Params: { subskill: 'Rasalhague' }, Quantity: 5 }
+    ]);
+    expect(ghost(3062)?.Overlays?.map(item => item.Id)).toContain('caste:elemental');
+    expect(ghost(3063)).toBeUndefined();
+    expect(ghost(3076)?.Experience).toContainEqual({ Stat: 'trait:slow-learner', Quantity: -50 });
+    expect(ghost(3081)).toBeUndefined();
+  });
+  it('uses the late-invasion Star Adder package only for 3053–3062', () => {
+    const adder = (year: number) => rules.affiliations(rules.year(year)!).find(item => item.Id === 'affiliation:homeworld-clan')?.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-star-adder');
+    expect(adder(3052)).toBeUndefined();
+    expect(adder(3053)?.Experience).toEqual([
+      { Stat: 'attribute:intelligence', Quantity: 50 }, { Stat: 'attribute:willpower', Quantity: 75 }, { Stat: 'attribute:charisma', Quantity: -70 },
+      { Stat: 'trait:combat-sense', Quantity: 50 }, { Stat: 'trait:compulsion', Params: { trigger: 'Adder Arrogance' }, Quantity: -50 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Clan Honor' }, Quantity: -50 }, { Stat: 'trait:equipped', Quantity: 15 },
+      { Stat: 'trait:reputation', Quantity: 25 }, { Stat: 'skill:leadership', Quantity: 10 }, { Stat: 'skill:perception', Quantity: 10 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Star Adder' }, Quantity: 10 }
+    ]);
+    expect(adder(3062)?.Overlays?.map(item => item.Id)).toContain('caste:aerospace');
+    expect(adder(3063)).toBeUndefined();
+    expect(adder(3076)?.Experience).toContainEqual({ Stat: 'attribute:charisma', Quantity: -75 });
+  });
+  it('offers the 3062 source Burrock package only in its stated late-invasion window', () => {
+    const burrock = (year: number) => rules.affiliations(rules.year(year)!).find(item => item.Id === 'affiliation:homeworld-clan')?.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-burrock');
+    expect(burrock(3052)).toBeUndefined();
+    expect(burrock(3053)?.Experience).toContainEqual({ Stat: 'attribute:intelligence', Quantity: 75 });
+    expect(burrock(3059)?.Experience).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Clan Honor' }, Quantity: 50 });
+    expect(burrock(3060)).toBeUndefined();
+  });
+  it('selects the Inner Sphere Clan Hell’s Horses package by Dark Age campaign age', () => {
+    const clan = (birth: number, campaign: number) => rules.affiliations(rules.year(birth)!, { birthYear: birth, campaignYear: campaign }).find(item => item.Id === 'affiliation:invading-clan')!;
+    const young = clan(3101, 3135);
+    const older = clan(3100, 3135);
+    const horses = (parent: typeof young) => parent.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-hells-horses')!;
+    expect(young.Cost).toBe(150);
+    expect(older.Cost).toBe(75);
+    expect(horses(young).Experience).toEqual([
+      { Stat: 'attribute:strength', Quantity: 75 }, { Stat: 'attribute:body', Quantity: 75 }, { Stat: 'attribute:willpower', Quantity: -50 },
+      { Stat: 'trait:introvert', Quantity: -50 }, { Stat: 'trait:reputation', Quantity: -100 },
+      { Stat: 'skill:interest', Params: { subskill: { Choose: true } }, Quantity: 10 },
+      { Or: ['German', 'Swedish'].map(subskill => ({ Stat: 'skill:language', Params: { subskill } })), Quantity: 10 },
+      { Stat: 'skill:martial-arts', Quantity: 5 }, { Stat: 'skill:melee-weapons', Quantity: 10 },
+      { Stat: 'skill:navigation', Params: { subskill: 'ground' }, Quantity: 15 },
+      { Stat: 'skill:protocol', Params: { subskill: "Hell's Horses" }, Quantity: 15 },
+      { Stat: 'skill:small-arms', Quantity: 10 }, { Stat: 'skill:survival', Params: { subskill: { Choose: true } }, Quantity: 15 },
+      { Stat: 'skill:technician', Params: { subskill: 'mechanical' }, Quantity: 10 }
+    ]);
+    expect(horses(young).Overlays?.map(item => item.Id)).toContain('caste:aerospace');
+    expect(horses(young).Overlays?.find(item => item.Id === 'caste:elemental-advanced')?.Experience).toContainEqual({ Stat: 'attribute:strength', Quantity: 150 });
+    expect(horses(older).Experience).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Hate Clan Wolf' }, Quantity: -25 });
+    expect(horses(older).Experience).not.toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Hate Ghost Bears' }, Quantity: -25 });
+    const fox = young.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-sea-fox')!;
+    expect(fox.Tags).toContain('affiliation:clan-sea-fox');
+    expect(fox.Overlays?.map(item => item.Id)).not.toContain('caste:elemental-advanced');
+    expect(fox.Experience).toContainEqual({ Stat: 'skill:zero-g-operations', Quantity: 20 });
+    expect(young.Subaffiliations.some(item => item.Id === 'subaffiliation:clan-diamond-shark')).toBe(false);
+    expect(older.Subaffiliations.some(item => item.Id === 'subaffiliation:clan-snow-raven')).toBe(false);
+    const oldJade = older.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-jade-falcon')!;
+    expect(oldJade.Experience).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Hate Homeworld Clans' }, Quantity: -25 });
+    expect(young.Subaffiliations.some(item => item.Id === 'subaffiliation:clan-jade-falcon')).toBe(false);
+    const wolf = young.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-wolf')!;
+    expect(wolf.Experience).toContainEqual({ Pick: { Count: 2, Options: [
+      { Stat: 'skill:language', Params: { subskill: { Choose: ['German', 'Swedish'] } } },
+      { Stat: 'skill:perception' }, { Stat: 'skill:strategy' },
+      { Stat: 'skill:survival', Params: { subskill: { Choose: true } } },
+      { Stat: 'skill:tactics', Params: { subskill: { Choose: true } } }
+    ] }, Quantity: 15 });
+  });
+  it('uses the explicitly stated 3080/3081 Hell’s Horses replacement boundary', () => {
+    const horse = (year: number) => affiliation('invading-clan', year).Subaffiliations.find(item => item.Id === 'subaffiliation:clan-hells-horses')!;
+    expect(horse(3080).Experience).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Hate Ghost Bears' }, Quantity: -25 });
+    expect(horse(3081).Experience).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Hate Clan Wolf' }, Quantity: -25 });
+  });
+  it('only applies the age profile within the Dark Age campaign window', () => {
+    const cost = (birth: number, campaign: number, choice: number) => rules.affiliations(rules.year(choice)!, { birthYear: birth, campaignYear: campaign }).find(item => item.Id === 'affiliation:invading-clan')!.Cost;
+    expect(cost(3067, 3100, 3085)).toBe(75);
+    expect(cost(3067, 3101, 3085)).toBe(150);
+    expect(cost(3111, 3145, 3111)).toBe(150);
+    expect(cost(3110, 3145, 3110)).toBe(75);
+    expect(cost(3111, 3146, 3111)).toBe(75);
+  });
   it('provides the core Clan parent packages and source-backed Blood Spirit and Horses', () => {
     const invading = affiliation('invading-clan', 3076);
     const homeworld = affiliation('homeworld-clan', 3076);

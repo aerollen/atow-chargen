@@ -11,6 +11,18 @@ import { testCatalog } from './testing/fixtures';
 const catalog = new Catalog(testCatalog);
 const registry = new TagRegistry([{ Id: 'origin:coast', Label: 'Coast' }, { Id: 'origin:hills', Label: 'Hills' }]);
 
+describe('restricted open choices', () => {
+  it('offers only the source-specified values for an open parameter', () => {
+    const ref = { Stat: 'skill:lore' as const, Params: { subskill: { Choose: ['German', 'Swedish'] } } };
+    const param = openParams(catalog, ref)[0];
+    expect(paramOptions(catalog, param.domain)).toEqual([{ Id: 'German', Label: 'German' }, { Id: 'Swedish', Label: 'Swedish' }]);
+    expect(catalog.validate(ref, 'test')).toEqual([]);
+    expect(catalog.validate({ Stat: 'skill:lore', Params: { subskill: { Choose: [] } } }, 'test')).not.toEqual([]);
+    expect(catalog.validate({ Stat: 'skill:lore', Params: { subskill: { Choose: ['German', 'German'] } } }, 'test')).not.toEqual([]);
+    expect(catalog.validate({ Stat: 'skill:craft', Params: { subskill: { Choose: ['wood'] } } }, 'test')).not.toEqual([]);
+  });
+});
+
 describe('bindings', () => {
   it('fills Bind parameters in requirements, at any depth', () => {
     const bound = bindRequirement({

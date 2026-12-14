@@ -388,8 +388,8 @@ describe('WrapUpStepComponent', () => {
   it.each([
     ['trait:fast-learner', 'skill:running', 16],
     ['trait:slow-learner', 'skill:running', 24],
-    ['trait:tech-empathy', 'skill:technician', 18],
-    ['trait:gremlins', 'skill:technician', 22]
+    ['trait:tech-empathy', 'skill:technician', 20],
+    ['trait:gremlins', 'skill:technician', 20]
   ] as const)('uses %s when matching skill requirements', (trait, skill, threshold) => {
     fixture.componentRef.setInput('BaseAwards', [
       { Stat: trait, Quantity: 100, source: 'Stage 1' },

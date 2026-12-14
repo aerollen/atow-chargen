@@ -19,7 +19,7 @@ References below use transcript line numbers, not printed page numbers. Resolve 
 
 | Data | Present | Audit result |
 | --- | ---: | --- |
-| [Affiliations](./src/rules/affiliations.json) | 5 primary; 34 subaffiliation identities | Capellan, Combine, FedSuns and two Clan parents; many era transitions and source affiliations remain unverified or absent. |
+| [Affiliations](./src/rules/affiliations.json) | 5 primary; 36 subaffiliation identities | Capellan, Combine, FedSuns and two Clan parents; many era transitions and source affiliations remain unverified or absent. |
 | [Modules](./src/rules/modules.json) | 48 | 11 Stage 1, 12 Stage 2, 25 Stage 4, including DOME. Naming coverage is much better than mechanical fidelity. Branches/conditional awards are present but incomplete. |
 | [Fields](./src/rules/fields.json) | 52 | Ordinary civilian/police/military fields and Clan Elemental/MechWarrior are populated; four named Clan fields remain absent. Several skill lists/prerequisites differ. |
 | [Schools](./src/rules/schools.json) | 10; 3 training levels | All ten named core schools exist. Several awards, durations, and field offerings differ. |
@@ -28,7 +28,7 @@ References below use transcript line numbers, not printed page numbers. Resolve 
 | [Life events](./src/rules/life-events.json) | 11 outcomes; 10 modifier rules | Dice and all four stage XP columns match the supplied table. Allocation restrictions do not. |
 | [Books](./src/rules/books.json) | 11 | Dark Age is missing; Companion, House Arano and Best Guess are also registered. Registration is not coverage. |
 | [Archetypes](./src/rules/archetypes.json) | 20 | Labels exist; complete archetype packages/scoring cannot be certified from the supplied excerpts. Treat scores as application guidance unless independently sourced. |
-| [Tags](./src/rules/tags.json) | 17 planned; 1 exclusive group | Caste choices now grant caste identity and category tags; planned identifiers still do not grant selectable affiliations, fields, or residence. |
+| [Tags](./src/rules/tags.json) | 16 planned; 1 exclusive group | Caste choices now grant caste identity and category tags; planned identifiers still do not grant selectable affiliations, fields, or residence. |
 | [Schemas](./src/rules/schema/) | All 11 supplied schemas | Current generator output matches committed schemas; every bundled file passes schema validation. Semantic/source defects below still pass. |
 
 ### Specific verified portions
@@ -56,6 +56,8 @@ References below use transcript line numbers, not printed page numbers. Resolve 
 | S08 | [Core lines 2316, 3587, 3758](../atow-transcripts/atimeofwar.md): “END” is not one of eight attributes; Scientist Caste Service and To Serve and Protect use ambiguous “or choose one” wording. | Do not silently normalize END or assume both trait-choice groups are mandatory. |
 | S09 | [Core 2364](../atow-transcripts/atimeofwar.md) restricts advanced ProtoMech training to Blood Spirit; [Dark Age 206](../atow-transcripts/eradigestdarkage.md) restricts ProtoMech use to Hell's Horses and Snow Raven, and [3145 712–716](../atow-transcripts/erareport3145.md) restricts ProtoMech modules and training to those Clans. | The supplied passages do not establish replacement. Their conjunction excludes each single Clan from the advanced option during the Dark Age; retain the conflict pending clarification. |
 | S10 | [Core 5110](../atow-transcripts/atimeofwar.md) calls the Aerospace aptitude Clan Fighter Pilot; [core 2897](../atow-transcripts/atimeofwar.md) names a Clan Aerospace Warrior field. | Preserve the source label until their identity is verified; the field link and TN effect are not implemented. |
+| S11 | [3145 711](../atow-transcripts/erareport3145.md) restricts Aerospace-Naval to Snow Raven; [Dark Age 212–217](../atow-transcripts/eradigestdarkage.md) allows a conditional Sea Fox exception. | Preserve both source wordings; no Sea Fox Aerospace-Naval option is implemented until source precedence is established. |
+| S12 | [Official A Time of War errata v4.0, p. 2](https://battletech.com/wp-content/uploads/sites/6/2025/06/92_A-Time-of-War-2024-11-17-v4.0.pdf) changes Tech Empathy and Gremlins Technician XP modifiers to apply **after character creation**. | Corrected creation-time thresholds; regression tests cover both traits, Fast/Slow Learner, Illiterate, requirements and wrap-up. Post-creation advancement is not modeled. |
 
 ## 3. Existing affiliations: corrections supported by the model
 
@@ -147,6 +149,14 @@ All other field rows remain **present, not fully verified**. Technician/medical/
 ### Additions that can begin with existing shapes
 
 F01 partial: core Invading/Homeworld parents, seven Invading Clan subaffiliations and Blood Spirit, Star Adder and Steel Viper have been entered from 3076. The 3053–3062 Blood Spirit package is separately represented, with 3063–3075 intentionally unmodeled; this is not a claim of historical unavailability. Shared civilian/warrior caste sets are reused with Nova Cat District. Nova Cat's core choice has the Dark Age campaign restriction requiring Combine affiliation. Core packages otherwise carry forward provisionally; later transitions and restrictions remain unverified and incomplete. Core says warrior castes are unavailable after 3075 while 3145 supplies warrior/sub-caste options; later-era integration remains open. These entries do not resolve S09.
+
+F01 Dark Age progress: Inner Sphere Clan campaigns use the 3145 snapshot below age 35 and the FM:3085 snapshot at age 35+. Hell's Horses has the 3081 hatred replacement, the complete 3145 XP package and the restricted advanced Elemental caste; Sea Fox and Wolf have their 3145 XP packages. Wolf's two-pick group uses a single language option restricted to German or Swedish. The 175-XP Republic-enclave warrior cost and Sea Fox's rank-dependent traits remain unmodeled. Ghost Bear and Snow Raven stop appearing under this parent after 3080 per FM:3085; their successor affiliations remain to implement. Jade Falcon is intentionally absent in the younger 3145 snapshot, not treated as historically absent: the source names an unrecognized `Attrition/RFL`. The 3145 Ghost Bear and Nova Cat entries conflict with their host-affiliation rules and appear copied; no substitution is guessed.
+
+F01 late-invasion progress: Burrock's ER:3062 package is selectable in 3053–3059 with shared castes; 3060 removal is source-backed. Earlier dates remain unmodeled, not a claim of historical unavailability.
+
+Star Adder's distinct ER:3062 package is selectable in 3053–3062; 3063–3075 is unmodeled and the core package resumes in 3076. This gap does not assert historical unavailability.
+
+F01 phenotype restriction: a Ghost Bear birth affiliation excludes the Aerospace phenotype; Normal Human freeborn origins remain eligible. Future Ghost Bear successor affiliations must grant `affiliation:clan-ghost-bear` for this check.
 
 | ID | Missing work | Existing capability / qualification |
 | --- | --- | --- |

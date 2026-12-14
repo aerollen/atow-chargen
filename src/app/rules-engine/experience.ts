@@ -101,6 +101,10 @@ export function openParams(catalog: Catalog, ref: StatRef): OpenParam[] {
   return catalog.params(ref.Stat).flatMap(([name, domain]) => {
     const value = ref.Params?.[name];
     if (isChoice(value)) {
+      if (Array.isArray(value.Choose) && 'Open' in domain) {
+        const { Open: _open, ...base } = domain;
+        return [{ name, domain: { ...base, Options: value.Choose.map(option => ({ Id: option, Label: option })) } }];
+      }
       return [{ name, domain, ...(typeof value.Choose === 'string' ? { template: value.Choose } : {}) }];
     }
     return value === undefined && domain.Required ? [{ name, domain }] : [];

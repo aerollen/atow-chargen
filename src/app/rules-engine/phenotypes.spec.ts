@@ -89,6 +89,15 @@ describe('birth-bound phenotypes', () => {
     expect(resolvePhenotype(catalog, 'elemental', { year: 3059, context: { ...context, stats: { catalog, totals: trueborn.totals } } }).problems).toEqual([]);
     expect(resolvePhenotype(catalog, 'normal-human', { year: 3059, context: { ...context, stats: { catalog, totals: trueborn.totals } } }).problems.join()).toContain('not eligible');
   });
+  it('excludes the Aerospace phenotype for a trueborn Ghost Bear without banning freeborn origins', () => {
+    const rules = new Rules(bundledRules);
+    const trueborn = new XpLedger(catalog).add({ Stat: 'trait:trueborn' }, 200);
+    const birth = { year: 3076, context: { registry: rules.tags, tags: ['location:clan', 'affiliation:clan-ghost-bear'] as const, known: 'all' as const, stats: { catalog, totals: trueborn.totals } } };
+    expect(resolvePhenotype(catalog, 'aerospace', birth).problems.join()).toContain('not eligible');
+    expect(resolvePhenotype(catalog, 'mechwarrior', birth).problems).toEqual([]);
+    const freeborn = new XpLedger(catalog);
+    expect(resolvePhenotype(catalog, 'normal-human', { ...birth, context: { ...birth.context, stats: { catalog, totals: freeborn.totals } } }).problems).toEqual([]);
+  });
   it('separates purchased scores, modifiers and selected fully paid maximum adjustments', () => {
     const ledger = new XpLedger(catalog).add({ Stat: 'trait:phenotype', Params: { phenotype: 'elemental' } }, 0).add(str, 600);
     expect(ledger.attributeState(str.Stat)).toMatchObject({ purchased: 6, modifier: 2, effective: 8, effectiveMax: 9, purchasedMax: 7 });

@@ -91,7 +91,7 @@ export type CatalogData = {
  * - `{ Choose: 'History of {}' }`: the player picks the part where `{}` stands;
  * - `{ Bind: '<binding>' }`: filled from a binding, such as the affiliation's sub-skill.
  */
-export type ParamValue = string | { Choose: true | string } | { Bind: string };
+export type ParamValue = string | { Choose: true | string | string[] } | { Bind: string };
 
 export type StatRef = { Stat: StatId, Params?: Record<string, ParamValue> };
 export type StatInstance = { ref: StatRef, key: string, label: string };
@@ -112,7 +112,7 @@ export function kindOf(id: StatId): string {
   return id.slice(0, id.indexOf(':'));
 }
 
-export function isChoice(value: ParamValue | undefined): value is { Choose: true | string } {
+export function isChoice(value: ParamValue | undefined): value is { Choose: true | string | string[] } {
   return typeof value === 'object' && 'Choose' in value;
 }
 
@@ -293,7 +293,7 @@ export class Catalog {
   }
 
   valueLabel(domain: ParamDomain, value: ParamValue): string {
-    if (isChoice(value)) return value.Choose === true ? '*' : value.Choose.replace('{}', '*');
+    if (isChoice(value)) return typeof value.Choose === 'string' ? value.Choose.replace('{}', '*') : '*';
     if (isBinding(value)) return '!';
     if ('Options' in domain) return domain.Options.find(option => option.Id === value)?.Label ?? value;
     if ('Ref' in domain) return (isStatId(value) ? this.stats.get(value) : undefined)?.Label ?? value;
@@ -328,6 +328,10 @@ export class Catalog {
       return this.bindings.has(value.Bind) ? [] : [`binds unknown binding '${value.Bind}'`];
     }
     if (isChoice(value)) {
+      if (Array.isArray(value.Choose)) {
+        if (!('Open' in domain)) return ['can only restrict choices on a free-text parameter'];
+        if (!value.Choose.length || value.Choose.some(item => !item.trim()) || new Set(value.Choose).size !== value.Choose.length) return ['needs distinct nonempty restricted choices'];
+      }
       if (typeof value.Choose === 'string') {
         if (!('Open' in domain)) return ['can only use a choice template when it takes free text'];
         if (value.Choose.split('{}').length !== 2) return [`template '${value.Choose}' needs exactly one {}`];

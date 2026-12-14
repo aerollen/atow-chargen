@@ -13,7 +13,11 @@
   "Affiliations": [
     {
       "Id":"affiliation:invading-clan",
-      "Timeline":[{"From":3076,"Add":{
+      "CampaignProfiles":[
+        {"From":3101,"Through":3145,"MinAge":0,"MaxAge":34,"RulesYear":3145},
+        {"From":3101,"Through":3145,"MinAge":35,"RulesYear":3085}
+      ],
+      "Timeline":[{"From":3053,"Add":{
         "Label":"Invading Clan","Cost":75,"Tags":["location:clan"],
         "PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},
         "Experience":[
@@ -22,7 +26,7 @@
           {"Stat":"skill:interest","Params":{"subskill":"Clan Remembrance"},"Quantity":25},
           {"Stat":"skill:protocol","Params":{"subskill":"Clan"},"Quantity":25}
         ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation; printed page unverified. Later-year continuity has not been verified."]}
-      }}]
+      }},{"From":3145,"Set":{"Label":"Inner Sphere Clans","Cost":150,"Citation":{"Book":"book:era-report-3145","Page":188,"Notes":["The extra 25 XP for warrior-caste characters born in Republic enclaves is not yet modeled."]}}}]
     },
     {
       "Id":"affiliation:homeworld-clan",
@@ -417,7 +421,33 @@
     }
   ],
   "Subaffiliations": [
-    {"Id":"subaffiliation:clan-star-adder","Parent":"affiliation:homeworld-clan","Timeline":[{"From":3076,"Add":{
+    {"Id":"subaffiliation:clan-burrock","Parent":"affiliation:homeworld-clan","Timeline":[{"From":3053,"Add":{
+      "Label":"Burrock","OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
+        {"Stat":"attribute:intelligence","Quantity":75},{"Stat":"attribute:willpower","Quantity":-65},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Clan Honor"},"Quantity":50},{"Stat":"trait:connections","Quantity":50},
+        {"Stat":"trait:equipped","Quantity":25},{"Stat":"trait:reputation","Quantity":-100},
+        {"Stat":"skill:negotiation","Quantity":10},{"Stat":"skill:perception","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Burrock"},"Quantity":10},{"Stat":"skill:streetwise","Params":{"subskill":"Clan"},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-3062","Page":0,"Notes":["Late-invasion package through 3059; printed page unverified."]}
+    }},{"From":3060,"Remove":true}]},
+    {"Id":"subaffiliation:clan-sea-fox","Parent":"affiliation:invading-clan","Timeline":[{"From":3145,"Add":{
+      "Label":"Sea Fox","Tags":["affiliation:clan-sea-fox"],"OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
+        {"Stat":"attribute:strength","Quantity":-50},{"Stat":"attribute:body","Quantity":-50},{"Stat":"attribute:willpower","Quantity":50},{"Stat":"attribute:charisma","Quantity":50},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Greedy"},"Quantity":-50},{"Stat":"trait:connections","Quantity":50},{"Stat":"trait:equipped","Quantity":50},
+        {"Stat":"trait:reputation","Quantity":-50},{"Stat":"trait:wealth","Quantity":50},{"Stat":"skill:appraisal","Quantity":10},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":10},{"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:perception","Quantity":10},{"Stat":"skill:protocol","Params":{"subskill":"Sea Fox"},"Quantity":10},{"Stat":"skill:zero-g-operations","Quantity":20}
+      ],"Citation":{"Book":"book:era-report-3145","Page":188,"Notes":["Rank-based Property and Extra Income limits and Aerospace-Naval eligibility remain unmodeled."]}
+    }}]},
+    {"Id":"subaffiliation:clan-star-adder","Parent":"affiliation:homeworld-clan","Timeline":[{"From":3053,"Add":{
+      "Label":"Star Adder","OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
+        {"Stat":"attribute:intelligence","Quantity":50},{"Stat":"attribute:willpower","Quantity":75},{"Stat":"attribute:charisma","Quantity":-70},
+        {"Stat":"trait:combat-sense","Quantity":50},{"Stat":"trait:compulsion","Params":{"trigger":"Adder Arrogance"},"Quantity":-50},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Clan Honor"},"Quantity":-50},{"Stat":"trait:equipped","Quantity":15},
+        {"Stat":"trait:reputation","Quantity":25},{"Stat":"skill:leadership","Quantity":10},{"Stat":"skill:perception","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Star Adder"},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-3062","Page":0,"Notes":["3053–3062 package; printed page unverified."]}
+    }},{"From":3063,"Remove":true},{"From":3076,"Add":{
       "Label":"Star Adder","OverlaySet":"core-clan-civilian","Experience":[
         {"Stat":"attribute:intelligence","Quantity":50},{"Stat":"attribute:willpower","Quantity":75},{"Stat":"attribute:charisma","Quantity":-75},
         {"Stat":"trait:compulsion","Params":{"trigger":"Clan Honor"},"Quantity":-100},{"Stat":"trait:equipped","Quantity":25},{"Stat":"trait:reputation","Quantity":25},
@@ -454,7 +484,14 @@
         {"Stat":"skill:protocol","Params":{"subskill":"Wolf"},"Quantity":10},
         {"Pick":{"Count":2,"Options":[{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:leadership"},{"Stat":"skill:negotiation"},{"Stat":"skill:perception"},{"Stat":"skill:strategy"}]},"Quantity":10}
       ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation includes Wolf-in-Exile; printed page unverified."]}
-    }}]},
+    }},{"From":3145,"Set":{"AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
+      {"Stat":"attribute:intelligence","Quantity":100},{"Stat":"attribute:willpower","Quantity":50},{"Stat":"attribute:edge","Quantity":-50},
+      {"Stat":"trait:compulsion","Params":{"trigger":"Wolf Pride"},"Quantity":-100},{"Stat":"trait:equipped","Quantity":50},
+      {"Stat":"trait:enemy","Quantity":-100},{"Stat":"trait:reputation","Quantity":100},
+      {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":10},{"Stat":"skill:leadership","Quantity":10},
+      {"Stat":"skill:negotiation","Quantity":10},{"Stat":"skill:protocol","Params":{"subskill":"Wolf"},"Quantity":15},
+      {"Pick":{"Count":2,"Options":[{"Stat":"skill:language","Params":{"subskill":{"Choose":["German","Swedish"]}}},{"Stat":"skill:perception"},{"Stat":"skill:strategy"},{"Stat":"skill:survival","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:tactics","Params":{"subskill":{"Choose":true}}}]},"Quantity":15}
+    ],"Citation":{"Book":"book:era-report-3145","Page":188,"Notes":["Wolf-in-Exile uses the Lyran host affiliation; that separate option remains unmodeled."]}}}]},
     {"Id":"subaffiliation:clan-jade-falcon","Parent":"affiliation:invading-clan","Timeline":[{"From":3076,"Add":{
       "Label":"Jade Falcon","OverlaySet":"core-clan-civilian","Experience":[
         {"Stat":"attribute:willpower","Quantity":25},{"Stat":"trait:compulsion","Params":{"trigger":"Falcon Pride"},"Quantity":-75},
@@ -462,15 +499,30 @@
         {"Stat":"skill:acting","Quantity":10},{"Stat":"skill:martial-arts","Quantity":15},
         {"Stat":"skill:protocol","Params":{"subskill":"Jade Falcon"},"Quantity":15},{"Stat":"skill:survival","Params":{"subskill":"Forests"},"Quantity":10}
       ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation; printed page unverified."]}
-    }}]},
+    }},{"From":3081,"Set":{"Experience":[
+      {"Stat":"attribute:willpower","Quantity":25},{"Stat":"trait:compulsion","Params":{"trigger":"Falcon Pride"},"Quantity":-75},
+      {"Stat":"trait:compulsion","Params":{"trigger":"Hate Homeworld Clans"},"Quantity":-25},{"Stat":"trait:reputation","Quantity":100},
+      {"Stat":"skill:acting","Quantity":10},{"Stat":"skill:martial-arts","Quantity":15},
+      {"Stat":"skill:protocol","Params":{"subskill":"Jade Falcon"},"Quantity":15},{"Stat":"skill:survival","Params":{"subskill":"Forests"},"Quantity":10}
+    ],"Citation":{"Book":"book:field-manual-3085","Page":235}}},{"From":3145,"Remove":true}]},
     {"Id":"subaffiliation:clan-diamond-shark","Parent":"affiliation:invading-clan","Timeline":[{"From":3076,"Add":{
       "Label":"Diamond Shark","Tags":["affiliation:clan-diamond-shark"],"OverlaySet":"core-clan-civilian","Experience":[
         {"Stat":"attribute:strength","Quantity":-45},{"Stat":"attribute:intelligence","Quantity":25},{"Stat":"attribute:edge","Quantity":-50},
         {"Stat":"trait:connections","Quantity":25},{"Stat":"trait:equipped","Quantity":25},{"Stat":"trait:wealth","Quantity":30},
         {"Stat":"skill:negotiation","Quantity":20},{"Stat":"skill:perception","Quantity":10},{"Stat":"skill:protocol","Params":{"subskill":"Diamond Shark"},"Quantity":10}
       ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation; printed page unverified."]}
-    }}]},
-    {"Id":"subaffiliation:clan-ghost-bear","Parent":"affiliation:invading-clan","Timeline":[{"From":3076,"Add":{
+    }},{"From":3145,"Remove":true}]},
+    {"Id":"subaffiliation:clan-ghost-bear","Parent":"affiliation:invading-clan","Timeline":[{"From":3053,"Add":{
+      "Label":"Ghost Bear","Tags":["affiliation:clan-ghost-bear"],"OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
+        {"Stat":"attribute:strength","Quantity":25},{"Stat":"attribute:body","Quantity":25},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Hate Hell's Horses"},"Quantity":-50},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Hate Mercenaries"},"Quantity":-50},{"Stat":"trait:equipped","Quantity":20},
+        {"Stat":"trait:exceptional-attribute","Params":{"attribute":"attribute:strength"},"Quantity":50},
+        {"Stat":"trait:patient","Quantity":40},{"Stat":"trait:slow-learner","Quantity":-50},{"Stat":"trait:wealth","Quantity":15},
+        {"Stat":"skill:art","Params":{"subskill":{"Choose":true}},"Quantity":10},{"Stat":"skill:protocol","Params":{"subskill":"Ghost Bear"},"Quantity":10},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Rasalhague"},"Quantity":5}
+      ],"Citation":{"Book":"book:era-report-3062","Page":0,"Notes":["3053–3062 package; printed page unverified."]}
+    }},{"From":3063,"Remove":true},{"From":3076,"Add":{
       "Label":"Ghost Bear","Tags":["affiliation:clan-ghost-bear"],"OverlaySet":"core-clan-civilian","Experience":[
         {"Stat":"attribute:strength","Quantity":25},{"Stat":"attribute:body","Quantity":25},
         {"Stat":"trait:compulsion","Params":{"trigger":"Hate Hell's Horses"},"Quantity":-25},
@@ -478,15 +530,15 @@
         {"Stat":"trait:slow-learner","Quantity":-50},{"Stat":"skill:art","Params":{"subskill":{"Choose":true}},"Quantity":10},
         {"Stat":"skill:protocol","Params":{"subskill":"Ghost Bear"},"Quantity":10},
         {"Stat":"skill:streetwise","Params":{"subskill":"Rasalhague"},"Quantity":5}
-      ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation; printed page unverified; caste overlay not yet implemented."]}
-    }}]},
+      ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation; printed page unverified."]}
+    }},{"From":3081,"Remove":true}]},
     {"Id":"subaffiliation:clan-snow-raven","Parent":"affiliation:invading-clan","Timeline":[{"From":3076,"Add":{
       "Label":"Snow Raven","Tags":["affiliation:clan-snow-raven"],"OverlaySet":"core-clan-civilian","Experience":[
         {"Stat":"attribute:intelligence","Quantity":20},{"Stat":"trait:compulsion","Params":{"trigger":"Raven Pride"},"Quantity":-50},
         {"Stat":"trait:connections","Quantity":50},{"Stat":"skill:negotiation","Quantity":10},
         {"Stat":"skill:protocol","Params":{"subskill":"Snow Raven"},"Quantity":10},{"Stat":"skill:zero-g-operations","Quantity":10}
       ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation; printed page unverified; caste overlay not yet implemented."]}
-    }}]},
+    }},{"From":3081,"Remove":true}]},
     {"Id":"subaffiliation:clan-hells-horses","Parent":"affiliation:invading-clan","Timeline":[{"From":3076,"Add":{
       "Label":"Hell's Horses","Tags":["affiliation:clan-hells-horses"],"OverlaySet":"core-clan-civilian","Experience":[
         {"Stat":"attribute:strength","Quantity":25},{"Stat":"attribute:body","Quantity":25},
@@ -495,8 +547,31 @@
         {"Stat":"skill:navigation","Params":{"subskill":"ground"},"Quantity":15},
         {"Stat":"skill:protocol","Params":{"subskill":"Hell's Horses"},"Quantity":15},
         {"Stat":"skill:survival","Params":{"subskill":"Desert"},"Quantity":15}
-      ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation; printed page unverified; caste overlay not yet implemented."]}
-    }}]},
+      ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation; printed page unverified."]}
+    }},{"From":3081,"Set":{"Experience":[
+      {"Stat":"attribute:strength","Quantity":25},{"Stat":"attribute:body","Quantity":25},
+      {"Stat":"trait:compulsion","Params":{"trigger":"Hate Clan Wolf"},"Quantity":-25},
+      {"Stat":"trait:introvert","Quantity":-30},{"Stat":"skill:melee-weapons","Quantity":10},
+      {"Stat":"skill:navigation","Params":{"subskill":"ground"},"Quantity":15},
+      {"Stat":"skill:protocol","Params":{"subskill":"Hell's Horses"},"Quantity":15},
+      {"Stat":"skill:survival","Params":{"subskill":"Desert"},"Quantity":15}
+    ],"Citation":{"Book":"book:field-manual-3085","Page":235}}},
+    {"From":3145,"Set":{"AdditionalOverlaySets":["core-clan-warrior"],"Overlays":[{
+      "Id":"caste:elemental-advanced","Label":"Elemental (Advanced)","Tags":["caste:elemental"],"Experience":[
+        {"Stat":"attribute:strength","Quantity":150},{"Stat":"attribute:body","Quantity":150},{"Stat":"attribute:willpower","Quantity":-50},{"Stat":"attribute:edge","Quantity":-50},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Glory-Hound"},"Quantity":-50},{"Stat":"trait:toughness","Quantity":150},
+        {"Stat":"skill:gunnery","Params":{"subskill":{"Choose":true}},"Quantity":10},{"Stat":"skill:martial-arts","Quantity":10},{"Stat":"skill:protocol","Params":{"subskill":"Clan"},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-3145","Page":188,"Notes":["Core caste awards; restricted to Ghost Bear and Hell's Horses in 3145."]}
+    }],"Experience":[
+      {"Stat":"attribute:strength","Quantity":75},{"Stat":"attribute:body","Quantity":75},{"Stat":"attribute:willpower","Quantity":-50},
+      {"Stat":"trait:introvert","Quantity":-50},{"Stat":"trait:reputation","Quantity":-100},
+      {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":10},
+      {"Or":[{"Stat":"skill:language","Params":{"subskill":"German"}},{"Stat":"skill:language","Params":{"subskill":"Swedish"}}],"Quantity":10},
+      {"Stat":"skill:martial-arts","Quantity":5},{"Stat":"skill:melee-weapons","Quantity":10},
+      {"Stat":"skill:navigation","Params":{"subskill":"ground"},"Quantity":15},{"Stat":"skill:protocol","Params":{"subskill":"Hell's Horses"},"Quantity":15},
+      {"Stat":"skill:small-arms","Quantity":10},{"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":15},
+      {"Stat":"skill:technician","Params":{"subskill":"mechanical"},"Quantity":10}
+    ],"Citation":{"Book":"book:era-report-3145","Page":188,"Notes":["German and Swedish secondary-language choice is represented in the package; primary affiliation language selection remains separate."]}}}]},
     {"Id":"subaffiliation:clan-blood-spirit","Parent":"affiliation:homeworld-clan","Timeline":[{"From":3053,"Add":{
       "Label":"Blood Spirit","Tags":["affiliation:clan-blood-spirit"],"OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
         {"Stat":"attribute:body","Quantity":25},{"Stat":"attribute:willpower","Quantity":100},{"Stat":"attribute:charisma","Quantity":-50},
