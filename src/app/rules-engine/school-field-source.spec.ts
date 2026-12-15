@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Rules } from './rules';
 import { bundledRules } from './rules-files';
+import { evaluate } from './evaluate';
 
 // A Time of War transcript: school tables 2531–2783, field tables 2864–2886.
 const rules = new Rules(bundledRules);
@@ -10,6 +11,12 @@ const field = (id: string) => rules.fields(year).find(item => item.Id === `field
 const choose = { subskill: { Choose: true as const } };
 
 describe('school and field source data', () => {
+  it('recognizes core Military and Clan Military Fields for Tour of Duty', () => {
+    const tour = rules.modules(rules.year(3076)!, 4).find(item => item.Id === 'module-4:tour-of-duty')!;
+    for (const id of ['field:basic-training', 'field:military-scientist', 'field:clan-cavalry', 'field:clan-basic-training'])
+      expect(evaluate(tour.Prereq!, { registry: rules.tags, tags: [id as `field:${string}`], known: 'all' })).toBe(true);
+    expect(evaluate(tour.Prereq!, { registry: rules.tags, tags: ['field:doctor'], known: 'all' })).toBe(false);
+  });
   it('gives Police Academy Rank and a Driving subskill choice', () => {
     expect(school('police-academy').Experience).toEqual(expect.arrayContaining([
       { Stat: 'trait:rank', Quantity: 100 }, { Stat: 'skill:driving', Params: choose, Quantity: 20 }

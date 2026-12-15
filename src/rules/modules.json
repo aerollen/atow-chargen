@@ -4692,7 +4692,7 @@
             "Citation": {
               "Book": "book:a-time-of-war",
               "Page": 79,
-              "Notes": ["The six 25 XP field Skills are represented as generic Skill picks."]
+              "Notes": ["The six generic Skill picks are checked against Internship or fallback Field skills when provenance is available."]
             }
           }
         },
@@ -4747,7 +4747,7 @@
             "Citation": {
               "Book": "book:a-time-of-war",
               "Page": 79,
-              "Notes": ["The six 25 XP field Skills are represented as generic Skill picks."]
+              "Notes": ["The six generic Skill picks are checked against Internship or fallback Field skills when provenance is available."]
             }
           }
         }
@@ -4814,7 +4814,7 @@
               "Book": "book:a-time-of-war",
               "Page": 79,
               "Notes": [
-                "Repeated-module In For Life XP and Tech/Military field restrictions on Skill picks are not modeled."
+                "Military Field skill picks are checked when provenance is known; Tech Field classification remains unresolved."
               ]
             }
           }
@@ -4877,7 +4877,7 @@
               "Book": "book:a-time-of-war",
               "Page": 79,
               "Notes": [
-                "Repeated-module In For Life XP and Tech/Military field restrictions on Skill picks are not modeled."
+                "Military Field skill picks are checked when provenance is known; Tech Field classification remains unresolved."
               ]
             }
           }
@@ -4942,7 +4942,7 @@
                 "Quantity": 30
               },
               {"Stat":"skill:training","Quantity":50},
-              {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":190}
+              {"Set":{"Options":[{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":190}
             ],
             "Citation": {
               "Book": "book:a-time-of-war",
@@ -5354,7 +5354,7 @@
               "Book": "book:a-time-of-war",
               "Page": 80,
               "Notes": [
-                "The four 25 XP Skills from Police/Police Tactical/Detective Fields are represented as generic Skill picks."
+                "The four generic Skill picks are checked against held Police/Police Tactical/Detective Fields when provenance is available."
               ]
             }
           }

@@ -48,6 +48,18 @@
       @if (currentModule.Id === 'module-4:civilian-job') {
         <p [class.incomplete]="!civilianJobFieldSatisfied">The four 20-XP skill awards must come from one chosen Career Field. Verify its relevance to the career manually; some Field sources are not validated automatically. If the character has no Field, the 80 XP is flexible.</p>
       }
+      @if (currentModule.Id === 'module-4:tour-of-duty') {
+        <p [class.incomplete]="!tourSkillPicksSatisfied">Bonus skill awards must go to distinct skills you possess from Military Fields. @if (!tourFieldProvenanceComplete) { Some Field skills are unavailable for automatic validation; check them manually. }</p>
+      }
+      @if (currentModule.Id === 'module-4:solaris-vii-games') {
+        <p [class.incomplete]="!solarisFieldPicksSatisfied">Choose six distinct bonus skills from your Tech or Military Fields, excluding Officer Training. @if (!solarisFieldProvenanceComplete) { Tech Field classification or Field provenance requires manual review. }</p>
+      }
+      @if (currentModule.Id === 'module-4:solaris-insider') {
+        <p [class.incomplete]="!insiderFieldPicksSatisfied">Choose six distinct skills from your Solaris Internship Fields, or Communications, Manager, and Politician Fields if you have none. @if (!insiderFieldProvenanceComplete) { Field choices require manual review. }</p>
+      }
+      @if (currentModule.Id === 'module-4:to-serve-and-protect') {
+        <p [class.incomplete]="!policeFieldPicksSatisfied">Choose four distinct skills from your Police Officer, Police Tactical Officer, or Detective Fields. @if (!policeFieldProvenanceComplete) { Some Field choices require manual review. }</p>
+      }
 
       @if (currentOptions.length > 0) {
         <span data-reveal-section [class.incomplete]="!currentOption"><form>
@@ -62,6 +74,9 @@
         @if (currentOption) {
           {{ currentOption.Citation | citation }}
           <app-requirement-display [requirement]="optionReq" />
+          @if (currentModule.Id === 'module-4:tour-of-duty') {
+            <label>Number of Military Field skill awards (0–{{ tourMaxSkills }}) <input type="number" title="Military Field skill awards" min="0" [max]="tourMaxSkills" [value]="effectiveTourSkillCount" #tourCount (change)="changeTourSkillCount(tourCount.valueAsNumber)" /></label>
+          }
           <h4 class="river-exp-total"><span>{{ currentOption.Label }} Subtotal: </span><span class="river-exp-value">{{ optionSubtotal }}</span></h4>
           <app-exp #optionalexp [values]="optionExperience" (choice)="checkForComplete()" (completed)="checkForComplete()" />
         }

@@ -8,10 +8,37 @@ import { RulesService } from '../../../rules-engine/rules.service';
 import { provideTestRules, testRules, testWorld, year } from '../../../rules-engine/testing/fixtures';
 import { bundledRules } from '../../../rules-engine/rules-files';
 import { TagId } from '../../../rules-engine/tags/tags';
-import { all, chooseText, one, optionTexts, settle } from '../../../testing/dom';
+import { all, choose, chooseText, one, optionTexts, settle } from '../../../testing/dom';
 import { RngService } from '../../../utils/rng.service';
+import { ExpComponent } from '../../../utils/exp/exp.component';
 import { Affiliation } from '../affiliation';
-import { ModuleStageComponent, postgraduateSkillMinimum, civilianJobExperience, civilianJobFieldMatches } from './module-stage.component';
+import { ModuleStageComponent, postgraduateSkillMinimum, civilianJobExperience, civilianJobFieldMatches, tourFieldPicksValid, solarisRepeatExperience, insiderFieldPicksValid } from './module-stage.component';
+
+it('checks Solaris Insider picks against field skills and open specializations', () => {
+  const picks = [
+    { Stat: 'skill:acting' as const, Quantity: 25 }, { Stat: 'skill:leadership' as const, Quantity: 25 },
+    { Stat: 'skill:training' as const, Quantity: 25 }, { Stat: 'skill:negotiation' as const, Quantity: 25 },
+    { Stat: 'skill:administration' as const, Quantity: 25 }, { Stat: 'skill:protocol' as const, Params: { subskill: 'Clan' }, Quantity: 25 }
+  ];
+  const eligible = [...picks.slice(0, 5), { Stat: 'skill:protocol' as const, Params: { subskill: { Choose: true as const } } }];
+  expect(insiderFieldPicksValid(picks, eligible)).toBe(true);
+  expect(insiderFieldPicksValid([...picks.slice(0, 5), picks[0]], eligible)).toBe(false);
+  expect(insiderFieldPicksValid([...picks.slice(0, 5), { Stat: 'skill:small-arms', Quantity: 25 }], eligible)).toBe(false);
+});
+
+it('adds the source repeat penalty only on repeated Solaris VII Games', () => {
+  const awards = [{ Stat: 'skill:running' as const, Quantity: 10 }];
+  expect(solarisRepeatExperience(awards, false)).toEqual(awards);
+  expect(solarisRepeatExperience(awards, true)).toEqual([...awards, { Stat: 'trait:in-for-life', Quantity: -150 }]);
+});
+
+it('validates Tour of Duty picks against distinct possessed Military Field skills', () => {
+  const eligible = [{ Stat: 'skill:running' as const }, { Stat: 'skill:craft' as const, Params: { subskill: 'wood' } }];
+  expect(tourFieldPicksValid([{ ...eligible[0], Quantity: 25 }, { ...eligible[1], Quantity: 25 }], eligible)).toBe(true);
+  expect(tourFieldPicksValid([{ ...eligible[0], Quantity: 25 }, { ...eligible[0], Quantity: 25 }], eligible)).toBe(false);
+  expect(tourFieldPicksValid([{ Stat: 'skill:lore', Params: { subskill: 'History' }, Quantity: 25 }], eligible)).toBe(false);
+  expect(tourFieldPicksValid([], eligible)).toBe(true);
+});
 
 it('requires the four Civilian Job awards to fit one acquired field', () => {
   const pick = ['a', 'b', 'c', 'd'].map(subskill => ({ Stat: 'skill:interest' as const, Params: { subskill }, Quantity: 20 }));
@@ -110,6 +137,43 @@ describe('ModuleStageComponent', () => {
     ];
     component.exp = { isComplete: true, rows, rowExperience: rows } as unknown as typeof component.exp;
     expect(component.acquiredFieldGroups).toEqual([{ id: 'field:woodwork', skills: rows.slice(1, 3).flat() }]);
+  });
+
+  it('validates four skill picks against a restored choice-bearing Field', async () => {
+    const world = structuredClone(testWorld);
+    const field = world.fields.Fields.find(item => item.Id === 'field:woodwork')!;
+    const first = field.Timeline[0];
+    if (!('Add' in first)) throw new Error('field unavailable');
+    first.Add.Skills = [
+      { Stat: 'skill:craft', Params: { subskill: { Choose: true } } },
+      { Stat: 'skill:running' },
+      { Stat: 'skill:lore', Params: { subskill: 'History' } },
+      { Stat: 'skill:lore', Params: { subskill: 'Science' } }
+    ];
+    TestBed.overrideProvider(RulesService, { useFactory: () => testRules(world) });
+    const entries = first.Add.Skills.map(skill => ({ ...skill, Quantity: 30 }));
+    const makeExperience = () => {
+      const view = TestBed.createComponent(ExpComponent);
+      view.componentRef.setInput('values', entries);
+      view.detectChanges();
+      return view;
+    };
+    const source = makeExperience();
+    await choose(source, 'app-stat-choice select', 1);
+    const saved = source.componentInstance.snapshot();
+    const restored = makeExperience();
+    const problems: string[] = [];
+    restored.componentInstance.restore(saved, problem => problems.push(problem));
+    expect(problems).toEqual([]);
+    await create(4);
+    const base = testRules(world).modules(year(100), 4)[0];
+    vi.spyOn(component, 'currentModule', 'get').mockReturnValue({ ...base, Tags: ['field:woodwork'], FieldAwards: [{ Field: 'field:woodwork', Quantity: 30, InsertAt: 0, RulesYear: 100 }], Experience: entries });
+    component.exp = restored.componentInstance;
+    const groups = component.acquiredFieldGroups;
+    expect(groups).toHaveLength(1);
+    const valid = groups[0].skills.map(award => ({ ...award, Quantity: 20 }));
+    expect(civilianJobFieldMatches(valid, groups.map(group => group.skills))).toBe(true);
+    expect(civilianJobFieldMatches([...valid.slice(0, 3), { Stat: 'skill:craft', Params: { subskill: 'metal' }, Quantity: 20 }], groups.map(group => group.skills))).toBe(false);
   });
 
   it('displays unresolved source restrictions for Think Tank and Civilian Job', async () => {
@@ -298,6 +362,181 @@ describe('ModuleStageComponent', () => {
 });
 
 describe('ModuleStageComponent campaign restrictions', () => {
+  it('validates To Serve and Protect picks from held Police Fields, deferring missing provenance', async () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const rules = TestBed.inject(RulesService);
+    const view = TestBed.createComponent(ModuleStageComponent);
+    view.componentRef.setInput('stage', 4);
+    view.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(3076)));
+    view.componentRef.setInput('birthYear', rules.year(3050));
+    view.componentRef.setInput('campaignYear', 3100);
+    const primary = rules.affiliations(rules.year(3076)!).find(item => item.Id === 'affiliation:invading-clan')!;
+    view.componentRef.setInput('affiliation', { primary });
+    const police = ['acting', 'small-arms', 'martial-arts', 'leadership'].map(id => ({ Stat: `skill:${id}` as const }));
+    view.componentRef.setInput('priorTags', ['field:police-officer', 'field:doctor']);
+    view.componentRef.setInput('careerFieldIds', ['field:police-officer', 'field:doctor']);
+    view.componentRef.setInput('careerFieldSkills', [police, [{ Stat: 'skill:negotiation' }]]);
+    await settle(view);
+    await chooseText(view, '#bkg4', 'To Serve and Protect');
+    const picks = view.componentInstance.exp!.pickChoices.last;
+    const savedPicks = police.map(skill => ({ option: skill.Stat }));
+    const reports: string[] = [];
+    picks.restore(savedPicks, issue => reports.push(issue));
+    const saved = view.componentInstance.snapshot();
+    view.componentInstance.restore(saved, issue => reports.push(issue));
+    expect(reports).toEqual([]);
+    expect(view.componentInstance.exp!.pickChoices.last.snapshot()).toEqual(savedPicks);
+    const awarded = police.map(skill => ({ ...skill, Quantity: 25 }));
+    const spy = vi.spyOn(view.componentInstance.exp!.pickChoices.last, 'experience', 'get').mockReturnValue(awarded);
+    expect(view.componentInstance.policeFieldPicksSatisfied).toBe(true);
+    spy.mockReturnValue([...awarded.slice(0, 3), { Stat: 'skill:negotiation', Quantity: 25 }]);
+    expect(view.componentInstance.policeFieldPicksSatisfied).toBe(false);
+    view.componentRef.setInput('priorTags', ['field:police-officer', 'field:detective', 'field:doctor']);
+    await settle(view);
+    expect(view.componentInstance.policeFieldProvenanceComplete).toBe(false);
+    expect(view.componentInstance.policeFieldPicksSatisfied).toBe(true);
+    spy.mockReturnValue([awarded[0], awarded[0], ...awarded.slice(2)]);
+    expect(view.componentInstance.policeFieldPicksSatisfied).toBe(false);
+  });
+  it('uses Solaris Insider fallback fields only without an Internship and preserves the source repeat penalty', async () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const rules = TestBed.inject(RulesService);
+    const view = TestBed.createComponent(ModuleStageComponent);
+    view.componentRef.setInput('stage', 4);
+    view.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(3076)));
+    view.componentRef.setInput('birthYear', rules.year(3050));
+    view.componentRef.setInput('campaignYear', 3100);
+    const primary = rules.affiliations(rules.year(3076)!).find(item => item.Id === 'affiliation:invading-clan')!;
+    view.componentRef.setInput('affiliation', { primary });
+    await settle(view);
+    await chooseText(view, '#bkg4', 'Solaris Insider');
+    const picks = view.componentInstance.exp!.pickChoices.last;
+    const savedPicks = ['acting', 'administration', 'leadership', 'negotiation', 'training', 'sensor-operations'].map(id => ({ option: `skill:${id}` }));
+    const reports: string[] = [];
+    picks.restore(savedPicks, issue => reports.push(issue));
+    const saved = view.componentInstance.snapshot();
+    view.componentInstance.restore(saved, issue => reports.push(issue));
+    expect(reports).toEqual([]);
+    expect(view.componentInstance.exp!.pickChoices.last.snapshot()).toEqual(savedPicks);
+    const awarded = ['acting', 'administration', 'leadership', 'negotiation', 'training', 'sensor-operations'].map(id => ({ Stat: `skill:${id}` as const, Quantity: 25 }));
+    const spy = vi.spyOn(view.componentInstance.exp!.pickChoices.last, 'experience', 'get').mockReturnValue(awarded);
+    expect(view.componentInstance.insiderFieldPicksSatisfied).toBe(true);
+    view.componentRef.setInput('priorTags', ['school:solaris-internship']);
+    view.componentRef.setInput('internshipSkills', awarded.slice(0, 5));
+    await settle(view);
+    expect(view.componentInstance.insiderFieldPicksSatisfied).toBe(false);
+    view.componentRef.setInput('internshipSkills', awarded);
+    await settle(view);
+    expect(view.componentInstance.insiderFieldPicksSatisfied).toBe(true);
+    view.componentRef.setInput('internshipSkills', []);
+    await settle(view);
+    expect(view.componentInstance.insiderFieldProvenanceComplete).toBe(false);
+    expect(view.componentInstance.insiderFieldPicksSatisfied).toBe(true);
+    view.componentRef.setInput('priorTags', ['module-4:solaris-insider']);
+    await settle(view);
+    expect(view.componentInstance.moduleExperience).toContainEqual({ Stat: 'trait:in-for-life', Quantity: -100 });
+    spy.mockRestore();
+  });
+  it('checks Solaris picks from Military Fields, excluding Officer Training and deferring ambiguous Tech Fields', async () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const rules = TestBed.inject(RulesService);
+    const view = TestBed.createComponent(ModuleStageComponent);
+    view.componentRef.setInput('stage', 4);
+    view.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(3076)));
+    view.componentRef.setInput('birthYear', rules.year(3050));
+    view.componentRef.setInput('campaignYear', 3100);
+    const primary = rules.affiliations(rules.year(3076)!).find(item => item.Id === 'affiliation:invading-clan')!;
+    view.componentRef.setInput('affiliation', { primary });
+    view.componentRef.setInput('priorTags', ['field:clan-cavalry', 'field:officer-training']);
+    view.componentRef.setInput('careerFieldIds', ['field:clan-cavalry', 'field:officer-training']);
+    const cavalry = ['artillery', 'driving', 'gunnery', 'sensor-operations', 'tactics', 'small-arms'].map(id => ({ Stat: `skill:${id}` as const }));
+    view.componentRef.setInput('careerFieldSkills', [cavalry, [{ Stat: 'skill:leadership' }]]);
+    await settle(view);
+    await chooseText(view, '#bkg4', 'Solaris VII Games');
+    const picks = view.componentInstance.exp!.pickChoices.last;
+    const awarded = cavalry.map(ref => ({ ...ref, Quantity: 45 }));
+    const spy = vi.spyOn(picks, 'experience', 'get').mockReturnValue(awarded);
+    expect(view.componentInstance.solarisFieldPicksSatisfied).toBe(true);
+    spy.mockReturnValue([...awarded.slice(0, 5), { Stat: 'skill:leadership', Quantity: 45 }]);
+    expect(view.componentInstance.solarisFieldPicksSatisfied).toBe(false);
+    view.componentRef.setInput('priorTags', ['field:clan-cavalry', 'field:officer-training', 'field:engineer']);
+    await settle(view);
+    expect(view.componentInstance.solarisFieldProvenanceComplete).toBe(false);
+    expect(view.componentInstance.solarisFieldPicksSatisfied).toBe(true);
+  });
+  it('persists a Tour of Duty choice of fewer than the maximum skill awards', async () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const rules = TestBed.inject(RulesService);
+    const primary = rules.affiliations(rules.year(3076)!).find(item => item.Id === 'affiliation:invading-clan')!;
+    const subaffiliation = primary.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-hells-horses')!;
+    const make = async () => {
+      const view = TestBed.createComponent(ModuleStageComponent);
+      view.componentRef.setInput('stage', 4);
+      view.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(3076)));
+      view.componentRef.setInput('birthYear', rules.year(3058));
+      view.componentRef.setInput('campaignYear', 3100);
+      view.componentRef.setInput('affiliation', { primary, subaffiliation });
+      view.componentRef.setInput('priorTags', ['field:clan-cavalry']);
+      view.componentRef.setInput('careerFieldIds', ['field:clan-cavalry']);
+      view.componentRef.setInput('careerFieldSkills', [[{ Stat: 'skill:artillery' }]]);
+      await settle(view);
+      return view;
+    };
+    const first = await make();
+    await chooseText(first, '#bkg4', 'Tour of Duty');
+    await chooseText(first, '#bkgopt4', 'Clan Tour');
+    expect(first.componentInstance.effectiveTourSkillCount).toBe(10);
+    first.componentInstance.changeTourSkillCount(1);
+    await settle(first);
+    const picks = first.componentInstance.optionalexp!.pickChoices.last;
+    picks.restore([{ option: 'skill:small-arms' }], () => {});
+    expect(first.componentInstance.tourSkillPicksSatisfied).toBe(false);
+    picks.restore([{ option: 'skill:artillery' }], () => {});
+    expect(first.componentInstance.tourSkillPicksSatisfied).toBe(true);
+    first.componentRef.setInput('priorTags', ['field:clan-cavalry', 'field:doctor']);
+    first.componentRef.setInput('careerFieldIds', ['field:clan-cavalry', 'field:doctor']);
+    first.componentRef.setInput('careerFieldSkills', [[{ Stat: 'skill:artillery' }], [{ Stat: 'skill:negotiation' }]]);
+    await settle(first);
+    expect(first.componentInstance.tourFieldProvenanceComplete).toBe(true);
+    picks.restore([{ option: 'skill:negotiation' }], () => {});
+    expect(first.componentInstance.tourSkillPicksSatisfied).toBe(false);
+    first.componentRef.setInput('priorTags', ['field:clan-cavalry', 'field:clan-elemental', 'field:doctor']);
+    await settle(first);
+    expect(first.componentInstance.tourFieldProvenanceComplete).toBe(false);
+    expect(first.componentInstance.tourSkillPicksSatisfied).toBe(true);
+    first.componentInstance.changeTourSkillCount(2);
+    await settle(first);
+    const duplicate = [{ Stat: 'skill:artillery' as const, Quantity: 25 }, { Stat: 'skill:artillery' as const, Quantity: 25 }];
+    const duplicateSpy = vi.spyOn(first.componentInstance.optionalexp!.pickChoices.last, 'experience', 'get').mockReturnValue(duplicate);
+    expect(first.componentInstance.tourSkillPicksSatisfied).toBe(false);
+    duplicateSpy.mockRestore();
+    first.componentInstance.changeTourSkillCount(1);
+    await settle(first);
+    first.componentRef.setInput('priorTags', ['field:clan-cavalry']);
+    await settle(first);
+    first.componentInstance.optionalexp!.pickChoices.last.restore([{ option: 'skill:artillery' }], () => {});
+    const one = first.componentInstance.snapshot();
+    const loadedOne = await make();
+    loadedOne.componentInstance.restore(one, () => {});
+    await settle(loadedOne);
+    expect(loadedOne.componentInstance.effectiveTourSkillCount).toBe(1);
+    expect(loadedOne.componentInstance.tourSkillPicksSatisfied).toBe(true);
+    first.componentInstance.changeTourSkillCount(0);
+    await settle(first);
+    expect(first.componentInstance.optionExperience.some(entry => 'Pick' in entry && entry.Quantity === 25)).toBe(false);
+    const saved = first.componentInstance.snapshot();
+    expect(saved.tourSkillCount).toBe(0);
+    const restored = await make();
+    restored.componentInstance.restore(saved, () => {});
+    await settle(restored);
+    expect(restored.componentInstance.effectiveTourSkillCount).toBe(0);
+    expect(restored.componentInstance.snapshot().tourSkillCount).toBe(0);
+    const { tourSkillCount: _, ...legacy } = saved;
+    const old = await make();
+    old.componentInstance.restore(legacy, () => {});
+    await settle(old);
+    expect(old.componentInstance.effectiveTourSkillCount).toBe(10);
+  });
   it('offers Washout only immediately after Sibko, including on restore', async () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const rules = TestBed.inject(RulesService);

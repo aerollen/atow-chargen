@@ -91,6 +91,11 @@ export class CharacterComponent implements AfterViewInit {
     return stages.slice(0, end + 1).flatMap(stage => stage instanceof Stage3Component ? stage.universityFieldSkills : []);
   }
 
+  internshipSkillsThrough(previous: StageComponent): Award[] {
+    const stages = this.stages;
+    return stages.slice(0, stages.indexOf(previous) + 1).flatMap(stage => stage instanceof Stage3Component ? stage.internshipFieldSkills : []);
+  }
+
   careerFieldsThrough(previous: StageComponent): Award[][] {
     const stages = this.stages;
     return stages.slice(0, stages.indexOf(previous) + 1).flatMap(stage => stage instanceof Stage3Component ? stage.acquiredFieldSkills : stage instanceof ModuleStageComponent ? stage.acquiredFieldGroups.map(group => group.skills) : []);

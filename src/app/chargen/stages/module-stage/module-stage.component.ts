@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 import { EvaluationContext, evaluate } from '../../../rules-engine/evaluate';
-import { Award, Bindings, experienceTotal } from '../../../rules-engine/experience';
+import { Award, Bindings, bindExperience, experienceTotal, fieldExperience } from '../../../rules-engine/experience';
 import { Experience, ModuleFieldAward, OptionEntry, Requirement } from '../../../rules-engine/rules-data';
 import { Field, Module, ModuleOption } from '../../../rules-engine/rules';
 import { kindOf } from '../../../rules-engine/catalog';
@@ -46,6 +46,15 @@ export function civilianJobFieldMatches(awards: readonly Award[], fields: readon
   const key = (award: StatRef) => JSON.stringify([award.Stat, Object.entries(award.Params ?? {}).sort(([a], [b]) => a.localeCompare(b))]);
   if (new Set(awards.map(key)).size !== 4) return false;
   return fields.some(field => awards.every(award => field.some(skill => matches(skill, award) && matches(award, skill))));
+}
+
+export function tourFieldPicksValid(awards: readonly Award[], eligible: readonly StatRef[]): boolean {
+  const key = (award: StatRef) => JSON.stringify([award.Stat, Object.entries(award.Params ?? {}).sort(([a], [b]) => a.localeCompare(b))]);
+  return new Set(awards.map(key)).size === awards.length && awards.every(award => eligible.some(skill => matches(skill, award) && matches(award, skill)));
+}
+
+export function insiderFieldPicksValid(awards: readonly Award[], eligible: readonly StatRef[]): boolean {
+  return awards.length === 6 && tourFieldPicksValid(awards, awards) && awards.every(award => eligible.some(skill => matches(skill, award)));
 }
 
 export function availableModules(
@@ -98,6 +107,10 @@ export function repeatedStage4Experience(entries: readonly Experience[], repeate
   });
 }
 
+export function solarisRepeatExperience(entries: readonly Experience[], repeated: boolean): Experience[] {
+  return repeated ? [...entries, { Stat: 'trait:in-for-life', Quantity: -150 }] : [...entries];
+}
+
 export function moduleFits(
   module: Module, start: number, birth: number, cutoff: number,
   context: EvaluationContext, bindings: Bindings
@@ -121,6 +134,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   @Input({ required: true }) startingYear!: Observable<Year | undefined>;
   @Input() previousTags: readonly TagId[] = [];
   @Input() universitySkills: readonly StatRef[] = [];
+  @Input() internshipSkills: readonly StatRef[] = [];
   @Input() careerFieldSkills: readonly (readonly StatRef[])[] = [];
   @Input() careerFieldIds: readonly TagId[] = [];
   /** Emits when the player picks another module, since later stages may no longer fit. */
@@ -135,6 +149,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   private cache?: { key: string, modules: Module[] };
   private shownCache = new Map<string, Experience[]>();
   private legacyFieldRebate = false;
+  tourSkillCount?: number;
 
 
   /** The modules the character can take in this stage now. */
@@ -195,15 +210,105 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
 
   get moduleExperience(): Experience[] {
     const repeated = this.stage === 4 && !!this.currentModule && this.priorTags.includes(this.currentModule.Id);
-    const entries = repeatedStage4Experience(this.currentModule?.Experience ?? [], repeated);
-    return this.cachedShown(`module:${this.currentModule?.Id}:${repeated}`, this.currentModule?.Id === 'module-4:civilian-job' ? civilianJobExperience(entries, this.priorTags) : entries);
+    let entries = repeatedStage4Experience(this.currentModule?.Experience ?? [], repeated);
+    if (this.currentModule?.Id === 'module-4:civilian-job') entries = civilianJobExperience(entries, this.priorTags);
+    if (this.currentModule?.Id === 'module-4:solaris-vii-games') entries = solarisRepeatExperience(entries, repeated);
+    if (this.currentModule?.Id === 'module-4:solaris-insider' && repeated) entries = [...entries, { Stat: 'trait:in-for-life', Quantity: -100 }];
+    return this.cachedShown(`module:${this.currentModule?.Id}:${repeated}`, entries);
   }
 
   get optionExperience(): Experience[] {
     const repeated = this.stage === 4 && !!this.currentModule && this.priorTags.includes(this.currentModule.Id);
     const option = this.currentOption;
     const entries = separateFieldRebate(option?.Experience ?? [], option?.FieldRebate ?? 0, this.legacyFieldRebate);
-    return this.cachedShown(`option:${this.currentModule?.Id}:${option?.Id}:${repeated}:${this.legacyFieldRebate}`, repeatedStage4Experience(entries, repeated));
+    const result = repeatedStage4Experience(entries, repeated);
+    const count = this.currentModule?.Id === 'module-4:tour-of-duty' ? this.effectiveTourSkillCount : undefined;
+    const transformed = count === undefined ? result : result.flatMap(entry => 'Pick' in entry && entry.Quantity === 25 && entry.Pick.Count >= 6
+      ? count === 0 ? [] : [{ ...entry, Pick: { ...entry.Pick, Count: count } }] : [entry]);
+    return this.cachedShown(`option:${this.currentModule?.Id}:${option?.Id}:${repeated}:${this.legacyFieldRebate}:${count}`, transformed);
+  }
+
+  get tourMaxSkills(): number {
+    return this.currentOptionId === 'periphery-tour' ? 6 : this.currentOptionId === 'inner-sphere-tour' ? 7 : this.currentOptionId === 'clan-tour' ? 10 : 0;
+  }
+
+  get effectiveTourSkillCount(): number { return Math.max(0, Math.min(this.tourMaxSkills, this.tourSkillCount ?? this.tourMaxSkills)); }
+
+  get tourMilitarySkills(): StatRef[] {
+    return this.careerFieldSkills.flatMap((skills, index) => {
+      const id = this.careerFieldIds[index];
+      return id && this.rules.tags.closure(id).has('field:military-skill-field') ? [...skills] : [];
+    });
+  }
+
+  get tourFieldProvenanceComplete(): boolean {
+    return this.priorTags.filter(tag => tag.startsWith('field:') && this.rules.tags.closure(tag).has('field:military-skill-field')).every(tag => this.careerFieldIds.includes(tag));
+  }
+
+  get tourSkillPicksSatisfied(): boolean {
+    if (this.currentModule?.Id !== 'module-4:tour-of-duty' || !this.currentOption) return true;
+    if (this.effectiveTourSkillCount === 0) return true;
+    const picks = this.optionalexp?.pickChoices?.last?.experience ?? [];
+    if (picks.length !== this.effectiveTourSkillCount || !tourFieldPicksValid(picks, picks)) return false;
+    return !this.tourFieldProvenanceComplete || tourFieldPicksValid(picks, this.tourMilitarySkills);
+  }
+
+  /** Tech Field membership is not defined by the supplied rules, so unknown categories defer to manual review. */
+  get solarisFieldProvenanceComplete(): boolean {
+    return this.priorTags.filter(tag => tag.startsWith('field:')).every(tag =>
+      tag === 'field:officer-training' ||
+      (this.rules.tags.closure(tag).has('field:military-skill-field') && this.careerFieldIds.includes(tag)));
+  }
+
+  get solarisFieldPicksSatisfied(): boolean {
+    if (this.currentModule?.Id !== 'module-4:solaris-vii-games') return true;
+    const picks = this.exp?.pickChoices?.last?.experience ?? [];
+    if (picks.length !== 6 || !tourFieldPicksValid(picks, picks)) return false;
+    if (!this.solarisFieldProvenanceComplete) return true;
+    const eligible = this.careerFieldSkills.flatMap((skills, index) => {
+      const id = this.careerFieldIds[index];
+      return id && id !== 'field:officer-training' && this.rules.tags.closure(id).has('field:military-skill-field') ? [...skills] : [];
+    });
+    return tourFieldPicksValid(picks, eligible);
+  }
+
+  get insiderFieldProvenanceComplete(): boolean {
+    if (this.priorTags.includes('school:solaris-internship')) return this.internshipSkills.length > 0;
+    if (this.currentStartingYear === undefined) return false;
+    return this.rules.fields(this.currentStartingYear).filter(field => ['field:communications', 'field:manager', 'field:politician'].includes(field.Id)).length === 3;
+  }
+
+  get insiderFieldPicksSatisfied(): boolean {
+    if (this.currentModule?.Id !== 'module-4:solaris-insider') return true;
+    const picks = this.exp?.pickChoices?.last?.experience ?? [];
+    if (picks.length !== 6 || !tourFieldPicksValid(picks, picks)) return false;
+    if (!this.insiderFieldProvenanceComplete) return true;
+    if (this.priorTags.includes('school:solaris-internship')) return insiderFieldPicksValid(picks, this.internshipSkills);
+    const fields = this.rules.fields(this.currentStartingYear!).filter(field => ['field:communications', 'field:manager', 'field:politician'].includes(field.Id));
+    if (fields.length !== 3) return true;
+    const eligible = bindExperience(fields.flatMap(field => fieldExperience(field.Skills, 25)), this.bindings).flatMap(entry =>
+      'Or' in entry ? entry.Or : 'Pick' in entry ? entry.Pick.Options.filter((option): option is StatRef => 'Stat' in option) : 'Set' in entry ? [] : [entry]);
+    return insiderFieldPicksValid(picks, eligible);
+  }
+
+  private readonly policeFieldIds: readonly TagId[] = ['field:police-officer', 'field:police-tactical-officer', 'field:detective'];
+
+  get policeFieldProvenanceComplete(): boolean {
+    return this.priorTags.filter(tag => this.policeFieldIds.includes(tag)).every(tag => this.careerFieldIds.includes(tag));
+  }
+
+  get policeFieldPicksSatisfied(): boolean {
+    if (this.currentModule?.Id !== 'module-4:to-serve-and-protect') return true;
+    const picks = this.exp?.pickChoices?.last?.experience ?? [];
+    if (picks.length !== 4 || !tourFieldPicksValid(picks, picks)) return false;
+    if (!this.policeFieldProvenanceComplete) return true;
+    const eligible = this.careerFieldSkills.flatMap((skills, index) => this.policeFieldIds.includes(this.careerFieldIds[index]) ? [...skills] : []);
+    return tourFieldPicksValid(picks, eligible);
+  }
+
+  changeTourSkillCount(value: number): void {
+    this.tourSkillCount = Math.max(0, Math.min(this.tourMaxSkills, Number.isFinite(value) ? Math.trunc(value) : 0));
+    this.checkForComplete();
   }
 
   get fieldRebate(): number {
@@ -265,6 +370,10 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     if (!this.currentModule || this.selectionEndsTooLate || !(this.exp?.isComplete ?? false)) return false;
     if (!this.postgraduateMinimumSatisfied) return false;
     if (!this.civilianJobFieldSatisfied) return false;
+    if (!this.tourSkillPicksSatisfied) return false;
+    if (!this.solarisFieldPicksSatisfied) return false;
+    if (!this.insiderFieldPicksSatisfied) return false;
+    if (!this.policeFieldPicksSatisfied) return false;
     return this.currentOptions.length === 0 || (!!this.currentOption && (this.optionalexp?.isComplete ?? false));
   }
 
@@ -310,6 +419,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
       ...(this.currentModule ? { module: this.currentModule.Id } : {}),
       ...(this.currentOption ? { option: this.currentOption.Id } : {}),
       ...(this.currentOption?.FieldRebate !== undefined ? { separateFieldRebate: !this.legacyFieldRebate } : {}),
+      ...(this.currentModule?.Id === 'module-4:tour-of-duty' && this.tourSkillCount !== undefined ? { tourSkillCount: this.effectiveTourSkillCount } : {}),
       experience: this.exp?.snapshot() ?? EMPTY_EXPERIENCE,
       ...(optionExperience ? { optionExperience } : {}),
       ...this.snapshotCommon()
@@ -332,6 +442,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
       if (this.currentOptions.some(option => option.Id === saved.option)) {
         this.currentOptionId = saved.option;
         this.optionChanged();
+        this.tourSkillCount = saved.tourSkillCount;
         this.legacyFieldRebate = this.currentOption?.FieldRebate !== undefined && saved.separateFieldRebate !== true;
         this.ref.detectChanges();
         if (saved.optionExperience) this.optionalexp?.restore(saved.optionExperience, report);
@@ -355,6 +466,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   }
 
   moduleChanged(): void {
+    this.tourSkillCount = undefined;
     this.legacyFieldRebate = false;
     this.currentOptionId = undefined;
     this.yearChanged();
@@ -363,6 +475,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   }
 
   optionChanged(): void {
+    this.tourSkillCount = undefined;
     this.legacyFieldRebate = false;
     this.yearChanged();
     this.checkForComplete();

@@ -12,6 +12,12 @@ const choose = { subskill: { Choose: true as const } };
 const conditional = (tag: string) => ({ Tag: tag });
 
 describe('Stage 4 source awards', () => {
+  it('permits Solaris VII Games after relevant combat training Fields', () => {
+    const req = moduleAt('solaris-vii-games').Prereq!;
+    for (const tag of ['field:cavalry', 'field:mechwarrior', 'field:pilot-battle-armor', 'field:clan-cavalry', 'field:clan-mechwarrior', 'field:clan-elemental'] as const)
+      expect(evaluate(req, { registry: rules.tags, tags: [tag], known: 'all' })).toBe(true);
+    expect(evaluate(req, { registry: rules.tags, tags: ['field:doctor'], known: 'all' })).toBe(false);
+  });
   it.each([2799, 2951, 3076])('gives Agitator Toughness in %s', year => {
     expect(moduleAt('agitator', year).Experience).toContainEqual({ Stat: 'trait:toughness', Quantity: 80 });
   });

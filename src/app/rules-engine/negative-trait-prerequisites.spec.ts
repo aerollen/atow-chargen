@@ -26,6 +26,11 @@ function check(req: Requirement, trait: `trait:${string}`, xp: number): boolean 
 }
 
 describe('source-based negative-trait restrictions', () => {
+  it('limits Think Tank flexible XP to traits and skills, not attributes', () => {
+    const module = rules.modules(year, 4).find(item => item.Id === 'module-4:think-tank')!;
+    const pool = module.Experience.find(entry => 'Set' in entry);
+    expect(pool && 'Set' in pool && pool.Set.Options).toEqual([{ AnyOf: 'trait' }, { AnyOf: 'skill' }]);
+  });
   it('includes both Civilian Job Interest awards', () => {
     const module = rules.modules(year, 4).find(item => item.Id === 'module-4:civilian-job')!;
     expect(module.Experience.filter(entry => 'Stat' in entry && entry.Stat === 'skill:interest')).toEqual([

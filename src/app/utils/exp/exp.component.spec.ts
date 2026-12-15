@@ -6,6 +6,9 @@ import { provideTestRules } from '../../rules-engine/testing/fixtures';
 import { all, choose, chooseText, one, optionTexts, type } from '../../testing/dom';
 import { ExpComponent } from './exp.component';
 import { bundledRules } from '../../rules-engine/rules-files';
+import { Rules } from '../../rules-engine/rules';
+import { fieldExperience } from '../../rules-engine/experience';
+import { civilianJobFieldMatches } from '../../chargen/stages/module-stage/module-stage.component';
 
 describe('ExpComponent', () => {
   let fixture: ComponentFixture<ExpComponent>;
@@ -90,6 +93,33 @@ describe('ExpComponent', () => {
     expect(component.includesFlexibleExperience).toBe(true);
     expect(one(fixture, 'h4.river-exp-total').textContent).toContain('30 total');
     expect(all(fixture, 'app-set-exp').length).toBe(1);
+  });
+});
+
+describe('bundled Clan Cavalry field persistence', () => {
+  it('restores concrete field choices and validates Civilian Job picks', async () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const rules = new Rules(bundledRules);
+    const field = rules.fields(rules.year(3076)!).find(item => item.Id === 'field:clan-cavalry')!;
+    const make = () => {
+      const view = TestBed.createComponent(ExpComponent);
+      view.componentRef.setInput('values', fieldExperience(field.Skills, 50));
+      view.detectChanges();
+      return view;
+    };
+    const first = make();
+    for (const select of all<HTMLSelectElement>(first, 'select[title="or"]')) await choose(first, select, 1);
+    expect(first.componentInstance.isComplete).toBe(true);
+    const saved = first.componentInstance.snapshot();
+    const restored = make();
+    const reports: string[] = [];
+    restored.componentInstance.restore(saved, report => reports.push(report));
+    expect(reports).toEqual([]);
+    expect(restored.componentInstance.rowExperience).toEqual(first.componentInstance.rowExperience);
+    const fieldSkills = restored.componentInstance.rowExperience.flat();
+    const picks = fieldSkills.slice(0, 4).map(skill => ({ ...skill, Quantity: 20 }));
+    expect(civilianJobFieldMatches(picks, [fieldSkills])).toBe(true);
+    expect(civilianJobFieldMatches([...picks.slice(0, 3), { Stat: 'skill:small-arms', Quantity: 20 }], [fieldSkills])).toBe(false);
   });
 });
 

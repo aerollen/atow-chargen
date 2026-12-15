@@ -174,6 +174,11 @@ export class Stage3Component extends StageComponent implements OnChanges, OnInit
     return (this.fieldExps?.toArray() ?? []).flatMap(field => field.experience.filter(award => award.Stat.startsWith('skill:')));
   }
 
+  get internshipFieldSkills(): Award[] {
+    if (this.currentSchool?.Id !== 'school:solaris-internship' || !this.selectedFieldsComplete) return [];
+    return (this.fieldExps?.toArray() ?? []).flatMap(field => field.experience.filter(award => award.Stat.startsWith('skill:')));
+  }
+
   get acquiredFieldSkills(): Award[][] {
     if (!this.selectedFieldsComplete) return [];
     return (this.fieldExps?.toArray() ?? []).map(field => field.experience.filter(award => award.Stat.startsWith('skill:')));

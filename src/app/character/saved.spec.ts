@@ -26,6 +26,11 @@ describe('parseSavedCharacter', () => {
     }
   });
 
+  it('round-trips an optional Tour of Duty skill count', () => {
+    const saved = { ...character, stages: [stage(1), stage(2), { ...stage(2), stage: 4, tourSkillCount: 0 }] };
+    expect(parseSavedCharacter(JSON.stringify(saved))).toEqual({ character: saved });
+  });
+
   it('accepts saved caste choices without changing the legacy format', () => {
     const withCaste: SavedCharacter = { ...character, stage0: { ...character.stage0,
       affiliation: { ...character.stage0.affiliation, overlay: 'caste:merchant', overlayExperience: EMPTY_EXPERIENCE } } };

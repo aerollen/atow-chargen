@@ -8,6 +8,38 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 ## Completed
 
+- To Serve and Protect is covered by a full character save/restore regression using a choice-bearing Police Officer Field, valid and invalid picks, and unresolved Field provenance. The supplied rule requires a Police Officer, Police Tactical Officer, or Detective Field and provides no fallback. The test fixture shortens the module duration only to fit the campaign window; source awards and Field definitions remain unchanged.
+
+- To Serve and Protect now checks its four distinct +25-XP picks against held Police Officer, Police Tactical Officer and Detective Field skills. If a qualifying Field's provenance is missing, the app flags manual review while still enforcing four distinct picks. The supplied rule specifies no fallback; saved picks retain their existing format and are tested on restore.
+
+- Character save/restore regression now covers Solaris Insider's no-Internship fallback and Internship Field choices, a repeated Insider's −100 XP In For Life, and unresolved Internship provenance. The fixture adds Solaris residence and shortens Insider duration solely to fit both paths into the campaign window; award and Field rules remain bundled.
+
+- Solaris Insider now validates six distinct +25-XP picks against actual Solaris Internship Field skills, or against the Communications, Manager and Politician Field definitions when no Internship was taken. Missing Internship or fallback provenance is flagged for manual review. Repeats add −100 XP In For Life; the saved-pick format is unchanged and restoration is tested.
+
+- Full bundled character round-trip now covers Solaris VII Games and a repeat, preserving the six Military Field picks and the repeat's −150 XP In For Life. It also checks rejection when a pick is supplied only by Officer Training and manual deferral for unresolved Tech Field provenance.
+
+- Solaris VII Games now checks six distinct bonus skills against known acquired Military Fields, excluding Officer Training, when all held Field categories and provenance are known. Where a held Field could be an unclassified Tech Field or lacks provenance, the app retains the picks and explicitly defers membership to manual review. The supplied Markdown has no comprehensive Tech Field category, so no inferred Tech classification was added. Existing saved pick structure is unchanged.
+
+- Solaris VII Games now recognizes the core-listed MechWarrior, Cavalry and Battle Armor training Fields for its prerequisite and applies the source's −150 XP In For Life on repeat. The six +45-XP picks still require manual Tech/Military Field checking; the supplied core Field list does not define a separate Tech category. The UI states the limitation.
+
+- Tour of Duty mixed-Field audit: civilian Field skills are excluded from the known Military Field list; missing Military Field provenance remains manual. Fixed unresolved provenance so it no longer bypasses the selected-count and distinct-skill checks. Existing count/legacy round-trip coverage remains in place.
+
+- Full bundled character round-trip now covers Tour of Duty after choice-bearing Sibko Cavalry, two valid awards, invalid selection after reload, and a legacy save without the award count (which retains its two choices but defaults to ten and remains incomplete).
+
+- Tour of Duty now supports choosing zero through the source maximum of six/seven/ten +25-XP skill awards. When all held Military Field provenance is known, each selected skill must be distinct and present in those Fields; unknown Field provenance is explicitly left for manual validation. The count is saved optionally, with older saves defaulting to their former maximum. Tests cover valid/invalid picks, count changes, zero, legacy saves and restoration.
+
+- Tour of Duty audit: core p.80 specifies skills the character possesses from Military Fields, not simply generic military skills; corrected all three core Markdown summaries. Core-listed Military and Clan Military Field IDs now imply the Tour of Duty prerequisite, replacing an ungrantable planned tag. The bonus-skill picker still forces the maximum number of unrestricted picks; the UI explicitly identifies both limitations.
+
+- Think Tank flexible XP now excludes attributes: the local core printing p.80 limits it to non-military, non-combat Traits and Skills. Corrected the core Markdown's broader category label; the Trait/Skill classification remains a manual check because no comprehensive classification was found.
+
+- Full bundled-rules character regression now completes Freeborn Sibko/Cavalry and Civilian Job, round-trips the saved character, verifies concrete Field choices and valid awards, and rejects an invalid pick after reload.
+
+- Bundled Clan Cavalry Field regression now selects and restores all three real choice-bearing rows and checks valid and invalid Civilian Job picks. This exercises the actual shared rules data, but still is not the complete character save/restore path.
+
+- Added a character-level regression for carrying a prior module's Field to Civilian Job, checking valid versus invalid picks and excluding later Fields. It uses mocked Field provenance and does not replace the still-needed full bundled-rules saved-character round trip.
+
+- Added an integration regression that restores a choice-bearing module Field, reconstructs its concrete skill provenance, and checks valid versus invalid Civilian Job picks. This uses a synthetic Field and component fixtures, not a full saved-character Sibko-to-Civilian-Job round trip; that end-to-end regression remains open.
+
 - Module Field provenance audit: every currently bundled module/option Field tag has a corresponding explicit FieldAward and no conditional experience rows in that same timeline event. A regression check flags new tag-only or conditional cases; no speculative Field skills were added. Conditional or externally supplied provenance remains unsupported.
 
 - Civilian Job Field provenance now includes explicit module and module-option FieldAwards as well as Stage 3 Fields. Source-row award grouping retains concrete choices after save restoration and excludes unrelated module awards. Conditional or otherwise ungroupable Field sources remain a manual check; Career relevance is still unresolved.
@@ -121,7 +153,7 @@ S10 audit: the supplied core and Age of War Markdown name the aptitude Clan Figh
 
 S09 corrected: the Blood Spirit advanced-training restriction and Inner Sphere Clan ProtoMech use restrictions have distinct scopes; the latter no longer blocks Blood Spirit's advanced option. TankWarrior remains unresolved (birth after 3106 versus campaign after 3106).
 
-1. **Next:** Add an end-to-end saved-character regression covering a choice-bearing Sibko Field followed by Civilian Job, including valid and invalid Field-skill picks and restored provenance. Resolve the Career-to-Field relationship before automating career relevance. Obtain authoritative noncombat/nonmilitary classifications before automating Think Tank. For Ghost Bear aerospace pilots, first establish a pilot designation and verified Fighter Pilot field skill list (S10); do not apply their substitution to every Ghost Bear. Revisit TankWarrior only after resolving the conflicting 3106 birth-year/campaign-year wording; preserve S09 and S11. Obtain FM:3058 or an authoritative correction, a Nova Cat language list, and Rasalhague removal evidence (S06, A10–A11).
+1. **Next:** Audit the remaining Stage 4 Field-based awards in the supplied rules Markdown, including ComStar/Word of Blake Service and its no-Field fallback. Obtain a definitive Tech Field category before automating ambiguous Solaris VII Games cases. Resolve the Career-to-Field relationship before automating Civilian Job career relevance. For Ghost Bear aerospace pilots, first establish a pilot designation and verified Fighter Pilot field skill list (S10); do not apply their substitution to every Ghost Bear. Revisit TankWarrior only after resolving the conflicting 3106 birth-year/campaign-year wording; preserve S09 and S11. Obtain FM:3058 or an authoritative correction, a Nova Cat language list, and Rasalhague removal evidence (S06, A10–A11).
 
 3. Resolve A12's 2750 Natural Aptitude prerequisite and FedSuns transitions between 2750 and 3076 from actual sources. Avoid inferring a transition solely from a sourcebook title. Preserve save compatibility when correcting IDs (A01).
 4. Implement missing shared mechanics before claiming full coverage: field-restricted XP and rebates, linked syndicate identity, remaining sequence/repeat handling, and trait subtypes. Covert Operations' remaining faction packages and restricted field XP are tracked in M13; Organized Crime's Career/Language identity is not linked (M16). Address S01–S08 and the missing Golden Century phenotype table; `eradigestageofwar.md` appears to contain core material rather than a reliable Age of War transcript.

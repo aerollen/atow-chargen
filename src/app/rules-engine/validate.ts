@@ -310,7 +310,9 @@ export function validateRules(rules: Rules): string[] {
     });
   }
   for (const definition of files.tags.Tags) {
-    if (ids.has(definition.Id)) problems.push(`${definition.Id}: defined in tags.json and as an entity`);
+    // Field category implications augment an existing field entity; they do not redefine it.
+    const fieldCategory = definition.Id.startsWith('field:') && fieldIds.has(definition.Id) && !!definition.Implies?.length;
+    if (ids.has(definition.Id) && !fieldCategory) problems.push(`${definition.Id}: defined in tags.json and as an entity`);
   }
   return problems;
 }
