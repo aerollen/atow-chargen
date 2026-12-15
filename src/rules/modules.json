@@ -926,7 +926,8 @@
                     {"AnyOf":"attribute","Limit":200},
                     {"AnyOf":"trait","Limit":80},
                     {"AnyOf":"skill","Limit":35}
-                  ]
+                  ],
+                  "GroupLimits": [{"Kind":"trait","Limit":80}]
                 },
                 "Quantity": 160
               }
@@ -2260,6 +2261,7 @@
               {"Stat":"skill:leadership","Quantity":40},
               {"Stat":"skill:negotiation","Quantity":30},
               {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":50},
+              {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":50},
               {"Pick":{"Count":4,"Options":[{"AnyOf":"skill"}]},"Quantity":20},
               {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":85}
             ],

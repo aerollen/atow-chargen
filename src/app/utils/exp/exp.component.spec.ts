@@ -58,6 +58,21 @@ describe('ExpComponent', () => {
       { Stat: 'skill:craft', Params: { subskill: 'wood' }, Quantity: 20 },
       { Stat: 'attribute:wit', Quantity: 15 }
     ]);
+    expect(component.rowExperience).toEqual([
+      [{ Stat: 'attribute:might', Quantity: 25 }],
+      [{ Stat: 'skill:craft', Params: { subskill: 'wood' }, Quantity: 20 }],
+      [{ Stat: 'attribute:wit', Quantity: 10 }],
+      [{ Stat: 'attribute:wit', Quantity: 15 }]
+    ]);
+    const saved = component.snapshot();
+    const expected = component.rowExperience;
+    const restored = TestBed.createComponent(ExpComponent);
+    restored.componentRef.setInput('values', entries);
+    restored.detectChanges();
+    const issues: string[] = [];
+    restored.componentInstance.restore(saved, issue => issues.push(issue));
+    expect(issues).toEqual([]);
+    expect(restored.componentInstance.rowExperience).toEqual(expected);
   });
 
   it('keeps choices when given the same entries again', async () => {

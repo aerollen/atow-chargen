@@ -52,7 +52,7 @@ export function bindExperience(entries: readonly Experience[], bindings: Binding
     if ('Pick' in entry) {
       return { ...entry, Pick: { ...entry.Pick, Options: entry.Pick.Options.map(option => bindOption(option, bindings)) }, ...condition };
     }
-    if ('Set' in entry) return { ...entry, Set: { Options: entry.Set.Options.map(option => bindOption(option, bindings)) }, ...condition };
+    if ('Set' in entry) return { ...entry, Set: { ...entry.Set, Options: entry.Set.Options.map(option => bindOption(option, bindings)) }, ...condition };
     return { ...entry, ...resolveBindings(entry, bindings), ...condition };
   });
 }

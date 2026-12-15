@@ -307,7 +307,7 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
         extending('StatRefBase', award, ['Quantity']),
         closed({ Or: array(def('StatRef'), { minItems: 2 }), ...award }, ['Or', 'Quantity']),
         closed({ Pick: pick, ...award }, ['Pick', 'Quantity']),
-        closed({ Set: closed({ Options: array(def('OptionEntry'), { minItems: 1 }) }, ['Options']), ...award }, ['Set', 'Quantity'])
+        closed({ Set: closed({ Options: array(def('OptionEntry'), { minItems: 1 }), GroupLimits: array(closed({ Kind: text, Limit: { type: 'integer', minimum: 0 } }, ['Kind', 'Limit']), { minItems: 1 }) }, ['Options']), ...award }, ['Set', 'Quantity'])
       ]
     },
     FieldSkill: {

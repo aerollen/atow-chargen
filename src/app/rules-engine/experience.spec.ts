@@ -24,6 +24,10 @@ describe('restricted open choices', () => {
 });
 
 describe('bindings', () => {
+  it('preserves aggregate limits when binding flexible experience', () => {
+    const entry: Experience = { Set: { Options: [{ AnyOf: 'trait' }], GroupLimits: [{ Kind: 'trait', Limit: 80 }] }, Quantity: 160 };
+    expect(bindExperience([entry], {})).toEqual([entry]);
+  });
   it('fills Bind parameters in requirements, at any depth', () => {
     const bound = bindRequirement({
       And: [

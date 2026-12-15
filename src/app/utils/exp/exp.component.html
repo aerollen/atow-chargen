@@ -22,7 +22,7 @@
       }
       @case ('set') {
         @if (row.kind === 'set') {
-          <app-set-exp [limit]="row.quantity" [options]="row.options" [enlist]="true" (choice)="onChoice($event)" />
+          <app-set-exp [limit]="row.quantity" [options]="row.options" [groupLimits]="row.groupLimits" [enlist]="true" (choice)="onChoice($event)" />
         }
       }
       @case ('award') {

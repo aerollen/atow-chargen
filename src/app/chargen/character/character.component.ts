@@ -85,6 +85,22 @@ export class CharacterComponent implements AfterViewInit {
       .filter((stage): stage is StageComponent => !!stage);
   }
 
+  universitySkillsThrough(previous: StageComponent): Award[] {
+    const stages = this.stages;
+    const end = stages.indexOf(previous);
+    return stages.slice(0, end + 1).flatMap(stage => stage instanceof Stage3Component ? stage.universityFieldSkills : []);
+  }
+
+  careerFieldsThrough(previous: StageComponent): Award[][] {
+    const stages = this.stages;
+    return stages.slice(0, stages.indexOf(previous) + 1).flatMap(stage => stage instanceof Stage3Component ? stage.acquiredFieldSkills : stage instanceof ModuleStageComponent ? stage.acquiredFieldGroups.map(group => group.skills) : []);
+  }
+
+  careerFieldIdsThrough(previous: StageComponent): TagId[] {
+    const stages = this.stages;
+    return stages.slice(0, stages.indexOf(previous) + 1).flatMap(stage => stage instanceof Stage3Component ? stage.acquiredFieldIds : stage instanceof ModuleStageComponent ? stage.acquiredFieldGroups.map(group => group.id) : []);
+  }
+
   /** The stage a new real-life stage would follow. */
   get latestStage(): StageComponent | undefined {
     return this.realLife?.last ?? this.stageTwo;

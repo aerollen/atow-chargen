@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppModule } from '../../../app.module';
 import { Award } from '../../../rules-engine/experience';
 import { ModuleEntity, RulesFiles } from '../../../rules-engine/rules-data';
@@ -11,7 +11,43 @@ import { TagId } from '../../../rules-engine/tags/tags';
 import { all, chooseText, one, optionTexts, settle } from '../../../testing/dom';
 import { RngService } from '../../../utils/rng.service';
 import { Affiliation } from '../affiliation';
-import { ModuleStageComponent } from './module-stage.component';
+import { ModuleStageComponent, postgraduateSkillMinimum, civilianJobExperience, civilianJobFieldMatches } from './module-stage.component';
+
+it('requires the four Civilian Job awards to fit one acquired field', () => {
+  const pick = ['a', 'b', 'c', 'd'].map(subskill => ({ Stat: 'skill:interest' as const, Params: { subskill }, Quantity: 20 }));
+  expect(civilianJobFieldMatches(pick, [pick])).toBe(true);
+  expect(civilianJobFieldMatches(pick, [pick.slice(0, 2), pick.slice(2)])).toBe(false);
+  expect(civilianJobFieldMatches([...pick.slice(0, 3), pick[0]], [pick])).toBe(false);
+});
+
+it('uses the Civilian Job 80-XP flexible fallback only when no Field is held', () => {
+  const entries = [
+    { Pick: { Count: 4, Options: [{ AnyOf: 'skill' }] }, Quantity: 20 },
+    { Set: { Options: [{ AnyOf: 'attribute' }, { AnyOf: 'skill' }] }, Quantity: 85 }
+  ];
+  const fallback = civilianJobExperience(entries, []);
+  expect(fallback.filter(entry => 'Pick' in entry)).toHaveLength(0);
+  expect(fallback.filter(entry => 'Set' in entry).map(entry => entry.Quantity)).toEqual([85, 80]);
+  expect(civilianJobExperience(entries, ['field:doctor'])).toEqual(entries);
+});
+
+describe('postgraduate flexible skill minimum', () => {
+  it('requires at least 100 XP across at most four distinct skill instances', () => {
+    const awards = [
+      { Stat: 'skill:gunnery' as const, Params: { subskill: 'air' }, Quantity: 25 },
+      { Stat: 'skill:gunnery' as const, Params: { subskill: 'air' }, Quantity: 25 },
+      { Stat: 'skill:training' as const, Quantity: 50 },
+      { Stat: 'attribute:intelligence' as const, Quantity: 75 }
+    ];
+    const university = [awards[0], awards[2]];
+    expect(postgraduateSkillMinimum(awards, university)).toBe(true);
+    expect(postgraduateSkillMinimum(awards, [awards[0]])).toBe(false);
+    expect(postgraduateSkillMinimum(awards.slice(1), university)).toBe(false);
+    const five = ['a', 'b', 'c', 'd', 'e'].map(subskill => ({ Stat: 'skill:interest' as const, Params: { subskill }, Quantity: 20 }));
+    expect(postgraduateSkillMinimum(five, five)).toBe(false);
+    expect(postgraduateSkillMinimum(awards, [{ Stat: 'skill:gunnery', Params: { subskill: 'mech' } }, awards[2]])).toBe(false);
+  });
+});
 
 describe('ModuleStageComponent', () => {
   let fixture: ComponentFixture<ModuleStageComponent>;
@@ -55,6 +91,42 @@ describe('ModuleStageComponent', () => {
     expect(optionTexts(one(fixture, '#bkg1'))).toEqual(['Farm', 'Manor', 'Harbour']);
     await create(1, { affiliation: { primary: south } });
     expect(optionTexts(one(fixture, '#bkg1'))).toEqual(['Farm']);
+  });
+
+  it('keeps explicit module field awards separate from other module skills', async () => {
+    await create(4);
+    const base = testRules().modules(year(100), 4)[0];
+    const field = testRules().fields(year(100)).find(item => item.Id === 'field:woodwork')!;
+    const awarded = field.Skills.map(skill => ({ ...skill, Quantity: 30 }));
+    const module = { ...base, Tags: ['field:woodwork' as const], FieldAwards: [{ Field: 'field:woodwork' as const, Quantity: 30, InsertAt: 1, RulesYear: 100 }], Experience: [
+      { Stat: 'attribute:might' as const, Quantity: 10 }, ...awarded, { Stat: 'skill:lore' as const, Quantity: 10 }
+    ] };
+    vi.spyOn(component, 'currentModule', 'get').mockReturnValue(module);
+    const rows = [
+      [{ Stat: 'attribute:might', Quantity: 10 }],
+      [{ Stat: 'skill:craft', Params: { subskill: 'wood' }, Quantity: 30 }],
+      [{ Stat: 'skill:running', Quantity: 30 }],
+      [{ Stat: 'skill:lore', Params: { subskill: 'elsewhere' }, Quantity: 10 }]
+    ];
+    component.exp = { isComplete: true, rows, rowExperience: rows } as unknown as typeof component.exp;
+    expect(component.acquiredFieldGroups).toEqual([{ id: 'field:woodwork', skills: rows.slice(1, 3).flat() }]);
+  });
+
+  it('displays unresolved source restrictions for Think Tank and Civilian Job', async () => {
+    await create(4);
+    for (const [id, text] of [
+      ['module-4:think-tank', 'non-military, non-combat'],
+      ['module-4:civilian-job', 'one chosen Career Field']
+    ] as const) {
+      const rules = new RulesService();
+      const module = rules.modules(rules.year(3076)!, 4).find(item => item.Id === id)!;
+      const spy = vi.spyOn(component, 'currentModule', 'get').mockReturnValue(module);
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges(false);
+      expect(fixture.nativeElement.textContent).toContain(text);
+      expect(fixture.nativeElement.textContent).toContain('not validated automatically');
+      spy.mockRestore();
+    }
   });
 
   it('shows the chosen module’s XP and when the stage ends', async () => {

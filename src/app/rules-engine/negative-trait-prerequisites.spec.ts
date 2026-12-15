@@ -26,6 +26,18 @@ function check(req: Requirement, trait: `trait:${string}`, xp: number): boolean 
 }
 
 describe('source-based negative-trait restrictions', () => {
+  it('includes both Civilian Job Interest awards', () => {
+    const module = rules.modules(year, 4).find(item => item.Id === 'module-4:civilian-job')!;
+    expect(module.Experience.filter(entry => 'Stat' in entry && entry.Stat === 'skill:interest')).toEqual([
+      { Stat: 'skill:interest', Params: { subskill: { Choose: true } }, Quantity: 50 },
+      { Stat: 'skill:interest', Params: { subskill: { Choose: true } }, Quantity: 50 }
+    ]);
+  });
+  it('sets Preparatory School’s aggregate trait cap on its flexible pool', () => {
+    const module = rules.modules(year, 2).find(item => item.Id === 'module-2:preparatory-school')!;
+    const pool = module.Experience.find(entry => 'Set' in entry);
+    expect(pool && 'Set' in pool && pool.Set.GroupLimits).toEqual([{ Kind: 'trait', Limit: 80 }]);
+  });
   const modules = [
     ['module-2:high-school', 'trait:illiterate'],
     ['module-2:preparatory-school', 'trait:illiterate'],

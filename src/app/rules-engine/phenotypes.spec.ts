@@ -39,6 +39,19 @@ describe('birth-bound phenotypes', () => {
     expect(fieldAptitudeModifier(custom, mixed, language, [gun])).toBe(0);
     expect(fieldAptitudeModifier(custom, mixed, language, [language])).toBe(-1);
   });
+  it('does not infer the Fighter Pilot aptitude from the differently named Aerospace Warrior field', () => {
+    const rules = new Rules(bundledRules);
+    const fields = rules.fields(rules.year(3076)!);
+    const aerospace = resolvePhenotype(catalog, 'aerospace', coreBirth);
+    for (const skill of [
+      { Stat: 'skill:gunnery' as const, Params: { subskill: 'aerospace' } },
+      { Stat: 'skill:navigation' as const, Params: { subskill: 'space' } },
+      { Stat: 'skill:piloting' as const, Params: { subskill: 'aerospace' } },
+      { Stat: 'skill:sensor-operations' as const },
+      { Stat: 'skill:tactics' as const, Params: { subskill: 'space' } },
+      { Stat: 'skill:small-arms' as const }
+    ]) expect(fieldAptitudeModifier(aerospace, fields, skill)).toBeUndefined();
+  });
   it('applies free phenotype traits, including opposing-trait cancellation, without granting XP', () => {
     const raw = [{ Stat: 'trait:phenotype' as const, Params: { phenotype: 'aerospace' }, Quantity: 0 }];
     const base = resolveExperience(catalog, raw, coreBirth);
@@ -97,6 +110,15 @@ describe('birth-bound phenotypes', () => {
     expect(resolvePhenotype(catalog, 'mechwarrior', birth).problems).toEqual([]);
     const freeborn = new XpLedger(catalog);
     expect(resolvePhenotype(catalog, 'normal-human', { ...birth, context: { ...birth.context, stats: { catalog, totals: freeborn.totals } } }).problems).toEqual([]);
+  });
+  it('retains the ordinary MechWarrior aptitude for Ghost Bears without a pilot designation', () => {
+    const rules = new Rules(bundledRules);
+    const trueborn = new XpLedger(catalog).add({ Stat: 'trait:trueborn' }, 200);
+    const birth = { year: 3076, context: { registry: rules.tags, tags: ['location:clan', 'affiliation:clan-ghost-bear'] as const, known: 'all' as const, stats: { catalog, totals: trueborn.totals } } };
+    const phenotype = resolvePhenotype(catalog, 'mechwarrior', birth);
+    const fields = rules.fields(rules.year(3076)!);
+    expect(phenotype.fieldAptitude).toBe('Clan MechWarrior');
+    expect(fieldAptitudeModifier(phenotype, fields, { Stat: 'skill:gunnery', Params: { subskill: 'mech' } })).toBe(-1);
   });
   it('separates purchased scores, modifiers and selected fully paid maximum adjustments', () => {
     const ledger = new XpLedger(catalog).add({ Stat: 'trait:phenotype', Params: { phenotype: 'elemental' } }, 0).add(str, 600);

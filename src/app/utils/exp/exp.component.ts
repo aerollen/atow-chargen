@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, QueryList, ViewChildren, inject } from '@angular/core';
 import { StatRef } from '../../rules-engine/catalog';
 import { Award, AwardChange, StatOption, expandOptions, openParams, toAward } from '../../rules-engine/experience';
-import { Experience } from '../../rules-engine/rules-data';
+import { Experience, GroupLimit } from '../../rules-engine/rules-data';
 import { RulesService } from '../../rules-engine/rules.service';
 import { Report, SavedExperience } from '../../character/saved';
 import { OrExpComponent } from '../or-exp/or-exp.component';
@@ -17,7 +17,7 @@ type Row =
   | { kind: 'choice', ref: StatRef, quantity: number }
   | { kind: 'or', options: StatRef[], quantity: number }
   | { kind: 'pick', count: number, options: StatOption[], quantity: number }
-  | { kind: 'set', options: StatOption[], quantity: number };
+  | { kind: 'set', options: StatOption[], quantity: number, groupLimits: GroupLimit[] };
 
 /**
  * A list of experience entries: fixed awards, and the choices the others ask
@@ -92,6 +92,20 @@ export class ExpComponent {
     ];
   }
 
+  /** Awards aligned with their source entries, retaining field provenance. */
+  get rowExperience(): Award[][] {
+    let or = 0, choice = 0, pick = 0, set = 0;
+    return this.rows.map(row => {
+      if (row.kind === 'award') return [row.award];
+      if (row.kind === 'unbound') return [];
+      if (row.kind === 'or') { const award = this.orChoices?.get(or++)?.experience; return award ? [award] : []; }
+      if (row.kind === 'choice') { const award = this.statChoices?.get(choice++)?.experience; return award ? [award] : []; }
+      if (row.kind === 'pick') return this.pickChoices?.get(pick++)?.experience ?? [];
+      const part = this.setChoices?.get(set++);
+      return part?.isComplete ? part.experience : [];
+    });
+  }
+
   /** The choices made here, by kind, in the order the list asks them. */
   snapshot(): SavedExperience {
     return {
@@ -123,7 +137,7 @@ export class ExpComponent {
     if ('Pick' in entry) {
       return { kind: 'pick', count: entry.Pick.Count, options: expandOptions(catalog, entry.Pick.Options), quantity: entry.Quantity };
     }
-    if ('Set' in entry) return { kind: 'set', options: expandOptions(catalog, entry.Set.Options), quantity: entry.Quantity };
+    if ('Set' in entry) return { kind: 'set', options: expandOptions(catalog, entry.Set.Options), quantity: entry.Quantity, groupLimits: entry.Set.GroupLimits ?? [] };
     const { Quantity, If: _, ...ref } = entry;
     const award = toAward(catalog, ref, Quantity);
     if (award) return { kind: 'award', award };

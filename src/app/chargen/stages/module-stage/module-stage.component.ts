@@ -2,9 +2,11 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, In
 import { Observable, Subscription } from 'rxjs';
 import { EvaluationContext, evaluate } from '../../../rules-engine/evaluate';
 import { Award, Bindings, experienceTotal } from '../../../rules-engine/experience';
-import { Experience, OptionEntry, Requirement } from '../../../rules-engine/rules-data';
+import { Experience, ModuleFieldAward, OptionEntry, Requirement } from '../../../rules-engine/rules-data';
 import { Field, Module, ModuleOption } from '../../../rules-engine/rules';
 import { kindOf } from '../../../rules-engine/catalog';
+import { StatRef } from '../../../rules-engine/catalog';
+import { matches } from '../../../rules-engine/xp';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId } from '../../../rules-engine/tags/tags';
 import { Year } from '../../../rules-engine/year';
@@ -30,6 +32,22 @@ export function separateFieldRebate(entries: readonly Experience[], rebate: numb
   return entries.map(entry => 'Set' in entry ? { ...entry, Quantity: entry.Quantity - rebate } : entry);
 }
 
+/** Core Civilian Job: without any Field, its four-skill award becomes flexible XP. */
+export function civilianJobExperience(entries: readonly Experience[], priorTags: readonly TagId[]): Experience[] {
+  if (priorTags.some(tag => tag.startsWith('field:'))) return [...entries];
+  const index = entries.findIndex(entry => 'Pick' in entry && entry.Quantity === 20 && entry.Pick.Count === 4);
+  if (index < 0) return [...entries];
+  return [...entries.slice(0, index), ...entries.slice(index + 1), { Set: { Options: [{ AnyOf: 'attribute' }, { AnyOf: 'trait' }, { AnyOf: 'skill' }] }, Quantity: 80 }];
+}
+
+/** Four distinct concrete skills must all be present in the same field. */
+export function civilianJobFieldMatches(awards: readonly Award[], fields: readonly (readonly StatRef[])[]): boolean {
+  if (awards.length !== 4) return false;
+  const key = (award: StatRef) => JSON.stringify([award.Stat, Object.entries(award.Params ?? {}).sort(([a], [b]) => a.localeCompare(b))]);
+  if (new Set(awards.map(key)).size !== 4) return false;
+  return fields.some(field => awards.every(award => field.some(skill => matches(skill, award) && matches(award, skill))));
+}
+
 export function availableModules(
   rules: RulesService, year: Year, stage: number, context: EvaluationContext, bindings: Bindings, previousTags: readonly TagId[] = []
 ): Module[] {
@@ -49,6 +67,17 @@ function repeatableOption(entry: OptionEntry): boolean {
     : kindOf(entry.Stat) === 'skill';
 }
 
+/** Necessary (but not sufficient) check until University field provenance is available. */
+export function postgraduateSkillMinimum(awards: readonly Award[], universitySkills: readonly StatRef[]): boolean {
+  const totals = new Map<string, number>();
+  for (const award of awards) {
+    if (!award.Stat.startsWith('skill:') || !universitySkills.some(skill => matches(skill, award) && matches(award, skill))) continue;
+    const key = JSON.stringify([award.Stat, Object.entries(award.Params ?? {}).sort(([a], [b]) => a.localeCompare(b))]);
+    totals.set(key, (totals.get(key) ?? 0) + award.Quantity);
+  }
+  return [...totals.values()].sort((a, b) => b - a).slice(0, 4).reduce((sum, xp) => sum + xp, 0) >= 100;
+}
+
 /** Repeated Stage 4 modules repeat Skills, but not Attributes or Traits. */
 export function repeatedStage4Experience(entries: readonly Experience[], repeated: boolean): Experience[] {
   if (!repeated) return [...entries];
@@ -63,7 +92,7 @@ export function repeatedStage4Experience(entries: readonly Experience[], repeate
     }
     if ('Set' in entry) {
       const options = entry.Set.Options.filter(repeatableOption);
-      return options.length ? [{ ...entry, Set: { Options: options } }] : [];
+      return options.length ? [{ ...entry, Set: { ...entry.Set, Options: options } }] : [];
     }
     return kindOf(entry.Stat) === 'skill' ? [entry] : [];
   });
@@ -91,6 +120,9 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   @Input({ required: true }) stage!: number;
   @Input({ required: true }) startingYear!: Observable<Year | undefined>;
   @Input() previousTags: readonly TagId[] = [];
+  @Input() universitySkills: readonly StatRef[] = [];
+  @Input() careerFieldSkills: readonly (readonly StatRef[])[] = [];
+  @Input() careerFieldIds: readonly TagId[] = [];
   /** Emits when the player picks another module, since later stages may no longer fit. */
   @Output() selectionChanged = new EventEmitter<void>();
 
@@ -163,7 +195,8 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
 
   get moduleExperience(): Experience[] {
     const repeated = this.stage === 4 && !!this.currentModule && this.priorTags.includes(this.currentModule.Id);
-    return this.cachedShown(`module:${this.currentModule?.Id}:${repeated}`, repeatedStage4Experience(this.currentModule?.Experience ?? [], repeated));
+    const entries = repeatedStage4Experience(this.currentModule?.Experience ?? [], repeated);
+    return this.cachedShown(`module:${this.currentModule?.Id}:${repeated}`, this.currentModule?.Id === 'module-4:civilian-job' ? civilianJobExperience(entries, this.priorTags) : entries);
   }
 
   get optionExperience(): Experience[] {
@@ -176,6 +209,36 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   get fieldRebate(): number {
     return !this.legacyFieldRebate && this.exp?.isComplete && this.optionalexp?.isComplete
       ? this.currentOption?.FieldRebate ?? 0 : 0;
+  }
+
+  /** Concrete skills of explicit field grants, recovered from their source rows. */
+  private fieldAwardGroups(grants: readonly ModuleFieldAward[], entries: readonly Experience[], exp: ExpComponent | undefined): { id: TagId, skills: Award[] }[] {
+    if (!exp?.isComplete || !grants.length || entries.some(entry => entry.If) || entries.length !== exp.rows.length) return [];
+    const resolved = grants.map(grant => {
+      const year = this.rules.year(grant.RulesYear);
+      const field = year === undefined ? undefined : this.rules.fields(year).find(item => item.Id === grant.Field);
+      return { grant, count: field?.Skills.length };
+    });
+    if (resolved.some(item => item.count === undefined)) return [];
+    const baseCount = exp.rows.length - resolved.reduce((sum, item) => sum + item.count!, 0);
+    if (baseCount < 0) return [];
+    const slots: (TagId | undefined)[] = Array(baseCount).fill(undefined);
+    for (const item of [...resolved].sort((a, b) => b.grant.InsertAt - a.grant.InsertAt))
+      slots.splice(item.grant.InsertAt, 0, ...Array(item.count!).fill(item.grant.Field));
+    if (slots.length !== exp.rows.length) return [];
+    const rows = exp.rowExperience;
+    return grants.flatMap(grant => {
+      if (!this.grantedTags.includes(grant.Field)) return [];
+      const skills = slots.flatMap((id, index) => id === grant.Field ? rows[index].filter(award => award.Stat.startsWith('skill:')) : []);
+      return skills.length ? [{ id: grant.Field, skills }] : [];
+    });
+  }
+
+  get acquiredFieldGroups(): { id: TagId, skills: Award[] }[] {
+    return [
+      ...this.fieldAwardGroups(this.currentModule?.FieldAwards ?? [], this.currentModule?.Experience ?? [], this.exp),
+      ...this.fieldAwardGroups(this.currentOption?.FieldAwards ?? [], this.currentOption?.Experience ?? [], this.optionalexp)
+    ];
   }
 
   get subtotal(): number {
@@ -200,7 +263,21 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
 
   protected get selectionComplete(): boolean {
     if (!this.currentModule || this.selectionEndsTooLate || !(this.exp?.isComplete ?? false)) return false;
+    if (!this.postgraduateMinimumSatisfied) return false;
+    if (!this.civilianJobFieldSatisfied) return false;
     return this.currentOptions.length === 0 || (!!this.currentOption && (this.optionalexp?.isComplete ?? false));
+  }
+
+  get civilianJobFieldSatisfied(): boolean {
+    if (this.currentModule?.Id !== 'module-4:civilian-job' || !this.priorTags.some(tag => tag.startsWith('field:'))) return true;
+    if (!this.careerFieldSkills.length || this.priorTags.some(tag => tag.startsWith('field:') && !this.careerFieldIds.includes(tag))) return true;
+    return civilianJobFieldMatches(this.exp?.pickChoices?.last?.experience ?? [], this.careerFieldSkills);
+  }
+
+  get postgraduateMinimumSatisfied(): boolean {
+    if (this.currentModule?.Id !== 'module-4:postgraduate-studies') return true;
+    const pool = this.exp?.setChoices?.last;
+    return !!pool?.isComplete && postgraduateSkillMinimum(pool.experience, this.universitySkills);
   }
 
   protected get selectionExperience(): Award[] {
@@ -248,6 +325,8 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     }
     this.currentModuleId = saved.module;
     this.moduleChanged();
+    if (saved.module === 'module-4:civilian-job' && !this.priorTags.some(tag => tag.startsWith('field:')) && saved.experience.picks.length)
+      report('Civilian Job now treats its four skill picks as 80 flexible XP when the character has no Field; reallocate those choices.');
     this.exp?.restore(saved.experience, report);
     if (saved.option) {
       if (this.currentOptions.some(option => option.Id === saved.option)) {

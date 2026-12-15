@@ -39,6 +39,15 @@
       }
       <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{ subtotal }}</span></h4>
       <app-exp #exp [values]="moduleExperience" (choice)="checkForComplete()" (completed)="checkForComplete()" />
+      @if (currentModule.Id === 'module-4:postgraduate-studies') {
+        <p [class.incomplete]="!postgraduateMinimumSatisfied">At least 100 flexible XP must go to no more than four skills selected in your University fields.</p>
+      }
+      @if (currentModule.Id === 'module-4:think-tank') {
+        <p>Flexible XP is restricted to non-military, non-combat traits and skills. Check this restriction manually; it is not validated automatically.</p>
+      }
+      @if (currentModule.Id === 'module-4:civilian-job') {
+        <p [class.incomplete]="!civilianJobFieldSatisfied">The four 20-XP skill awards must come from one chosen Career Field. Verify its relevance to the career manually; some Field sources are not validated automatically. If the character has no Field, the 80 XP is flexible.</p>
+      }
 
       @if (currentOptions.length > 0) {
         <span data-reveal-section [class.incomplete]="!currentOption"><form>

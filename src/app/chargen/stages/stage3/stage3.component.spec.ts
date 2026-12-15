@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppModule } from '../../../app.module';
 import { provideTestRules, testRules, year } from '../../../rules-engine/testing/fixtures';
 import { TagId } from '../../../rules-engine/tags/tags';
@@ -124,6 +124,11 @@ describe('Stage3Component', () => {
     await settle(fixture);
     const saved = component.snapshot();
     const experience = component.experience;
+    const school = component.currentSchool!;
+    vi.spyOn(component, 'currentSchool', 'get').mockReturnValue({ ...school, Id: 'school:university' });
+    const universitySkills = component.universityFieldSkills;
+    expect(universitySkills.length).toBeGreaterThan(0);
+    expect(universitySkills.every(award => award.Stat.startsWith('skill:'))).toBe(true);
     expect(saved).toMatchObject({ stage: 3, school: 'school:academy', fields: [
       { level: 'basic', field: 'field:woodwork' }, { level: 'advanced', field: 'field:smithing' }
     ] });
@@ -135,6 +140,9 @@ describe('Stage3Component', () => {
     expect(problems).toEqual([]);
     expect(component.snapshot()).toEqual(saved);
     expect(component.experience).toEqual(experience);
+    const restoredSchool = component.currentSchool!;
+    vi.spyOn(component, 'currentSchool', 'get').mockReturnValue({ ...restoredSchool, Id: 'school:university' });
+    expect(component.universityFieldSkills).toEqual(universitySkills);
     expect(component.isComplete).toBe(true);
   });
 });

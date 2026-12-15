@@ -3,6 +3,11 @@ import { Award, AwardChange, StatOption, negate } from '../../rules-engine/exper
 import { Report, SavedShare } from '../../character/saved';
 import { clamp } from '../numbers';
 import { PickExpComponent } from '../pick-exp/pick-exp.component';
+import { GroupLimit } from '../../rules-engine/rules-data';
+
+export function withinGroupLimits(awards: readonly Award[], limits: readonly GroupLimit[]): boolean {
+  return limits.every(({ Kind, Limit }) => awards.filter(award => award.Stat.startsWith(Kind + ':')).reduce((sum, award) => sum + Math.abs(award.Quantity), 0) <= Limit);
+}
 
 /**
  * Shares `limit` XP out among stats from a list: one stat and an amount, then
@@ -24,6 +29,7 @@ export class SetExpComponent implements OnChanges {
   /** The whole pool's signed budget, shared by all rows. */
   @Input() poolLimit?: number;
   @Input() disabledOptionIndexes: readonly number[] = [];
+  @Input() groupLimits: readonly GroupLimit[] = [];
 
   @Output() choice = new EventEmitter<AwardChange>();
 
@@ -111,8 +117,10 @@ export class SetExpComponent implements OnChanges {
 
   get isComplete(): boolean {
     const rest = this.recSetExp ? this.recSetExp.isComplete : this.remaining === 0;
-    return this.selfComplete && rest;
+    return this.selfComplete && rest && withinGroupLimits(this.experience, this.groupLimits);
   }
+
+  get groupLimitsExceeded(): boolean { return !withinGroupLimits(this.experience, this.groupLimits); }
 
   get experience(): Award[] {
     const own = (this.picker?.experience ?? []).map(award => ({ ...award, Quantity: this.quantity }));

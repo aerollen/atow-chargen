@@ -8,6 +8,26 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 ## Completed
 
+- Module Field provenance audit: every currently bundled module/option Field tag has a corresponding explicit FieldAward and no conditional experience rows in that same timeline event. A regression check flags new tag-only or conditional cases; no speculative Field skills were added. Conditional or externally supplied provenance remains unsupported.
+
+- Civilian Job Field provenance now includes explicit module and module-option FieldAwards as well as Stage 3 Fields. Source-row award grouping retains concrete choices after save restoration and excludes unrelated module awards. Conditional or otherwise ungroupable Field sources remain a manual check; Career relevance is still unresolved.
+
+- Civilian Job's four +20-XP picks are now checked as four distinct concrete skills from one acquired Stage 3 Field when all held Field identities are represented by Stage 3; the chosen field is implicit in the picks, preserving the save format. Relevance of that Field to the Career remains manual because the source does not define a mapping. If any held Field came from an ungrouped non-school source, the app skips automatic field matching to avoid rejecting valid choices and tells the player to check manually.
+
+- Civilian Job fallback: core p.74 says the extra 80 XP is flexible if the character has no Field (not merely no matching Career Field); corrected the supplied core transcript against the local printing. Implemented the no-Field fallback while preserving the ordinary 85-XP share position. Older no-Field saves with four picks are explicitly reported for reallocation. Characters with Fields still need their Career Field membership checked manually.
+
+- Civilian Job audit: restored the second source-specified +50 XP Interest choice, appended after existing parameter choices to preserve their saved order. The supplied core and Age of War Markdown do not define how a Career subskill identifies its Career Field, so field selection and the no-field fallback remain unimplemented; arbitrary four-skill picks are still a placeholder. Also fixed experience binding to preserve Preparatory School aggregate caps.
+
+- F04 audit: Think Tank's non-military/non-combat allocation restriction lacks a supplied classification of every Trait and Skill. Civilian Job's four +20-XP picks require a single chosen Career Field, or an 80-XP flexible fallback when no Career Field exists; its current arbitrary four picks remain incorrect. Both modules now visibly identify their manual restrictions; no invented classifications or automatic enforcement were added.
+
+- Preparatory School flexible XP now enforces the source's 80-XP aggregate trait cap across all selected traits, in addition to per-option caps. Data-defined group limits reuse the existing allocation and save format; over-limit saved choices remain editable and incomplete. Tests cover cross-trait sums, allocation correction, restoration and source data.
+
+- Postgraduate Studies: the 175-XP flexible pool requires at least 100 XP across at most four distinct skill instances selected in Stage 3 University fields. Concrete field selections are passed to Stage 4 and restored from the existing saved fields. The remaining 75 XP can go anywhere; old allocations are preserved but invalid ones must be corrected.
+
+- Ghost Bear aerospace-pilot aptitude audit: Golden Century, FM:3085 and 3145 require a single Fighter Pilot field skill in place of the MechWarrior field aptitude for aerospace pilots; core wording differs. The app has no pilot designation or verified Fighter Pilot skill list (S10), so the substitution is not implemented and normal aptitude can be incorrect for pilots. Ordinary Ghost Bear MechWarrior aptitude is regression-tested; do not apply the pilot exception to all Ghost Bears.
+
+- Historical Snow Raven Aerospace-Naval now requires the Aerospace phenotype. This 3048–3062 restriction is inferred from the supplied Golden Century and FM:3085 rules; those Era Report packages do not explicitly establish it. Tests cover matching, nonmatching, absent and unresolved phenotype state.
+
 - Historical specialist castes: added advanced Elemental for Ghost Bear and Hell's Horses and Aerospace Naval for Snow Raven, with complete award and availability tests. Historical Clan restrictions are conservative inferences from the 3145 rules and core advanced training; Nova Cat remains excluded. Schema generation and TypeScript checks passed, as did all 497 tests.
 
 - Smoke Jaguar: added the distinct 3048–3052 and 3053–3060 Invading Clan packages with historical warrior/civilian castes, shared Clan identity and full-award/boundary tests. Preserved the source's Distrust versus Hate Nova Cats wording and 3061 removal.
@@ -97,11 +117,11 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 ## Recommended next work
 
-S10 research: the 2014 online core printing retains the Fighter Pilot aptitude label; official core errata v4.0 does not resolve the mismatch. Older MechWarrior rules have a Fighter Pilot field but are not authoritative evidence for the A Time of War field mapping. Obtain a verified later printing or publisher clarification before implementing that link.
+S10 audit: the supplied core and Age of War Markdown name the aptitude Clan Fighter Pilot but list Clan Aerospace Warrior as the training field. Golden Century and Era Report 3145 mention Fighter Pilot Field Skills without defining the field. None establishes the mapping; regression coverage keeps its modifier unknown even for all five Aerospace Warrior skills. Obtain a verified later printing or publisher clarification before linking them.
 
 S09 corrected: the Blood Spirit advanced-training restriction and Inner Sphere Clan ProtoMech use restrictions have distinct scopes; the latter no longer blocks Blood Spirit's advanced option. TankWarrior remains unresolved (birth after 3106 versus campaign after 3106).
 
-1. **Next:** Audit remaining phenotype edge cases in F07 against the supplied rules Markdown, starting with Aerospace aptitude field matching. Revisit TankWarrior only after resolving the conflicting 3106 birth-year/campaign-year wording; preserve S09 and S11. Obtain FM:3058 or an authoritative correction, a Nova Cat language list, and Rasalhague removal evidence (S06, A10–A11).
+1. **Next:** Add an end-to-end saved-character regression covering a choice-bearing Sibko Field followed by Civilian Job, including valid and invalid Field-skill picks and restored provenance. Resolve the Career-to-Field relationship before automating career relevance. Obtain authoritative noncombat/nonmilitary classifications before automating Think Tank. For Ghost Bear aerospace pilots, first establish a pilot designation and verified Fighter Pilot field skill list (S10); do not apply their substitution to every Ghost Bear. Revisit TankWarrior only after resolving the conflicting 3106 birth-year/campaign-year wording; preserve S09 and S11. Obtain FM:3058 or an authoritative correction, a Nova Cat language list, and Rasalhague removal evidence (S06, A10–A11).
 
 3. Resolve A12's 2750 Natural Aptitude prerequisite and FedSuns transitions between 2750 and 3076 from actual sources. Avoid inferring a transition solely from a sourcebook title. Preserve save compatibility when correcting IDs (A01).
 4. Implement missing shared mechanics before claiming full coverage: field-restricted XP and rebates, linked syndicate identity, remaining sequence/repeat handling, and trait subtypes. Covert Operations' remaining faction packages and restricted field XP are tracked in M13; Organized Crime's Career/Language identity is not linked (M16). Address S01–S08 and the missing Golden Century phenotype table; `eradigestageofwar.md` appears to contain core material rather than a reliable Age of War transcript.

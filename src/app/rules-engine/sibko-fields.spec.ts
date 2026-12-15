@@ -6,6 +6,22 @@ import { validateRules } from './validate';
 import { evaluate } from './evaluate';
 
 describe('Sibko field awards', () => {
+  it('backs every bundled module Field tag with an unconditional explicit Field award', () => {
+    const findings: string[] = [];
+    for (const module of bundledRules.modules.Modules) {
+      for (const entity of [module, ...(module.Options ?? [])]) {
+        for (const event of entity.Timeline) {
+          const info = 'Add' in event ? event.Add : 'Set' in event ? event.Set : undefined;
+          if (!info) continue;
+          for (const tag of (info.Tags ?? []).filter(tag => tag.startsWith('field:'))) {
+            if (!info.FieldAwards?.some(award => award.Field === tag)) findings.push(`${module.Id}/${entity.Id}: ${tag} has no explicit award`);
+            if (info.Experience?.some(entry => entry.If)) findings.push(`${module.Id}/${entity.Id}: ${tag} has conditional rows`);
+          }
+        }
+      }
+    }
+    expect(findings).toEqual([]);
+  });
   it('derives Sibko awards from the shared field definition', () => {
     const files = structuredClone(bundledRules);
     const basic = files.fields.Fields.find(field => field.Id === 'field:clan-basic-training')!;

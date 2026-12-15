@@ -168,6 +168,21 @@ export class Stage3Component extends StageComponent implements OnChanges, OnInit
       total + (experience.isComplete ? experience.experience.filter(award => award.Stat.startsWith('skill:')).length : 0) * this.rules.schoolRules.FieldSkillRebate, 0);
   }
 
+  /** Concrete skills selected for this University's fields, excluding school awards. */
+  get universityFieldSkills(): Award[] {
+    if (this.currentSchool?.Id !== 'school:university' || !this.selectedFieldsComplete) return [];
+    return (this.fieldExps?.toArray() ?? []).flatMap(field => field.experience.filter(award => award.Stat.startsWith('skill:')));
+  }
+
+  get acquiredFieldSkills(): Award[][] {
+    if (!this.selectedFieldsComplete) return [];
+    return (this.fieldExps?.toArray() ?? []).map(field => field.experience.filter(award => award.Stat.startsWith('skill:')));
+  }
+
+  get acquiredFieldIds(): TagId[] {
+    return this.selectedFieldsComplete ? this.fieldSelections.flatMap(selection => selection.fieldId ? [selection.fieldId] : []) : [];
+  }
+
   fieldAlreadySelected(field: Field, selection: FieldSelection): boolean {
     return this.fieldSelections.some(other => other !== selection && other.fieldId === field.Id);
   }

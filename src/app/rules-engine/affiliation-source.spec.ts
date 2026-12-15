@@ -11,6 +11,22 @@ const affiliation = (id: string, year: number) => rules.affiliations(rules.year(
 const sub = (id: string, year: number) => affiliation('federated-suns', year).Subaffiliations.find(item => item.Id === `subaffiliation:${id}`)!;
 
 describe('affiliation source boundaries', () => {
+  it('requires the Aerospace phenotype for the historical Snow Raven naval caste', () => {
+    const catalog = rules.catalog;
+    for (const year of [3048, 3052, 3053, 3062]) {
+      const raven = affiliation('homeworld-clan', year).Subaffiliations.find(item => item.Id === 'subaffiliation:clan-snow-raven-homeworld')!;
+      const req = raven.Overlays!.find(item => item.Id === 'caste:aerospace-naval')!.Prereq!;
+      const check = (phenotype?: string) => {
+        let ledger = new XpLedger(catalog);
+        if (phenotype) ledger = ledger.add({ Stat: 'trait:phenotype', Params: { phenotype } }, 0);
+        return evaluate(req, { registry: rules.tags, tags: [], known: 'all', stats: { catalog, totals: ledger.totals } });
+      };
+      expect(check('aerospace')).toBe(true);
+      expect(check('mechwarrior')).toBe(false);
+      expect(check()).toBe(false);
+      expect(evaluate(req, { registry: rules.tags, tags: [], known: 'all' })).toBeUndefined();
+    }
+  });
   it('provides the historical specialist warrior caste awards only to supported Clans', () => {
     const overlays = (parent: string, id: string, year: number) => affiliation(parent, year)?.Subaffiliations.find(item => item.Id === `subaffiliation:clan-${id}`)?.Overlays ?? [];
     const advanced = [

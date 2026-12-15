@@ -35,12 +35,13 @@ export type Requirement = RequirementNode & { Strict?: boolean };
 
 /** One entry of a list to pick from: a stat, or every stat of a kind. */
 export type OptionEntry = (StatRef | { AnyOf: string, Exclude?: import('./catalog').StatId[] }) & { Limit?: number };
+export type GroupLimit = { Kind: string, Limit: number };
 
 export type Experience = (
   | StatRef
   | { Or: StatRef[] }
   | { Pick: { Count: number, Options: OptionEntry[] } }
-  | { Set: { Options: OptionEntry[] } }
+  | { Set: { Options: OptionEntry[], GroupLimits?: GroupLimit[] } }
 ) & { Quantity: number, If?: Requirement };
 
 export type FieldSkill =

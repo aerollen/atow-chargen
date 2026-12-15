@@ -65,7 +65,13 @@ export function validateRules(rules: Rules): string[] {
   const experience = (entries: readonly Experience[], where: string) => entries.forEach(entry => {
     if ('Or' in entry) entry.Or.forEach(ref => stat(ref, where));
     else if ('Pick' in entry) entry.Pick.Options.forEach(o => option(o, where));
-    else if ('Set' in entry) entry.Set.Options.forEach(o => option(o, where));
+    else if ('Set' in entry) {
+      entry.Set.Options.forEach(o => option(o, where));
+      for (const limit of entry.Set.GroupLimits ?? []) {
+        if (!kinds.has(limit.Kind)) problems.push(`${where}: group limit names unknown kind '${limit.Kind}'`);
+        if (limit.Limit < 0) problems.push(`${where}: group limit must be nonnegative`);
+      }
+    }
     else stat(entry, where);
     if (entry.If) requirement(entry.If, where);
   });
