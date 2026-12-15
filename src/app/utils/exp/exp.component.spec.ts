@@ -3,8 +3,9 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { AppModule } from '../../app.module';
 import { Experience } from '../../rules-engine/rules-data';
 import { provideTestRules } from '../../rules-engine/testing/fixtures';
-import { all, choose, one } from '../../testing/dom';
+import { all, choose, chooseText, one, optionTexts, type } from '../../testing/dom';
 import { ExpComponent } from './exp.component';
+import { bundledRules } from '../../rules-engine/rules-files';
 
 describe('ExpComponent', () => {
   let fixture: ComponentFixture<ExpComponent>;
@@ -74,5 +75,38 @@ describe('ExpComponent', () => {
     expect(component.includesFlexibleExperience).toBe(true);
     expect(one(fixture, 'h4.river-exp-total').textContent).toContain('30 total');
     expect(all(fixture, 'app-set-exp').length).toBe(1);
+  });
+});
+
+describe('Cloud Cobra choices', () => {
+  it('restricts Theology and other skills and reports incompatible saved choices', async () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const values: Experience[] = [
+      { Stat: 'skill:interest', Params: { subskill: { Choose: 'Theology/{}' } }, Quantity: 20 },
+      { Pick: { Count: 1, Options: [{ AnyOf: 'skill', Exclude: ['skill:interest', 'skill:protocol'] }] }, Quantity: 10 }
+    ];
+    const make = () => {
+      const fixture = TestBed.createComponent(ExpComponent);
+      fixture.componentRef.setInput('values', values);
+      fixture.detectChanges();
+      return fixture;
+    };
+    const first = make();
+    await type(first, 'input#subskill', 'Buddhism');
+    const select = one<HTMLSelectElement>(first, 'app-pick-exp select[title="or"]');
+    expect(optionTexts(select)).not.toContain('Interest');
+    expect(optionTexts(select)).not.toContain('Protocol');
+    await chooseText(first, select, 'Leadership');
+    const saved = first.componentInstance.snapshot();
+    expect(first.componentInstance.experience).toContainEqual({ Stat: 'skill:interest', Params: { subskill: 'Theology/Buddhism' }, Quantity: 20 });
+    const second = make();
+    const issues: string[] = [];
+    second.componentInstance.restore(saved, issue => issues.push(issue));
+    expect(issues).toEqual([]);
+    expect(second.componentInstance.experience).toEqual(first.componentInstance.experience);
+    const old = make();
+    old.componentInstance.restore({ ...saved, params: [{ subskill: 'Astronomy' }], picks: [[{ option: 'skill:protocol' }]] }, issue => issues.push(issue));
+    expect(issues).toHaveLength(2);
+    expect(old.componentInstance.isComplete).toBe(false);
   });
 });

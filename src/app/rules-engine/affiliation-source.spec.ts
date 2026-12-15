@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { Rules } from './rules';
 import { bundledRules } from './rules-files';
 import { evaluate } from './evaluate';
+import { XpLedger } from './xp';
+import { toAward } from './experience';
 
 // A Time of War transcript 455–492, 606–655; Era Reports 3052 and 3062 affiliation sections.
 const rules = new Rules(bundledRules);
@@ -9,6 +11,160 @@ const affiliation = (id: string, year: number) => rules.affiliations(rules.year(
 const sub = (id: string, year: number) => affiliation('federated-suns', year).Subaffiliations.find(item => item.Id === `subaffiliation:${id}`)!;
 
 describe('affiliation source boundaries', () => {
+  it('provides the historical specialist warrior caste awards only to supported Clans', () => {
+    const overlays = (parent: string, id: string, year: number) => affiliation(parent, year)?.Subaffiliations.find(item => item.Id === `subaffiliation:clan-${id}`)?.Overlays ?? [];
+    const advanced = [
+      { Stat: 'attribute:strength', Quantity: 150 }, { Stat: 'attribute:body', Quantity: 150 },
+      { Stat: 'attribute:willpower', Quantity: -50 }, { Stat: 'attribute:edge', Quantity: -50 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Glory-Hound' }, Quantity: -50 }, { Stat: 'trait:toughness', Quantity: 150 },
+      { Stat: 'skill:gunnery', Params: { subskill: { Choose: true } }, Quantity: 10 },
+      { Stat: 'skill:martial-arts', Quantity: 10 }, { Stat: 'skill:protocol', Params: { subskill: 'Clan' }, Quantity: 10 }
+    ];
+    const naval = [
+      { Stat: 'attribute:dexterity', Quantity: 50 }, { Stat: 'attribute:reflexes', Quantity: 50 },
+      { Stat: 'attribute:willpower', Quantity: -50 }, { Stat: 'attribute:edge', Quantity: -50 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Glory-Hound' }, Quantity: -50 },
+      { Stat: 'skill:gunnery', Params: { subskill: 'air' }, Quantity: 25 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Clan' }, Quantity: 10 }, { Stat: 'skill:zero-g-operations', Quantity: 10 }
+    ];
+    for (const year of [3048, 3052, 3053, 3062]) {
+      for (const [parent, id] of [['invading-clan', 'ghost-bear'], ['homeworld-clan', 'hells-horses-homeworld']])
+        expect(overlays(parent, id, year).find(item => item.Id === 'caste:elemental-advanced')?.Experience).toEqual(advanced);
+      expect(overlays('homeworld-clan', 'snow-raven-homeworld', year).find(item => item.Id === 'caste:aerospace-naval')?.Experience).toEqual(naval);
+      for (const [parent, id] of [['invading-clan', 'nova-cat'], ['invading-clan', 'wolf']]) {
+        expect(overlays(parent, id, year).map(item => item.Id)).not.toContain('caste:elemental-advanced');
+        expect(overlays(parent, id, year).map(item => item.Id)).not.toContain('caste:aerospace-naval');
+      }
+    }
+    expect(overlays('invading-clan', 'ghost-bear', 3076).map(item => item.Id)).not.toContain('caste:elemental-advanced');
+  });
+  it('uses the Smoke Jaguar invasion packages through 3060', () => {
+    const jaguar = (year: number) => affiliation('invading-clan', year)?.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-smoke-jaguar');
+    const packageFor = (trigger: string) => [
+      { Stat: 'attribute:reflexes', Quantity: 50 }, { Stat: 'attribute:willpower', Quantity: 50 },
+      { Stat: 'attribute:charisma', Quantity: -25 }, { Stat: 'attribute:edge', Quantity: -50 },
+      { Stat: 'trait:combat-sense', Quantity: 100 }, { Stat: 'trait:compulsion', Params: { trigger }, Quantity: -100 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Jaguar Arrogance' }, Quantity: -100 }, { Stat: 'trait:reputation', Quantity: 100 },
+      { Stat: 'skill:leadership', Quantity: 15 }, { Stat: 'skill:protocol', Params: { subskill: 'Smoke Jaguar' }, Quantity: 10 }
+    ];
+    expect(jaguar(3047)).toBeUndefined();
+    for (const year of [3048, 3052, 3053, 3060]) {
+      expect(jaguar(year)?.Experience).toEqual(packageFor(year < 3053 ? 'Distrust Nova Cats' : 'Hate Nova Cats'));
+      expect(jaguar(year)?.Tags).toContain('affiliation:clan-smoke-jaguar');
+      expect(jaguar(year)?.Overlays?.map(item => item.Id)).toEqual(expect.arrayContaining(['caste:mechwarrior', 'caste:merchant']));
+      expect(jaguar(year)?.Citation?.Book).toBe(year < 3053 ? 'book:era-report-3052' : 'book:era-report-3062');
+    }
+    expect(jaguar(3061)).toBeUndefined();
+    expect(jaguar(3062)).toBeUndefined();
+  });
+  it('selects Nova Cat invasion packages and returns to core rules in 3061', () => {
+    const nova = (year: number) => affiliation('invading-clan', year)?.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-nova-cat');
+    const early = [
+      { Stat: 'attribute:charisma', Quantity: -25 }, { Stat: 'attribute:edge', Quantity: 50 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Distrust Smoke Jaguars' }, Quantity: -100 }, { Stat: 'trait:sixth-sense', Quantity: 100 },
+      { Stat: 'skill:interest', Params: { subskill: 'Nova Cat Vision Quest' }, Quantity: 15 }, { Stat: 'skill:protocol', Params: { subskill: 'Nova Cat' }, Quantity: 10 }
+    ];
+    const late = [
+      { Stat: 'attribute:edge', Quantity: 100 }, { Stat: 'trait:enemy', Params: { identity: 'Draconis Combine' }, Quantity: -50 },
+      { Stat: 'trait:enemy', Params: { identity: 'Smoke Jaguar' }, Quantity: -50 }, { Stat: 'trait:reputation', Quantity: -80 },
+      { Stat: 'trait:sixth-sense', Quantity: 100 }, { Stat: 'skill:interest', Params: { subskill: 'Nova Cat Vision Quest' }, Quantity: 15 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Draconis Combine' }, Quantity: 5 }, { Stat: 'skill:protocol', Params: { subskill: 'Nova Cat' }, Quantity: 10 }
+    ];
+    expect(nova(3047)).toBeUndefined();
+    for (const year of [3048, 3052]) expect(nova(year)?.Experience).toEqual(early);
+    for (const year of [3053, 3060]) expect(nova(year)?.Experience).toEqual(late);
+    for (const year of [3061, 3062]) expect(nova(year)?.Experience).toEqual(nova(3076)?.Experience);
+    for (const year of [3048, 3053, 3061, 3062]) {
+      const ids = nova(year)?.Overlays?.map(item => item.Id);
+      expect(ids).toEqual(expect.arrayContaining(['caste:mechwarrior', 'caste:merchant']));
+      expect(ids).not.toContain('caste:elemental-advanced');
+      expect(ids).not.toContain('caste:aerospace-naval');
+      const context = (campaign: number) => ({ registry: rules.tags, tags: [], known: 'all' as const, years: { campaign } });
+      expect(evaluate(nova(year)!.Prereq!, context(3100))).toBe(true);
+      expect(evaluate(nova(year)!.Prereq!, context(3101))).toBe(false);
+    }
+    expect(nova(3063)).toBeUndefined();
+    expect(nova(3075)).toBeUndefined();
+  });
+  it.each(['diamond-shark', 'jade-falcon', 'wolf'])('uses the core %s package during the invasion eras', id => {
+    const clan = (year: number) => affiliation('invading-clan', year)?.Subaffiliations.find(item => item.Id === `subaffiliation:clan-${id}`);
+    expect(clan(3047)).toBeUndefined();
+    const core = clan(3076)!;
+    for (const year of [3048, 3052, 3053, 3062]) {
+      expect(clan(year)?.Experience).toEqual(core.Experience);
+      expect(clan(year)?.Tags).toEqual(core.Tags);
+      expect(clan(year)?.Overlays?.map(item => item.Id)).toEqual(expect.arrayContaining(['caste:mechwarrior', 'caste:merchant']));
+    }
+    expect(clan(3063)).toBeUndefined();
+    expect(clan(3075)).toBeUndefined();
+    expect(core.Overlays?.map(item => item.Id)).not.toContain('caste:mechwarrior');
+  });
+  it('applies the historical Homeworld Hell’s Horses package and cancels the parent hatred', () => {
+    const horse = (year: number) => rules.affiliations(rules.year(year)!).find(item => item.Id === 'affiliation:homeworld-clan')?.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-hells-horses-homeworld');
+    const expected = [
+      { Stat: 'attribute:strength', Quantity: 25 }, { Stat: 'attribute:body', Quantity: 25 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Hate Ghost Bears' }, Quantity: -100 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Hate Invading Clans' }, Quantity: 100 },
+      { Stat: 'trait:introvert', Quantity: -30 }, { Stat: 'skill:melee-weapons', Quantity: 10 },
+      { Stat: 'skill:navigation', Params: { subskill: 'ground' }, Quantity: 15 },
+      { Stat: 'skill:protocol', Params: { subskill: "Hell's Horses" }, Quantity: 15 },
+      { Stat: 'skill:survival', Params: { subskill: 'Desert' }, Quantity: 15 }
+    ];
+    expect(horse(3047)).toBeUndefined();
+    for (const year of [3048, 3052, 3053, 3062]) {
+      expect(horse(year)?.Experience).toEqual(expected);
+      expect(horse(year)?.Tags).toContain('affiliation:clan-hells-horses');
+      expect(horse(year)?.Overlays?.map(item => item.Id)).toEqual(expect.arrayContaining(['caste:mechwarrior', 'caste:merchant']));
+    }
+    const parent = affiliation('homeworld-clan', 3053);
+    const awards = [...parent.Experience, ...horse(3053)!.Experience].flatMap(entry => 'Stat' in entry ? [toAward(rules.catalog, entry, entry.Quantity)!] : []);
+    const ledger = XpLedger.fromAwards(rules.catalog, awards);
+    expect(ledger.xp({ Stat: 'trait:compulsion', Params: { trigger: 'Hate Invading Clans' } })).toBe(0);
+    expect(horse(3063)).toBeUndefined();
+    expect(horse(3076)).toBeUndefined();
+    expect(affiliation('invading-clan', 3076).Subaffiliations.find(item => item.Id === 'subaffiliation:clan-hells-horses')?.Tags).toContain('affiliation:clan-hells-horses');
+  });
+  it('uses the two Homeworld Snow Raven packages during the invasion eras', () => {
+    const raven = (year: number) => rules.affiliations(rules.year(year)!).find(item => item.Id === 'affiliation:homeworld-clan')?.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-snow-raven-homeworld');
+    expect(raven(3047)).toBeUndefined();
+    const early = [
+      { Stat: 'attribute:intelligence', Quantity: 25 }, { Stat: 'attribute:charisma', Quantity: 25 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Paranoia' }, Quantity: -50 }, { Stat: 'trait:compulsion', Params: { trigger: 'Raven Pride' }, Quantity: -100 },
+      { Stat: 'trait:connections', Quantity: 50 }, { Stat: 'trait:equipped', Quantity: 75 },
+      { Stat: 'skill:negotiation', Quantity: 15 }, { Stat: 'skill:protocol', Params: { subskill: 'Snow Raven' }, Quantity: 20 }, { Stat: 'skill:zero-g-operations', Quantity: 15 }
+    ];
+    const late = [
+      { Stat: 'attribute:intelligence', Quantity: 20 }, { Stat: 'attribute:charisma', Quantity: 10 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Paranoia' }, Quantity: -30 }, { Stat: 'trait:compulsion', Params: { trigger: 'Raven Pride' }, Quantity: -75 },
+      { Stat: 'trait:connections', Quantity: 50 }, { Stat: 'trait:equipped', Quantity: 55 },
+      { Stat: 'skill:negotiation', Quantity: 15 }, { Stat: 'skill:protocol', Params: { subskill: 'Snow Raven' }, Quantity: 15 }, { Stat: 'skill:zero-g-operations', Quantity: 15 }
+    ];
+    for (const year of [3048, 3052, 3053, 3062]) {
+      expect(raven(year)?.Experience).toEqual(year < 3053 ? early : late);
+      expect(raven(year)?.Tags).toContain('affiliation:clan-snow-raven');
+      expect(raven(year)?.Overlays?.map(item => item.Id)).toEqual(expect.arrayContaining(['caste:mechwarrior', 'caste:merchant']));
+      expect(raven(year)?.Citation?.Book).toBe(year < 3053 ? 'book:era-report-3052' : 'book:era-report-3062');
+    }
+    expect(raven(3063)).toBeUndefined();
+    expect(raven(3076)).toBeUndefined();
+    expect(affiliation('invading-clan', 3076).Subaffiliations.find(item => item.Id === 'subaffiliation:clan-snow-raven')?.Tags).toContain('affiliation:clan-snow-raven');
+  });
+  it.each(['coyote', 'fire-mandrill', 'goliath-scorpion'])('uses the core %s package throughout the invasion era', id => {
+    const clan = (year: number) => affiliation('homeworld-clan', year)?.Subaffiliations.find(item => item.Id === `subaffiliation:clan-${id}`);
+    expect(clan(3047)).toBeUndefined();
+    const core = clan(3076)!;
+    for (const year of [3048, 3052, 3053, 3062]) {
+      const historical = clan(year)!;
+      expect(historical.Experience).toEqual(core.Experience);
+      expect(historical.SecondaryLanguages).toEqual(core.SecondaryLanguages);
+      expect(historical.Tags).toEqual(core.Tags);
+      expect(historical.Overlays?.map(item => item.Id)).toEqual(expect.arrayContaining(['caste:mechwarrior', 'caste:merchant']));
+      expect(historical.Citation?.Book).toBe('book:era-report-3052');
+    }
+    expect(clan(3063)).toBeUndefined();
+    expect(clan(3075)).toBeUndefined();
+    expect(core.Overlays?.map(item => item.Id)).not.toContain('caste:mechwarrior');
+  });
   it('provides the core Fire Mandrill awards and civilian castes from the core snapshot', () => {
     const mandrill = (year: number) => affiliation('homeworld-clan', year).Subaffiliations.find(item => item.Id === 'subaffiliation:clan-fire-mandrill');
     const attrs = ['strength', 'body', 'dexterity', 'reflexes', 'intelligence', 'charisma', 'edge'].map(id => ({ Stat: `attribute:${id}` }));
@@ -71,40 +227,88 @@ describe('affiliation source boundaries', () => {
     expect(coyote(3077)).toBeDefined(); // Provisional carry-forward only.
   });
   it('provides the core Cloud Cobra package and civilian castes from the core snapshot', () => {
-    const cobra = (year: number) => affiliation('homeworld-clan', year).Subaffiliations.find(item => item.Id === 'subaffiliation:clan-cloud-cobra');
+    const cobra = (year: number) => affiliation('homeworld-clan', year)?.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-cloud-cobra');
+    expect(cobra(3047)).toBeUndefined();
     expect(cobra(3075)).toBeUndefined();
     expect(cobra(3076)?.Experience).toEqual([
       { Stat: 'attribute:intelligence', Quantity: 50 }, { Stat: 'attribute:willpower', Quantity: 50 },
       { Stat: 'trait:compulsion', Params: { trigger: 'Religious Faith' }, Quantity: -75 },
       { Stat: 'trait:equipped', Quantity: -25 }, { Stat: 'trait:patient', Quantity: 100 }, { Stat: 'trait:reputation', Quantity: -75 },
-      { Stat: 'skill:interest', Params: { subskill: { Choose: true } }, Quantity: 20 },
+      { Stat: 'skill:interest', Params: { subskill: { Choose: 'Theology/{}' } }, Quantity: 20 },
       { Stat: 'skill:protocol', Params: { subskill: 'Cloud Cobra' }, Quantity: 20 },
-      { Pick: { Count: 1, Options: [{ AnyOf: 'skill' }] }, Quantity: 10 }
+      { Pick: { Count: 1, Options: [{ AnyOf: 'skill', Exclude: ['skill:interest', 'skill:protocol'] }] }, Quantity: 10 }
     ]);
     expect(cobra(3076)?.Tags).toContain('affiliation:clan-cloud-cobra');
     expect(cobra(3076)?.Overlays?.map(item => item.Id)).toEqual(expect.arrayContaining(['caste:scientist', 'caste:technician', 'caste:merchant', 'caste:laborer']));
     expect(cobra(3076)?.Overlays?.map(item => item.Id)).not.toContain('caste:mechwarrior');
+    for (const year of [3048, 3052, 3053, 3062]) {
+      expect(cobra(year)?.Experience).toEqual(cobra(3076)?.Experience);
+      expect(cobra(year)?.Tags).toContain('affiliation:clan-cloud-cobra');
+      expect(cobra(year)?.Overlays?.map(item => item.Id)).toEqual(expect.arrayContaining(['caste:mechwarrior', 'caste:merchant']));
+    }
+    expect(cobra(3063)).toBeUndefined();
     expect(cobra(3077)).toBeDefined(); // Provisional carry-forward only.
   });
   it('provides the core Ice Hellion package and civilian castes from the core snapshot', () => {
-    const hellion = (year: number) => affiliation('homeworld-clan', year).Subaffiliations.find(item => item.Id === 'subaffiliation:clan-ice-hellion');
+    const hellion = (year: number) => affiliation('homeworld-clan', year)?.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-ice-hellion');
+    expect(hellion(3047)).toBeUndefined();
     expect(hellion(3075)).toBeUndefined();
     expect(hellion(3076)?.Experience).toEqual([
       { Stat: 'attribute:dexterity', Quantity: 75 }, { Stat: 'attribute:reflexes', Quantity: 100 },
-      { Stat: 'attribute:willpower', Quantity: -50 }, { Stat: 'attribute:charisma', Quantity: -75 },
+      { Stat: 'attribute:willpower', Quantity: 50 }, { Stat: 'attribute:charisma', Quantity: -75 },
       { Stat: 'trait:combat-sense', Quantity: 50 }, { Stat: 'trait:impatient', Quantity: -100 },
       { Stat: 'trait:reputation', Quantity: -95 },
-      { Stat: 'skill:interest', Params: { subskill: 'Clan Remembrance' }, Quantity: 10 },
-      { Stat: 'skill:melee-weapons', Quantity: 10 }, { Stat: 'skill:protocol', Params: { subskill: 'Ice Hellion' }, Quantity: 10 },
+      { Stat: 'skill:interest', Params: { subskill: 'Clan Remembrance' }, Quantity: 15 },
+      { Stat: 'skill:martial-arts', Quantity: 10 }, { Stat: 'skill:negotiation', Quantity: 15 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Ice Hellion' }, Quantity: 10 },
       { Stat: 'skill:swimming', Quantity: 10 }, { Stat: 'skill:survival', Params: { subskill: 'Arctic' }, Quantity: 10 }
     ]);
     expect(hellion(3076)?.Overlays?.map(item => item.Id)).toEqual(expect.arrayContaining(['caste:scientist', 'caste:technician', 'caste:merchant', 'caste:laborer']));
     expect(hellion(3076)?.Overlays?.map(item => item.Id)).not.toContain('caste:mechwarrior');
+    for (const year of [3048, 3052, 3053, 3062]) {
+      expect(hellion(year)?.Experience).toEqual(hellion(3076)?.Experience);
+      expect(hellion(year)?.Overlays?.map(item => item.Id)).toContain('caste:mechwarrior');
+    }
+    expect(hellion(3063)).toBeUndefined();
     expect(hellion(3077)).toBeDefined(); // Provisional carry-forward, not an asserted historical transition.
+  });
+  it('offers the distinct early and late invasion Steel Viper packages under Invading Clan', () => {
+    const viper = (year: number) => rules.affiliations(rules.year(year)!).find(item => item.Id === 'affiliation:invading-clan')?.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-steel-viper-invading');
+    expect(viper(3047)).toBeUndefined();
+    const early = [
+      { Stat: 'attribute:intelligence', Quantity: 75 }, { Stat: 'attribute:willpower', Quantity: 100 }, { Stat: 'attribute:charisma', Quantity: -50 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Clan Honor' }, Quantity: -100 }, { Stat: 'trait:compulsion', Params: { trigger: 'Hate Jade Falcon' }, Quantity: -100 },
+      { Stat: 'trait:connections', Quantity: 80 }, { Stat: 'skill:negotiation', Quantity: 10 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Steel Viper' }, Quantity: 15 }, { Stat: 'skill:survival', Params: { subskill: { Choose: true } }, Quantity: 20 }
+    ];
+    for (const year of [3048, 3052]) expect(viper(year)?.Experience).toEqual(early);
+    for (const year of [3053, 3062]) {
+      expect(viper(year)?.Experience).toEqual([
+        ...early.slice(0, 4), { Stat: 'trait:compulsion', Params: { trigger: 'Hate Jade Falcon' }, Quantity: -150 },
+        { Stat: 'trait:connections', Quantity: 80 }, { Stat: 'trait:equipped', Quantity: 50 }, ...early.slice(6)
+      ]);
+      expect(viper(year)?.Overlays?.map(item => item.Id)).toContain('caste:mechwarrior');
+    }
+    expect(viper(3063)).toBeUndefined();
+    expect(affiliation('homeworld-clan', 3062).Subaffiliations.some(item => item.Id === 'subaffiliation:clan-steel-viper')).toBe(false);
   });
   it('uses the late-invasion Ghost Bear package only in its stated 3053–3062 window', () => {
     const ghost = (year: number) => rules.affiliations(rules.year(year)!).find(item => item.Id === 'affiliation:invading-clan')?.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-ghost-bear');
-    expect(ghost(3052)).toBeUndefined();
+    expect(ghost(3047)).toBeUndefined();
+    const early = [
+      { Stat: 'attribute:strength', Quantity: 25 }, { Stat: 'attribute:body', Quantity: 25 },
+      { Stat: 'trait:compulsion', Params: { trigger: "Hate Hell's Horses" }, Quantity: -100 },
+      { Stat: 'trait:exceptional-attribute', Params: { attribute: 'attribute:strength' }, Quantity: 50 },
+      { Stat: 'trait:patient', Quantity: 80 }, { Stat: 'trait:slow-learner', Quantity: -50 },
+      { Stat: 'skill:art', Params: { subskill: { Choose: true } }, Quantity: 10 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Ghost Bear' }, Quantity: 10 }
+    ];
+    for (const year of [3048, 3052]) {
+      expect(ghost(year)?.Experience).toEqual(early);
+      expect(ghost(year)?.Tags).toContain('affiliation:clan-ghost-bear');
+      expect(ghost(year)?.Overlays?.map(item => item.Id)).toEqual(expect.arrayContaining(['caste:mechwarrior', 'caste:merchant']));
+      expect(ghost(year)?.Citation?.Book).toBe('book:era-report-3052');
+    }
     expect(ghost(3053)?.Experience).toEqual([
       { Stat: 'attribute:strength', Quantity: 25 }, { Stat: 'attribute:body', Quantity: 25 },
       { Stat: 'trait:compulsion', Params: { trigger: "Hate Hell's Horses" }, Quantity: -50 },
@@ -122,7 +326,18 @@ describe('affiliation source boundaries', () => {
   });
   it('uses the late-invasion Star Adder package only for 3053–3062', () => {
     const adder = (year: number) => rules.affiliations(rules.year(year)!).find(item => item.Id === 'affiliation:homeworld-clan')?.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-star-adder');
-    expect(adder(3052)).toBeUndefined();
+    expect(adder(3047)).toBeUndefined();
+    const early = [
+      { Stat: 'attribute:intelligence', Quantity: 50 }, { Stat: 'attribute:willpower', Quantity: 50 }, { Stat: 'attribute:charisma', Quantity: -50 },
+      { Stat: 'trait:combat-sense', Quantity: 50 }, { Stat: 'trait:compulsion', Params: { trigger: 'Clan Honor' }, Quantity: -100 },
+      { Stat: 'trait:equipped', Quantity: 25 }, { Stat: 'trait:reputation', Quantity: 20 },
+      { Stat: 'skill:leadership', Quantity: 10 }, { Stat: 'skill:perception', Quantity: 10 }, { Stat: 'skill:protocol', Params: { subskill: 'Star Adder' }, Quantity: 10 }
+    ];
+    for (const year of [3048, 3052]) {
+      expect(adder(year)?.Experience).toEqual(early);
+      expect(adder(year)?.Overlays?.map(item => item.Id)).toEqual(expect.arrayContaining(['caste:mechwarrior', 'caste:merchant']));
+      expect(adder(year)?.Citation?.Book).toBe('book:era-report-3052');
+    }
     expect(adder(3053)?.Experience).toEqual([
       { Stat: 'attribute:intelligence', Quantity: 50 }, { Stat: 'attribute:willpower', Quantity: 75 }, { Stat: 'attribute:charisma', Quantity: -70 },
       { Stat: 'trait:combat-sense', Quantity: 50 }, { Stat: 'trait:compulsion', Params: { trigger: 'Adder Arrogance' }, Quantity: -50 },
@@ -132,13 +347,47 @@ describe('affiliation source boundaries', () => {
     ]);
     expect(adder(3062)?.Overlays?.map(item => item.Id)).toContain('caste:aerospace');
     expect(adder(3063)).toBeUndefined();
-    expect(adder(3076)?.Experience).toContainEqual({ Stat: 'attribute:charisma', Quantity: -75 });
+    expect(adder(3076)?.Experience).toEqual([
+      { Stat: 'attribute:intelligence', Quantity: 50 }, { Stat: 'attribute:willpower', Quantity: 75 }, { Stat: 'attribute:charisma', Quantity: -70 },
+      { Stat: 'trait:combat-sense', Quantity: 50 }, { Stat: 'trait:compulsion', Params: { trigger: 'Clan Honor' }, Quantity: -50 },
+      { Stat: 'trait:equipped', Quantity: 25 }, { Stat: 'trait:reputation', Quantity: 25 },
+      { Or: [{ Stat: 'trait:compulsion', Params: { trigger: 'Adder Arrogance' } }, { Stat: 'trait:compulsion', Params: { trigger: 'Burrock Forever' } }], Quantity: -60 },
+      { Stat: 'skill:leadership', Quantity: 10 }, { Stat: 'skill:perception', Quantity: 10 }, { Stat: 'skill:protocol', Params: { subskill: 'Star Adder' }, Quantity: 10 }
+    ]);
+    expect(adder(3076)?.Overlays?.map(item => item.Id)).toContain('caste:merchant');
+    expect(adder(3077)?.Experience).toEqual(adder(3076)?.Experience);
   });
-  it('offers the 3062 source Burrock package only in its stated late-invasion window', () => {
+  it('uses the full core Steel Viper package from the core snapshot', () => {
+    const viper = (year: number) => affiliation('homeworld-clan', year).Subaffiliations.find(item => item.Id === 'subaffiliation:clan-steel-viper');
+    expect(viper(3075)).toBeUndefined();
+    expect(viper(3076)?.Experience).toEqual([
+      { Stat: 'attribute:intelligence', Quantity: 75 }, { Stat: 'attribute:willpower', Quantity: 100 }, { Stat: 'attribute:charisma', Quantity: -50 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Clan Honor' }, Quantity: -100 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Hate Jade Falcon' }, Quantity: -100 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Hate Snow Raven' }, Quantity: -50 },
+      { Stat: 'trait:connections', Quantity: 50 }, { Stat: 'trait:equipped', Quantity: 50 }, { Stat: 'trait:reputation', Quantity: 50 },
+      { Stat: 'skill:negotiation', Quantity: 15 }, { Stat: 'skill:protocol', Params: { subskill: 'Steel Viper' }, Quantity: 15 },
+      { Stat: 'skill:survival', Params: { subskill: { Choose: true } }, Quantity: 20 }
+    ]);
+    expect(viper(3076)?.Overlays?.map(item => item.Id)).toContain('caste:merchant');
+    expect(viper(3077)?.Experience).toEqual(viper(3076)?.Experience);
+  });
+  it('offers the matching invasion-era Burrock package through 3059', () => {
     const burrock = (year: number) => rules.affiliations(rules.year(year)!).find(item => item.Id === 'affiliation:homeworld-clan')?.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-burrock');
-    expect(burrock(3052)).toBeUndefined();
-    expect(burrock(3053)?.Experience).toContainEqual({ Stat: 'attribute:intelligence', Quantity: 75 });
-    expect(burrock(3059)?.Experience).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Clan Honor' }, Quantity: 50 });
+    const expected = [
+      { Stat: 'attribute:intelligence', Quantity: 75 }, { Stat: 'attribute:willpower', Quantity: -65 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Clan Honor' }, Quantity: 50 }, { Stat: 'trait:connections', Quantity: 50 },
+      { Stat: 'trait:equipped', Quantity: 25 }, { Stat: 'trait:reputation', Quantity: -100 },
+      { Stat: 'skill:negotiation', Quantity: 10 }, { Stat: 'skill:perception', Quantity: 10 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Burrock' }, Quantity: 10 }, { Stat: 'skill:streetwise', Params: { subskill: 'Clan' }, Quantity: 10 }
+    ];
+    expect(burrock(3047)).toBeUndefined();
+    for (const year of [3048, 3052, 3053, 3059]) {
+      expect(burrock(year)?.Experience).toEqual(expected);
+      expect(burrock(year)?.Overlays?.map(item => item.Id)).toEqual(expect.arrayContaining(['caste:mechwarrior', 'caste:merchant']));
+    }
+    expect(burrock(3052)?.Citation?.Book).toBe('book:era-report-3052');
+    expect(burrock(3053)?.Citation?.Book).toBe('book:era-report-3062');
     expect(burrock(3060)).toBeUndefined();
   });
   it('selects the Inner Sphere Clan Hell’s Horses package by Dark Age campaign age', () => {
@@ -235,18 +484,40 @@ describe('affiliation source boundaries', () => {
     expect(evaluate(nova.Prereq!, { registry: rules.tags, tags: [], known: 'all' })).toBeUndefined();
     const viper = homeworld.Subaffiliations.find(s => s.Id === 'subaffiliation:clan-steel-viper')!;
     expect(viper.Experience).toContainEqual({ Stat: 'skill:negotiation', Quantity: 15 });
-    expect(viper.Experience).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Hate Jade Falcon' }, Quantity: -50 });
+    expect(viper.Experience).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Hate Jade Falcon' }, Quantity: -100 });
     const adder = homeworld.Subaffiliations.find(s => s.Id === 'subaffiliation:clan-star-adder')!;
     expect(adder.Experience).toContainEqual({ Or: [
       { Stat: 'trait:compulsion', Params: { trigger: 'Adder Arrogance' } },
       { Stat: 'trait:compulsion', Params: { trigger: 'Burrock Forever' } }
-    ], Quantity: 60 });
+    ], Quantity: -60 });
   });
   it('uses the 3053–3062 Blood Spirit package and keeps the intervening years unasserted', () => {
     const home = (year: number) => rules.affiliations(rules.year(year)!).find(item => item.Id === 'affiliation:homeworld-clan');
     const blood = home(3062)!.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-blood-spirit')!;
-    expect(blood.Experience).toContainEqual({ Stat: 'trait:combat-sense', Quantity: 50 });
-    expect(blood.Experience).toContainEqual({ Stat: 'trait:exceptional-attribute', Params: { attribute: 'attribute:willpower' }, Quantity: 150 });
+    expect(blood.Experience).toEqual([
+      { Stat: 'attribute:body', Quantity: 25 }, { Stat: 'attribute:willpower', Quantity: 100 }, { Stat: 'attribute:charisma', Quantity: -50 },
+      { Stat: 'trait:combat-sense', Quantity: 50 }, { Stat: 'trait:compulsion', Params: { trigger: 'Blood Spirit Fanaticism' }, Quantity: -75 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Hate Clan Burrock' }, Quantity: -25 }, { Stat: 'trait:compulsion', Params: { trigger: 'Hate Star Adder' }, Quantity: -50 },
+      { Stat: 'trait:equipped', Quantity: -65 }, { Stat: 'trait:exceptional-attribute', Params: { attribute: 'attribute:willpower' }, Quantity: 150 },
+      { Stat: 'trait:introvert', Quantity: -50 }, { Stat: 'skill:interest', Params: { subskill: 'Clan History' }, Quantity: 25 },
+      { Stat: 'skill:martial-arts', Quantity: 15 }, { Stat: 'skill:small-arms', Quantity: 15 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Blood Spirit' }, Quantity: 10 }
+    ]);
+    expect(home(3053)!.Subaffiliations.find(item => item.Id === blood.Id)?.Experience).toEqual(blood.Experience);
+    const early = [
+      { Stat: 'attribute:body', Quantity: 25 }, { Stat: 'attribute:willpower', Quantity: 100 }, { Stat: 'attribute:charisma', Quantity: -50 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Blood Spirit Fanaticism' }, Quantity: -50 }, { Stat: 'trait:equipped', Quantity: -65 },
+      { Stat: 'trait:exceptional-attribute', Params: { attribute: 'attribute:willpower' }, Quantity: 100 }, { Stat: 'trait:introvert', Quantity: -50 },
+      { Stat: 'skill:interest', Params: { subskill: 'Clan History' }, Quantity: 25 }, { Stat: 'skill:martial-arts', Quantity: 15 },
+      { Stat: 'skill:small-arms', Quantity: 15 }, { Stat: 'skill:protocol', Params: { subskill: 'Blood Spirit' }, Quantity: 10 }
+    ];
+    expect(home(3047)).toBeUndefined();
+    for (const year of [3048, 3052]) {
+      const entry = home(year)!.Subaffiliations.find(item => item.Id === blood.Id)!;
+      expect(entry.Experience).toEqual(early);
+      expect(entry.Tags).toContain('affiliation:clan-blood-spirit');
+      expect(entry.Overlays?.map(item => item.Id)).toEqual(expect.arrayContaining(['caste:mechwarrior', 'caste:merchant']));
+    }
     expect(blood.Overlays?.map(item => item.Id)).toContain('caste:aerospace');
     expect(home(3063)!.Subaffiliations.some(item => item.Id === 'subaffiliation:clan-blood-spirit')).toBe(false);
     expect(home(3076)!.Subaffiliations.some(item => item.Id === 'subaffiliation:clan-blood-spirit')).toBe(true);

@@ -34,7 +34,7 @@ export type Requirement = RequirementNode & { Strict?: boolean };
 /* ---------- experience ---------- */
 
 /** One entry of a list to pick from: a stat, or every stat of a kind. */
-export type OptionEntry = (StatRef | { AnyOf: string }) & { Limit?: number };
+export type OptionEntry = (StatRef | { AnyOf: string, Exclude?: import('./catalog').StatId[] }) & { Limit?: number };
 
 export type Experience = (
   | StatRef

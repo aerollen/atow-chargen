@@ -113,6 +113,12 @@ describe('parameters', () => {
     expect(fillTemplate({ name: 'trigger', domain: { Open: true } }, 'the crown')).toBe('the crown');
   });
 
+  it('excludes named skills from a kind-wide option', () => {
+    const options = expandOptions(catalog, [{ AnyOf: 'skill', Exclude: ['skill:craft'] }]);
+    expect(options.some(option => option.Stat === 'skill:craft')).toBe(false);
+    expect(options.some(option => option.Stat === 'skill:running')).toBe(true);
+  });
+
   it('makes an award only once every parameter has a value', () => {
     const craft = { Stat: 'skill:craft' } as const;
     expect(toAward(catalog, craft, 20)).toBeUndefined();

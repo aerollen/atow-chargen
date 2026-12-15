@@ -112,7 +112,9 @@ export class StatChoiceComponent {
       const value = saved[param.name];
       if (value === undefined) continue;
       const list = this.options(param);
-      if (list && !list.some(option => option.Id === value)) report(`'${value}' is no longer offered for ${param.domain.Label ?? param.name}`);
+      const [prefix, suffix] = param.template?.split('{}') ?? [];
+      const invalidTemplate = param.template && (!value.startsWith(prefix) || !value.endsWith(suffix) || !value.slice(prefix.length, value.length - suffix.length).trim());
+      if (invalidTemplate || list && !list.some(option => option.Id === value)) report(`'${value}' is no longer offered for ${param.domain.Label ?? param.name}`);
       else this.values[param.name] = value;
     }
     const subtype = this._ref.Stat === 'trait:natural-aptitude' && this.params.find(param => param.name === 'subskill');

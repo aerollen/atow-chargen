@@ -8,17 +8,51 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 ## Completed
 
+- Historical specialist castes: added advanced Elemental for Ghost Bear and Hell's Horses and Aerospace Naval for Snow Raven, with complete award and availability tests. Historical Clan restrictions are conservative inferences from the 3145 rules and core advanced training; Nova Cat remains excluded. Schema generation and TypeScript checks passed, as did all 497 tests.
+
+- Smoke Jaguar: added the distinct 3048–3052 and 3053–3060 Invading Clan packages with historical warrior/civilian castes, shared Clan identity and full-award/boundary tests. Preserved the source's Distrust versus Hate Nova Cats wording and 3061 removal.
+
+- Nova Cat: added distinct 3048–3052 and 3053–3060 Invading Clan packages and the Era Report 3062 Markdown's explicit return to core rules in 3061–3062. Historical caste exclusions and the Dark Age campaign restriction remain enforced; 3063–3075 stays unmodeled. Complete packages and boundary tests pass.
+
+- Ghost Bear 3048–3052: added the distinct Era Report 3052 p.160 Invading Clan package with shared historical castes and the existing Clan identity tag. Full awards and boundaries are tested; the late-invasion and core packages and unmodeled transition gap are unchanged.
+
+- Diamond Shark, Jade Falcon and Wolf: added their core-referenced 3048–3062 Invading Clan packages and historical warrior/civilian castes from the supplied Era Report Markdown files. Full package equality and boundaries are tested; Wolf-in-Exile and the 3063–3075 transition remain unmodeled.
+
+- Homeworld Hell's Horses: added the shared 3048–3062 package from both Era Report Markdown files with historical castes and the existing Clan identity. Its source-prescribed +100 XP for Hate Invading Clans cancels the parent affiliation's -100 XP; the combined ledger result is tested. The 3063–3075 gap is unmodeled.
+
+- Snow Raven: added the two distinct Homeworld Clan packages for 3048–3052 and 3053–3062 from the supplied Era Report Markdown, with historical castes and the same Clan identity tag as the Invading Clan option. Raven Pride is interpreted as Compulsion following the core Markdown; full-award and era-boundary tests pass. 3063–3075 remains unmodeled.
+
+- Star Adder 3048–3052: added the distinct Era Report 3052 p.160 Homeworld Clan package and shared historical castes. Full-award and boundary tests preserve the distinct 3053–3062 and 3076 packages and the unmodeled 3063–3075 gap.
+
+- Coyote, Fire Mandrill and Goliath Scorpion: added their core-referenced 3048–3062 Homeworld Clan packages with historical warrior and civilian castes, matching the supplied Era Report Markdown files. Full package equality, languages, caste availability and era boundaries are tested; 3063–3075 remains unmodeled.
+
+- Cloud Cobra 3048–3062: both Era Report Markdown files reference the core package. Added the historical package with warrior and civilian castes, retaining the unmodeled 3063–3075 gap and provisional later carry-forward; package equality and year boundaries are tested.
+
+- Burrock 3048–3059: extended the existing package to 3048 using matching Era Report 3052 Markdown and local PDF p.160, with separate era citations and full-award/boundary/caste tests. The earlier source says absorption in 3059; the later source explicitly allows selection through 3059. Earlier years remain unmodeled.
+
+- Blood Spirit 3048–3052: added the distinct Era Report 3052 p.160 Homeworld Clan package with shared castes, preserving the 3053–3062 version and unmodeled 3063–3075 gap. Full-award and boundary tests cover 3047, 3048, 3052, 3053, 3062, 3063 and 3076.
+
+- Blood Spirit 3053–3062: checked the complete Markdown package against the local Era Report 3062 PDF p.154. The omitted Small Arms +15 is now in both Markdown and application; the remaining awards match. Full-package and boundary tests pass.
+
+- Ice Hellion now uses the core package under Homeworld Clan in 3048–3062 with shared warrior and civilian castes. Steel Viper uses distinct early and late invasion packages under Invading Clan in 3048–3052 and 3053–3062. The supplied Era Report Markdown and local PDFs pp.160/154 agree; 3063–3075 remains unmodeled for both, not a historical exclusion. Both parent Clan affiliations are now available from 3048.
+
+- Core Star Adder and Steel Viper packages and transcript corrected against the supplied core PDF page 60. Star Adder's selected compulsion is -60 XP; Steel Viper gains its missing Connections and Survival/Any. Existing Steel Viper saves need a Survival selection. Full core packages and boundaries are tested; historical packages are unchanged.
+
+- Ice Hellion: visually verified the supplied core PDF page 60 (PDF page 22; SHA-256 `4678b419a088a4a694be08f6634587e346ebb106d789b7929a4b92db47993e45`) and corrected both the transcript and core package. WIL is +50, Interest/Clan Remembrance +15, Martial Arts +10 and Negotiation +15; Melee Weapons is not listed. The PDF's printing is not identifiable from this partial file. Full-package regression and prior availability boundaries pass.
+
+- Cloud Cobra's Theology choice uses a `Theology/…` template and its other-skill choice excludes Interest and Protocol as categories. This is a conservative interpretation of “other Skill”; distinct subskills may warrant source clarification. Invalid legacy selections are reported on restore. Fire Mandrill's two attribute picks already exclude Willpower; whether they must differ from each other is unclear, so no additional restriction was imposed.
+
 - Natural Aptitude supports subskill selection for unrestricted skill choices, Coyote Technician and Goliath Scorpion Gunnery/Interest; active matching skills show the 3D6 keep-best-two rule. Wrap-up can purchase a new aptitude using the skill's valid TP price and INT limit. Legacy choices missing a subtype are reported for completion and are not applied indiscriminately.
 
 - Subaffiliation secondary languages now join birth language options, with data-defined caste prerequisites and deduplication. Fire Mandrill's six languages and Goliath Scorpion's Russian and warrior-only Battle Language are modeled. Selected options survive reordering and invalid choices are cleared; save/restore and eligibility are tested. Warrior castes remain unavailable for the 3076 core Goliath Scorpion snapshot.
 
-- F01 partial: added the core 3076 Fire Mandrill package and civilian castes. The language award uses the six source languages; distinct attribute-pick enforcement remains unmodeled. Earlier years remain unmodeled and later carry-forward is provisional.
+- F01 partial: added the core 3076 Fire Mandrill package and civilian castes. The language award uses the six source languages; the scope of the two other-attribute picks remains ambiguous. Later carry-forward is provisional.
 
-- F01 partial: added the core 3076 Goliath Scorpion package and shared civilian castes. Earlier years are unmodeled and later carry-forward is provisional.
+- F01 partial: added the core 3076 Goliath Scorpion package and shared civilian castes. Later carry-forward is provisional.
 
-- F01 partial: added the 3076 core Coyote package and shared civilian castes. Earlier years are unmodeled and later carry-forward is provisional.
+- F01 partial: added the 3076 core Coyote package and shared civilian castes. Later carry-forward is provisional.
 
-- F01 partial: added the 3076 core Cloud Cobra package and shared civilian castes. The Theology interest and different-skill restrictions are documented but unenforced; earlier years are unmodeled and later carry-forward is provisional.
+- F01 partial: added the 3076 core Cloud Cobra package and shared civilian castes; later carry-forward is provisional.
 
 - F01 partial: added the 3076 core Ice Hellion subaffiliation, its complete listed XP package and shared civilian castes. Earlier years are unmodeled and later carry-forward is provisional; neither is a historical availability claim.
 
@@ -30,11 +64,11 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 - Infantry prerequisite review: the core Infantry field names Basic Training, while Freeborn Sibko grants Clan Basic Training and directs readers to the Infantry field prerequisite. No checked source explicitly equates them. The generator treats them as separate field identities; a regression test records that behavior, not an authoritative ruling.
 - Sibko sequence: Freeborn and Trueborn require an immediately following Stage 4; wrap-up is blocked even if no Stage 4 fits, and incompatible saved sequences are reported. The [2014 online core printing](https://www.yumpu.com/en/document/view/26414291/battletech-rpg-a-time-of-war/70) says Clan warriors proceed to Stage 4: Real Life; the transcript's narrower Clan-affiliated-module wording has been corrected against that printing. No extra module restriction is imposed on that basis; a later-printing difference has not been ruled out.
 
-- F01 partial: Ghost Bear now has the distinct ER:3062 3053–3062 package and shared castes. The 3063–3075 gap is unmodeled, not a claim of historical unavailability; after 3080 the core option redirects conceptually to the still-unimplemented Dominion affiliation.
+- F01 partial: Ghost Bear has distinct ER:3052 and ER:3062 packages with shared castes. The 3063–3075 gap is unmodeled, not a claim of historical unavailability; after 3080 the core option redirects conceptually to the still-unimplemented Dominion affiliation.
 
 - F01 partial: Star Adder now has the distinct ER:3062 3053–3062 package with shared warrior/civilian castes; 3063–3075 remains intentionally unmodeled, not historically unavailable. The full package and boundaries are regression-tested.
 
-- F01 partial: Burrock's ER:3062 late-invasion package and shared castes are selectable in 3053–3059; 3060 is excluded as stated. Earlier years remain unmodeled, not historically unavailable. S10 remains unresolved.
+- F01 partial: Burrock's shared invasion-era package and castes are selectable in 3048–3059; 3060 is excluded per the later source. Earlier years remain unmodeled, not historically unavailable. S10 remains unresolved.
 
 - F07 partial: phenotype timelines expose source-named bonus traits and aptitude labels. The source calls Aerospace's aptitude “Clan Fighter Pilot” while its field table calls the corresponding-looking field “Clan Aerospace Warrior”; do not assume equivalence without verifying. Field integration remains open.
 - F07 further partial: canonical `resolveExperience` includes fixed-level phenotype traits before opposed-trait resolution, with their XP excluded from the ledger total. Standard bonus data starts at 2951, explicitly supported by Golden Century; earlier Clan bonus rules remain unresolved rather than inheriting core grants. Aerospace cancellation and wrap-up buy-off/undo are covered; stage stat prerequisites are deferred to the resolved character ledger, and a regression test protects a stage requirement satisfied by a free phenotype trait during wrap-up. Other edge cases remain. Elemental and MechWarrior aptitude matching uses source-defined fields and displays TN −1 on matching skills; Aerospace remains unresolved under S10. The fields are currently available from the 3076 core snapshot only, and unresolved field choices stay unknown rather than matching all alternatives.
@@ -67,7 +101,8 @@ S10 research: the 2014 online core printing retains the Fighter Pilot aptitude l
 
 S09 corrected: the Blood Spirit advanced-training restriction and Inner Sphere Clan ProtoMech use restrictions have distinct scopes; the latter no longer blocks Blood Spirit's advanced option. TankWarrior remains unresolved (birth after 3106 versus campaign after 3106).
 
-1. **Next:** Implement distinct Fire Mandrill attribute selections and Cloud Cobra's Theology/different-skill restrictions using shared choice mechanisms; add regression tests for conflicting selections and restoration. Continue F01/F07 with remaining Clan packages and phenotype edge cases. Revisit TankWarrior only after resolving the conflicting 3106 birth-year/campaign-year wording; preserve S09 and S11. Obtain FM:3058 or an authoritative correction, a Nova Cat language list, and Rasalhague removal evidence (S06, A10–A11).
+1. **Next:** Audit remaining phenotype edge cases in F07 against the supplied rules Markdown, starting with Aerospace aptitude field matching. Revisit TankWarrior only after resolving the conflicting 3106 birth-year/campaign-year wording; preserve S09 and S11. Obtain FM:3058 or an authoritative correction, a Nova Cat language list, and Rasalhague removal evidence (S06, A10–A11).
+
 3. Resolve A12's 2750 Natural Aptitude prerequisite and FedSuns transitions between 2750 and 3076 from actual sources. Avoid inferring a transition solely from a sourcebook title. Preserve save compatibility when correcting IDs (A01).
 4. Implement missing shared mechanics before claiming full coverage: field-restricted XP and rebates, linked syndicate identity, remaining sequence/repeat handling, and trait subtypes. Covert Operations' remaining faction packages and restricted field XP are tracked in M13; Organized Crime's Career/Language identity is not linked (M16). Address S01–S08 and the missing Golden Century phenotype table; `eradigestageofwar.md` appears to contain core material rather than a reliable Age of War transcript.
 

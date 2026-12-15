@@ -39,6 +39,9 @@ export function validateRules(rules: Rules): string[] {
   const option = (entry: OptionEntry, where: string) => {
     if ('AnyOf' in entry) {
       if (!kinds.has(entry.AnyOf)) problems.push(`${where}: AnyOf names unknown kind '${entry.AnyOf}'`);
+      entry.Exclude?.forEach(id => {
+        if (!rules.catalog.stat(id) || !id.startsWith(`${entry.AnyOf}:`)) problems.push(`${where}: excluded stat '${id}' is not a ${entry.AnyOf}`);
+      });
     } else stat(entry, where);
   };
   const requirement = (req: Requirement, where: string): void => {

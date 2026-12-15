@@ -46,6 +46,7 @@
         "affiliation:clan-hells-horses",
         "affiliation:clan-sea-fox",
         "affiliation:clan-snow-raven",
+        "affiliation:clan-smoke-jaguar",
         "affiliation:comstar",
         "affiliation:free-rasalhague",
         "affiliation:independent-mercenary",
@@ -64,6 +65,9 @@
         "affiliation:capellan-confideration",
         "affiliation:draconis-combine",
         "affiliation:federated-suns",
+        "subaffiliation:clan-smoke-jaguar",
+        "subaffiliation:clan-hells-horses-homeworld",
+        "subaffiliation:clan-snow-raven-homeworld",
         "subaffiliation:clan-fire-mandrill",
         "subaffiliation:clan-goliath-scorpion",
         "subaffiliation:clan-coyote",
@@ -72,6 +76,7 @@
         "subaffiliation:clan-burrock",
         "subaffiliation:clan-sea-fox",
         "subaffiliation:clan-star-adder",
+        "subaffiliation:clan-steel-viper-invading",
         "subaffiliation:clan-steel-viper",
         "subaffiliation:clan-nova-cat",
         "subaffiliation:clan-wolf",
@@ -107,6 +112,7 @@
         "subaffiliation:periphery-march",
         "caste:laborer",
         "caste:elemental-advanced",
+        "caste:aerospace-naval",
         "caste:mystic",
         "module-1:back-woods",
         "module-1:blue-collar",
@@ -268,6 +274,7 @@
         "Clan Hell's Horses",
         "Clan Sea Fox",
         "Clan Snow Raven",
+        "Clan Smoke Jaguar",
         "ComStar",
         "Free Rasalhague",
         "Independent/Mercenary",
@@ -286,6 +293,9 @@
         "affiliation:capellan-confideration",
         "affiliation:draconis-combine",
         "affiliation:federated-suns",
+        "subaffiliation:clan-smoke-jaguar",
+        "subaffiliation:clan-hells-horses-homeworld",
+        "subaffiliation:clan-snow-raven-homeworld",
         "subaffiliation:clan-fire-mandrill",
         "subaffiliation:clan-goliath-scorpion",
         "subaffiliation:clan-coyote",
@@ -294,6 +304,7 @@
         "subaffiliation:clan-burrock",
         "subaffiliation:clan-sea-fox",
         "subaffiliation:clan-star-adder",
+        "subaffiliation:clan-steel-viper-invading",
         "subaffiliation:clan-steel-viper",
         "subaffiliation:clan-nova-cat",
         "subaffiliation:clan-wolf",
@@ -329,6 +340,7 @@
         "subaffiliation:periphery-march",
         "Laborer",
         "Elemental (Advanced)",
+        "Aerospace (Naval)",
         "Mystic",
         "module-1:back-woods",
         "module-1:blue-collar",
@@ -3089,6 +3101,14 @@
             "AnyOf": {
               "$ref": "#/$defs/Kind",
               "description": "Every stat of this kind."
+            },
+            "Exclude": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/StatId"
+              },
+              "minItems": 1,
+              "uniqueItems": true
             },
             "Limit": {
               "type": "integer",

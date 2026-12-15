@@ -153,7 +153,7 @@ export function expandOptions(catalog: Catalog, entries: readonly OptionEntry[])
   return entries.flatMap(entry => {
     const limit = entry.Limit !== undefined ? { Limit: entry.Limit } : {};
     if (!('AnyOf' in entry)) return [entry];
-    return catalog.statsOfKind(entry.AnyOf).map(stat => ({ Stat: stat.Id, ...limit }));
+    return catalog.statsOfKind(entry.AnyOf).filter(stat => !entry.Exclude?.includes(stat.Id)).map(stat => ({ Stat: stat.Id, ...limit }));
   });
 }
 

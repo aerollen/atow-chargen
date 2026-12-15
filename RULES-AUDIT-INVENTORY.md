@@ -12,6 +12,8 @@ Source: [atimeofwar.md](../atow-transcripts/atimeofwar.md), lines 410–1607.
 
 SHA-256: `f9ff0233da2a0a9dfd74b86ab2e8ff706db3f179d04a5e2331f3402a1efea3f5`
 
+This identifies the earlier audit snapshot; after the verified Ice Hellion, Star Adder and Steel Viper corrections, the transcript SHA-256 is `f05e4f021ae6b7f12b211b558030ac0e6d20f49812e0f6cb857a7b44eedd6355`.
+
 | Line | Source section | Identity coverage / processing disposition |
 | ---: | --- | --- |
 | 455 | **Capellan Confederation** | **Present, partial** — `affiliation:capellan-confideration`; see A01–A17. |
@@ -67,13 +69,13 @@ SHA-256: `f9ff0233da2a0a9dfd74b86ab2e8ff706db3f179d04a5e2331f3402a1efea3f5`
 | 1110 | Wolf | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 1145 | **Homeworld Clan** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 1167 | Blood Spirit | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1175 | Cloud Cobra | **Present, partial** — core package and civilian castes; Theology and other-skill choice restrictions remain unenforced; era transitions unverified. |
+| 1175 | Cloud Cobra | **Present, partial** — core package and civilian castes; other-skill restriction excludes Interest and Protocol categories; era transitions unverified. |
 | 1183 | Coyote | **Present, partial** — core package and civilian castes; era transitions unverified. |
 | 1191 | Fire Mandrill | **Present, partial** — core package, civilian castes and secondary languages; choice restrictions incomplete; era transitions unverified. |
 | 1200 | Goliath Scorpion | **Present, partial** — core package, civilian castes and secondary languages; era transitions unverified. |
-| 1209 | Ice Hellion | **Present, partial** — core 3076 package and civilian castes; earlier and later era transitions unverified. |
-| 1217 | Star Adder | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1225 | Steel Viper | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 1209 | Ice Hellion | **Present, partial** — package corrected against the supplied core PDF page 60; earlier and later era transitions unverified. |
+| 1217 | Star Adder | **Present, partial** — core package corrected against supplied PDF page 60; historical transition gaps remain. |
+| 1225 | Steel Viper | **Present, partial** — core package corrected against supplied PDF page 60; earlier years and transitions remain unmodeled. |
 | 1251 | **Clan Castes** | **Missing selection axis** — F01; do not confuse these with one regional subaffiliation. |
 | 1253 | MechWarrior | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 1261 | Elemental | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
@@ -355,6 +357,8 @@ SHA-256: `5fd974b2b4177c2f96f2f4e4dad7f60cc72ae9d35dba58296ed97c41e5b13936`
 Source: [erareport3062.md](../atow-transcripts/erareport3062.md), lines 324–848.
 
 SHA-256: `2f98ffa6e716d617a6cdaf620f05739eae461117af2d0b36cf2a707c78a3cce1`
+
+This identifies the earlier snapshot; after the verified Blood Spirit correction, the Markdown SHA-256 is `9c28846803bb5f7abc5e90c63f96b3a036fcfc5c6e76eec24c0c30af3fe146af`.
 
 | Line | Source section | Identity coverage / processing disposition |
 | ---: | --- | --- |

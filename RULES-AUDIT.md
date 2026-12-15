@@ -152,21 +152,37 @@ F01 partial: core Invading/Homeworld parents, seven Invading Clan subaffiliation
 
 F01 Dark Age progress: Inner Sphere Clan campaigns use the 3145 snapshot below age 35 and the FM:3085 snapshot at age 35+. Hell's Horses has the 3081 hatred replacement, the complete 3145 XP package and the restricted advanced Elemental caste; Sea Fox and Wolf have their 3145 XP packages. Wolf's two-pick group uses a single language option restricted to German or Swedish. The 175-XP Republic-enclave warrior cost and Sea Fox's rank-dependent traits remain unmodeled. Ghost Bear and Snow Raven stop appearing under this parent after 3080 per FM:3085; their successor affiliations remain to implement. Jade Falcon is intentionally absent in the younger 3145 snapshot, not treated as historically absent: the source names an unrecognized `Attrition/RFL`. The 3145 Ghost Bear and Nova Cat entries conflict with their host-affiliation rules and appear copied; no substitution is guessed.
 
-F01 late-invasion progress: Burrock's ER:3062 package is selectable in 3053–3059 with shared castes; 3060 removal is source-backed. Earlier dates remain unmodeled, not a claim of historical unavailability.
+F01 Burrock: matching ER:3052 and ER:3062 packages are selectable in 3048–3059 with shared castes. The 3052 source describes absorption in 3059 while the 3062 source explicitly permits selection through 3059; removal is at 3060. Earlier dates remain unmodeled, not a claim of historical unavailability.
 
-F01 Ice Hellion: the core 3076 package and shared civilian castes are selectable; earlier years are unmodeled and later carry-forward is provisional, not an assertion of historical availability.
+F01 Blood Spirit: the 3053–3062 package matches Era Report 3062 p.154 after adding the omitted Small Arms +15 to both Markdown and application; the complete package and era boundaries are tested. The distinct 3048–3052 package is modeled from Era Report 3052 p.160, with shared castes and full-package boundary tests.
 
-F01 Cloud Cobra: the core 3076 package and shared civilian castes are selectable. Interest is free-entry and does not enforce Theology; the final skill choice does not enforce a different skill. Earlier years are unmodeled and later carry-forward is provisional.
+F01 Ice Hellion: the core 3076 package and shared civilian castes are selectable; later carry-forward is provisional. The supplied core PDF, page 60 (PDF page 22, SHA-256 `4678b419a088a4a694be08f6634587e346ebb106d789b7929a4b92db47993e45`), confirms WIL +50, Interest/Clan Remembrance +15, Martial Arts +10 and Negotiation +15; the transcript and data were corrected and the full package tested. Era Report 3052 p.160 and Era Report 3062 p.154 use the core package, now modeled in 3048–3062 with warrior and civilian castes. 3063–3075 is unmodeled, not a claim of historical unavailability. The core PDF's printing cannot be determined from this partial file.
 
-F01 Coyote: the core 3076 package and shared civilian castes are selectable, including the Technician aptitude subtype choice. Earlier years are unmodeled and later carry-forward is provisional.
+F01 Steel Viper: [Era Report 3052 Markdown](../atow-transcripts/erareport3052.md) and [Era Report 3062 Markdown](../atow-transcripts/erareport3062.md), verified against their local PDFs pp.160 and 154, respectively, classify Steel Viper under Invading Clans and give distinct packages for 3048–3052 and 3053–3062. Both are now selectable with shared warrior and civilian castes. The Homeworld core package remains separate from 3076; 3063–3075 is unmodeled, not a claim of historical unavailability.
 
-F01 Goliath Scorpion: the core 3076 package and shared civilian castes are selectable. Russian and warrior-only Battle Language are subaffiliation language options, and Gunnery/Interest aptitude subtypes are selectable. Earlier years are unmodeled and later carry-forward is provisional.
+F01 Snow Raven: the two Homeworld Clan packages from Era Reports 3052 and 3062 are selectable for 3048–3052 and 3053–3062 with shared warrior and civilian castes. Their common Clan identity matches the existing Invading Clan option. The sources leave Raven Pride's trait type implicit; it is interpreted as Compulsion following the core Markdown. 3063–3075 remains unmodeled.
 
-F01 Fire Mandrill: the core 3076 package and shared civilian castes are selectable. Its +20 language award and subaffiliation secondary-language options use the listed six languages. The two other-attribute picks do not enforce distinct selections. Earlier years are unmodeled and later carry-forward is provisional.
+F01 Homeworld Hell's Horses: the shared 3048–3062 package is implemented from Era Reports 3052 and 3062, with warrior and civilian castes and the same Clan identity as the separate Invading option. The unusual source award Compulsion/Hate Invading Clans +100 XP exactly cancels the parent affiliation's -100 XP; both the source sign and combined ledger result are tested. 3063–3075 remains unmodeled.
 
-Star Adder's distinct ER:3062 package is selectable in 3053–3062; 3063–3075 is unmodeled and the core package resumes in 3076. This gap does not assert historical unavailability.
+F01 Diamond Shark, Jade Falcon and Wolf: both invasion-era Markdown sources reference the core packages, now selectable in 3048–3062 with shared warrior and civilian castes. Wolf-in-Exile is a separate unmodeled option. The 3063–3075 transition remains unmodeled, not an assertion of historical unavailability.
 
-Ghost Bear's distinct ER:3062 package is selectable in 3053–3062 with shared castes; 3063–3075 remains unmodeled, and the 3076 core option ends after 3080 pending Dominion implementation.
+F01 Nova Cat: distinct 3048–3052 and 3053–3060 Invading Clan packages are followed by the explicitly stated return to core rules in 3061–3062. Historical warrior/civilian castes, excluding advanced Elemental and naval Aerospace, and the existing Dark Age campaign restriction are covered by tests. The 3063–3075 transition remains unmodeled.
+
+F01 Smoke Jaguar: distinct 3048–3052 and 3053–3060 Invading Clan packages are selectable with shared historical castes. The source's early Distrust and later Hate Nova Cats wordings remain separate; the 3061 removal follows Era Report 3062.
+
+F01 Cloud Cobra: the core 3076 package and shared civilian castes are selectable. Era Reports 3052 and 3062 also reference the core package, now modeled in 3048–3062 with shared warrior and civilian castes; 3063–3075 remains unmodeled. Theology uses a required `Theology/…` subskill; the final other-skill choice excludes Interest and Protocol as skill categories. This category-level interpretation is conservative; whether distinct subskills count as other skills is not explicit. Incompatible earlier saved choices are reported; later carry-forward is provisional.
+
+F01 Coyote: the core package is also selectable in 3048–3062 with historical warrior and civilian castes, including the Technician aptitude subtype choice. The 3063–3075 gap remains unmodeled and later carry-forward is provisional.
+
+F01 Goliath Scorpion: the core package is also selectable in 3048–3062 with historical warrior and civilian castes. Russian and warrior-only Battle Language are subaffiliation language options, and Gunnery/Interest aptitude subtypes are selectable. The 3063–3075 gap remains unmodeled and later carry-forward is provisional.
+
+F01 Fire Mandrill: the core package is also selectable in 3048–3062 with historical warrior and civilian castes. Its +20 language award and subaffiliation secondary-language options use the listed six languages. Both other-attribute picks exclude Willpower; whether they must differ from each other is not explicit, so no further restriction is imposed. The 3063–3075 gap remains unmodeled and later carry-forward is provisional.
+
+F01 adjacent core discrepancies resolved: the supplied core PDF page 60 confirms the corrected Star Adder and Steel Viper packages. Star Adder's core negative-compulsion choice is -60 XP; Steel Viper includes Connections and Survival/Any. Both transcript and application were corrected, with full-package tests. Historical timelines were not changed; the PDF printing remains unknown. Existing Steel Viper saves must supply the newly represented Survival choice.
+
+Star Adder's distinct ER:3052 and ER:3062 packages are selectable in 3048–3052 and 3053–3062, with shared historical castes; 3063–3075 is unmodeled and the core package resumes in 3076. This gap does not assert historical unavailability.
+
+Ghost Bear's distinct ER:3052 and ER:3062 packages are selectable in 3048–3052 and 3053–3062 with shared castes and Clan identity; 3063–3075 remains unmodeled, and the 3076 core option ends after 3080 pending Dominion implementation.
 
 F01 phenotype restriction: a Ghost Bear birth affiliation excludes the Aerospace phenotype; Normal Human freeborn origins remain eligible. Future Ghost Bear successor affiliations must grant `affiliation:clan-ghost-bear` for this check.
 

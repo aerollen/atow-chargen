@@ -299,7 +299,7 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
     OptionEntry: {
       anyOf: [
         extending('StatRefBase', limit),
-        closed({ AnyOf: { ...def('Kind'), description: 'Every stat of this kind.' }, ...limit }, ['AnyOf'])
+        closed({ AnyOf: { ...def('Kind'), description: 'Every stat of this kind.' }, Exclude: array(def('StatId'), { minItems: 1, uniqueItems: true }), ...limit }, ['AnyOf'])
       ]
     },
     Experience: {

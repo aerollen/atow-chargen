@@ -74,6 +74,16 @@ describe('StatChoiceComponent', () => {
     expect(changes.at(-1)).toEqual({ add: [], remove: [{ Stat: 'trait:vow', Params: { trigger: 'Oath to the crown' }, Quantity: -100 }] });
   });
 
+  it('rejects saved values that do not match the required template', () => {
+    create({ Stat: 'trait:vow', Params: { trigger: { Choose: 'Oath to {}' } } }, 100);
+    const reports: string[] = [];
+    component.restore({ trigger: 'anything' }, message => reports.push(message));
+    expect(reports).toHaveLength(1);
+    expect(component.isComplete).toBe(false);
+    component.restore({ trigger: 'Oath to the crown' }, () => {});
+    expect(component.isComplete).toBe(true);
+  });
+
   it('keeps what was chosen while the stat stays the same, and starts over for another', async () => {
     create({ Stat: 'skill:craft' });
     await choose(fixture, 'select', 1);
