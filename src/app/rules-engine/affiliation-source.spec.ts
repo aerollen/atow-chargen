@@ -13,7 +13,7 @@ const sub = (id: string, year: number) => affiliation('federated-suns', year).Su
 
 describe('affiliation source boundaries', () => {
   it('uses the 3145 unrestricted Federated Suns secondary language for Capellan parent and related packages', () => {
-    const capellan = affiliation('capellan-confideration', 3145);
+    const capellan = affiliation('capellan-confederation', 3145);
     const open = { Stat: 'skill:language', Params: { subskill: { Choose: true } } };
     expect(capellan.SecondaryLanguages).toContainEqual(open);
     expect(capellan.Experience.some(entry => 'Or' in entry && entry.Or.some(option => JSON.stringify(option) === JSON.stringify(open)))).toBe(true);
@@ -37,18 +37,18 @@ describe('affiliation source boundaries', () => {
       { Stat: 'skill:perception', Quantity: 10 }, { Stat: 'skill:protocol', Params: { subskill: 'Canopian' }, Quantity: 5 },
       { Stat: 'skill:protocol', Params: { subskill: 'Capellan' }, Quantity: 10 }
     ]));
-    const older = affiliation('capellan-confideration', 3085);
+    const older = affiliation('capellan-confederation', 3085);
     expect(older.SecondaryLanguages).not.toContainEqual(open);
     const olderSian = older.Subaffiliations.find(item => item.Id === 'subaffiliation:sian-commonality')!;
     expect(olderSian.Experience).toContainEqual({ Stat: 'attribute:willpower', Quantity: 75 });
   });
   it('replaces unresolved language literals and offers the 3145 Canopian languages for Victoria', () => {
     expect(JSON.stringify(bundledRules.affiliations)).not.toContain('"TODO"');
-    const victoria = affiliation('capellan-confideration', 3145).Subaffiliations.find(item => item.Id === 'subaffiliation:victoria-commonality')!;
+    const victoria = affiliation('capellan-confederation', 3145).Subaffiliations.find(item => item.Id === 'subaffiliation:victoria-commonality')!;
     const canopian = victoria.Experience.find(entry => 'Or' in entry && entry.Quantity === 15);
     expect(canopian).toBeDefined();
     expect('Or' in canopian! && canopian.Or.map(option => option.Params?.['subskill'])).toEqual(['English', 'Greek', 'Mandarin Chinese', 'Romanian', 'Spanish', 'Urdu']);
-    const sarna = affiliation('capellan-confideration', 3145).Subaffiliations.find(item => item.Id === 'subaffiliation:sarna-commonality')!;
+    const sarna = affiliation('capellan-confederation', 3145).Subaffiliations.find(item => item.Id === 'subaffiliation:sarna-commonality')!;
     expect(sarna.Experience.find(entry => 'Or' in entry && entry.Or.some(option => option.Stat === 'skill:language'))?.Quantity).toBe(10);
   });
   it('requires the Aerospace phenotype for the historical Snow Raven naval caste', () => {
@@ -651,7 +651,7 @@ describe('affiliation source boundaries', () => {
     expect(young(3144).Subaffiliations.some(s => s.Id === 'subaffiliation:nova-cat-district')).toBe(false);
   });
   it('selects Capellan Dark Age packages by campaign age, not affiliation choice year', () => {
-    const capellan = (birth: number, campaign: number, choice: number) => rules.affiliations(rules.year(choice)!, { birthYear: rules.year(birth)!, campaignYear: rules.year(campaign)! }).find(a => a.Id === 'affiliation:capellan-confideration')!;
+    const capellan = (birth: number, campaign: number, choice: number) => rules.affiliations(rules.year(choice)!, { birthYear: rules.year(birth)!, campaignYear: rules.year(campaign)! }).find(a => a.Id === 'affiliation:capellan-confederation')!;
     expect(capellan(3086, 3135, 3086).Cost).toBe(50);
     expect(capellan(3085, 3135, 3085).Cost).toBe(150);
     expect(capellan(3090, 3134, 3090).Subaffiliations.some(a => a.Id === 'subaffiliation:chesterton-commonality')).toBe(false);
@@ -659,8 +659,8 @@ describe('affiliation source boundaries', () => {
     expect(capellan(3048, 3097, 3048).Cost).toBe(100);
   });
   it('uses the 3145 Capellan primary package at the existing timeline boundary', () => {
-    const before = affiliation('capellan-confideration', 3144);
-    const current = affiliation('capellan-confideration', 3145);
+    const before = affiliation('capellan-confederation', 3144);
+    const current = affiliation('capellan-confederation', 3145);
     expect(before.Cost).toBe(150);
     expect(current.Cost).toBe(50);
     expect(current.Experience).toEqual([
@@ -685,7 +685,7 @@ describe('affiliation source boundaries', () => {
     }
   });
   it('offers St. Ives at the source-specific total costs through 3062', () => {
-    const compact = (year: number) => affiliation('capellan-confideration', year).Subaffiliations.find(item => item.Id === 'subaffiliation:st-ives-compact');
+    const compact = (year: number) => affiliation('capellan-confederation', year).Subaffiliations.find(item => item.Id === 'subaffiliation:st-ives-compact');
     for (const year of [3048, 3052]) expect(compact(year)?.Cost).toBe(125);
     for (const year of [3053, 3062]) expect(compact(year)?.Cost).toBe(150);
     expect(compact(3063)).toBeUndefined();
@@ -717,7 +717,7 @@ describe('affiliation source boundaries', () => {
     ], Quantity: -25 });
   });
   it('offers Victoria throughout the early invasion era with its source package', () => {
-    const victoria = (year: number) => affiliation('capellan-confideration', year).Subaffiliations.find(item => item.Id === 'subaffiliation:victoria-commonality');
+    const victoria = (year: number) => affiliation('capellan-confederation', year).Subaffiliations.find(item => item.Id === 'subaffiliation:victoria-commonality');
     expect(victoria(3047)).toBeUndefined();
     for (const year of [3048, 3052, 3053, 3062]) {
       expect(victoria(year)?.Experience).toEqual([
@@ -732,10 +732,10 @@ describe('affiliation source boundaries', () => {
   });
   it.each([[3048, 100], [3052, 100], [3053, 125], [3062, 125]] as const)(
     'uses the Capellan replacement cost in %s', (year, cost) => {
-      expect(affiliation('capellan-confideration', year).Cost).toBe(cost);
+      expect(affiliation('capellan-confederation', year).Cost).toBe(cost);
     });
   it('uses the core Capella and Liao awards in 3076', () => {
-    const items = affiliation('capellan-confideration', 3076).Subaffiliations;
+    const items = affiliation('capellan-confederation', 3076).Subaffiliations;
     const capella = items.find(item => item.Id === 'subaffiliation:capella-commonality')!;
     const liao = items.find(item => item.Id === 'subaffiliation:liao-commonality')!;
     expect(capella.Experience).toContainEqual({ Stat: 'skill:protocol', Params: { subskill: 'FedSuns' }, Quantity: 5 });

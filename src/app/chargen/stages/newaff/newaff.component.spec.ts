@@ -158,7 +158,7 @@ describe('NewaffComponent campaign context', () => {
     expect(restored.componentInstance.currentAffiliation?.primary.Cost).toBe(50);
     restored.componentRef.setInput('campaignYear', 3135);
     restored.detectChanges();
-    expect(restored.componentInstance.currentAffiliation?.primary.Id).toBe('affiliation:capellan-confideration');
+    expect(restored.componentInstance.currentAffiliation?.primary.Id).toBe('affiliation:capellan-confederation');
     expect(restored.componentInstance.currentAffiliation?.primary.Cost).toBe(150);
   });
 

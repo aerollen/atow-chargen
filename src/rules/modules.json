@@ -3568,25 +3568,25 @@
               {"Stat":"skill:perception","Quantity":50},
               {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":75},
               {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":150},
-              {"Stat":"attribute:dexterity","Quantity":25,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
-              {"Stat":"trait:citizenship","Quantity":75,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
-              {"Stat":"trait:dark-secret","Quantity":-50,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
-              {"Stat":"trait:fit","Quantity":25,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
-              {"Stat":"trait:reputation","Quantity":-50,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
-              {"Stat":"skill:climbing","Quantity":50,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
-              {"Stat":"skill:demolitions","Quantity":60,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
-              {"Stat":"skill:escape-artist","Quantity":35,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
-              {"Stat":"skill:interrogation","Quantity":50,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
-              {"Stat":"skill:investigation","Quantity":15,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
-              {"Stat":"skill:martial-arts","Quantity":75,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
-              {"Stat":"skill:perception","Quantity":25,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"attribute:dexterity","Quantity":25,"If":{"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:citizenship","Quantity":75,"If":{"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:dark-secret","Quantity":-50,"If":{"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:fit","Quantity":25,"If":{"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:reputation","Quantity":-50,"If":{"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:climbing","Quantity":50,"If":{"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:demolitions","Quantity":60,"If":{"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:escape-artist","Quantity":35,"If":{"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:interrogation","Quantity":50,"If":{"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:investigation","Quantity":15,"If":{"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:martial-arts","Quantity":75,"If":{"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:perception","Quantity":25,"If":{"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
               {
                 "Stat": "skill:science",
                 "Params": {"subskill":"Chemistry"},
                 "Quantity": 40,
-                "If": {"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
+                "If": {"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
               },
-              {"Stat":"skill:stealth","Quantity":50,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:stealth","Quantity":50,"If":{"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
               {
                 "Or": [
                   {"Stat":"skill:tactics","Params":{"subskill":"infantry"}},
@@ -3596,13 +3596,13 @@
                   {"Stat":"skill:tactics","Params":{"subskill":"space"}}
                 ],
                 "Quantity": 30,
-                "If": {"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
+                "If": {"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
               },
               {
                 "Stat": "skill:thrown-weapons",
                 "Params": {"subskill":{"Choose":true}},
                 "Quantity": 45,
-                "If": {"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
+                "If": {"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
               },
               {"Stat":"attribute:intelligence","Quantity":50,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
               {"Stat":"attribute:willpower","Quantity":50,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
@@ -3838,25 +3838,25 @@
               {"Stat":"skill:perception","Quantity":50},
               {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":75},
               {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":150},
-              {"Stat":"attribute:dexterity","Quantity":25,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
-              {"Stat":"trait:citizenship","Quantity":75,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
-              {"Stat":"trait:dark-secret","Quantity":-50,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
-              {"Stat":"trait:fit","Quantity":25,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
-              {"Stat":"trait:reputation","Quantity":-50,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
-              {"Stat":"skill:climbing","Quantity":50,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
-              {"Stat":"skill:demolitions","Quantity":60,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
-              {"Stat":"skill:escape-artist","Quantity":35,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
-              {"Stat":"skill:interrogation","Quantity":50,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
-              {"Stat":"skill:investigation","Quantity":15,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
-              {"Stat":"skill:martial-arts","Quantity":75,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
-              {"Stat":"skill:perception","Quantity":25,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"attribute:dexterity","Quantity":25,"If":{"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:citizenship","Quantity":75,"If":{"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:dark-secret","Quantity":-50,"If":{"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:fit","Quantity":25,"If":{"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:reputation","Quantity":-50,"If":{"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:climbing","Quantity":50,"If":{"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:demolitions","Quantity":60,"If":{"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:escape-artist","Quantity":35,"If":{"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:interrogation","Quantity":50,"If":{"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:investigation","Quantity":15,"If":{"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:martial-arts","Quantity":75,"If":{"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:perception","Quantity":25,"If":{"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
               {
                 "Stat": "skill:science",
                 "Params": {"subskill":"Chemistry"},
                 "Quantity": 40,
-                "If": {"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
+                "If": {"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
               },
-              {"Stat":"skill:stealth","Quantity":50,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:stealth","Quantity":50,"If":{"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
               {
                 "Or": [
                   {"Stat":"skill:tactics","Params":{"subskill":"infantry"}},
@@ -3866,13 +3866,13 @@
                   {"Stat":"skill:tactics","Params":{"subskill":"space"}}
                 ],
                 "Quantity": 30,
-                "If": {"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
+                "If": {"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
               },
               {
                 "Stat": "skill:thrown-weapons",
                 "Params": {"subskill":{"Choose":true}},
                 "Quantity": 45,
-                "If": {"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
+                "If": {"And":[{"Tag":"affiliation:capellan-confederation"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
               },
               {"Stat":"attribute:intelligence","Quantity":50,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
               {"Stat":"attribute:willpower","Quantity":50,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},

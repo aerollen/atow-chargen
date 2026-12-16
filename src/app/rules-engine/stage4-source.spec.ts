@@ -143,7 +143,7 @@ describe('Stage 4 source awards', () => {
     expect(module.Cost).toBe(900);
     expect(module.Experience).toEqual(expect.arrayContaining([
       { Stat: 'skill:survival', Params: choose, Quantity: 75 },
-      { Stat: 'skill:interrogation', Quantity: 50, If: conditional('affiliation:capellan-confideration') },
+      { Stat: 'skill:interrogation', Quantity: 50, If: conditional('affiliation:capellan-confederation') },
       { Stat: 'skill:training', Quantity: 25, If: conditional('affiliation:draconis-combine') },
       { Stat: 'skill:investigation', Quantity: 65, If: conditional('affiliation:federated-suns') },
       { Stat: 'trait:rank', Quantity: 50, If: conditional('affiliation:federated-suns') }

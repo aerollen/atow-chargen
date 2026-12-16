@@ -46,7 +46,7 @@
       }}]
     },
     {
-      "Id": "affiliation:capellan-confideration",
+      "Id": "affiliation:capellan-confederation",
       "CampaignProfiles": [
         {"From":3101,"Through":3145,"MinAge":0,"MaxAge":49,"RulesYear":3145,"ExcludeBefore":[
           {"Id":"subaffiliation:chesterton-commonality","Year":3135},
@@ -814,7 +814,7 @@
     }}]},
     {
       "Id": "subaffiliation:andurien-commonality",
-      "Parent": "affiliation:capellan-confideration",
+      "Parent": "affiliation:capellan-confederation",
       "Timeline": [
         {
           "From": 2398,
@@ -837,7 +837,7 @@
     },
     {
       "Id": "subaffiliation:capella-commonality",
-      "Parent": "affiliation:capellan-confideration",
+      "Parent": "affiliation:capellan-confederation",
       "Timeline": [
         {
           "From": 2398,
@@ -952,13 +952,13 @@
       ]
     },
     {
-      "Id": "subaffiliation:chesterson-commonality",
-      "Parent": "affiliation:capellan-confideration",
+      "Id": "subaffiliation:chesterton-commonality",
+      "Parent": "affiliation:capellan-confederation",
       "Timeline": [
         {
           "From": 2398,
           "Add": {
-            "Label": "Chesterson Commonality",
+            "Label": "Chesterton Commonality",
             "Experience": [
               {"Stat":"attribute:intelligence","Quantity":45},
               {"Stat":"attribute:willpower","Quantity":50},
@@ -987,7 +987,7 @@
     },
     {
       "Id": "subaffiliation:st-ives-commonality",
-      "Parent": "affiliation:capellan-confideration",
+      "Parent": "affiliation:capellan-confederation",
       "Timeline": [
         {
           "From": 2398,
@@ -1120,7 +1120,7 @@
     },
     {
       "Id": "subaffiliation:sarna-commonality",
-      "Parent": "affiliation:capellan-confideration",
+      "Parent": "affiliation:capellan-confederation",
       "Timeline": [
         {
           "From": 2398,
@@ -1197,7 +1197,7 @@
     },
     {
       "Id": "subaffiliation:sian-commonality",
-      "Parent": "affiliation:capellan-confideration",
+      "Parent": "affiliation:capellan-confederation",
       "Timeline": [
         {
           "From": 2398,
@@ -1364,7 +1364,7 @@
     },
     {
       "Id": "subaffiliation:tikonov-commonality",
-      "Parent": "affiliation:capellan-confideration",
+      "Parent": "affiliation:capellan-confederation",
       "Timeline": [
         {
           "From": 2398,
@@ -1406,7 +1406,7 @@
     },
     {
       "Id": "subaffiliation:st-ives-compact",
-      "Parent": "affiliation:capellan-confideration",
+      "Parent": "affiliation:capellan-confederation",
       "Timeline": [
         {
           "From": 3028,
@@ -1441,7 +1441,7 @@
     },
     {
       "Id": "subaffiliation:liao-commonality",
-      "Parent": "affiliation:capellan-confideration",
+      "Parent": "affiliation:capellan-confederation",
       "Timeline": [
         {
           "From": 3057,
@@ -1513,7 +1513,7 @@
     },
     {
       "Id": "subaffiliation:victoria-commonality",
-      "Parent": "affiliation:capellan-confideration",
+      "Parent": "affiliation:capellan-confederation",
       "Timeline": [
         {
           "From": 3048,
@@ -1568,7 +1568,7 @@
     },
     {
       "Id": "subaffiliation:chesterton-commonality",
-      "Parent": "affiliation:capellan-confideration",
+      "Parent": "affiliation:capellan-confederation",
       "Timeline": [
         {
           "From": 3135,
