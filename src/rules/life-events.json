@@ -18,7 +18,7 @@
     {"Roll":5,"Label":"Bad","Experience":{"1":-25,"2":-50,"3":-100,"4":-125}},
     {"Roll":6,"Label":"Not So Bad","Experience":{"1":-10,"2":-20,"3":-50,"4":-60}},
     {"Roll":7,"Label":"Mundane","Experience":{"1":0,"2":0,"3":0,"4":0}},
-    {"Roll":8,"Label":"Medicore","Experience":{"1":10,"2":20,"3":50,"4":60}},
+    {"Roll":8,"Label":"Mediocre","Experience":{"1":10,"2":20,"3":50,"4":60}},
     {"Roll":9,"Label":"Pretty Good","Experience":{"1":25,"2":50,"3":100,"4":125}},
     {"Roll":10,"Label":"Great!","Experience":{"1":50,"2":100,"3":200,"4":250}},
     {

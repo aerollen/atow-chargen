@@ -32,16 +32,9 @@ describe('bundled Sibko career character persistence', () => {
     await settle(fixture);
     await type(fixture, '#startingYear', '3100', 'change');
     await type(fixture, '#startingAge', '24', 'change');
-    await chooseText(fixture, 'app-stage0 #aff', 'Invading Clan');
+    await chooseText(fixture, 'app-stage0 #aff', 'Inner Sphere Clans');
     await chooseText(fixture, 'app-stage0 #subaff', "Hell's Horses");
     await chooseText(fixture, 'app-stage0 #caste', 'Merchant');
-    for (const select of all<HTMLSelectElement>(fixture, 'app-stage0 select[title="or"]')) {
-      if (select.selectedIndex <= 0 && select.options.length > 1) await choose(fixture, select, 1);
-    }
-    await settle(fixture);
-    expect(fixture.componentInstance.stageZero?.currentAffiliation?.primary.Id).toBe('affiliation:invading-clan');
-    expect(fixture.componentInstance.stageZero?.isComplete).toBe(true);
-    await chooseText(fixture, 'app-module-stage #bkg1', 'Farm');
     const fill = async (host: Element) => {
       for (let i = 0; i < 30; i++) {
         const input = [...host.querySelectorAll<HTMLInputElement>('input[type="text"]')].find(item => !item.value);
@@ -51,6 +44,11 @@ describe('bundled Sibko career character persistence', () => {
         break;
       }
     };
+    await fill(one(fixture, 'app-stage0'));
+    await settle(fixture);
+    expect(fixture.componentInstance.stageZero?.currentAffiliation?.primary.Id).toBe('affiliation:invading-clan');
+    expect(fixture.componentInstance.stageZero?.isComplete).toBe(true);
+    await chooseText(fixture, 'app-module-stage #bkg1', 'Farm');
     const first = all(fixture, 'app-module-stage')[0];
     await fill(first);
     one<HTMLInputElement>(fixture, 'app-module-stage #accept').click();
@@ -405,7 +403,9 @@ describe('CharacterComponent resolved core experience', () => {
     expect(component.aptitudeModifier({ Stat: 'skill:small-arms', Quantity: 20 })).toBe(-1);
     expect(component.aptitudeModifier({ Stat: 'skill:negotiation', Quantity: 20 })).toBe(0);
     raw[0].Params = { phenotype: 'aerospace' };
-    expect(component.aptitudeUnresolved).toBe(true);
+    expect(component.aptitudeUnresolved).toBe(false);
+    expect(component.aptitudeModifier({ Stat: 'skill:sensor-operations', Quantity: 20 })).toBe(-1);
+    expect(component.aptitudeModifier({ Stat: 'skill:small-arms', Quantity: 20 })).toBe(0);
   });
   it('retains raw purchases when phenotype and cap-trait rules are edited', () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });

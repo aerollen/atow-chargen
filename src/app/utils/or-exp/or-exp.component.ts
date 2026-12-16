@@ -4,6 +4,7 @@ import { Award, AwardChange, negate, openParams, toAward } from '../../rules-eng
 import { RulesService } from '../../rules-engine/rules.service';
 import { Report, SavedPick } from '../../character/saved';
 import { StatChoiceComponent } from '../stat-choice/stat-choice.component';
+import { OrAwardOption } from '../../rules-engine/rules-data';
 
 /** One stat out of a list. A stat with parameters left to choose asks for them once picked. */
 @Component({
@@ -14,8 +15,8 @@ import { StatChoiceComponent } from '../stat-choice/stat-choice.component';
   standalone: false
 })
 export class OrExpComponent {
-  private optionValues: readonly StatRef[] = [];
-  @Input({ required: true }) set options(value: readonly StatRef[]) {
+  private optionValues: readonly OrAwardOption[] = [];
+  @Input({ required: true }) set options(value: readonly OrAwardOption[]) {
     const selected = this.selectedValue;
     const key = selected && this.rules.catalog.key(selected);
     this.optionValues = value;
@@ -25,7 +26,7 @@ export class OrExpComponent {
       if (index < 0) this.update();
     }
   }
-  get options(): readonly StatRef[] { return this.optionValues; }
+  get options(): readonly OrAwardOption[] { return this.optionValues; }
   @Input({ required: true }) quantity!: number;
   @Input() showQuantity = true;
   /** Show each option's full label; otherwise only what follows the stat's name. */
@@ -47,9 +48,12 @@ export class OrExpComponent {
   private readonly rules = inject(RulesService);
   private readonly ref = inject(ChangeDetectorRef);
 
-  get selectedValue(): StatRef | undefined {
+  get selectedValue(): OrAwardOption | undefined {
     return this.selectedIndex === 0 ? undefined : this.options[this.selectedIndex - 1];
   }
+
+  get selectedQuantity(): number { return this.selectedValue?.Quantity ?? this.quantity; }
+  get variableQuantities(): boolean { return this.options.some(option => option.Quantity !== undefined && option.Quantity !== this.quantity); }
 
   get sharedParent(): StatRef | undefined {
     const first = this.options[0];
@@ -66,7 +70,7 @@ export class OrExpComponent {
   get experience(): Award | undefined {
     const selected = this.selectedValue;
     if (!selected) return undefined;
-    return this.needsDetail ? this.detail?.experience : toAward(this.rules.catalog, selected, this.quantity);
+    return this.needsDetail ? this.detail?.experience : toAward(this.rules.catalog, selected, this.selectedQuantity);
   }
 
   get isComplete(): boolean {
@@ -89,6 +93,11 @@ export class OrExpComponent {
     if (saved.option === undefined) return;
     let index = this.options.findIndex(option => this.rules.catalog.key(option) === saved.option);
     let needsSubtype = false;
+    let unresolvedLanguage = false;
+    if (index < 0 && saved.option === this.rules.catalog.key({ Stat: 'skill:language', Params: { subskill: 'TODO' } })) {
+      index = this.options.findIndex(option => option.Stat === 'skill:language' && typeof option.Params?.['subskill'] === 'object' && option.Params['subskill'] !== null && 'Choose' in option.Params['subskill']);
+      unresolvedLanguage = index >= 0;
+    }
     if (index < 0) {
       index = this.options.findIndex(option => {
         if (option.Stat !== 'trait:natural-aptitude' || typeof option.Params?.['subskill'] !== 'object') return false;
@@ -105,6 +114,7 @@ export class OrExpComponent {
     this.ref.detectChanges();
     if (saved.params) this.detail?.restore(saved.params, report);
     if (needsSubtype && !saved.params?.['subskill']) report('Natural Aptitude needs a sub-skill selection');
+    if (unresolvedLanguage) report('The saved TODO language was unresolved; choose a source-appropriate language.');
     this.picked.emit(index);
     this.update();
   }

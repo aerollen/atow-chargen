@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, QueryList, ViewChildren, inject } from '@angular/core';
 import { StatRef } from '../../rules-engine/catalog';
 import { Award, AwardChange, StatOption, expandOptions, openParams, toAward } from '../../rules-engine/experience';
-import { Experience, GroupLimit } from '../../rules-engine/rules-data';
+import { Experience, GroupLimit, OrAwardOption } from '../../rules-engine/rules-data';
 import { RulesService } from '../../rules-engine/rules.service';
 import { Report, SavedExperience } from '../../character/saved';
 import { OrExpComponent } from '../or-exp/or-exp.component';
@@ -15,7 +15,7 @@ type Row =
   /** A stat waiting on a binding the character's choices haven't filled; it gives no XP until they do. */
   | { kind: 'unbound', ref: StatRef, quantity: number }
   | { kind: 'choice', ref: StatRef, quantity: number }
-  | { kind: 'or', options: StatRef[], quantity: number }
+  | { kind: 'or', options: OrAwardOption[], quantity: number }
   | { kind: 'pick', count: number, options: StatOption[], quantity: number }
   | { kind: 'set', options: StatOption[], quantity: number, groupLimits: GroupLimit[] };
 
@@ -80,6 +80,16 @@ export class ExpComponent {
 
   get isComplete(): boolean {
     return this.parts.every(part => part.isComplete);
+  }
+
+  /** Selected option-specific XP relative to the nominal subtotal. */
+  get orQuantityAdjustment(): number {
+    let index = 0;
+    return this.rows.reduce((total, row) => {
+      if (row.kind !== 'or') return total;
+      const choice = this.orChoices?.get(index++);
+      return total + (choice?.experience ? choice.experience.Quantity - row.quantity : 0);
+    }, 0);
   }
 
   get experience(): Award[] {

@@ -12,8 +12,8 @@ export type Comparison = '>' | '>=' | '<' | '<=' | '=';
 /** A stat at some level or with some amount of XP. */
 export type StatRequirement = StatRef & { Op: Comparison } & ({ Level: number } | { Exp: number });
 
-/** The levels of several stats added together. */
-export type SumRequirement = { Sum: StatRef[], Op: Comparison, Level: number };
+/** Compare the sum of levels or the combined XP of several stats. */
+export type SumRequirement = { Sum: StatRef[], Op: Comparison } & ({ Level: number } | { Exp: number });
 
 /** The character holds a tag, at least `Count` times (default 1). */
 export type TagRequirement = { Tag: TagId, Count?: number, Year?: 'birth' | 'module' | 'campaign' };
@@ -36,10 +36,11 @@ export type Requirement = RequirementNode & { Strict?: boolean };
 /** One entry of a list to pick from: a stat, or every stat of a kind. */
 export type OptionEntry = (StatRef | { AnyOf: string, Exclude?: import('./catalog').StatId[] }) & { Limit?: number };
 export type GroupLimit = { Kind: string, Limit: number };
+export type OrAwardOption = StatRef & { Quantity?: number };
 
 export type Experience = (
   | StatRef
-  | { Or: StatRef[] }
+  | { Or: OrAwardOption[] }
   | { Pick: { Count: number, Options: OptionEntry[] } }
   | { Set: { Options: OptionEntry[], GroupLimits?: GroupLimit[] } }
 ) & { Quantity: number, If?: Requirement };
@@ -103,7 +104,8 @@ export type AffiliationInfo = Choice & {
 };
 
 export type SubaffiliationInfo = Omit<AffiliationInfo, 'Cost' | 'PrimaryLanguage' | 'SecondaryLanguages' | 'Protocol'>
-  & { Cost?: number, SecondaryLanguages?: { Language: StatRef, Prereq?: Requirement }[], Overlays?: AffiliationOverlay[], OverlaySet?: string, AdditionalOverlaySets?: string[] };
+  & { Cost?: number, SecondaryLanguages?: { Language: StatRef, Prereq?: Requirement }[], Overlays?: AffiliationOverlay[], OverlaySet?: string,
+    AdditionalOverlaySets?: (string | { Id: string, From: number, Through: number, Prereq: Requirement, Citation: Citation })[] };
 
 export type AffiliationOverlay = Choice & { Id: TagId, Experience: Experience[] };
 
@@ -112,6 +114,7 @@ export type ModuleFieldAward = { Field: TagId, Quantity: number, InsertAt: numbe
 export type ModuleInfo = Choice & {
   Cost: number,
   Duration: number,
+  CampaignDuration?: { From: number, Through: number, Years: number, Citation: Citation },
   /** The stage that must immediately follow this module, if specified. */
   NextStage?: 3 | 4,
   /** One of these tags must be granted by the immediately preceding stage. */

@@ -88,6 +88,17 @@ describe('Sibko field awards', () => {
     expect(evaluate(requirement, { registry: rules.tags, tags: ['field:clan-basic-training'], known: 'all' })).toBe(false);
     expect(evaluate(requirement, { registry: rules.tags, tags: ['field:basic-training'], known: 'all' })).toBe(true);
   });
+  it('applies both Advanced Elemental attribute penalties (core p. 69)', () => {
+    const rules = new Rules(bundledRules);
+    const sibko = rules.modules(rules.year(3076)!, 2).find(m => m.Id === 'module-2:trueborn-sibko')!;
+    const branch = sibko.Options.find(o => o.Id === 'elemental-advanced')!;
+    expect(branch.Experience.slice(0, 2)).toEqual([
+      { Stat: 'attribute:charisma', Quantity: -30 },
+      { Stat: 'attribute:edge', Quantity: -30 }
+    ]);
+    expect(branch.Experience).not.toContainEqual(expect.objectContaining({ Stat: 'trait:toughness' }));
+  });
+
   it('separates new rebates from flexible XP without altering legacy awards', () => {
     const rules = new Rules(bundledRules);
     const option = rules.modules(rules.year(3076)!, 2).find(m => m.Id === 'module-2:freeborn-sibko')!.Options.find(o => o.Id === 'cavalry')!;

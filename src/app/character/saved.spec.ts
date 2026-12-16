@@ -31,6 +31,16 @@ describe('parseSavedCharacter', () => {
     expect(parseSavedCharacter(JSON.stringify(saved))).toEqual({ character: saved });
   });
 
+  it('round-trips an optional Covert Operations skill count', () => {
+    const saved = { ...character, stages: [stage(1), stage(2), { ...stage(2), stage: 4, covertSkillCount: 0 }] };
+    expect(parseSavedCharacter(JSON.stringify(saved))).toEqual({ character: saved });
+  });
+
+  it('round-trips an Independent Covert Operations selection', () => {
+    const saved = { ...character, stages: [stage(1), stage(2), { ...stage(2), stage: 4, covertSkillCount: 2, covertIndependent: true }] };
+    expect(parseSavedCharacter(JSON.stringify(saved))).toEqual({ character: saved });
+  });
+
   it('accepts saved caste choices without changing the legacy format', () => {
     const withCaste: SavedCharacter = { ...character, stage0: { ...character.stage0,
       affiliation: { ...character.stage0.affiliation, overlay: 'caste:merchant', overlayExperience: EMPTY_EXPERIENCE } } };

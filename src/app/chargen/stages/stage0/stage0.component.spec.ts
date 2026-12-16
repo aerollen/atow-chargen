@@ -6,6 +6,14 @@ import { choose, chooseText, one, optionTexts } from '../../../testing/dom';
 import { bundledRules } from '../../../rules-engine/rules-files';
 import { affiliationLanguages, Stage0Component } from './stage0.component';
 import { Rules } from '../../../rules-engine/rules';
+import { affiliationLanguageAwards } from '../affiliation';
+
+it('moves Language/Affiliation awards into appended choices without changing Protocol binding', () => {
+  const languages = [{ Stat: 'skill:language' as const, Params: { subskill: 'English' } }, { Stat: 'skill:language' as const, Params: { subskill: 'French' } }];
+  const otherChoice = { Or: [{ Stat: 'attribute:body' as const }, { Stat: 'attribute:edge' as const }], Quantity: 50 };
+  const entries = [{ Stat: 'skill:language' as const, Params: { subskill: { Bind: 'affiliation' } }, Quantity: 10 }, otherChoice, { Stat: 'skill:protocol' as const, Params: { subskill: { Bind: 'affiliation' } }, Quantity: 5 }];
+  expect(affiliationLanguageAwards(entries, languages)).toEqual([otherChoice, entries[2], { Or: languages, Quantity: 10 }]);
+});
 
 describe('Stage0Component', () => {
   let fixture: ComponentFixture<Stage0Component>;

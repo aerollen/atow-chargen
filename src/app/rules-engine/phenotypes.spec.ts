@@ -27,7 +27,6 @@ describe('birth-bound phenotypes', () => {
     expect(fieldAptitudeModifier(elemental, fields, { Stat: 'skill:gunnery', Params: { subskill: 'battlesuit' } })).toBe(-1);
     expect(fieldAptitudeModifier(elemental, fields, { Stat: 'skill:gunnery', Params: { subskill: 'mech' } })).toBe(0);
     expect(fieldAptitudeModifier(resolvePhenotype(catalog, 'normal-human'), fields, { Stat: 'skill:small-arms' })).toBe(0);
-    expect(fieldAptitudeModifier(resolvePhenotype(catalog, 'aerospace', coreBirth), fields, { Stat: 'skill:small-arms' })).toBeUndefined();
     const mixed = [{ Id: 'field:example' as const, Label: 'Example', Skills: [
       { Or: [{ Stat: 'skill:gunnery' as const, Params: { subskill: 'air' } }, { Stat: 'skill:small-arms' as const }] },
       { Pick: { Count: 1, Options: [{ Stat: 'skill:language' as const, Params: { subskill: { Choose: true as const } } }] } }
@@ -39,7 +38,7 @@ describe('birth-bound phenotypes', () => {
     expect(fieldAptitudeModifier(custom, mixed, language, [gun])).toBe(0);
     expect(fieldAptitudeModifier(custom, mixed, language, [language])).toBe(-1);
   });
-  it('does not infer the Fighter Pilot aptitude from the differently named Aerospace Warrior field', () => {
+  it('applies Clan Fighter Pilot only to the five Aerospace Warrior training skills', () => {
     const rules = new Rules(bundledRules);
     const fields = rules.fields(rules.year(3076)!);
     const aerospace = resolvePhenotype(catalog, 'aerospace', coreBirth);
@@ -48,9 +47,11 @@ describe('birth-bound phenotypes', () => {
       { Stat: 'skill:navigation' as const, Params: { subskill: 'space' } },
       { Stat: 'skill:piloting' as const, Params: { subskill: 'aerospace' } },
       { Stat: 'skill:sensor-operations' as const },
-      { Stat: 'skill:tactics' as const, Params: { subskill: 'space' } },
-      { Stat: 'skill:small-arms' as const }
-    ]) expect(fieldAptitudeModifier(aerospace, fields, skill)).toBeUndefined();
+      { Stat: 'skill:tactics' as const, Params: { subskill: 'space' } }
+    ]) expect(fieldAptitudeModifier(aerospace, fields, skill)).toBe(-1);
+    expect(fieldAptitudeModifier(aerospace, fields, { Stat: 'skill:small-arms' })).toBe(0);
+    expect(fieldAptitudeModifier(aerospace, fields, { Stat: 'skill:piloting', Params: { subskill: 'spacecraft' } })).toBe(0);
+    expect(fieldAptitudeModifier(aerospace, [], { Stat: 'skill:sensor-operations' })).toBeUndefined();
   });
   it('applies free phenotype traits, including opposing-trait cancellation, without granting XP', () => {
     const raw = [{ Stat: 'trait:phenotype' as const, Params: { phenotype: 'aerospace' }, Quantity: 0 }];

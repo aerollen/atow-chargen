@@ -8,7 +8,7 @@ import { RulesService } from '../../rules-engine/rules.service';
 import { TagId } from '../../rules-engine/tags/tags';
 import { Year } from '../../rules-engine/year';
 import { Report, SavedAffiliation, SavedLifeEvent, SavedStage } from '../../character/saved';
-import { Affiliation, affiliationBindings, affiliationTags } from './affiliation';
+import { Affiliation, affiliationBindings, affiliationTags, affiliationLanguages, affiliationLanguageAwards } from './affiliation';
 import { NewaffComponent } from './newaff/newaff.component';
 import { RandomLifeEventComponent } from './random-life-event/random-life-event.component';
 
@@ -138,7 +138,8 @@ export abstract class StageComponent {
   /** Experience as the stage shows it: bindings filled, and only entries whose condition holds. */
   shown(entries: readonly Experience[]): Experience[] {
     const context = this.context;
-    return applicable(bindExperience(entries, this.bindings), context);
+    const languages = this.affiliation ? affiliationLanguages(this.rules, this.affiliation, this.bindings) : [];
+    return applicable(bindExperience(affiliationLanguageAwards(entries, languages), this.bindings), context);
   }
 
   get experience(): Award[] {

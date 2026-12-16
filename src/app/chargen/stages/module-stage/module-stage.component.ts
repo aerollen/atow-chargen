@@ -13,6 +13,7 @@ import { Year } from '../../../rules-engine/year';
 import { ExpComponent } from '../../../utils/exp/exp.component';
 import { availableChoices, StageComponent } from '../stage';
 import { EMPTY_EXPERIENCE, Report, SavedModuleStage, SavedStage } from '../../../character/saved';
+import { isAffiliationLanguageAward } from '../affiliation';
 
 /** Field requirements for a module's actual field identities. */
 export function moduleFieldRequirements(fields: readonly Field[], tags: readonly TagId[], ignorePhenotype: boolean): Requirement[] {
@@ -53,14 +54,41 @@ export function tourFieldPicksValid(awards: readonly Award[], eligible: readonly
   return new Set(awards.map(key)).size === awards.length && awards.every(award => eligible.some(skill => matches(skill, award) && matches(award, skill)));
 }
 
+export function serviceFieldPicksValid(awards: readonly Award[], tags: readonly TagId[], ids: readonly TagId[], fields: readonly (readonly StatRef[])[]): boolean {
+  if (awards.length !== 4 || !tourFieldPicksValid(awards, awards)) return false;
+  const held = tags.filter(tag => tag.startsWith('field:'));
+  if (!held.length || held.some(tag => !ids.includes(tag))) return true;
+  return tourFieldPicksValid(awards, fields.flatMap((skills, index) => held.includes(ids[index]) ? [...skills] : []));
+}
+
+const clanWarriorFields: readonly TagId[] = ['field:clan-aerospace-warrior', 'field:clan-cavalry', 'field:clan-elemental', 'field:clan-mechwarrior', 'field:clan-protomech-warrior'];
+
+export function clanWarriorFieldProvenanceComplete(tags: readonly TagId[], ids: readonly TagId[]): boolean {
+  const held = tags.filter(tag => tag.startsWith('field:'));
+  return held.length > 0 && held.every(tag => clanWarriorFields.includes(tag) && ids.includes(tag));
+}
+
+export function clanWarriorFieldPicksValid(awards: readonly Award[], count: number, tags: readonly TagId[], ids: readonly TagId[], fields: readonly (readonly StatRef[])[]): boolean {
+  if (awards.length !== count || !tourFieldPicksValid(awards, awards)) return false;
+  if (!clanWarriorFieldProvenanceComplete(tags, ids)) return true;
+  const eligible = fields.filter((_, index) => tags.includes(ids[index]) && clanWarriorFields.includes(ids[index]));
+  return count === 2 ? eligible.some(field => tourFieldPicksValid(awards, field)) : tourFieldPicksValid(awards, eligible.flat());
+}
+
 export function insiderFieldPicksValid(awards: readonly Award[], eligible: readonly StatRef[]): boolean {
   return awards.length === 6 && tourFieldPicksValid(awards, awards) && awards.every(award => eligible.some(skill => matches(skill, award)));
+}
+
+export function merchantFieldPicksValid(awards: readonly Award[], count: number, merchant: readonly StatRef[] | undefined, warrior: readonly StatRef[], warriorOption: boolean, warriorUnknown: boolean): boolean {
+  if (awards.length !== count || !tourFieldPicksValid(awards, awards)) return false;
+  if (!merchant || awards.every(award => merchant.some(skill => matches(skill, award)))) return true;
+  return warriorOption && (warriorUnknown || tourFieldPicksValid(awards, warrior));
 }
 
 export function availableModules(
   rules: RulesService, year: Year, stage: number, context: EvaluationContext, bindings: Bindings, previousTags: readonly TagId[] = []
 ): Module[] {
-  return availableChoices(rules.modules(year, stage)
+  return availableChoices(rules.modules(year, stage, context.years?.campaign)
     .filter(module => (!module.PreviousStageTags || module.PreviousStageTags.some(tag => previousTags.includes(tag))) &&
       (!module.OfferedWhen || evaluate(module.OfferedWhen, context) === true)), context, bindings);
 }
@@ -150,6 +178,29 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   private shownCache = new Map<string, Experience[]>();
   private legacyFieldRebate = false;
   tourSkillCount?: number;
+  covertSkillCount = 6;
+  legacyCovertAllocation = false;
+  covertIndependent = false;
+
+  override get context(): EvaluationContext {
+    const context = super.context;
+    return this.currentModuleId === 'module-4:covert-operations' && this.covertIndependent
+      ? { ...context, tags: [...context.tags, 'choice:covert-independent-current'] } : context;
+  }
+
+  get covertIndependentAllowed(): boolean {
+    const context = super.context;
+    return !this.priorTags.includes('module-choice:covert-independent') &&
+      evaluate({ Or: [{ Tag: 'location:inner-sphere' }, { Tag: 'location:periphery' }] }, context) === true;
+  }
+
+  get covertIndependentSatisfied(): boolean { return !this.covertIndependent || this.covertIndependentAllowed; }
+
+  changeCovertIndependent(value: boolean): void {
+    this.covertIndependent = value;
+    this.selectionChanged.emit();
+    this.checkForComplete();
+  }
 
 
   /** The modules the character can take in this stage now. */
@@ -214,7 +265,11 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     if (this.currentModule?.Id === 'module-4:civilian-job') entries = civilianJobExperience(entries, this.priorTags);
     if (this.currentModule?.Id === 'module-4:solaris-vii-games') entries = solarisRepeatExperience(entries, repeated);
     if (this.currentModule?.Id === 'module-4:solaris-insider' && repeated) entries = [...entries, { Stat: 'trait:in-for-life', Quantity: -100 }];
-    return this.cachedShown(`module:${this.currentModule?.Id}:${repeated}`, entries);
+    if (this.currentModule?.Id === 'module-4:covert-operations' && !this.legacyCovertAllocation) {
+      entries = entries.flatMap(entry => 'Set' in entry && entry.Quantity === 150
+        ? this.covertSkillCount ? [{ Pick: { Count: this.covertSkillCount, Options: [{ AnyOf: 'skill' as const }] }, Quantity: 25 }] : [] : [entry]);
+    }
+    return this.cachedShown(`module:${this.currentModule?.Id}:${repeated}:${this.legacyCovertAllocation}:${this.covertSkillCount}`, entries);
   }
 
   get optionExperience(): Experience[] {
@@ -306,8 +361,82 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     return tourFieldPicksValid(picks, eligible);
   }
 
+  get serviceFieldProvenanceComplete(): boolean {
+    return this.priorTags.filter(tag => tag.startsWith('field:')).every(tag => this.careerFieldIds.includes(tag));
+  }
+
+  get serviceFieldPicksSatisfied(): boolean {
+    if (this.currentModule?.Id !== 'module-4:comstar-word-of-blake-service') return true;
+    const source = this.currentOption ? this.optionalexp : this.exp;
+    return serviceFieldPicksValid(source?.pickChoices?.last?.experience ?? [], this.priorTags, this.careerFieldIds, this.careerFieldSkills);
+  }
+
+  get clanWarriorProvenanceComplete(): boolean {
+    return clanWarriorFieldProvenanceComplete(this.priorTags, this.careerFieldIds);
+  }
+
+  get clanWarriorPicksSatisfied(): boolean {
+    const id = this.currentModule?.Id;
+    const count = id === 'module-4:clan-warrior-washout' ? 2 : id === 'module-4:cloister-training' ? 3 : 0;
+    return !count || clanWarriorFieldPicksValid(this.exp?.pickChoices?.last?.experience ?? [], count, this.priorTags, this.careerFieldIds, this.careerFieldSkills);
+  }
+
+  get merchantWarriorOption(): boolean {
+    return this.currentOptionId === 'diamond-shark-warrior-merchant' || this.currentOptionId === 'sea-fox-warrior-merchant';
+  }
+
+  get merchantFieldDefinitions(): Field[] | undefined {
+    if (this.currentStartingYear === undefined) return undefined;
+    const ids = ['field:merchant', 'field:merchant-marine', ...(this.currentOptionId === 'free-trader' || this.currentOptionId === 'deep-periphery-trader' ? [] : ['field:manager'])];
+    const fields = this.rules.fields(this.currentStartingYear).filter(field => ids.includes(field.Id));
+    return fields.length === ids.length ? fields : undefined;
+  }
+
+  get merchantWarriorProvenanceComplete(): boolean {
+    const knownOther = ['field:merchant', 'field:merchant-marine', 'field:manager'];
+    return this.priorTags.filter(tag => tag.startsWith('field:')).every(tag =>
+      knownOther.includes(tag) || (clanWarriorFields.includes(tag) && this.careerFieldIds.includes(tag)));
+  }
+
+  get merchantFieldPicksSatisfied(): boolean {
+    if (this.currentModule?.Id !== 'module-4:merchant' || !this.currentOption) return true;
+    const count = this.currentOptionId === 'free-trader' || this.currentOptionId === 'deep-periphery-trader' ? 5 : 6;
+    const fields = this.merchantFieldDefinitions;
+    const eligible = fields && bindExperience(fields.flatMap(field => fieldExperience(field.Skills, 25)), this.bindings).flatMap(entry =>
+      'Or' in entry ? entry.Or : 'Pick' in entry ? entry.Pick.Options.filter((option): option is StatRef => 'Stat' in option) : 'Set' in entry ? [] : [entry]);
+    const warrior = this.careerFieldSkills.flatMap((skills, index) => this.priorTags.includes(this.careerFieldIds[index]) && clanWarriorFields.includes(this.careerFieldIds[index]) ? [...skills] : []);
+    return merchantFieldPicksValid(this.optionalexp?.pickChoices?.last?.experience ?? [], count, eligible, warrior, this.merchantWarriorOption, !this.merchantWarriorProvenanceComplete);
+  }
+
   changeTourSkillCount(value: number): void {
     this.tourSkillCount = Math.max(0, Math.min(this.tourMaxSkills, Number.isFinite(value) ? Math.trunc(value) : 0));
+    this.checkForComplete();
+  }
+
+  private readonly intelligencePoliceFields: readonly TagId[] = ['field:analysis', 'field:covert-operations', 'field:detective', 'field:intelligence', 'field:police-officer', 'field:police-tactical-officer'];
+
+  private isCovertField(id: TagId): boolean {
+    return this.intelligencePoliceFields.includes(id) || this.rules.tags.closure(id).has('field:military-skill-field');
+  }
+
+  get covertFieldProvenanceComplete(): boolean {
+    return this.priorTags.filter(tag => tag.startsWith('field:')).every(tag => !this.isCovertField(tag) || this.careerFieldIds.includes(tag));
+  }
+
+  get covertSkillPicksSatisfied(): boolean {
+    if (this.currentModule?.Id !== 'module-4:covert-operations') return true;
+    if (this.legacyCovertAllocation) return false;
+    if (!this.covertSkillCount) return true;
+    const picks = this.exp?.pickChoices?.last?.experience ?? [];
+    if (picks.length !== this.covertSkillCount || !tourFieldPicksValid(picks, picks)) return false;
+    if (!this.covertFieldProvenanceComplete) return true;
+    const eligible = this.careerFieldSkills.flatMap((skills, index) => this.isCovertField(this.careerFieldIds[index]) ? [...skills] : []);
+    return tourFieldPicksValid(picks, eligible);
+  }
+
+  changeCovertSkillCount(value: number): void {
+    this.covertSkillCount = Math.max(0, Math.min(6, Number.isFinite(value) ? Math.trunc(value) : 0));
+    this.legacyCovertAllocation = false;
     this.checkForComplete();
   }
 
@@ -347,11 +476,11 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   }
 
   get subtotal(): number {
-    return experienceTotal(this.moduleExperience);
+    return experienceTotal(this.moduleExperience) + (this.exp?.orQuantityAdjustment ?? 0);
   }
 
   get optionSubtotal(): number {
-    return experienceTotal(this.optionExperience);
+    return experienceTotal(this.optionExperience) + (this.optionalexp?.orQuantityAdjustment ?? 0);
   }
 
   get currentCost(): number | undefined {
@@ -374,6 +503,11 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     if (!this.solarisFieldPicksSatisfied) return false;
     if (!this.insiderFieldPicksSatisfied) return false;
     if (!this.policeFieldPicksSatisfied) return false;
+    if (!this.serviceFieldPicksSatisfied) return false;
+    if (!this.clanWarriorPicksSatisfied) return false;
+    if (!this.merchantFieldPicksSatisfied) return false;
+    if (!this.covertSkillPicksSatisfied) return false;
+    if (!this.covertIndependentSatisfied) return false;
     return this.currentOptions.length === 0 || (!!this.currentOption && (this.optionalexp?.isComplete ?? false));
   }
 
@@ -409,7 +543,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   get grantedTags(): TagId[] {
     const module = this.currentModule;
     if (!module) return [];
-    return [module.Id, ...(module.Tags ?? []), ...(this.currentOption?.Tags ?? []), `stage:${this.stage}`];
+    return [module.Id, ...(module.Tags ?? []), ...(this.currentOption?.Tags ?? []), ...(module.Id === 'module-4:covert-operations' && this.covertIndependent ? ['module-choice:covert-independent' as TagId] : []), `stage:${this.stage}`];
   }
 
   snapshot(): SavedModuleStage {
@@ -420,6 +554,8 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
       ...(this.currentOption ? { option: this.currentOption.Id } : {}),
       ...(this.currentOption?.FieldRebate !== undefined ? { separateFieldRebate: !this.legacyFieldRebate } : {}),
       ...(this.currentModule?.Id === 'module-4:tour-of-duty' && this.tourSkillCount !== undefined ? { tourSkillCount: this.effectiveTourSkillCount } : {}),
+      ...(this.currentModule?.Id === 'module-4:covert-operations' && !this.legacyCovertAllocation ? { covertSkillCount: this.covertSkillCount } : {}),
+      ...(this.currentModule?.Id === 'module-4:covert-operations' && this.covertIndependent ? { covertIndependent: true } : {}),
       experience: this.exp?.snapshot() ?? EMPTY_EXPERIENCE,
       ...(optionExperience ? { optionExperience } : {}),
       ...this.snapshotCommon()
@@ -435,8 +571,17 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     }
     this.currentModuleId = saved.module;
     this.moduleChanged();
+    if (saved.module === 'module-4:covert-operations') {
+      this.covertIndependent = saved.covertIndependent === true;
+      this.legacyCovertAllocation = saved.covertSkillCount === undefined;
+      this.covertSkillCount = saved.covertSkillCount ?? 6;
+      this.ref.detectChanges();
+      if (this.legacyCovertAllocation) report('Covert Operations has a legacy flexible allocation; select a skill award count to replace it with Field awards.');
+    }
     if (saved.module === 'module-4:civilian-job' && !this.priorTags.some(tag => tag.startsWith('field:')) && saved.experience.picks.length)
       report('Civilian Job now treats its four skill picks as 80 flexible XP when the character has no Field; reallocate those choices.');
+    if (this.currentModule?.Experience.some(isAffiliationLanguageAward) && (this.exp?.orChoices?.length ?? 0) > saved.experience.or.length)
+      report('Choose an affiliation language for this module; earlier versions used an affiliation label.');
     this.exp?.restore(saved.experience, report);
     if (saved.option) {
       if (this.currentOptions.some(option => option.Id === saved.option)) {
@@ -445,6 +590,8 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
         this.tourSkillCount = saved.tourSkillCount;
         this.legacyFieldRebate = this.currentOption?.FieldRebate !== undefined && saved.separateFieldRebate !== true;
         this.ref.detectChanges();
+        if (this.currentOption?.Experience.some(isAffiliationLanguageAward) && (this.optionalexp?.orChoices?.length ?? 0) > (saved.optionExperience?.or.length ?? 0))
+          report('Choose an affiliation language for this module option; earlier versions used an affiliation label.');
         if (saved.optionExperience) this.optionalexp?.restore(saved.optionExperience, report);
       } else {
         report(`the option '${saved.option}' isn't offered`);
@@ -467,6 +614,9 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
 
   moduleChanged(): void {
     this.tourSkillCount = undefined;
+    this.covertSkillCount = 6;
+    this.legacyCovertAllocation = false;
+    this.covertIndependent = false;
     this.legacyFieldRebate = false;
     this.currentOptionId = undefined;
     this.yearChanged();

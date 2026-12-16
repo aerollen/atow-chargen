@@ -147,7 +147,18 @@ export class Rules {
           if (profile?.ExcludeBefore?.some(exclusion => exclusion.Id === sub.Id && context!.campaignYear < exclusion.Year)) return [];
           const subYear = profile?.SubaffiliationCampaignYears?.includes(sub.Id) && context ? this.year(context.campaignYear) ?? rulesYear : rulesYear;
           const info = present(sub, subYear);
-          const shared = [info?.OverlaySet, ...(info?.AdditionalOverlaySets ?? [])].flatMap(id => this.files.affiliations.OverlaySets?.find(set => set.Id === id)?.Overlays ?? []);
+          const shared = [info?.OverlaySet, ...(info?.AdditionalOverlaySets ?? [])].flatMap(ref => {
+            if (!ref) return [];
+            const id = typeof ref === 'string' ? ref : ref.Id;
+            const overlays = this.files.affiliations.OverlaySets?.find(set => set.Id === id)?.Overlays ?? [];
+            if (typeof ref === 'string') return overlays;
+            const campaign = context?.campaignYear ?? year;
+            if (campaign < ref.From || campaign > ref.Through) return [];
+            return overlays.map(overlay => ({
+              ...overlay, Citation: ref.Citation,
+              Prereq: overlay.Prereq ? { And: [overlay.Prereq, ref.Prereq] } : ref.Prereq
+            }));
+          });
           return info ? [{ ...info, ...(shared.length ? { Overlays: [...shared, ...(info.Overlays ?? [])] } : {}), Parent: sub.Parent }] : [];
         });
       return [{ ...affiliation, Subaffiliations: subaffiliations }];
@@ -155,15 +166,18 @@ export class Rules {
   }
 
   /** The modules of a stage in a year, including those another stage offers here under a condition. */
-  modules(year: Year, stage: number): Module[] {
+  modules(year: Year, stage: number, campaignYear: number = year): Module[] {
     return this.files.modules.Modules.flatMap(entity => {
       const own = entity.Stage === stage ? [undefined] : [];
       const offered = (entity.AlsoOffered ?? []).filter(offer => offer.Stage === stage);
       return [...own, ...offered].flatMap(offer => {
         const module = this.module(entity, year);
         if (!module) return [];
+        const duration = module.CampaignDuration;
         return [{
           ...module,
+          ...(duration && duration.From <= campaignYear && campaignYear <= duration.Through
+            ? { Duration: duration.Years, Citation: duration.Citation } : {}),
           ...(offer ? { Stage: stage } : {}),
           ...(offer?.When ? { OfferedWhen: offer.When } : {}),
           ...(offer?.Duration ? { UntilAge: offer.Duration.UntilAge } : {})

@@ -12,7 +12,45 @@ import { all, choose, chooseText, one, optionTexts, settle } from '../../../test
 import { RngService } from '../../../utils/rng.service';
 import { ExpComponent } from '../../../utils/exp/exp.component';
 import { Affiliation } from '../affiliation';
-import { ModuleStageComponent, postgraduateSkillMinimum, civilianJobExperience, civilianJobFieldMatches, tourFieldPicksValid, solarisRepeatExperience, insiderFieldPicksValid } from './module-stage.component';
+import { ModuleStageComponent, postgraduateSkillMinimum, civilianJobExperience, civilianJobFieldMatches, tourFieldPicksValid, solarisRepeatExperience, insiderFieldPicksValid, serviceFieldPicksValid, clanWarriorFieldPicksValid, merchantFieldPicksValid } from './module-stage.component';
+
+it('validates Merchant picks against either Field definitions or held Warrior Fields without mixing alternatives', () => {
+  const picks = ['acting', 'training', 'leadership', 'negotiation', 'appraisal', 'administration'].map(id => ({ Stat: `skill:${id}` as const, Quantity: 35 }));
+  expect(merchantFieldPicksValid(picks, 6, picks, [], false, false)).toBe(true);
+  expect(merchantFieldPicksValid(picks, 6, picks.slice(0, 5), picks, true, false)).toBe(true);
+  expect(merchantFieldPicksValid(picks, 6, picks.slice(0, 3), picks.slice(3), true, false)).toBe(false);
+  expect(merchantFieldPicksValid(picks, 6, picks.slice(0, 5), [], true, true)).toBe(true);
+  expect(merchantFieldPicksValid(picks, 6, picks.slice(0, 5), picks, false, false)).toBe(false);
+  expect(merchantFieldPicksValid([picks[0], picks[0], ...picks.slice(2)], 6, picks, [], true, true)).toBe(false);
+  expect(merchantFieldPicksValid(picks.slice(1), 6, picks, [], false, false)).toBe(false);
+});
+
+it.each([2, 3])('checks %s distinct Clan Warrior Field picks while deferring unclassified Fields', count => {
+  const picks = ['acting', 'training', 'leadership'].slice(0, count).map(id => ({ Stat: `skill:${id}` as const, Quantity: 25 }));
+  expect(clanWarriorFieldPicksValid(picks, count, ['field:clan-cavalry'], ['field:clan-cavalry'], [picks])).toBe(true);
+  expect(clanWarriorFieldPicksValid(picks, count, ['field:clan-cavalry'], ['field:clan-cavalry'], [picks.slice(0, -1)])).toBe(false);
+  expect(clanWarriorFieldPicksValid(picks, count, ['field:clan-cavalry'], [], [])).toBe(true);
+  expect(clanWarriorFieldPicksValid(picks, count, ['field:unknown'], [], [])).toBe(true);
+  expect(clanWarriorFieldPicksValid(Array(count).fill(picks[0]), count, ['field:unknown'], [], [])).toBe(false);
+  expect(clanWarriorFieldPicksValid(picks.slice(1), count, [], [], [])).toBe(false);
+});
+
+it('requires Washout picks from one Field but allows Cloister picks across Fields', () => {
+  const picks = ['acting', 'training', 'leadership'].map(id => ({ Stat: `skill:${id}` as const, Quantity: 25 }));
+  const ids = ['field:clan-cavalry', 'field:clan-elemental'] as const;
+  expect(clanWarriorFieldPicksValid(picks.slice(0, 2), 2, ids, ids, [[picks[0]], [picks[1]]])).toBe(false);
+  expect(clanWarriorFieldPicksValid(picks, 3, ids, ids, [[picks[0]], picks.slice(1)])).toBe(true);
+});
+
+it('checks service awards against acquired Fields, with a no-Field fallback and unknown provenance', () => {
+  const picks = ['acting', 'training', 'leadership', 'negotiation'].map(id => ({ Stat: `skill:${id}` as const, Quantity: 40 }));
+  expect(serviceFieldPicksValid(picks, [], [], [])).toBe(true);
+  expect(serviceFieldPicksValid(picks, ['field:doctor'], ['field:doctor'], [picks])).toBe(true);
+  expect(serviceFieldPicksValid(picks, ['field:doctor'], ['field:doctor'], [picks.slice(0, 3)])).toBe(false);
+  expect(serviceFieldPicksValid(picks, ['field:doctor', 'field:unknown'], ['field:doctor'], [picks.slice(0, 3)])).toBe(true);
+  expect(serviceFieldPicksValid([picks[0], picks[0], ...picks.slice(2)], [], [], [])).toBe(false);
+  expect(serviceFieldPicksValid(picks.slice(0, 3), ['field:unknown'], [], [])).toBe(false);
+});
 
 it('checks Solaris Insider picks against field skills and open specializations', () => {
   const picks = [
@@ -362,6 +400,160 @@ describe('ModuleStageComponent', () => {
 });
 
 describe('ModuleStageComponent campaign restrictions', () => {
+  it('keeps old choices and asks for a formerly automatic affiliation language on restore', async () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const rules = TestBed.inject(RulesService);
+    const view = TestBed.createComponent(ModuleStageComponent);
+    view.componentRef.setInput('stage', 1);
+    view.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(3076)));
+    view.componentRef.setInput('birthYear', rules.year(3076));
+    view.componentRef.setInput('campaignYear', 3100);
+    const primary = rules.affiliations(rules.year(3076)!).find(item => item.Id === 'affiliation:federated-suns')!;
+    view.componentRef.setInput('affiliation', { primary });
+    await settle(view);
+    await chooseText(view, '#bkg1', 'White Collar');
+    const saved = view.componentInstance.snapshot();
+    const legacy = { ...saved, experience: { ...saved.experience, or: saved.experience.or.slice(0, -1) } };
+    const reports: string[] = [];
+    view.componentInstance.restore(legacy, issue => reports.push(issue));
+    expect(reports.join()).toContain('affiliation language');
+    expect(view.componentInstance.exp!.orChoices.last.isComplete).toBe(false);
+  });
+  it('saves Independent Covert selection, replaces the normal package, and blocks repeating that selection', async () => {
+    const world = structuredClone(bundledRules);
+    const entity = world.modules.Modules.find(item => item.Id === 'module-4:covert-operations')!;
+    for (const event of entity.Timeline) if ('Add' in event && event.Add) delete event.Add.Prereq;
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(world)] });
+    const rules = TestBed.inject(RulesService);
+    const view = TestBed.createComponent(ModuleStageComponent);
+    view.componentRef.setInput('stage', 4);
+    view.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(3076)));
+    view.componentRef.setInput('birthYear', rules.year(3050));
+    view.componentRef.setInput('campaignYear', 3100);
+    const primary = rules.affiliations(rules.year(3076)!).find(item => item.Id === 'affiliation:federated-suns')!;
+    view.componentRef.setInput('affiliation', { primary });
+    await settle(view);
+    await chooseText(view, '#bkg4', 'Covert Operations');
+    expect(view.componentInstance.moduleExperience).toContainEqual({ Stat: 'skill:investigation', Quantity: 65 });
+    view.componentInstance.changeCovertIndependent(true);
+    await settle(view);
+    expect(view.componentInstance.moduleExperience).not.toContainEqual({ Stat: 'skill:investigation', Quantity: 65 });
+    expect(view.componentInstance.moduleExperience).toContainEqual({ Stat: 'skill:acting', Quantity: 50 });
+    expect(view.componentInstance.grantedTags).toContain('module-choice:covert-independent');
+    const saved = view.componentInstance.snapshot();
+    const reports: string[] = [];
+    view.componentInstance.restore(saved, issue => reports.push(issue));
+    expect(reports).toEqual([]);
+    expect(view.componentInstance.covertIndependent).toBe(true);
+    view.componentRef.setInput('priorTags', ['module-choice:covert-independent']);
+    await settle(view);
+    expect(view.componentInstance.covertIndependentAllowed).toBe(false);
+    expect(view.componentInstance.covertIndependentSatisfied).toBe(false);
+    view.componentInstance.changeCovertIndependent(false);
+    expect(view.componentInstance.covertIndependentSatisfied).toBe(true);
+  });
+  it('round-trips Covert counts and preserves legacy allocations until conversion', async () => {
+    const world = structuredClone(bundledRules);
+    const entity = world.modules.Modules.find(item => item.Id === 'module-4:covert-operations')!;
+    for (const event of entity.Timeline) if ('Add' in event && event.Add) delete event.Add.Prereq;
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(world)] });
+    const rules = TestBed.inject(RulesService);
+    const view = TestBed.createComponent(ModuleStageComponent);
+    view.componentRef.setInput('stage', 4);
+    view.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(3076)));
+    view.componentRef.setInput('birthYear', rules.year(3050));
+    view.componentRef.setInput('campaignYear', 3100);
+    const primary = rules.affiliations(rules.year(3076)!).find(item => item.Id === 'affiliation:invading-clan')!;
+    view.componentRef.setInput('affiliation', { primary });
+    view.componentRef.setInput('priorTags', ['field:police-officer']);
+    view.componentRef.setInput('careerFieldIds', ['field:police-officer']);
+    view.componentRef.setInput('careerFieldSkills', [[{ Stat: 'skill:acting' }]]);
+    await settle(view);
+    await chooseText(view, '#bkg4', 'Covert Operations');
+    view.componentInstance.changeCovertSkillCount(1);
+    await settle(view);
+    view.componentInstance.exp!.pickChoices.last.restore([{ option: 'skill:acting' }], () => {});
+    const saved = view.componentInstance.snapshot();
+    const reports: string[] = [];
+    view.componentInstance.restore(saved, issue => reports.push(issue));
+    expect(reports).toEqual([]);
+    expect(view.componentInstance.snapshot().covertSkillCount).toBe(1);
+    expect(view.componentInstance.exp!.pickChoices.last.snapshot()).toEqual([{ option: 'skill:acting' }]);
+    const legacy = { ...saved, covertSkillCount: undefined, experience: { ...saved.experience, picks: saved.experience.picks.slice(0, 1), shares: [{ pick: { option: 'attribute:body' }, quantity: 100 }] } };
+    view.componentInstance.restore(legacy, issue => reports.push(issue));
+    expect(view.componentInstance.legacyCovertAllocation).toBe(true);
+    expect(view.componentInstance.snapshot().experience.shares).toMatchObject(legacy.experience.shares);
+    expect(view.componentInstance.covertSkillPicksSatisfied).toBe(false);
+    expect(reports.some(report => report.includes('legacy flexible allocation'))).toBe(true);
+    view.componentInstance.changeCovertSkillCount(0);
+    await settle(view);
+    expect(view.componentInstance.snapshot().covertSkillCount).toBe(0);
+    expect(view.componentInstance.covertSkillPicksSatisfied).toBe(true);
+  });
+  it('supports zero through six Covert Field awards and defers unknown Field provenance', () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const component = TestBed.createComponent(ModuleStageComponent).componentInstance;
+    vi.spyOn(component, 'currentModule', 'get').mockReturnValue({ Id: 'module-4:covert-operations', Experience: [{ Set: { Options: [{ AnyOf: 'skill' }] }, Quantity: 150 }] } as any);
+    component.priorTags = ['field:police-officer'];
+    component.careerFieldIds = ['field:police-officer'];
+    component.careerFieldSkills = [[{ Stat: 'skill:acting' }]];
+    component.changeCovertSkillCount(1);
+    expect(component.moduleExperience).toContainEqual({ Pick: { Count: 1, Options: [{ AnyOf: 'skill' }] }, Quantity: 25 });
+    component.exp = { pickChoices: { last: { experience: [{ Stat: 'skill:acting', Quantity: 25 }] } } } as unknown as ExpComponent;
+    expect(component.covertSkillPicksSatisfied).toBe(true);
+    component.careerFieldSkills = [[]];
+    expect(component.covertSkillPicksSatisfied).toBe(false);
+    component.careerFieldIds = [];
+    expect(component.covertSkillPicksSatisfied).toBe(true);
+    component.changeCovertSkillCount(0);
+    expect(component.covertSkillPicksSatisfied).toBe(true);
+    expect(component.moduleExperience.some(entry => 'Pick' in entry)).toBe(false);
+  });
+  it.each([['free-trader', 5], ['deep-periphery-trader', 5], ['merchant-master', 6], ['diamond-shark-warrior-merchant', 6], ['sea-fox-warrior-merchant', 6]] as const)('validates %s against its named Field definitions', (id, count) => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const component = TestBed.createComponent(ModuleStageComponent).componentInstance;
+    const rules = TestBed.inject(RulesService);
+    vi.spyOn(component, 'currentModule', 'get').mockReturnValue({ Id: 'module-4:merchant' } as any);
+    vi.spyOn(component, 'currentOption', 'get').mockReturnValue({ Id: id } as any);
+    component.currentOptionId = id;
+    component.currentStartingYear = rules.year(3076);
+    const invalid = ['acting', 'small-arms', 'martial-arts', 'gunnery', 'piloting', 'artillery'].slice(0, count).map(skill => ({ Stat: `skill:${skill}` as const, Quantity: 25 }));
+    component.optionalexp = { pickChoices: { last: { experience: invalid } } } as unknown as ExpComponent;
+    expect(component.merchantFieldDefinitions).toHaveLength(count === 5 ? 2 : 3);
+    expect(component.merchantFieldPicksSatisfied).toBe(false);
+  });
+  it.each([['module-4:clan-warrior-washout', 2], ['module-4:cloister-training', 3]] as const)('applies Field validation to %s', (id, count) => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const component = TestBed.createComponent(ModuleStageComponent).componentInstance;
+    vi.spyOn(component, 'currentModule', 'get').mockReturnValue({ Id: id } as any);
+    const picks = ['acting', 'training', 'leadership'].slice(0, count).map(skill => ({ Stat: `skill:${skill}` as const, Quantity: 25 }));
+    component.exp = { pickChoices: { last: { experience: picks } } } as unknown as ExpComponent;
+    component.priorTags = ['field:clan-cavalry'];
+    component.careerFieldIds = ['field:clan-cavalry'];
+    component.careerFieldSkills = [picks.slice(1)];
+    expect(component.clanWarriorPicksSatisfied).toBe(false);
+    component.careerFieldSkills = [picks];
+    expect(component.clanWarriorPicksSatisfied).toBe(true);
+  });
+  it('validates the service bonus in either the selected option or the standalone module', () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const component = TestBed.createComponent(ModuleStageComponent).componentInstance;
+    vi.spyOn(component, 'currentModule', 'get').mockReturnValue({ Id: 'module-4:comstar-word-of-blake-service' } as any);
+    const option = vi.spyOn(component, 'currentOption', 'get');
+    const picks = ['acting', 'training', 'leadership', 'negotiation'].map(id => ({ Stat: `skill:${id}` as const, Quantity: 40 }));
+    const exp = { pickChoices: { last: { experience: picks } } } as unknown as ExpComponent;
+    component.exp = exp;
+    component.optionalexp = exp;
+    component.priorTags = ['field:doctor'];
+    component.careerFieldIds = ['field:doctor'];
+    component.careerFieldSkills = [picks.slice(0, 3)];
+    option.mockReturnValue({} as any);
+    expect(component.serviceFieldPicksSatisfied).toBe(false);
+    option.mockReturnValue(undefined);
+    expect(component.serviceFieldPicksSatisfied).toBe(false);
+    component.careerFieldSkills = [picks];
+    expect(component.serviceFieldPicksSatisfied).toBe(true);
+  });
   it('validates To Serve and Protect picks from held Police Fields, deferring missing provenance', async () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const rules = TestBed.inject(RulesService);

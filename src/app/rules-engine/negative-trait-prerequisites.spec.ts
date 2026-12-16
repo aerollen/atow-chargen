@@ -123,6 +123,9 @@ describe('source-based negative-trait restrictions', () => {
     const entity = bundledRules.modules.Modules.find(item => item.Id === 'module-4:cloister-training')!;
     const before = at(entity.Timeline, rules.year(3100)!)!;
     const after = at(entity.Timeline, rules.year(3101)!)!;
+    expect(before.Cost).toBe(700);
+    expect(after.Cost).toBe(before.Cost - 100);
+    expect(after.Citation).toMatchObject({ Book: 'book:era-report-3145', Page: 193 });
     expect(after.Experience).toEqual([...before.Experience, { Stat: 'trait:reputation', Quantity: -100 }]);
   });
 });

@@ -18,7 +18,7 @@
     {
       "Id":"affiliation:invading-clan",
       "CampaignProfiles":[
-        {"From":3101,"Through":3145,"MinAge":0,"MaxAge":34,"RulesYear":3145},
+        {"From":3100,"Through":3145,"MinAge":0,"MaxAge":34,"RulesYear":3145},
         {"From":3101,"Through":3145,"MinAge":35,"RulesYear":3085}
       ],
       "Timeline":[{"From":3048,"Add":{
@@ -193,8 +193,9 @@
                 {"Stat":"skill:language","Params":{"subskill":"French"}},
                 {"Stat":"skill:language","Params":{"subskill":"German"}},
                 {"Stat":"skill:language","Params":{"subskill":"Hindi"}},
-                {"Stat":"skill:language","Params":{"subskill":"Russian"}}
-              ],"Quantity":15},
+                {"Stat":"skill:language","Params":{"subskill":"Russian"}},
+                  {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}
+                ],"Quantity":15},
               {"Stat":"skill:negotiation","Quantity":10},
               {"Or":[
                 {"Stat":"skill:protocol","Params":{"subskill":"FedSuns"}},
@@ -206,9 +207,10 @@
               {"Stat":"skill:language","Params":{"subskill":"French"}},
               {"Stat":"skill:language","Params":{"subskill":"German"}},
               {"Stat":"skill:language","Params":{"subskill":"Hindi"}},
-              {"Stat":"skill:language","Params":{"subskill":"Russian"}}
-            ],
-            "Citation": {"Book":"book:era-report-3145","Page":184,"Notes":["Age and campaign-dependent applicability is not yet modeled."]}
+              {"Stat":"skill:language","Params":{"subskill":"Russian"}},
+                  {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}
+                ],
+            "Citation": {"Book":"book:era-report-3145","Page":184,"Notes":["The 3145 Federated Suns profile permits any secondary language; older campaign-age profiles retain their historical rules."]}
           }
         }
       ]
@@ -217,8 +219,9 @@
       "Id": "affiliation:draconis-combine",
       "CampaignProfiles": [
         {"From":3101,"Through":3145,"MinAge":0,"MaxAge":49,"RulesYear":3145,
-         "ExcludeBefore":[{"Id":"subaffiliation:dieron-district","Year":3135}],
-         "SubaffiliationCampaignYears":["subaffiliation:nova-cat-district"]}
+         "SubaffiliationCampaignYears":["subaffiliation:dieron-district","subaffiliation:nova-cat-district"]},
+        {"From":3101,"Through":3145,"MinAge":50,"RulesYear":3085,
+         "SubaffiliationCampaignYears":["subaffiliation:dieron-district","subaffiliation:nova-cat-district"]}
       ],
       "Timeline": [
         {
@@ -320,10 +323,10 @@
             "SecondaryLanguages": [
               {"Stat":"skill:language","Params":{"subskill":"Arabic"}},
               {"Stat":"skill:language","Params":{"subskill":"English"}},
-              {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}
+              {"Stat":"skill:language","Params":{"subskill":"Swedenese"}}
             ],
             "Protocol": {"Stat":"skill:protocol","Params":{"subskill":"Draconis Combine"}},
-            "Citation": {"Book":"book:era-report-3145","Page":185,"Notes":["The free language choice is restricted to Nova Cat languages; the available language list is not supplied."]}
+            "Citation": {"Book":"book:era-report-3145","Page":185,"Notes":["Secondary languages follow A Time of War p. 54: Arabic, English and Swedenese."]}
           },
           "Unset": ["FlexibleExperience"]
         }
@@ -568,13 +571,18 @@
       ],"Citation":{"Book":"book:era-report-3052","Page":160,"Notes":["Early-invasion package; absorption is described as occurring in 3059."]}
     }},{"From":3053,"Set":{"Citation":{"Book":"book:era-report-3062","Page":154,"Notes":["Late-invasion package available through 3059."]}}},{"From":3060,"Remove":true}]},
     {"Id":"subaffiliation:clan-sea-fox","Parent":"affiliation:invading-clan","Timeline":[{"From":3145,"Add":{
-      "Label":"Sea Fox","Tags":["affiliation:clan-sea-fox"],"OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
+      "Label":"Sea Fox","Tags":["affiliation:clan-sea-fox"],"OverlaySet":"core-clan-civilian",
+      "AdditionalOverlaySets":["core-clan-warrior",{
+        "Id":"historical-clan-aerospace-naval","From":3100,"Through":3135,
+        "Prereq":{"Sum":[{"Stat":"trait:connections"},{"Stat":"trait:rank"},{"Stat":"trait:property"},{"Stat":"trait:bloodname"}],"Op":">=","Exp":300},
+        "Citation":{"Book":"book:era-digest-dark-age","Page":25,"Notes":["At character completion, spend at least 300 XP total on Connections, Rank, Property or Bloodname."]}
+      }],"Experience":[
         {"Stat":"attribute:strength","Quantity":-50},{"Stat":"attribute:body","Quantity":-50},{"Stat":"attribute:willpower","Quantity":50},{"Stat":"attribute:charisma","Quantity":50},
         {"Stat":"trait:compulsion","Params":{"trigger":"Greedy"},"Quantity":-50},{"Stat":"trait:connections","Quantity":50},{"Stat":"trait:equipped","Quantity":50},
         {"Stat":"trait:reputation","Quantity":-50},{"Stat":"trait:wealth","Quantity":50},{"Stat":"skill:appraisal","Quantity":10},
         {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":10},{"Stat":"skill:negotiation","Quantity":15},
         {"Stat":"skill:perception","Quantity":10},{"Stat":"skill:protocol","Params":{"subskill":"Sea Fox"},"Quantity":10},{"Stat":"skill:zero-g-operations","Quantity":20}
-      ],"Citation":{"Book":"book:era-report-3145","Page":188,"Notes":["Rank-based Property and Extra Income limits and Aerospace-Naval eligibility remain unmodeled."]}
+      ],"Citation":{"Book":"book:era-report-3145","Page":188,"Notes":["Rank-based Property and Extra Income limits remain unmodeled."]}
     }}]},
     {"Id":"subaffiliation:clan-star-adder","Parent":"affiliation:homeworld-clan","Timeline":[{"From":3048,"Add":{
       "Label":"Star Adder","OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
@@ -1096,7 +1104,8 @@
                   {"Stat":"skill:language","Params":{"subskill":"French"}},
                   {"Stat":"skill:language","Params":{"subskill":"German"}},
                   {"Stat":"skill:language","Params":{"subskill":"Hindi"}},
-                  {"Stat":"skill:language","Params":{"subskill":"Russian"}}
+                  {"Stat":"skill:language","Params":{"subskill":"Russian"}},
+                  {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}
                 ],
                 "Quantity": 10
               },
@@ -1147,14 +1156,13 @@
                   {"Stat":"skill:language","Params":{"subskill":"German"}},
                   {"Stat":"skill:language","Params":{"subskill":"Hindi"}},
                   {"Stat":"skill:language","Params":{"subskill":"Russian"}},
-                  {"Stat":"skill:language","Params":{"subskill":"TODO"}},
-                  {"Stat":"skill:language","Params":{"subskill":"TODO"}}
+                  {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}
                 ],
                 "Quantity": 15
               },
               {"Stat":"skill:martial-arts","Quantity":20}
             ],
-            "Citation": {"Book":"book:field-manual-3085","Page":233}
+            "Citation": {"Book":"book:field-manual-3085","Page":233,"Notes":["The open language option requires manual verification against the source affiliation and era."]}
           }
         },
         {
@@ -1176,13 +1184,13 @@
                   {"Stat":"skill:language","Params":{"subskill":"German"}},
                   {"Stat":"skill:language","Params":{"subskill":"Hindi"}},
                   {"Stat":"skill:language","Params":{"subskill":"Russian"}},
-                  {"Stat":"skill:language","Params":{"subskill":"TODO"}}
+                  {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}
                 ],
-                "Quantity": 15
+                "Quantity": 10
               },
               {"Stat":"skill:martial-arts","Quantity":20}
             ],
-            "Citation": {"Book":"book:era-report-3145","Page":184}
+            "Citation": {"Book":"book:era-report-3145","Page":184,"Notes":["The 3145 Federated Suns profile permits any secondary language."]}
           }
         }
       ]
@@ -1319,7 +1327,7 @@
           "From": 3145,
           "Set": {
             "Experience": [
-              {"Stat":"attribute:willpower","Quantity":75},
+              {"Stat":"attribute:intelligence","Quantity":75},
               {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of FedSuns"},"Quantity":-50},
               {
                 "Stat": "trait:compulsion",
@@ -1333,7 +1341,13 @@
                   {"Stat":"skill:language","Params":{"subskill":"Russian"}},
                   {"Stat":"skill:language","Params":{"subskill":"Cantonese"}},
                   {"Stat":"skill:language","Params":{"subskill":"Vietnamese"}},
-                  {"Stat":"skill:language","Params":{"subskill":"English"}}
+                  {"Stat":"skill:language","Params":{"subskill":"English"}},
+                  {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}},
+                  {"Stat":"skill:language","Params":{"subskill":"Greek"}},
+                  {"Stat":"skill:language","Params":{"subskill":"Mandarin Chinese"}},
+                  {"Stat":"skill:language","Params":{"subskill":"Romanian"}},
+                  {"Stat":"skill:language","Params":{"subskill":"Spanish"}},
+                  {"Stat":"skill:language","Params":{"subskill":"Urdu"}}
                 ],
                 "Quantity": 15
               },
@@ -1446,7 +1460,7 @@
                   {"Stat":"skill:language","Params":{"subskill":"German"}},
                   {"Stat":"skill:language","Params":{"subskill":"Hindi"}},
                   {"Stat":"skill:language","Params":{"subskill":"Russian"}},
-                  {"Stat":"skill:language","Params":{"subskill":"TODO"}}
+                  {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}
                 ],
                 "Quantity": 25
               },
@@ -1460,7 +1474,7 @@
               {"Stat":"skill:art","Params":{"subskill":{"Choose":true}},"Quantity":15},
               {"Stat":"skill:martial-arts","Quantity":15}
             ],
-            "Citation": {"Book":"book:era-report-3062","Page":152}
+            "Citation": {"Book":"book:era-report-3062","Page":152,"Notes":["The open language option requires manual verification against the source affiliation and era."]}
           }
         },
         {
@@ -1476,7 +1490,7 @@
                   {"Stat":"skill:language","Params":{"subskill":"German"}},
                   {"Stat":"skill:language","Params":{"subskill":"Hindi"}},
                   {"Stat":"skill:language","Params":{"subskill":"Russian"}},
-                  {"Stat":"skill:language","Params":{"subskill":"TODO"}}
+                  {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}
                 ],
                 "Quantity": 15
               },
@@ -1490,7 +1504,7 @@
               {"Stat":"skill:art","Params":{"subskill":{"Choose":true}},"Quantity":10},
               {"Stat":"skill:martial-arts","Quantity":15}
             ],
-            "Citation": {"Book":"book:a-time-of-war","Page":54}
+            "Citation": {"Book":"book:a-time-of-war","Page":54,"Notes":["The open language option requires manual verification against the source affiliation and era."]}
           },
           "Unset": ["Cost"]
         },
@@ -1525,7 +1539,6 @@
               {"Stat":"attribute:willpower","Quantity":25},
               {"Stat":"trait:connections","Quantity":40},
               {"Stat":"trait:wealth","Quantity":-50},
-              {"Stat":"skill:language","Params":{"subskill":"TODO"},"Quantity":15},
               {
                 "Or": [
                   {"Stat":"skill:language","Params":{"subskill":"English"}},
@@ -1533,7 +1546,7 @@
                   {"Stat":"skill:language","Params":{"subskill":"German"}},
                   {"Stat":"skill:language","Params":{"subskill":"Hindi"}},
                   {"Stat":"skill:language","Params":{"subskill":"Russian"}},
-                  {"Stat":"skill:language","Params":{"subskill":"TODO"}},
+                  {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}},
                   {"Stat":"skill:language","Params":{"subskill":"Mandarin Chinese"}},
                   {"Stat":"skill:language","Params":{"subskill":"Russian"}},
                   {"Stat":"skill:language","Params":{"subskill":"Cantonese"}},
@@ -1545,9 +1558,10 @@
               {"Stat":"skill:negotiation","Quantity":10},
               {"Stat":"skill:protocol","Params":{"subskill":"Canopian"},"Quantity":10},
               {"Stat":"skill:protocol","Params":{"subskill":"Capellan"},"Quantity":5},
-              {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":10}
+              {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":10},
+              {"Or":[{"Stat":"skill:language","Params":{"subskill":"English"}},{"Stat":"skill:language","Params":{"subskill":"Greek"}},{"Stat":"skill:language","Params":{"subskill":"Mandarin Chinese"}},{"Stat":"skill:language","Params":{"subskill":"Romanian"}},{"Stat":"skill:language","Params":{"subskill":"Spanish"}},{"Stat":"skill:language","Params":{"subskill":"Urdu"}}],"Quantity":15}
             ],
-            "Citation": {"Book":"book:era-report-3145","Page":184}
+            "Citation": {"Book":"book:era-report-3145","Page":184,"Notes":["The 3145 Federated Suns profile permits any secondary language; the League alternative is therefore a subset of the offered choices."]}
           }
         }
       ]
@@ -1569,14 +1583,15 @@
                   {"Stat":"skill:language","Params":{"subskill":"French"}},
                   {"Stat":"skill:language","Params":{"subskill":"German"}},
                   {"Stat":"skill:language","Params":{"subskill":"Hindi"}},
-                  {"Stat":"skill:language","Params":{"subskill":"Russian"}}
+                  {"Stat":"skill:language","Params":{"subskill":"Russian"}},
+                  {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}
                 ],
                 "Quantity": 10
               },
               {"Stat":"skill:negotiation","Quantity":10},
               {
                 "Or": [
-                  {"Stat":"skill:protocol","Params":{"subskill":"Capellan"}},
+                  {"Stat":"skill:protocol","Params":{"subskill":"FedSuns"}},
                   {"Stat":"skill:protocol","Params":{"subskill":"Repub. o/t Sphere"}}
                 ],
                 "Quantity": 10

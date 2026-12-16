@@ -45,6 +45,29 @@ describe('OrExpComponent', () => {
     ]);
   });
 
+  it('uses each option’s signed XP and restores the selected award', async () => {
+    create([{ Stat: 'attribute:might', Quantity: 50 }, { Stat: 'attribute:wit', Quantity: -50 }] as any);
+    await choose(fixture, 'select[title="or"]', 2);
+    expect(component.experience).toEqual({ Stat: 'attribute:wit', Quantity: -50 });
+    const saved = component.snapshot();
+    create([{ Stat: 'attribute:might', Quantity: 50 }, { Stat: 'attribute:wit', Quantity: -50 }] as any);
+    component.restore(saved, () => {});
+    expect(component.experience).toEqual({ Stat: 'attribute:wit', Quantity: -50 });
+    await choose(fixture, 'select[title="or"]', 1);
+    expect(component.experience).toEqual({ Stat: 'attribute:might', Quantity: 50 });
+  });
+
+  it('reports and clears a legacy TODO language while retaining the new open choice', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    create([{ Stat: 'skill:language', Params: { subskill: { Choose: true } } }]);
+    const reports: string[] = [];
+    component.restore({ option: 'skill:language{subskill=TODO}' }, issue => reports.push(issue));
+    expect(component.needsDetail).toBe(true);
+    expect(component.isComplete).toBe(false);
+    expect(reports.join()).toContain('language');
+  });
+
   it('preserves a selected option across reordering and invalidates it when removed', async () => {
     create([{ Stat: 'attribute:might' }, { Stat: 'attribute:wit' }]);
     await choose(fixture, 'select[title="or"]', 2);

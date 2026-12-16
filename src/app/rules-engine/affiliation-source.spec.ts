@@ -7,10 +7,50 @@ import { toAward } from './experience';
 
 // A Time of War transcript 455–492, 606–655; Era Reports 3052 and 3062 affiliation sections.
 const rules = new Rules(bundledRules);
+const choose = { subskill: { Choose: true as const } };
 const affiliation = (id: string, year: number) => rules.affiliations(rules.year(year)!).find(item => item.Id === `affiliation:${id}`)!;
 const sub = (id: string, year: number) => affiliation('federated-suns', year).Subaffiliations.find(item => item.Id === `subaffiliation:${id}`)!;
 
 describe('affiliation source boundaries', () => {
+  it('uses the 3145 unrestricted Federated Suns secondary language for Capellan parent and related packages', () => {
+    const capellan = affiliation('capellan-confideration', 3145);
+    const open = { Stat: 'skill:language', Params: { subskill: { Choose: true } } };
+    expect(capellan.SecondaryLanguages).toContainEqual(open);
+    expect(capellan.Experience.some(entry => 'Or' in entry && entry.Or.some(option => JSON.stringify(option) === JSON.stringify(open)))).toBe(true);
+    for (const id of ['st-ives-commonality', 'chesterton-commonality', 'sarna-commonality', 'sian-commonality', 'victoria-commonality']) {
+      const sub = capellan.Subaffiliations.find(item => item.Id === `subaffiliation:${id}`)!;
+      expect(sub.Experience.some(entry => 'Or' in entry && entry.Or.some(option => JSON.stringify(option) === JSON.stringify(open))), id).toBe(true);
+    }
+    const sian = capellan.Subaffiliations.find(item => item.Id === 'subaffiliation:sian-commonality')!;
+    const chesterton = capellan.Subaffiliations.find(item => item.Id === 'subaffiliation:chesterton-commonality')!;
+    expect(chesterton.Experience).toContainEqual({ Or: [{ Stat: 'skill:protocol', Params: { subskill: 'FedSuns' } }, { Stat: 'skill:protocol', Params: { subskill: 'Repub. o/t Sphere' } }], Quantity: 10 });
+    const sianLanguages = sian.Experience.find(entry => 'Or' in entry && entry.Quantity === 15);
+    expect(sianLanguages && 'Or' in sianLanguages && sianLanguages.Or.map(option => option.Params?.['subskill'])).toEqual(expect.arrayContaining(['English', 'Greek', 'Mandarin Chinese', 'Romanian', 'Spanish', 'Urdu']));
+    expect(sian.Experience).toContainEqual({ Stat: 'attribute:intelligence', Quantity: 75 });
+    expect(sian.Experience).not.toContainEqual({ Stat: 'attribute:willpower', Quantity: 75 });
+    expect(sian.Experience).toEqual(expect.arrayContaining([
+      { Stat: 'trait:compulsion', Params: { trigger: 'Hatred of FedSuns' }, Quantity: -50 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Hatred of Republic of the Sphere' }, Quantity: -100 },
+      { Stat: 'trait:citizenship', Quantity: 60 }, { Stat: 'trait:connections', Quantity: 35 },
+      { Stat: 'skill:interest', Params: { subskill: 'Canopian History' }, Quantity: 5 },
+      { Stat: 'skill:interest', Params: { subskill: 'Capellan History' }, Quantity: 10 },
+      { Stat: 'skill:perception', Quantity: 10 }, { Stat: 'skill:protocol', Params: { subskill: 'Canopian' }, Quantity: 5 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Capellan' }, Quantity: 10 }
+    ]));
+    const older = affiliation('capellan-confideration', 3085);
+    expect(older.SecondaryLanguages).not.toContainEqual(open);
+    const olderSian = older.Subaffiliations.find(item => item.Id === 'subaffiliation:sian-commonality')!;
+    expect(olderSian.Experience).toContainEqual({ Stat: 'attribute:willpower', Quantity: 75 });
+  });
+  it('replaces unresolved language literals and offers the 3145 Canopian languages for Victoria', () => {
+    expect(JSON.stringify(bundledRules.affiliations)).not.toContain('"TODO"');
+    const victoria = affiliation('capellan-confideration', 3145).Subaffiliations.find(item => item.Id === 'subaffiliation:victoria-commonality')!;
+    const canopian = victoria.Experience.find(entry => 'Or' in entry && entry.Quantity === 15);
+    expect(canopian).toBeDefined();
+    expect('Or' in canopian! && canopian.Or.map(option => option.Params?.['subskill'])).toEqual(['English', 'Greek', 'Mandarin Chinese', 'Romanian', 'Spanish', 'Urdu']);
+    const sarna = affiliation('capellan-confideration', 3145).Subaffiliations.find(item => item.Id === 'subaffiliation:sarna-commonality')!;
+    expect(sarna.Experience.find(entry => 'Or' in entry && entry.Or.some(option => option.Stat === 'skill:language'))?.Quantity).toBe(10);
+  });
   it('requires the Aerospace phenotype for the historical Snow Raven naval caste', () => {
     const catalog = rules.catalog;
     for (const year of [3048, 3052, 3053, 3062]) {
@@ -450,9 +490,33 @@ describe('affiliation source boundaries', () => {
     expect(horse(3080).Experience).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Hate Ghost Bears' }, Quantity: -25 });
     expect(horse(3081).Experience).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Hate Clan Wolf' }, Quantity: -25 });
   });
+  it('limits the Sea Fox naval exception to 3100–3135 and 300 qualifying XP at completion', () => {
+    const naval = (campaign: number) => rules.affiliations(rules.year(campaign - 25)!, {
+      birthYear: campaign - 25, campaignYear: campaign
+    }).find(a => a.Id === 'affiliation:invading-clan')!.Subaffiliations
+      .find(s => s.Id === 'subaffiliation:clan-sea-fox')?.Overlays?.find(o => o.Id === 'caste:aerospace-naval');
+    expect(naval(3099)).toBeUndefined();
+    expect(naval(3100)).toBeDefined();
+    expect(naval(3136)).toBeUndefined();
+    expect(naval(3145)).toBeUndefined();
+    const option = naval(3135)!;
+    const raven = affiliation('homeworld-clan', 3052).Subaffiliations.find(s => s.Id === 'subaffiliation:clan-snow-raven-homeworld')!;
+    expect(option.Experience).toEqual(raven.Overlays!.find(o => o.Id === 'caste:aerospace-naval')!.Experience);
+    const context = { registry: rules.tags, tags: [], known: 'all' as const };
+    const check = (ledger: XpLedger) => evaluate(option.Prereq!, { ...context, stats: { catalog: rules.catalog, totals: ledger.totals } });
+    expect(evaluate(option.Prereq!, context)).toBeUndefined();
+    const pilot = () => new XpLedger(rules.catalog).add({ Stat: 'trait:phenotype', Params: { phenotype: 'aerospace' } }, 0);
+    const partial = pilot().add({ Stat: 'trait:connections' }, 100).add({ Stat: 'trait:rank' }, 100)
+      .add({ Stat: 'trait:property' }, 99).add({ Stat: 'trait:title' }, 300);
+    expect(check(partial)).toBe(false);
+    expect(check(partial.add({ Stat: 'trait:property' }, 1))).toBe(true);
+    expect(check(pilot().add({ Stat: 'trait:bloodname' }, 300))).toBe(true);
+    expect(check(new XpLedger(rules.catalog).add({ Stat: 'trait:rank' }, 300))).toBe(false);
+  });
   it('only applies the age profile within the Dark Age campaign window', () => {
     const cost = (birth: number, campaign: number, choice: number) => rules.affiliations(rules.year(choice)!, { birthYear: birth, campaignYear: campaign }).find(item => item.Id === 'affiliation:invading-clan')!.Cost;
-    expect(cost(3067, 3100, 3085)).toBe(75);
+    expect(cost(3067, 3099, 3085)).toBe(75);
+    expect(cost(3067, 3100, 3085)).toBe(150);
     expect(cost(3067, 3101, 3085)).toBe(150);
     expect(cost(3111, 3145, 3111)).toBe(150);
     expect(cost(3110, 3145, 3110)).toBe(75);
@@ -538,13 +602,11 @@ describe('affiliation source boundaries', () => {
     expect(home(3063)!.Subaffiliations.some(item => item.Id === 'subaffiliation:clan-blood-spirit')).toBe(false);
     expect(home(3076)!.Subaffiliations.some(item => item.Id === 'subaffiliation:clan-blood-spirit')).toBe(true);
   });
-  it('uses source-backed 3145 Combine languages and Nova Cat district awards', () => {
-    const combine = affiliation('draconis-combine', 3145);
-    expect(combine.SecondaryLanguages).toEqual([
-      { Stat: 'skill:language', Params: { subskill: 'Arabic' } },
-      { Stat: 'skill:language', Params: { subskill: 'English' } },
-      { Stat: 'skill:language', Params: { subskill: { Choose: true } } }
-    ]);
+  it.each([2750, 3076, 3085, 3145])('keeps Swedenese distinct from Swedish in the %i Combine package', year => {
+    const languages = affiliation('draconis-combine', year).SecondaryLanguages!;
+    expect(languages.map(language => language.Params?.['subskill']).sort()).toEqual(['Arabic', 'English', 'Swedenese']);
+  });
+  it('uses source-backed Nova Cat district awards', () => {
     const nova = affiliation('draconis-combine', 3143).Subaffiliations.find(s => s.Id === 'subaffiliation:nova-cat-district')!;
     expect(nova.Experience).toContainEqual({ Stat: 'skill:interest', Params: { subskill: 'Clan Nova Cat' }, Quantity: 35 });
     expect(nova.Citation?.Book).toBe('book:era-report-3145');
@@ -564,6 +626,19 @@ describe('affiliation source boundaries', () => {
     expect(suns(3052, 3101).Experience).toEqual([]);
     expect(suns(3096, 3145).Experience).toEqual([]);
   });
+  it('uses the Combine age cutoff on Dark Age p. 24 while dating districts by campaign', () => {
+    const combine = (age: number, campaign: number) => rules.affiliations(rules.year(3076)!, {
+      birthYear: campaign - age, campaignYear: campaign
+    }).find(a => a.Id === 'affiliation:draconis-combine')!;
+    expect(combine(49, 3125).Citation?.Book).toBe('book:era-report-3145');
+    expect(combine(50, 3125).Citation).toMatchObject({ Book: 'book:field-manual-3085', Page: 233 });
+    const districts = (campaign: number) => combine(70, campaign).Subaffiliations.map(s => s.Id);
+    expect(districts(3134)).not.toContain('subaffiliation:dieron-district');
+    expect(districts(3135)).toContain('subaffiliation:dieron-district');
+    expect(districts(3143)).toContain('subaffiliation:nova-cat-district');
+    expect(districts(3144)).not.toContain('subaffiliation:nova-cat-district');
+  });
+
   it('uses the younger Combine package while respecting Nova Cat and Dieron campaign dates', () => {
     const combine = (campaign: number) => rules.affiliations(rules.year(3090)!, { birthYear: 3090, campaignYear: campaign }).find(a => a.Id === 'affiliation:draconis-combine')!;
     const has = (campaign: number, id: string) => combine(campaign).Subaffiliations.some(s => s.Id === `subaffiliation:${id}`);
@@ -592,11 +667,11 @@ describe('affiliation source boundaries', () => {
       { Stat: 'attribute:edge', Quantity: 15 },
       { Stat: 'trait:connections', Quantity: 15 },
       { Stat: 'trait:wealth', Quantity: 15 },
-      { Or: ['French', 'German', 'Hindi', 'Russian'].map(subskill => ({ Stat: 'skill:language', Params: { subskill } })), Quantity: 15 },
+      { Or: [...['French', 'German', 'Hindi', 'Russian'].map(subskill => ({ Stat: 'skill:language', Params: { subskill } })), { Stat: 'skill:language', Params: choose }], Quantity: 15 },
       { Stat: 'skill:negotiation', Quantity: 10 },
       { Or: ['FedSuns', 'Repub. o/t Sphere'].map(subskill => ({ Stat: 'skill:protocol', Params: { subskill } })), Quantity: 10 }
     ]);
-    expect(current.SecondaryLanguages).toEqual(['English', 'French', 'German', 'Hindi', 'Russian'].map(subskill => ({ Stat: 'skill:language', Params: { subskill } })));
+    expect(current.SecondaryLanguages).toEqual([...['English', 'French', 'German', 'Hindi', 'Russian'].map(subskill => ({ Stat: 'skill:language', Params: { subskill } })), { Stat: 'skill:language', Params: choose }]);
   });
   it('uses the core Combine package and Pesht substitutions across the invasion eras', () => {
     for (const [year, hatred] of [[3048, 'Hatred of Lyran Commonwealth'], [3051, 'Hatred of Lyran Commonwealth'], [3052, 'Hatred of Clans'], [3053, 'Hatred of Federated Commonwealth'], [3061, 'Hatred of Federated Commonwealth'], [3062, 'Hatred of Clans'], [3076, 'Hatred of Clans']] as const) {

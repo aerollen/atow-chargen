@@ -87,6 +87,21 @@ describe('ExpComponent', () => {
     expect(component.experience).toContainEqual({ Stat: 'skill:craft', Params: { subskill: 'wood' }, Quantity: 20 });
   });
 
+  it('tracks the subtotal adjustment and restored awards for signed options', async () => {
+    const signed: Experience[] = [{ Or: [{ Stat: 'attribute:might', Quantity: 50 }, { Stat: 'attribute:wit', Quantity: -50 }], Quantity: 0 }];
+    fixture.componentRef.setInput('values', signed);
+    fixture.detectChanges();
+    await choose(fixture, 'select[title="or"]', 2);
+    expect(component.orQuantityAdjustment).toBe(-50);
+    const saved = component.snapshot();
+    const restored = TestBed.createComponent(ExpComponent);
+    restored.componentRef.setInput('values', signed);
+    restored.detectChanges();
+    restored.componentInstance.restore(saved, () => {});
+    expect(restored.componentInstance.experience).toEqual([{ Stat: 'attribute:wit', Quantity: -50 }]);
+    expect(restored.componentInstance.orQuantityAdjustment).toBe(-50);
+  });
+
   it('shares out flexible XP', async () => {
     fixture.componentRef.setInput('flexible', { Quantity: 30, Options: [{ Stat: 'attribute:might' }, { Stat: 'attribute:wit' }] });
     fixture.detectChanges();

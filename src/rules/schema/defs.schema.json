@@ -11,7 +11,12 @@
         "location:periphery",
         "policy:child-labor",
         "rule:gm-permission",
+        "choice:covert-independent-current",
+        "module-choice:covert-independent",
         "era:dark-age",
+        "era:dark-age-before-3132",
+        "origin:terran",
+        "subaffiliation:core-republican",
         "caste:warrior",
         "caste:warrior-or-merchant",
         "caste:warrior-scientist-or-technician",
@@ -49,6 +54,8 @@
         "affiliation:clan-smoke-jaguar",
         "affiliation:comstar",
         "affiliation:free-rasalhague",
+        "affiliation:free-worlds-league",
+        "affiliation:lyran-alliance",
         "affiliation:independent-mercenary",
         "affiliation:minor-periphery",
         "affiliation:star-league-defense-force",
@@ -239,7 +246,12 @@
         "Periphery",
         "Child labor",
         "Requires GM permission",
+        "Independent Covert Operations selected",
+        "Independent Covert Operations completed",
         "Dark Age",
+        "Dark Age before 3132",
+        "Terran affiliation origin",
+        "Core Republican",
         "Warrior Caste",
         "Warrior or Merchant Caste",
         "Warrior, Scientist, or Technician Caste",
@@ -277,6 +289,8 @@
         "Clan Smoke Jaguar",
         "ComStar",
         "Free Rasalhague",
+        "Free Worlds League",
+        "Lyran Alliance",
         "Independent/Mercenary",
         "Minor Periphery",
         "Star League Defense Force",
@@ -367,7 +381,7 @@
         "Mystic",
         "module-1:back-woods",
         "module-1:blue-collar",
-        "module-1:born-mercenary-brat",
+        "Born Mercenary Brat",
         "module-1:farm",
         "module-1:fugitives",
         "module-1:nobility",
@@ -380,7 +394,7 @@
         "module-2:back-woods",
         "module-2:farm",
         "module-2:high-school",
-        "module-2:mercenary-brat",
+        "Mercenary Brat",
         "module-2:military-school",
         "module-2:preparatory-school",
         "module-2:spacer-family",
@@ -735,6 +749,7 @@
         "book:a-time-of-war",
         "book:a-time-of-war-companion",
         "book:era-digest-age-of-war",
+        "book:era-digest-dark-age",
         "book:era-digest-golden-century",
         "book:era-report-2750",
         "book:era-report-3052",
@@ -748,6 +763,7 @@
         "A Time of War",
         "A Time of War Companion",
         "Era Digest: Age of War",
+        "Era Digest: Dark Age",
         "Era Digest: Golden Century",
         "Era Report: 2750",
         "Era Report: 3052",
@@ -2932,12 +2948,16 @@
             "$ref": "#/$defs/StatRef"
           },
           "minItems": 2,
-          "description": "The levels of these stats, added together."
+          "uniqueItems": true,
+          "description": "Add the levels or XP of these stats."
         },
         "Op": {
           "$ref": "#/$defs/Comparison"
         },
         "Level": {
+          "type": "integer"
+        },
+        "Exp": {
           "type": "integer"
         },
         "Strict": {
@@ -2947,10 +2967,21 @@
       },
       "required": [
         "Sum",
-        "Op",
-        "Level"
+        "Op"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "Level"
+          ]
+        },
+        {
+          "required": [
+            "Exp"
+          ]
+        }
+      ]
     },
     "TagRequirement": {
       "type": "object",
@@ -3153,7 +3184,18 @@
             "Or": {
               "type": "array",
               "items": {
-                "$ref": "#/$defs/StatRef"
+                "type": "object",
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/StatRefBase"
+                  }
+                ],
+                "properties": {
+                  "Quantity": {
+                    "type": "integer"
+                  }
+                },
+                "unevaluatedProperties": false
               },
               "minItems": 2
             },
@@ -3604,8 +3646,41 @@
         "AdditionalOverlaySets": {
           "type": "array",
           "items": {
-            "type": "string",
-            "minLength": 1
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "Id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "From": {
+                    "type": "integer"
+                  },
+                  "Through": {
+                    "type": "integer"
+                  },
+                  "Prereq": {
+                    "$ref": "#/$defs/Requirement"
+                  },
+                  "Citation": {
+                    "$ref": "#/$defs/Citation"
+                  }
+                },
+                "required": [
+                  "Id",
+                  "From",
+                  "Through",
+                  "Prereq",
+                  "Citation"
+                ],
+                "additionalProperties": false
+              }
+            ]
           }
         }
       },
@@ -3647,6 +3722,31 @@
         "Duration": {
           "type": "integer",
           "description": "Years."
+        },
+        "CampaignDuration": {
+          "type": "object",
+          "properties": {
+            "From": {
+              "type": "integer"
+            },
+            "Through": {
+              "type": "integer"
+            },
+            "Years": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "Citation": {
+              "$ref": "#/$defs/Citation"
+            }
+          },
+          "required": [
+            "From",
+            "Through",
+            "Years",
+            "Citation"
+          ],
+          "additionalProperties": false
         },
         "NextStage": {
           "enum": [
@@ -4228,6 +4328,7 @@
                         "Prereq",
                         "Citation",
                         "ArchetypeScore",
+                        "CampaignDuration",
                         "NextStage",
                         "PreviousStageTags",
                         "IgnoreFieldPhenotype",

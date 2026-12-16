@@ -220,9 +220,13 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
       SecondaryLanguages: array(closed({ Language: def('StatRef'), Prereq: def('Requirement') }, ['Language'])),
       Overlays: array(def('AffiliationOverlay'), { minItems: 1 }),
       OverlaySet: text,
-      AdditionalOverlaySets: array(text)
+      AdditionalOverlaySets: array({ anyOf: [text, closed({
+        Id: text, From: integer, Through: integer, Prereq: def('Requirement'), Citation: def('Citation')
+      }, ['Id', 'From', 'Through', 'Prereq', 'Citation'])] })
     },
-    ModuleInfo: { ...choice, Cost: integer, Duration: { ...integer, description: 'Years.' }, NextStage: { enum: [3, 4] }, PreviousStageTags: array(def('TagId'), { minItems: 1 }), IgnoreFieldPhenotype: { type: 'boolean' }, FieldAwards: array(def('ModuleFieldAward')), Experience: experience },
+    ModuleInfo: { ...choice, Cost: integer, Duration: { ...integer, description: 'Years.' },
+      CampaignDuration: closed({ From: integer, Through: integer, Years: { ...integer, minimum: 1 }, Citation: def('Citation') }, ['From', 'Through', 'Years', 'Citation']),
+      NextStage: { enum: [3, 4] }, PreviousStageTags: array(def('TagId'), { minItems: 1 }), IgnoreFieldPhenotype: { type: 'boolean' }, FieldAwards: array(def('ModuleFieldAward')), Experience: experience },
     ModuleOptionInfo: { ...choice, Experience: experience, Cost: integer, DurationModifier: integer, FieldAwards: array(def('ModuleFieldAward')), FieldRebate: { type: 'integer', minimum: 0 } },
     FieldInfo: { ...choice, Skills: array(def('FieldSkill')) },
     SchoolInfo: {
@@ -281,11 +285,12 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
       ...strict
     }, ['Op'], { oneOf: [{ required: ['Level'] }, { required: ['Exp'] }] }),
     SumRequirement: closed({
-      Sum: array(def('StatRef'), { minItems: 2, description: 'The levels of these stats, added together.' }),
+      Sum: array(def('StatRef'), { minItems: 2, uniqueItems: true, description: 'Add the levels or XP of these stats.' }),
       Op: def('Comparison'),
       Level: integer,
+      Exp: integer,
       ...strict
-    }, ['Sum', 'Op', 'Level']),
+    }, ['Sum', 'Op'], { oneOf: [{ required: ['Level'] }, { required: ['Exp'] }] }),
     TagRequirement: closed({ Tag: def('TagId'), Count: { type: 'integer', minimum: 1 }, Year: { enum: ['birth', 'module', 'campaign'] }, ...strict }, ['Tag'], { not: { required: ['Year', 'Count'] } }),
     And: closed({ And: array(def('Requirement')), ...strict }, ['And']),
     Or: closed({
@@ -305,7 +310,7 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
     Experience: {
       anyOf: [
         extending('StatRefBase', award, ['Quantity']),
-        closed({ Or: array(def('StatRef'), { minItems: 2 }), ...award }, ['Or', 'Quantity']),
+        closed({ Or: array(extending('StatRefBase', { Quantity: integer }), { minItems: 2 }), ...award }, ['Or', 'Quantity']),
         closed({ Pick: pick, ...award }, ['Pick', 'Quantity']),
         closed({ Set: closed({ Options: array(def('OptionEntry'), { minItems: 1 }), GroupLimits: array(closed({ Kind: text, Limit: { type: 'integer', minimum: 0 } }, ['Kind', 'Limit']), { minItems: 1 }) }, ['Options']), ...award }, ['Set', 'Quantity'])
       ]

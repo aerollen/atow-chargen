@@ -37,6 +37,17 @@
       @if (currentCost !== undefined) {
         <p>Module Cost: {{ currentCost }} XP</p>
       }
+      @if (currentModule.Id === 'module-4:covert-operations') {
+        <label><input type="checkbox" [checked]="covertIndependent" [disabled]="!covertIndependentAllowed && !covertIndependent" #covertIndependentChoice (change)="changeCovertIndependent(covertIndependentChoice.checked)" /> Use Independent Affiliations package</label>
+        @if (covertIndependent && !covertIndependentSatisfied) { <p class="incomplete">Independent Affiliations requires an Inner Sphere or Periphery affiliation and cannot be repeated.</p> }
+        @if (legacyCovertAllocation) {
+          <p class="incomplete">This saved allocation uses the old unrestricted 150 XP. Convert it to Field awards to complete this module; converting removes the old allocation.</p>
+          <button type="button" (click)="changeCovertSkillCount(6)">Convert to Field awards</button>
+        } @else {
+          <label>Number of Field skill awards (0–6) <input type="number" title="Covert Field skill awards" min="0" max="6" [value]="covertSkillCount" #covertCount (change)="changeCovertSkillCount(covertCount.valueAsNumber)" /></label>
+          <p [class.incomplete]="!covertSkillPicksSatisfied">Choose distinct skills from your Military or Intelligence/Police Fields. @if (!covertFieldProvenanceComplete) { Some Field choices require manual review. }</p>
+        }
+      }
       <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{ subtotal }}</span></h4>
       <app-exp #exp [values]="moduleExperience" (choice)="checkForComplete()" (completed)="checkForComplete()" />
       @if (currentModule.Id === 'module-4:postgraduate-studies') {
@@ -59,6 +70,15 @@
       }
       @if (currentModule.Id === 'module-4:to-serve-and-protect') {
         <p [class.incomplete]="!policeFieldPicksSatisfied">Choose four distinct skills from your Police Officer, Police Tactical Officer, or Detective Fields. @if (!policeFieldProvenanceComplete) { Some Field choices require manual review. }</p>
+      }
+      @if (currentModule.Id === 'module-4:comstar-word-of-blake-service') {
+        <p [class.incomplete]="!serviceFieldPicksSatisfied">Choose four distinct skills from your Fields, or any four skills if you have no Field. @if (!serviceFieldProvenanceComplete) { Some Field choices require manual review. }</p>
+      }
+      @if (currentModule.Id === 'module-4:clan-warrior-washout' || currentModule.Id === 'module-4:cloister-training') {
+        <p [class.incomplete]="!clanWarriorPicksSatisfied">@if (currentModule.Id === 'module-4:clan-warrior-washout') { Choose two distinct skills from your Clan Warrior Field. } @else { Choose three distinct skills from your Clan Warrior Fields. } @if (!clanWarriorProvenanceComplete) { Field eligibility or choices require manual review. }</p>
+      }
+      @if (currentModule.Id === 'module-4:merchant' && currentOption) {
+        <p [class.incomplete]="!merchantFieldPicksSatisfied">Choose distinct skills from the Merchant or Merchant Marine Fields@if (currentOptionId !== 'free-trader' && currentOptionId !== 'deep-periphery-trader') { or the Manager Field }. @if (merchantWarriorOption) { Alternatively, choose all six from your Warrior Fields. } @if (!merchantFieldDefinitions || (merchantWarriorOption && !merchantWarriorProvenanceComplete)) { Some Field eligibility requires manual review. }</p>
       }
 
       @if (currentOptions.length > 0) {

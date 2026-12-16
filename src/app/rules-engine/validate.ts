@@ -109,7 +109,14 @@ export function validateRules(rules: Rules): string[] {
   }
   for (const sub of files.affiliations.Subaffiliations) for (const { set } of sets(sub)) {
     if (set.OverlaySet && !overlaySets.some(entry => entry.Id === set.OverlaySet)) problems.push(`${sub.Id}: unknown overlay set '${set.OverlaySet}'`);
-    for (const id of set.AdditionalOverlaySets ?? []) if (!overlaySets.some(entry => entry.Id === id)) problems.push(`${sub.Id}: unknown overlay set '${id}'`);
+    for (const ref of set.AdditionalOverlaySets ?? []) {
+      const id = typeof ref === 'string' ? ref : ref.Id;
+      if (!overlaySets.some(entry => entry.Id === id)) problems.push(`${sub.Id}: unknown overlay set '${id}'`);
+      if (typeof ref !== 'string') {
+        if (ref.From > ref.Through) problems.push(`${sub.Id}: invalid campaign range for '${id}'`);
+        requirement(ref.Prereq, sub.Id);
+      }
+    }
   }
 
   const ids = new Set<string>();

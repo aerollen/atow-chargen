@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Rules } from './rules';
 import { bundledRules } from './rules-files';
+import { evaluate } from './evaluate';
 
 // A Time of War transcript: Stage 1 lines 1713–1896, Stage 2 lines 1911–2273.
 const rules = new Rules(bundledRules);
@@ -10,6 +11,40 @@ const choose = { subskill: { Choose: true as const } };
 const affiliation = { subskill: { Bind: 'affiliation' } };
 
 describe('core childhood modules against source awards', () => {
+  it('keeps Born Mercenary Brat core rules outside the verified 2750 snapshot', () => {
+    for (const y of [2699, 2749, 2751, 3076, 3131, 3132]) {
+      const module = rules.modules(rules.year(y)!, 1).find(item => item.Id === 'module-1:born-mercenary-brat')!;
+      expect(module.Cost).toBe(270);
+      expect(module.Experience).toContainEqual({ Stat: 'trait:reputation', Quantity: -50 });
+    }
+    const historical = rules.modules(rules.year(2750)!, 1).find(item => item.Id === 'module-1:born-mercenary-brat')!;
+    expect(historical.Cost).toBe(220);
+    expect(historical.Experience).toContainEqual({ Stat: 'trait:reputation', Quantity: -100 });
+  });
+
+  it('keeps the two conflicting Dark Age Stage 2 packages separately selectable', () => {
+    const module = rules.modules(year, 2).find(item => item.Id === 'module-2:mercenary-brat')!;
+    const options = module.Options.filter(option => evaluate(option.Prereq!, { registry: rules.tags, tags: [], known: 'all', years: { campaign: 3131 } }) === true);
+    expect(options.map(option => option.Cost)).toEqual([575, 575]);
+    expect(options.map(option => option.Citation)).toMatchObject([
+      { Book: 'book:era-report-3145', Page: 193 },
+      { Book: 'book:era-digest-dark-age', Page: 27 }
+    ]);
+    expect(options[0].Experience).toEqual([{ Stat: 'attribute:edge', Quantity: -25 }]);
+    expect(options[1].Experience).toEqual([{ Stat: 'trait:reputation', Quantity: -25 }]);
+    for (const campaign of [3100, 3132, 3145]) expect(module.Options.filter(option => evaluate(option.Prereq!, { registry: rules.tags, tags: [], known: 'all', years: { campaign } }) === true)).toHaveLength(0);
+    const historical = rules.modules(rules.year(2750)!, 2).find(item => item.Id === 'module-2:mercenary-brat')!;
+    expect(historical.Cost).toBe(550);
+    expect(historical.Experience).toContainEqual({ Stat: 'attribute:edge', Quantity: -50 });
+  });
+
+  it('restricts Dark Age Adolescent Warfare by campaign year and origin', () => {
+    const module = rules.modules(year, 2).find(item => item.Id === 'module-2:adolescent-warfare')!;
+    for (const campaign of [3100, 3131, 3132]) {
+      const result = evaluate(module.Prereq!, { registry: rules.tags, tags: ['subaffiliation:crucis-march'], known: 'all', years: { campaign } });
+      expect(result).toBe(campaign !== 3131);
+    }
+  });
   it('includes Fit in the Fugitives trait choice', () => {
     const choice = experience('module-1:fugitives', 1).find(entry => 'Or' in entry && entry.Quantity === 100);
     expect(choice && 'Or' in choice && choice.Or.map(ref => ref.Stat)).toEqual([

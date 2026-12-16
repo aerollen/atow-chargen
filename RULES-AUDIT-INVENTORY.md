@@ -12,7 +12,7 @@ Source: [atimeofwar.md](../atow-transcripts/atimeofwar.md), lines 410–1607.
 
 SHA-256: `f9ff0233da2a0a9dfd74b86ab2e8ff706db3f179d04a5e2331f3402a1efea3f5`
 
-This identifies the earlier audit snapshot; after the verified Ice Hellion, Star Adder and Steel Viper corrections, the transcript SHA-256 is `f05e4f021ae6b7f12b211b558030ac0e6d20f49812e0f6cb857a7b44eedd6355`.
+This identifies the earlier audit snapshot; after the verified Ice Hellion, Star Adder and Steel Viper corrections, the transcript SHA-256 is `f05e4f021ae6b7f12b211b558030ac0e6d20f49812e0f6cb857a7b44eedd6355`. After S02 (Companion pp. 76–77), SHA-256: `7b6eef8c8b75fb43a2f5a3d7f4049c416aa1e65c5e87eb9287b6661b848e98f4`. After S08 (core pp. 69, 79, 81), SHA-256: `9d1b42084ff3967b544f1fe819d694672e2179e58bccec49757836d654b8c682`. After A10, SHA-256: `4e7326bfb55c23e535c22ff6ed027d6172561070024bf215dc9275b06281813c`.
 
 | Line | Source section | Identity coverage / processing disposition |
 | ---: | --- | --- |
@@ -110,119 +110,29 @@ This identifies the earlier audit snapshot; after the verified Ice Hellion, Star
 | 1575 | Word of Blake Adept | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 1583 | Word of Blake Precentor | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 
-## Mislabeled core-like content; NOT verified Age of War evidence
+## Age of War era affiliations and restrictions
 
-Source: [eradigestageofwar.md](../atow-transcripts/eradigestageofwar.md), lines 410–1674.
+Source: [eradigestageofwar.md](../atow-transcripts/eradigestageofwar.md), lines 115–182 (S01 verified against printed *Era Digest: Age of War* pp. 19–20, 22).
 
-SHA-256: `7f63f2bfee136e4dc2bf9384916013955eef386873647b928acb46ffa899b893`
+SHA-256: `73f329659a1021e75c723b86cfe1bfeee778f76c76e271be0ff23ca803df1f1a`
+
+*(Prior snapshot SHA-256 `7f63f2bfee136e4dc2bf9384916013955eef386873647b928acb46ffa899b893` was a mislabeled `AToW` core duplicate containing an unverified `Lyran Alliance` section and has been replaced; core Lyran still needs verified `AToW pp. 55–56` source pages.)*
 
 | Line | Source section | Identity coverage / processing disposition |
 | ---: | --- | --- |
-| 455 | **Capellan Confederation** | **Source identity blocked (S01)**; core-like family present, not era-certified. |
-| 478 | Capellan Commonality | **S01 source identity review.** **Present, unverified/partial** — `subaffiliation:capella-commonality`; check the source-era revision. |
-| 486 | Liao Commonality | **S01 source identity review.** **Present, unverified/partial** — `subaffiliation:liao-commonality`; check the source-era revision. |
-| 494 | Sian Commonality | **S01 source identity review.** **Present, unverified/partial** — `subaffiliation:sian-commonality`; check the source-era revision. |
-| 502 | St. Ives Commonality | **S01 source identity review.** **Present, unverified/partial** — `subaffiliation:st-ives-commonality`; check the source-era revision. |
-| 510 | Victoria Commonality | **S01 source identity review.** **Present, unverified/partial** — `subaffiliation:victoria-commonality`; check the source-era revision. |
-| 534 | **Draconis Combine** | **Source identity blocked (S01)**; core-like family present, not era-certified. |
-| 555 | Azami | **S01 source identity review.** **Present, unverified/partial** — `subaffiliation:azami`; check the source-era revision. |
-| 563 | Benjamin District | **S01 source identity review.** **Present, unverified/partial** — `subaffiliation:benjamin-district`; check the source-era revision. |
-| 570 | Dieron District | **S01 source identity review.** **Present, unverified/partial** — `subaffiliation:dieron-district`; check the source-era revision. |
-| 578 | New Samarkand (Galedon) District | **S01 source identity review.** **Present, unverified/partial** — `subaffiliation:new-samarkand-district`; check the source-era revision. |
-| 586 | Pesht District | **S01 source identity review.** **Present, unverified/partial** — `subaffiliation:pesht-district`; check the source-era revision. |
-| 606 | **Federated Suns** | **Source identity blocked (S01)**; core-like family present, not era-certified. |
-| 626 | Capellan March | **S01 source identity review.** **Present, unverified/partial** — `subaffiliation:capellan-march`; check the source-era revision. |
-| 634 | Crucis March | **S01 source identity review.** **Present, unverified/partial** — `subaffiliation:crucis-march`; check the source-era revision. |
-| 641 | Draconis March | **S01 source identity review.** **Present, unverified/partial** — `subaffiliation:draconis-march`; check the source-era revision. |
-| 649 | Outback | **S01 source identity review.** **Present, unverified/partial** — `subaffiliation:outback`; check the source-era revision. |
-| 667 | **Free Worlds League** | **Source identity blocked (S01)**; core-like family absent; do not label as Age of War rules. |
-| 686 | Marik Commonwealth | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 693 | Principality of Regulus | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 701 | Duchy of Oriente | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 708 | Duchy of Andurien | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 716 | Other FWL Worlds | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 735 | **Lyran Alliance** | **Source identity blocked (S01)**; core-like family absent; do not label as Age of War rules. |
-| 756 | Alarion Province | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 764 | Bolan Province | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 772 | Coventry Province | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 780 | Donegal Province | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 788 | Skye Province | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 803 | **Free Rasalhague Republic** | **Source identity blocked (S01)**; core-like family absent; do not label as Age of War rules. |
-| 823 | Clan War Expatriate | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 831 | Ghost Bear Dominion | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 850 | **Minor Periphery** | **Source identity blocked (S01)**; core-like family absent; do not label as Age of War rules. |
-| 870 | Fiefdom of Randis | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 878 | Franklin Fiefs | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 886 | Mica Majority | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 894 | Niops Association | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 902 | Rim Collection | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 932 | **Major Periphery State** | **Source identity blocked (S01)**; core-like family absent; do not label as Age of War rules. |
-| 951 | Circinus Federation | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 960 | Magistracy of Canopus | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 969 | Marian Hegemony | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 979 | Outworlds Alliance | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 988 | Taurian Concordat | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1017 | **Deep Periphery** | **Source identity blocked (S01)**; core-like family absent; do not label as Age of War rules. |
-| 1037 | Hanseatic League | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1046 | Castilian Principalities | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1056 | Umayyad Caliphate | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1066 | JàrnFòlk | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1109 | **Invading Clan** | **Source identity blocked (S01)**; core-like family absent; do not label as Age of War rules. |
-| 1131 | Diamond Shark | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1139 | Ghost Bear | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1147 | Hell's Horses | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1155 | Jade Falcon | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1163 | Nova Cat | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1171 | Snow Raven | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1179 | Wolf | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1214 | **Homeworld Clan** | **Source identity blocked (S01)**; core-like family absent; do not label as Age of War rules. |
-| 1236 | Blood Spirit | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1244 | Cloud Cobra | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1252 | Coyote | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1260 | Fire Mandrill | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1269 | Goliath Scorpion | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1278 | Ice Hellion | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1286 | Star Adder | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1294 | Steel Viper | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1320 | **Clan Castes** | **Source identity blocked (S01)**; core-like family absent; do not label as Age of War rules. |
-| 1322 | MechWarrior | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1330 | Elemental | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1338 | Elemental (Advanced) | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1346 | Aerospace or ProtoMech | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1354 | Aerospace (Naval) | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1362 | Warrior Caste (Other) | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1370 | Scientist Caste | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1378 | Technician Caste | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1386 | Merchant Caste | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1394 | Laborer Caste | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1404 | **Terran** | **Source identity blocked (S01)**; core-like family absent; do not label as Age of War rules. |
-| 1425 | Belter | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1433 | Lunar Citizen | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1441 | Martian | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1449 | Outer System Citizen | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1457 | Terran Citizen | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1465 | Venusian Citizen | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1487 | **Independent** | **Source identity blocked (S01)**; core-like family absent; do not label as Age of War rules. |
-| 1507 | Antallos | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1517 | Astroskaszy | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1527 | Generic | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1536 | Mercenary | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1546 | Pirate | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1556 | Spacer | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1566 | Tortuga | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1591 | **ComStar/Word of Blake** | **Source identity blocked (S01)**; core-like family absent; do not label as Age of War rules. |
-| 1612 | ComStar Acolyte | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1620 | ComStar Adept | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1628 | ComStar Precentor | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1636 | Word of Blake Acolyte | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1644 | Word of Blake Adept | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1652 | Word of Blake Precentor | **S01 source identity review.** **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 126 | Affiliation Restrictions | **Missing campaign/era restrictions** — Baseline Human only; Clan, ComStar, Word of Blake, Minor Periphery and Deep Periphery excluded (`2400–2570`); Terran Hegemony uses `Terran`; outside realms use `Independent (Generic)`. |
+| 149 | **Principality of Rasalhague** | **Missing era variant** — modifies `Free Rasalhague Republic`: drops Ghost Bear Dominion and mercenary note; adds `Rasalhague Patriot` and `Draconis Combine (New Samarkand District)` hatred replacements. |
+| 163 | **Major Periphery State (Age of War)** | **Missing era restrictions** — excludes Circinus Federation and Marian Hegemony; Canopus `after 2530`; Outworlds `after 2417`; Taurian throughout. |
+| 173 | Rim Worlds Republic | **Missing sub-affiliation** — new Major Periphery State sub-affiliation available throughout Age of War. |
+| 115 | Life Module Restrictions | **Missing era module restrictions** — excludes Stage 1–4 Clan/ComStar/Solaris/etc. modules; Stage 3 BattleMech military-field unlock cites unprinted timeline (`"page XX"` placeholder). |
 
 ## Golden Century Clan packages and restrictions
 
-Source: [eradigestgoldencentury.md](../atow-transcripts/eradigestgoldencentury.md), lines 37–240.
+Source: [eradigestgoldencentury.md](../atow-transcripts/eradigestgoldencentury.md), lines 48–251 (earlier snapshot lines 37–240).
 
 SHA-256: `b4efb452c00c1280915ebf1a0b30779d75de0b601734739e4b220c18c805e9b5`
+
+This identifies the earlier audit snapshot; after the verified S07 Golden Century corrections, the transcript SHA-256 is `0a4736bd1c0fc202105b802c4c1837f3854dc96e79eb695e7b64d7493401c061`.
 
 | Line | Source section | Identity coverage / processing disposition |
 | ---: | --- | --- |
@@ -252,7 +162,7 @@ SHA-256: `b4efb452c00c1280915ebf1a0b30779d75de0b601734739e4b220c18c805e9b5`
 
 Source: [erareport2750.md](../atow-transcripts/erareport2750.md), lines 39–581.
 
-SHA-256: `eb1b369589c6e54db5e390c51620cd3cb6e7d6c4c818822751cba16a2085e499`
+SHA-256: `5827ae6bbc7b46e74a4f7e6d58e4c4dbf26846e64b695aaa247e6679eb3193d1`
 
 | Line | Source section | Identity coverage / processing disposition |
 | ---: | --- | --- |
@@ -478,7 +388,7 @@ SHA-256: `24ee5eb4e7ddcbfb09b3d84355ee78c30a541537bbc47d1bf728f86f4a45fe0b`
 
 Source: [eradigestdarkage.md](../atow-transcripts/eradigestdarkage.md), lines 56–279.
 
-SHA-256: `d27f57663ff9529cb0dc0c9d67b4ea294800856548859680659d74b2e3de2f6f`
+SHA-256: `0167846d2ec0af3cfebe2351d53b0a209160f98eab6d854c29a81e35669b7345`
 
 | Line | Source section | Identity coverage / processing disposition |
 | ---: | --- | --- |
@@ -507,7 +417,7 @@ SHA-256: `d27f57663ff9529cb0dc0c9d67b4ea294800856548859680659d74b2e3de2f6f`
 
 Source: [erareport3145.md](../atow-transcripts/erareport3145.md), lines 7–1229.
 
-SHA-256: `a94c07d5548a6db740af39930d2f66d29ca0bb55bc6c6550c570274a97fcf804`
+SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 
 | Line | Source section | Identity coverage / processing disposition |
 | ---: | --- | --- |
@@ -596,12 +506,13 @@ SHA-256: `a94c07d5548a6db740af39930d2f66d29ca0bb55bc6c6550c570274a97fcf804`
 | Core Stage 2, lines 1900–2380 | All 12 named modules present. Corrections M06–M09; Clan branches are partially flattened, not proper field grants. |
 | Core Stage 3, lines 2381–2903 | All ten schools and 50 non-Clan fields present; six Clan fields missing. E01–E18 and F01–F04. |
 | Core Stage 4, lines 2904–3794 | Named core modules present; explicit faction subpackages/choice restrictions/repetition exceptions incomplete. M11–M22. |
+| Age of War Life Modules, lines 115–124 | Excludes Clan/ComStar/Solaris Stage 1–4 modules and HPG Technician/Battle Armor fields; Stage 3 MechWarrior/Anti-'Mech availability cites unprinted `"page XX"` BattleMech timeline (`F13`). |
 | 2750 Life Modules, lines 582–710 | DOME present, with placeholder field prerequisites; Born Mercenary Brat partly modified; Stage 2 Mercenary Brat modification missing; Slave GM permission, LAM combined training and SLDF prerequisites need work. |
-| Golden Century Life Modules, lines 241–280 | Some module availability timelines exist; affiliations/castes/phenotype history absent or incomplete. Need campaign-specific restrictions, not globally suppressing Inner Sphere modules by calendar year. |
+| Golden Century Life Modules, lines 252–291 | Some module availability timelines exist; affiliations/castes/phenotype history absent or incomplete. Need campaign-specific restrictions, not globally suppressing Inner Sphere modules by calendar year. |
 | 3052 Life Modules/Final Adjustments, lines 746–757 | ProtoMech dates partly represented; anti-faction guidance and pre-3053 Inner Sphere battle-armor rebate exception need explicit disposition. |
 | 3062 Life Modules/Final Adjustments, lines 849–862 | Standard modules reused, but affiliation history and era-appropriate finalization guidance not certified. |
 | FM3085 Life Modules/Final Adjustments, lines 2743–2765 | Standard modules reused; no-XP anti-Blakist trait and Republic vehicle exchange need separate mechanics. |
-| Dark Age Life Modules, lines 280–359 | Specific modifications/conflicts S03–S06; missing Family Training/context restrictions; ordinary date changes alone are insufficient. |
-| 3145 Life Modules, lines 1230–1306 | Some date changes exist but have bad replacement semantics/era applicability and source boundary conflicts; M10, M17–M18, E05. |
+| Dark Age Life Modules, lines 280–359 | Tour duration resolved (S04); Cloister discount verified (S05); missing Family Training/context restrictions; ordinary date changes alone are insufficient. |
+| 3145 Life Modules, lines 1230–1306 | Some date changes exist but have bad replacement semantics/era applicability and source boundary conflicts; M10, M18, E05. |
 | Core traits/skills/finalization, lines 3795–end | Named trait ranges/core phenotype attribute table checked; most subtype/rank/title tables, detailed skill ratings/subskills, trait effects and non-chargen use rules not exhaustively verified. F07–F13. Existing XP/optimization mechanisms are not missing JSON. |
 | Economics, currencies, equipment availability, unit RATs, tactical and narrative rules | Outside the supplied chargen JSON domains. Retain as separate feature/reference backlog, not invented stat/module records. |

@@ -89,125 +89,415 @@
           "From": 2398,
           "Add": {
             "Label": "Born Mercenary Brat",
-            "Cost": 245,
-            "Duration": 10,
-            "Tags": ["upbringing:low-class"],
-            "Prereq": {
-              "And": [
-                {"Tag":"affiliation:independent-mercenary"},
-                {"Stat":"attribute:strength","Op":">=","Level":4},
-                {"Stat":"attribute:body","Op":">=","Level":4},
-                {"Stat":"attribute:willpower","Op":">=","Level":4},
-                {"Stat":"attribute:edge","Op":">=","Level":4}
-              ]
-            },
-            "Experience": [
-              {"Stat":"attribute:strength","Quantity":75},
-              {"Stat":"attribute:body","Quantity":50},
-              {"Stat":"attribute:reflexes","Quantity":100},
-              {"Stat":"attribute:willpower","Quantity":25},
-              {"Stat":"attribute:charisma","Quantity":-25},
-              {"Stat":"attribute:edge","Quantity":25},
-              {"Stat":"trait:equipped","Quantity":50},
-              {"Stat":"trait:illiterate","Quantity":-50},
-              {"Stat":"trait:reputation","Quantity":-75},
-              {"Stat":"skill:career","Params":{"subskill":"Soldier"},"Quantity":10},
-              {"Stat":"skill:interest","Params":{"subskill":"Military History"},"Quantity":5},
-              {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":10},
-              {"Stat":"skill:martial-arts","Quantity":15},
-              {"Stat":"skill:melee-weapons","Quantity":10},
-              {"Stat":"skill:negotiation","Quantity":5},
-              {"Stat":"skill:perception","Quantity":5},
-              {"Stat":"skill:streetwise","Params":{"subskill":{"Choose":true}},"Quantity":10}
-            ],
-            "Citation": {"Book":"book:era-report-3145","Page":192}
-          }
-        },
-        {
-          "From": 2700,
-          "Set": {
-            "Cost": 220,
-            "Experience": [
-              {"Stat":"attribute:strength","Quantity":75},
-              {"Stat":"attribute:body","Quantity":50},
-              {"Stat":"attribute:reflexes","Quantity":100},
-              {"Stat":"attribute:willpower","Quantity":25},
-              {"Stat":"attribute:charisma","Quantity":-25},
-              {"Stat":"attribute:edge","Quantity":25},
-              {"Stat":"trait:equipped","Quantity":50},
-              {"Stat":"trait:illiterate","Quantity":-50},
-              {"Stat":"trait:reputation","Quantity":-100},
-              {"Stat":"skill:career","Params":{"subskill":"Soldier"},"Quantity":10},
-              {"Stat":"skill:interest","Params":{"subskill":"Military History"},"Quantity":5},
-              {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":10},
-              {"Stat":"skill:martial-arts","Quantity":15},
-              {"Stat":"skill:melee-weapons","Quantity":10},
-              {"Stat":"skill:negotiation","Quantity":5},
-              {"Stat":"skill:perception","Quantity":5},
-              {"Stat":"skill:streetwise","Params":{"subskill":{"Choose":true}},"Quantity":10}
-            ],
-            "Citation": {"Book":"book:era-report-2750","Page":158}
-          }
-        },
-        {
-          "From": 2771,
-          "Set": {
-            "Cost": 245,
-            "Experience": [
-              {"Stat":"attribute:strength","Quantity":75},
-              {"Stat":"attribute:body","Quantity":50},
-              {"Stat":"attribute:reflexes","Quantity":100},
-              {"Stat":"attribute:willpower","Quantity":25},
-              {"Stat":"attribute:charisma","Quantity":-25},
-              {"Stat":"attribute:edge","Quantity":25},
-              {"Stat":"trait:equipped","Quantity":50},
-              {"Stat":"trait:illiterate","Quantity":-50},
-              {"Stat":"trait:reputation","Quantity":-75},
-              {"Stat":"skill:career","Params":{"subskill":"Soldier"},"Quantity":10},
-              {"Stat":"skill:interest","Params":{"subskill":"Military History"},"Quantity":5},
-              {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":10},
-              {"Stat":"skill:martial-arts","Quantity":15},
-              {"Stat":"skill:melee-weapons","Quantity":10},
-              {"Stat":"skill:negotiation","Quantity":5},
-              {"Stat":"skill:perception","Quantity":5},
-              {"Stat":"skill:streetwise","Params":{"subskill":{"Choose":true}},"Quantity":10}
-            ],
-            "Citation": {"Book":"book:era-report-3145","Page":192}
-          }
-        },
-        {
-          "From": 3132,
-          "Set": {
             "Cost": 270,
+            "Duration": 10,
+            "Tags": [
+              "upbringing:low-class"
+            ],
             "Prereq": {
               "And": [
-                {"Tag":"affiliation:independent-mercenary"},
-                {"Stat":"attribute:strength","Op":">=","Level":4},
-                {"Stat":"attribute:body","Op":">=","Level":4},
-                {"Stat":"attribute:willpower","Op":">=","Level":4}
+                {
+                  "Tag": "affiliation:independent-mercenary"
+                },
+                {
+                  "Stat": "attribute:strength",
+                  "Op": ">=",
+                  "Level": 4
+                },
+                {
+                  "Stat": "attribute:body",
+                  "Op": ">=",
+                  "Level": 4
+                },
+                {
+                  "Stat": "attribute:willpower",
+                  "Op": ">=",
+                  "Level": 4
+                }
               ]
             },
             "Experience": [
-              {"Stat":"attribute:strength","Quantity":75},
-              {"Stat":"attribute:body","Quantity":50},
-              {"Stat":"attribute:reflexes","Quantity":100},
-              {"Stat":"attribute:willpower","Quantity":25},
-              {"Stat":"attribute:charisma","Quantity":-25},
-              {"Stat":"attribute:edge","Quantity":25},
-              {"Stat":"trait:equipped","Quantity":50},
-              {"Stat":"trait:illiterate","Quantity":-50},
-              {"Stat":"trait:reputation","Quantity":-50},
-              {"Stat":"skill:career","Params":{"subskill":"Soldier"},"Quantity":10},
-              {"Stat":"skill:interest","Params":{"subskill":"Military History"},"Quantity":5},
-              {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":10},
-              {"Stat":"skill:martial-arts","Quantity":15},
-              {"Stat":"skill:melee-weapons","Quantity":10},
-              {"Stat":"skill:negotiation","Quantity":5},
-              {"Stat":"skill:perception","Quantity":5},
-              {"Stat":"skill:streetwise","Params":{"subskill":{"Choose":true}},"Quantity":10}
+              {
+                "Stat": "attribute:strength",
+                "Quantity": 75
+              },
+              {
+                "Stat": "attribute:body",
+                "Quantity": 50
+              },
+              {
+                "Stat": "attribute:reflexes",
+                "Quantity": 100
+              },
+              {
+                "Stat": "attribute:willpower",
+                "Quantity": 25
+              },
+              {
+                "Stat": "attribute:charisma",
+                "Quantity": -25
+              },
+              {
+                "Stat": "attribute:edge",
+                "Quantity": 25
+              },
+              {
+                "Stat": "trait:equipped",
+                "Quantity": 50
+              },
+              {
+                "Stat": "trait:illiterate",
+                "Quantity": -50
+              },
+              {
+                "Stat": "trait:reputation",
+                "Quantity": -50
+              },
+              {
+                "Stat": "skill:career",
+                "Params": {
+                  "subskill": "Soldier"
+                },
+                "Quantity": 10
+              },
+              {
+                "Stat": "skill:interest",
+                "Params": {
+                  "subskill": "Military History"
+                },
+                "Quantity": 5
+              },
+              {
+                "Stat": "skill:language",
+                "Params": {
+                  "subskill": {
+                    "Choose": true
+                  }
+                },
+                "Quantity": 10
+              },
+              {
+                "Stat": "skill:martial-arts",
+                "Quantity": 15
+              },
+              {
+                "Stat": "skill:melee-weapons",
+                "Quantity": 10
+              },
+              {
+                "Stat": "skill:negotiation",
+                "Quantity": 5
+              },
+              {
+                "Stat": "skill:perception",
+                "Quantity": 5
+              },
+              {
+                "Stat": "skill:streetwise",
+                "Params": {
+                  "subskill": {
+                    "Choose": true
+                  }
+                },
+                "Quantity": 10
+              }
             ],
-            "Citation": {"Book":"book:a-time-of-war","Page":65}
+            "Citation": {
+              "Book": "book:a-time-of-war",
+              "Page": 65
+            }
           }
+        },
+        {
+          "From": 2750,
+          "Set": {
+            "Label": "Born Mercenary Brat",
+            "Cost": 220,
+            "Duration": 10,
+            "Tags": [
+              "upbringing:low-class"
+            ],
+            "Prereq": {
+              "And": [
+                {
+                  "Tag": "affiliation:independent-mercenary"
+                },
+                {
+                  "Stat": "attribute:strength",
+                  "Op": ">=",
+                  "Level": 4
+                },
+                {
+                  "Stat": "attribute:body",
+                  "Op": ">=",
+                  "Level": 4
+                },
+                {
+                  "Stat": "attribute:willpower",
+                  "Op": ">=",
+                  "Level": 4
+                },
+                {
+                  "Stat": "attribute:edge",
+                  "Op": ">=",
+                  "Level": 4
+                }
+              ]
+            },
+            "Experience": [
+              {
+                "Stat": "attribute:strength",
+                "Quantity": 75
+              },
+              {
+                "Stat": "attribute:body",
+                "Quantity": 50
+              },
+              {
+                "Stat": "attribute:reflexes",
+                "Quantity": 100
+              },
+              {
+                "Stat": "attribute:willpower",
+                "Quantity": 25
+              },
+              {
+                "Stat": "attribute:charisma",
+                "Quantity": -25
+              },
+              {
+                "Stat": "attribute:edge",
+                "Quantity": 25
+              },
+              {
+                "Stat": "trait:equipped",
+                "Quantity": 50
+              },
+              {
+                "Stat": "trait:illiterate",
+                "Quantity": -50
+              },
+              {
+                "Stat": "trait:reputation",
+                "Quantity": -100
+              },
+              {
+                "Stat": "skill:career",
+                "Params": {
+                  "subskill": "Soldier"
+                },
+                "Quantity": 10
+              },
+              {
+                "Stat": "skill:interest",
+                "Params": {
+                  "subskill": "Military History"
+                },
+                "Quantity": 5
+              },
+              {
+                "Stat": "skill:language",
+                "Params": {
+                  "subskill": {
+                    "Choose": true
+                  }
+                },
+                "Quantity": 10
+              },
+              {
+                "Stat": "skill:martial-arts",
+                "Quantity": 15
+              },
+              {
+                "Stat": "skill:melee-weapons",
+                "Quantity": 10
+              },
+              {
+                "Stat": "skill:negotiation",
+                "Quantity": 5
+              },
+              {
+                "Stat": "skill:perception",
+                "Quantity": 5
+              },
+              {
+                "Stat": "skill:streetwise",
+                "Params": {
+                  "subskill": {
+                    "Choose": true
+                  }
+                },
+                "Quantity": 10
+              }
+            ],
+            "Citation": {
+              "Book": "book:era-report-2750",
+              "Page": 158,
+              "Notes": [
+                "Verified 2750 snapshot only; broader Star League applicability requires dated source evidence."
+              ]
+            }
+          }
+        },
+        {
+          "From": 2751,
+          "Set": {
+            "Label": "Born Mercenary Brat",
+            "Cost": 270,
+            "Duration": 10,
+            "Tags": [
+              "upbringing:low-class"
+            ],
+            "Prereq": {
+              "And": [
+                {
+                  "Tag": "affiliation:independent-mercenary"
+                },
+                {
+                  "Stat": "attribute:strength",
+                  "Op": ">=",
+                  "Level": 4
+                },
+                {
+                  "Stat": "attribute:body",
+                  "Op": ">=",
+                  "Level": 4
+                },
+                {
+                  "Stat": "attribute:willpower",
+                  "Op": ">=",
+                  "Level": 4
+                }
+              ]
+            },
+            "Experience": [
+              {
+                "Stat": "attribute:strength",
+                "Quantity": 75
+              },
+              {
+                "Stat": "attribute:body",
+                "Quantity": 50
+              },
+              {
+                "Stat": "attribute:reflexes",
+                "Quantity": 100
+              },
+              {
+                "Stat": "attribute:willpower",
+                "Quantity": 25
+              },
+              {
+                "Stat": "attribute:charisma",
+                "Quantity": -25
+              },
+              {
+                "Stat": "attribute:edge",
+                "Quantity": 25
+              },
+              {
+                "Stat": "trait:equipped",
+                "Quantity": 50
+              },
+              {
+                "Stat": "trait:illiterate",
+                "Quantity": -50
+              },
+              {
+                "Stat": "trait:reputation",
+                "Quantity": -50
+              },
+              {
+                "Stat": "skill:career",
+                "Params": {
+                  "subskill": "Soldier"
+                },
+                "Quantity": 10
+              },
+              {
+                "Stat": "skill:interest",
+                "Params": {
+                  "subskill": "Military History"
+                },
+                "Quantity": 5
+              },
+              {
+                "Stat": "skill:language",
+                "Params": {
+                  "subskill": {
+                    "Choose": true
+                  }
+                },
+                "Quantity": 10
+              },
+              {
+                "Stat": "skill:martial-arts",
+                "Quantity": 15
+              },
+              {
+                "Stat": "skill:melee-weapons",
+                "Quantity": 10
+              },
+              {
+                "Stat": "skill:negotiation",
+                "Quantity": 5
+              },
+              {
+                "Stat": "skill:perception",
+                "Quantity": 5
+              },
+              {
+                "Stat": "skill:streetwise",
+                "Params": {
+                  "subskill": {
+                    "Choose": true
+                  }
+                },
+                "Quantity": 10
+              }
+            ],
+            "Citation": {
+              "Book": "book:a-time-of-war",
+              "Page": 65
+            }
+          }
+        }
+      ],
+      "Options": [
+        {
+          "Id": "dark-age-before-3132",
+          "Timeline": [
+            {
+              "From": 2398,
+              "Add": {
+                "Label": "Dark Age before 3132",
+                "Cost": 245,
+                "Prereq": {
+                  "And": [
+                    {
+                      "Tag": "era:dark-age-before-3132",
+                      "Year": "campaign"
+                    },
+                    {
+                      "Stat": "attribute:edge",
+                      "Op": ">=",
+                      "Level": 4
+                    }
+                  ]
+                },
+                "Experience": [
+                  {
+                    "Stat": "trait:reputation",
+                    "Quantity": -25
+                  }
+                ],
+                "Citation": {
+                  "Book": "book:era-report-3145",
+                  "Page": 192
+                }
+              }
+            }
+          ]
         }
       ]
     },
@@ -598,35 +888,174 @@
             "Label": "Adolescent Warfare",
             "Cost": 500,
             "Duration": 6,
-            "Prereq": {"And":[{"Not":{"Tag":"module-1:nobility"}},{"Not":{"Tag":"module-1:trueborn-creche"}}]},
+            "Prereq": {
+              "And": [
+                {
+                  "Not": {
+                    "Tag": "module-1:nobility"
+                  }
+                },
+                {
+                  "Not": {
+                    "Tag": "module-1:trueborn-creche"
+                  }
+                },
+                {
+                  "If": [
+                    {
+                      "Tag": "era:dark-age-before-3132",
+                      "Year": "campaign"
+                    }
+                  ],
+                  "Then": [
+                    {
+                      "Not": {
+                        "Or": [
+                          {
+                            "Tag": "origin:terran"
+                          },
+                          {
+                            "Tag": "affiliation:terran-hegemony"
+                          },
+                          {
+                            "Tag": "subaffiliation:core-republican"
+                          },
+                          {
+                            "Tag": "subaffiliation:crucis-march"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
             "Experience": [
-              {"Stat":"attribute:body","Quantity":40},
-              {"Stat":"attribute:reflexes","Quantity":40},
-              {"Stat":"attribute:willpower","Quantity":50},
-              {"Stat":"attribute:intelligence","Quantity":-30},
-              {"Stat":"trait:combat-sense","Quantity":80},
-              {"Stat":"trait:connections","Quantity":30},
-              {"Stat":"trait:compulsion","Params":{"trigger":"Paranoia"},"Quantity":-20},
-              {"Stat":"trait:enemy","Quantity":-40},
-              {"Stat":"trait:wealth","Quantity":-20},
-              {"Stat":"skill:language","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":-25},
-              {"Stat":"skill:leadership","Quantity":25},
-              {"Stat":"skill:medtech","Params":{"subskill":"general"},"Quantity":25},
-              {"Stat":"skill:melee-weapons","Quantity":25},
-              {"Stat":"skill:negotiation","Quantity":15},
-              {"Stat":"skill:perception","Quantity":25},
-              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":-10},
-              {"Stat":"skill:running","Quantity":40},
-              {"Stat":"skill:small-arms","Quantity":20},
-              {"Stat":"skill:stealth","Quantity":30},
-              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":45},
-              {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":25},
+              {
+                "Stat": "attribute:body",
+                "Quantity": 40
+              },
+              {
+                "Stat": "attribute:reflexes",
+                "Quantity": 40
+              },
+              {
+                "Stat": "attribute:willpower",
+                "Quantity": 50
+              },
+              {
+                "Stat": "attribute:intelligence",
+                "Quantity": -30
+              },
+              {
+                "Stat": "trait:combat-sense",
+                "Quantity": 80
+              },
+              {
+                "Stat": "trait:connections",
+                "Quantity": 30
+              },
+              {
+                "Stat": "trait:compulsion",
+                "Params": {
+                  "trigger": "Paranoia"
+                },
+                "Quantity": -20
+              },
+              {
+                "Stat": "trait:enemy",
+                "Quantity": -40
+              },
+              {
+                "Stat": "trait:wealth",
+                "Quantity": -20
+              },
+              {
+                "Stat": "skill:language",
+                "Params": {
+                  "subskill": {
+                    "Bind": "affiliation"
+                  }
+                },
+                "Quantity": -25
+              },
+              {
+                "Stat": "skill:leadership",
+                "Quantity": 25
+              },
+              {
+                "Stat": "skill:medtech",
+                "Params": {
+                  "subskill": "general"
+                },
+                "Quantity": 25
+              },
+              {
+                "Stat": "skill:melee-weapons",
+                "Quantity": 25
+              },
+              {
+                "Stat": "skill:negotiation",
+                "Quantity": 15
+              },
+              {
+                "Stat": "skill:perception",
+                "Quantity": 25
+              },
+              {
+                "Stat": "skill:protocol",
+                "Params": {
+                  "subskill": {
+                    "Bind": "affiliation"
+                  }
+                },
+                "Quantity": -10
+              },
+              {
+                "Stat": "skill:running",
+                "Quantity": 40
+              },
+              {
+                "Stat": "skill:small-arms",
+                "Quantity": 20
+              },
+              {
+                "Stat": "skill:stealth",
+                "Quantity": 30
+              },
+              {
+                "Stat": "skill:streetwise",
+                "Params": {
+                  "subskill": {
+                    "Bind": "affiliation"
+                  }
+                },
+                "Quantity": 45
+              },
+              {
+                "Stat": "skill:survival",
+                "Params": {
+                  "subskill": {
+                    "Choose": true
+                  }
+                },
+                "Quantity": 25
+              },
               {
                 "Set": {
                   "Options": [
-                    {"AnyOf":"attribute","Limit":200},
-                    {"AnyOf":"trait","Limit":200},
-                    {"AnyOf":"skill","Limit":35}
+                    {
+                      "AnyOf": "attribute",
+                      "Limit": 200
+                    },
+                    {
+                      "AnyOf": "trait",
+                      "Limit": 200
+                    },
+                    {
+                      "AnyOf": "skill",
+                      "Limit": 35
+                    }
                   ]
                 },
                 "Quantity": 130
@@ -637,7 +1066,8 @@
               "Page": 67,
               "Notes": [
                 "Changed Compulsion trigger from \"Paranoid\" to \"Paranoia\"",
-                "Changed MedTech skill to have no Subskill to General"
+                "Changed MedTech skill to have no Subskill to General",
+                "In 3101–3132 the 3145 source recommends a border-region origin; this guidance requires manual review. Terran/Core Republican affiliations remain planned."
               ]
             }
           }
@@ -787,54 +1217,215 @@
             "Label": "Mercenary Brat",
             "Cost": 600,
             "Duration": 6,
-            "Tags": ["upbringing:low-class"],
+            "Tags": [
+              "upbringing:low-class"
+            ],
             "Experience": [
-              {"Stat":"attribute:willpower","Quantity":35},
-              {"Stat":"attribute:edge","Quantity":50},
-              {"Stat":"attribute:intelligence","Quantity":-20},
-              {"Stat":"attribute:charisma","Quantity":-20},
-              {"Stat":"trait:connections","Quantity":40},
-              {"Stat":"trait:tech-empathy","Quantity":20},
-              {"Stat":"skill:career","Params":{"subskill":"Soldier"},"Quantity":50},
-              {"Stat":"skill:driving","Params":{"subskill":"ground"},"Quantity":15},
-              {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":30},
-              {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":20},
-              {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":30},
-              {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":20},
-              {"Stat":"skill:martial-arts","Quantity":30},
-              {"Stat":"skill:medtech","Params":{"subskill":"general"},"Quantity":10},
-              {"Stat":"skill:negotiation","Quantity":50},
-              {"Stat":"skill:perception","Quantity":30},
-              {"Stat":"skill:streetwise","Params":{"subskill":{"Choose":true}},"Quantity":50},
+              {
+                "Stat": "attribute:willpower",
+                "Quantity": 35
+              },
+              {
+                "Stat": "attribute:edge",
+                "Quantity": 50
+              },
+              {
+                "Stat": "attribute:intelligence",
+                "Quantity": -20
+              },
+              {
+                "Stat": "attribute:charisma",
+                "Quantity": -20
+              },
+              {
+                "Stat": "trait:connections",
+                "Quantity": 40
+              },
+              {
+                "Stat": "trait:tech-empathy",
+                "Quantity": 20
+              },
+              {
+                "Stat": "skill:career",
+                "Params": {
+                  "subskill": "Soldier"
+                },
+                "Quantity": 50
+              },
+              {
+                "Stat": "skill:driving",
+                "Params": {
+                  "subskill": "ground"
+                },
+                "Quantity": 15
+              },
+              {
+                "Stat": "skill:interest",
+                "Params": {
+                  "subskill": {
+                    "Choose": true
+                  }
+                },
+                "Quantity": 30
+              },
+              {
+                "Stat": "skill:interest",
+                "Params": {
+                  "subskill": {
+                    "Choose": true
+                  }
+                },
+                "Quantity": 20
+              },
+              {
+                "Stat": "skill:language",
+                "Params": {
+                  "subskill": {
+                    "Choose": true
+                  }
+                },
+                "Quantity": 30
+              },
+              {
+                "Stat": "skill:language",
+                "Params": {
+                  "subskill": {
+                    "Choose": true
+                  }
+                },
+                "Quantity": 20
+              },
+              {
+                "Stat": "skill:martial-arts",
+                "Quantity": 30
+              },
+              {
+                "Stat": "skill:medtech",
+                "Params": {
+                  "subskill": "general"
+                },
+                "Quantity": 10
+              },
+              {
+                "Stat": "skill:negotiation",
+                "Quantity": 50
+              },
+              {
+                "Stat": "skill:perception",
+                "Quantity": 30
+              },
+              {
+                "Stat": "skill:streetwise",
+                "Params": {
+                  "subskill": {
+                    "Choose": true
+                  }
+                },
+                "Quantity": 50
+              },
               {
                 "Or": [
-                  {"Stat":"skill:tactics","Params":{"subskill":"infantry"}},
-                  {"Stat":"skill:tactics","Params":{"subskill":"land"}},
-                  {"Stat":"skill:tactics","Params":{"subskill":"sea"}},
-                  {"Stat":"skill:tactics","Params":{"subskill":"air"}},
-                  {"Stat":"skill:tactics","Params":{"subskill":"space"}}
+                  {
+                    "Stat": "skill:tactics",
+                    "Params": {
+                      "subskill": "infantry"
+                    }
+                  },
+                  {
+                    "Stat": "skill:tactics",
+                    "Params": {
+                      "subskill": "land"
+                    }
+                  },
+                  {
+                    "Stat": "skill:tactics",
+                    "Params": {
+                      "subskill": "sea"
+                    }
+                  },
+                  {
+                    "Stat": "skill:tactics",
+                    "Params": {
+                      "subskill": "air"
+                    }
+                  },
+                  {
+                    "Stat": "skill:tactics",
+                    "Params": {
+                      "subskill": "space"
+                    }
+                  }
                 ],
                 "Quantity": 10
               },
               {
                 "Or": [
-                  {"Stat":"skill:technician","Params":{"subskill":"aeronautics"}},
-                  {"Stat":"skill:technician","Params":{"subskill":"cybernetics"}},
-                  {"Stat":"skill:technician","Params":{"subskill":"electronics"}},
-                  {"Stat":"skill:technician","Params":{"subskill":"jets"}},
-                  {"Stat":"skill:technician","Params":{"subskill":"mechanical"}},
-                  {"Stat":"skill:technician","Params":{"subskill":"myomer"}},
-                  {"Stat":"skill:technician","Params":{"subskill":"nuclear"}},
-                  {"Stat":"skill:technician","Params":{"subskill":"weapons"}}
+                  {
+                    "Stat": "skill:technician",
+                    "Params": {
+                      "subskill": "aeronautics"
+                    }
+                  },
+                  {
+                    "Stat": "skill:technician",
+                    "Params": {
+                      "subskill": "cybernetics"
+                    }
+                  },
+                  {
+                    "Stat": "skill:technician",
+                    "Params": {
+                      "subskill": "electronics"
+                    }
+                  },
+                  {
+                    "Stat": "skill:technician",
+                    "Params": {
+                      "subskill": "jets"
+                    }
+                  },
+                  {
+                    "Stat": "skill:technician",
+                    "Params": {
+                      "subskill": "mechanical"
+                    }
+                  },
+                  {
+                    "Stat": "skill:technician",
+                    "Params": {
+                      "subskill": "myomer"
+                    }
+                  },
+                  {
+                    "Stat": "skill:technician",
+                    "Params": {
+                      "subskill": "nuclear"
+                    }
+                  },
+                  {
+                    "Stat": "skill:technician",
+                    "Params": {
+                      "subskill": "weapons"
+                    }
+                  }
                 ],
                 "Quantity": 30
               },
               {
                 "Set": {
                   "Options": [
-                    {"AnyOf":"attribute","Limit":200},
-                    {"AnyOf":"trait","Limit":200},
-                    {"AnyOf":"skill","Limit":35}
+                    {
+                      "AnyOf": "attribute",
+                      "Limit": 200
+                    },
+                    {
+                      "AnyOf": "trait",
+                      "Limit": 200
+                    },
+                    {
+                      "AnyOf": "skill",
+                      "Limit": 35
+                    }
                   ]
                 },
                 "Quantity": 150
@@ -843,9 +1434,533 @@
             "Citation": {
               "Book": "book:a-time-of-war",
               "Page": 68,
-              "Notes": ["Changed MedTech skill to have no Subskill to General"]
+              "Notes": [
+                "Changed MedTech skill to have no Subskill to General"
+              ]
             }
           }
+        },
+        {
+          "From": 2750,
+          "Set": {
+            "Label": "Mercenary Brat",
+            "Cost": 550,
+            "Duration": 6,
+            "Tags": [
+              "upbringing:low-class"
+            ],
+            "Experience": [
+              {
+                "Stat": "attribute:willpower",
+                "Quantity": 35
+              },
+              {
+                "Stat": "attribute:edge",
+                "Quantity": 50
+              },
+              {
+                "Stat": "attribute:intelligence",
+                "Quantity": -20
+              },
+              {
+                "Stat": "attribute:charisma",
+                "Quantity": -20
+              },
+              {
+                "Stat": "trait:connections",
+                "Quantity": 40
+              },
+              {
+                "Stat": "trait:tech-empathy",
+                "Quantity": 20
+              },
+              {
+                "Stat": "skill:career",
+                "Params": {
+                  "subskill": "Soldier"
+                },
+                "Quantity": 50
+              },
+              {
+                "Stat": "skill:driving",
+                "Params": {
+                  "subskill": "ground"
+                },
+                "Quantity": 15
+              },
+              {
+                "Stat": "skill:interest",
+                "Params": {
+                  "subskill": {
+                    "Choose": true
+                  }
+                },
+                "Quantity": 30
+              },
+              {
+                "Stat": "skill:interest",
+                "Params": {
+                  "subskill": {
+                    "Choose": true
+                  }
+                },
+                "Quantity": 20
+              },
+              {
+                "Stat": "skill:language",
+                "Params": {
+                  "subskill": {
+                    "Choose": true
+                  }
+                },
+                "Quantity": 30
+              },
+              {
+                "Stat": "skill:language",
+                "Params": {
+                  "subskill": {
+                    "Choose": true
+                  }
+                },
+                "Quantity": 20
+              },
+              {
+                "Stat": "skill:martial-arts",
+                "Quantity": 30
+              },
+              {
+                "Stat": "skill:medtech",
+                "Params": {
+                  "subskill": "general"
+                },
+                "Quantity": 10
+              },
+              {
+                "Stat": "skill:negotiation",
+                "Quantity": 50
+              },
+              {
+                "Stat": "skill:perception",
+                "Quantity": 30
+              },
+              {
+                "Stat": "skill:streetwise",
+                "Params": {
+                  "subskill": {
+                    "Choose": true
+                  }
+                },
+                "Quantity": 50
+              },
+              {
+                "Or": [
+                  {
+                    "Stat": "skill:tactics",
+                    "Params": {
+                      "subskill": "infantry"
+                    }
+                  },
+                  {
+                    "Stat": "skill:tactics",
+                    "Params": {
+                      "subskill": "land"
+                    }
+                  },
+                  {
+                    "Stat": "skill:tactics",
+                    "Params": {
+                      "subskill": "sea"
+                    }
+                  },
+                  {
+                    "Stat": "skill:tactics",
+                    "Params": {
+                      "subskill": "air"
+                    }
+                  },
+                  {
+                    "Stat": "skill:tactics",
+                    "Params": {
+                      "subskill": "space"
+                    }
+                  }
+                ],
+                "Quantity": 10
+              },
+              {
+                "Or": [
+                  {
+                    "Stat": "skill:technician",
+                    "Params": {
+                      "subskill": "aeronautics"
+                    }
+                  },
+                  {
+                    "Stat": "skill:technician",
+                    "Params": {
+                      "subskill": "cybernetics"
+                    }
+                  },
+                  {
+                    "Stat": "skill:technician",
+                    "Params": {
+                      "subskill": "electronics"
+                    }
+                  },
+                  {
+                    "Stat": "skill:technician",
+                    "Params": {
+                      "subskill": "jets"
+                    }
+                  },
+                  {
+                    "Stat": "skill:technician",
+                    "Params": {
+                      "subskill": "mechanical"
+                    }
+                  },
+                  {
+                    "Stat": "skill:technician",
+                    "Params": {
+                      "subskill": "myomer"
+                    }
+                  },
+                  {
+                    "Stat": "skill:technician",
+                    "Params": {
+                      "subskill": "nuclear"
+                    }
+                  },
+                  {
+                    "Stat": "skill:technician",
+                    "Params": {
+                      "subskill": "weapons"
+                    }
+                  }
+                ],
+                "Quantity": 30
+              },
+              {
+                "Set": {
+                  "Options": [
+                    {
+                      "AnyOf": "attribute",
+                      "Limit": 200
+                    },
+                    {
+                      "AnyOf": "trait",
+                      "Limit": 200
+                    },
+                    {
+                      "AnyOf": "skill",
+                      "Limit": 35
+                    }
+                  ]
+                },
+                "Quantity": 150
+              },
+              {
+                "Stat": "attribute:edge",
+                "Quantity": -50
+              }
+            ],
+            "Citation": {
+              "Book": "book:era-report-2750",
+              "Page": 158,
+              "Notes": [
+                "Verified 2750 snapshot only; wider Star League dates are unverified."
+              ]
+            }
+          }
+        },
+        {
+          "From": 2751,
+          "Set": {
+            "Label": "Mercenary Brat",
+            "Cost": 600,
+            "Duration": 6,
+            "Tags": [
+              "upbringing:low-class"
+            ],
+            "Experience": [
+              {
+                "Stat": "attribute:willpower",
+                "Quantity": 35
+              },
+              {
+                "Stat": "attribute:edge",
+                "Quantity": 50
+              },
+              {
+                "Stat": "attribute:intelligence",
+                "Quantity": -20
+              },
+              {
+                "Stat": "attribute:charisma",
+                "Quantity": -20
+              },
+              {
+                "Stat": "trait:connections",
+                "Quantity": 40
+              },
+              {
+                "Stat": "trait:tech-empathy",
+                "Quantity": 20
+              },
+              {
+                "Stat": "skill:career",
+                "Params": {
+                  "subskill": "Soldier"
+                },
+                "Quantity": 50
+              },
+              {
+                "Stat": "skill:driving",
+                "Params": {
+                  "subskill": "ground"
+                },
+                "Quantity": 15
+              },
+              {
+                "Stat": "skill:interest",
+                "Params": {
+                  "subskill": {
+                    "Choose": true
+                  }
+                },
+                "Quantity": 30
+              },
+              {
+                "Stat": "skill:interest",
+                "Params": {
+                  "subskill": {
+                    "Choose": true
+                  }
+                },
+                "Quantity": 20
+              },
+              {
+                "Stat": "skill:language",
+                "Params": {
+                  "subskill": {
+                    "Choose": true
+                  }
+                },
+                "Quantity": 30
+              },
+              {
+                "Stat": "skill:language",
+                "Params": {
+                  "subskill": {
+                    "Choose": true
+                  }
+                },
+                "Quantity": 20
+              },
+              {
+                "Stat": "skill:martial-arts",
+                "Quantity": 30
+              },
+              {
+                "Stat": "skill:medtech",
+                "Params": {
+                  "subskill": "general"
+                },
+                "Quantity": 10
+              },
+              {
+                "Stat": "skill:negotiation",
+                "Quantity": 50
+              },
+              {
+                "Stat": "skill:perception",
+                "Quantity": 30
+              },
+              {
+                "Stat": "skill:streetwise",
+                "Params": {
+                  "subskill": {
+                    "Choose": true
+                  }
+                },
+                "Quantity": 50
+              },
+              {
+                "Or": [
+                  {
+                    "Stat": "skill:tactics",
+                    "Params": {
+                      "subskill": "infantry"
+                    }
+                  },
+                  {
+                    "Stat": "skill:tactics",
+                    "Params": {
+                      "subskill": "land"
+                    }
+                  },
+                  {
+                    "Stat": "skill:tactics",
+                    "Params": {
+                      "subskill": "sea"
+                    }
+                  },
+                  {
+                    "Stat": "skill:tactics",
+                    "Params": {
+                      "subskill": "air"
+                    }
+                  },
+                  {
+                    "Stat": "skill:tactics",
+                    "Params": {
+                      "subskill": "space"
+                    }
+                  }
+                ],
+                "Quantity": 10
+              },
+              {
+                "Or": [
+                  {
+                    "Stat": "skill:technician",
+                    "Params": {
+                      "subskill": "aeronautics"
+                    }
+                  },
+                  {
+                    "Stat": "skill:technician",
+                    "Params": {
+                      "subskill": "cybernetics"
+                    }
+                  },
+                  {
+                    "Stat": "skill:technician",
+                    "Params": {
+                      "subskill": "electronics"
+                    }
+                  },
+                  {
+                    "Stat": "skill:technician",
+                    "Params": {
+                      "subskill": "jets"
+                    }
+                  },
+                  {
+                    "Stat": "skill:technician",
+                    "Params": {
+                      "subskill": "mechanical"
+                    }
+                  },
+                  {
+                    "Stat": "skill:technician",
+                    "Params": {
+                      "subskill": "myomer"
+                    }
+                  },
+                  {
+                    "Stat": "skill:technician",
+                    "Params": {
+                      "subskill": "nuclear"
+                    }
+                  },
+                  {
+                    "Stat": "skill:technician",
+                    "Params": {
+                      "subskill": "weapons"
+                    }
+                  }
+                ],
+                "Quantity": 30
+              },
+              {
+                "Set": {
+                  "Options": [
+                    {
+                      "AnyOf": "attribute",
+                      "Limit": 200
+                    },
+                    {
+                      "AnyOf": "trait",
+                      "Limit": 200
+                    },
+                    {
+                      "AnyOf": "skill",
+                      "Limit": 35
+                    }
+                  ]
+                },
+                "Quantity": 150
+              }
+            ],
+            "Citation": {
+              "Book": "book:a-time-of-war",
+              "Page": 68,
+              "Notes": [
+                "Changed MedTech skill to have no Subskill to General"
+              ]
+            }
+          }
+        }
+      ],
+      "Options": [
+        {
+          "Id": "era-report-3145",
+          "Timeline": [
+            {
+              "From": 2398,
+              "Add": {
+                "Label": "Era Report 3145: EDG penalty",
+                "Cost": 575,
+                "Prereq": {
+                  "Tag": "era:dark-age-before-3132",
+                  "Year": "campaign"
+                },
+                "Experience": [
+                  {
+                    "Stat": "attribute:edge",
+                    "Quantity": -25
+                  }
+                ],
+                "Citation": {
+                  "Book": "book:era-report-3145",
+                  "Page": 193,
+                  "Notes": [
+                    "Choose one campaign source: Era Report: 3145 p. 193 reduces EDG; Era Digest: Dark Age p. 27 reduces Reputation. Do not apply both."
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "Id": "era-digest-dark-age",
+          "Timeline": [
+            {
+              "From": 2398,
+              "Add": {
+                "Label": "Era Digest Dark Age: Reputation penalty",
+                "Cost": 575,
+                "Prereq": {
+                  "Tag": "era:dark-age-before-3132",
+                  "Year": "campaign"
+                },
+                "Experience": [
+                  {
+                    "Stat": "trait:reputation",
+                    "Quantity": -25
+                  }
+                ],
+                "Citation": {
+                  "Book": "book:era-digest-dark-age",
+                  "Page": 27,
+                  "Notes": [
+                    "Choose one campaign source: Era Report: 3145 p. 193 reduces EDG; Era Digest: Dark Age p. 27 reduces Reputation. Do not apply both."
+                  ]
+                }
+              }
+            }
+          ]
         }
       ]
     },
@@ -1786,8 +2901,8 @@
                     "Quantity": -30
                   },
                   {
-                    "Stat": "trait:toughness",
-                    "Quantity": 30
+                    "Stat": "attribute:edge",
+                    "Quantity": -30
                   },
                   {
                     "Stat": "trait:equipped",
@@ -1844,7 +2959,7 @@
                 ],
                 "Citation": {
                   "Book": "book:a-time-of-war",
-                  "Page": 72,
+                  "Page": 69,
                   "Notes": [
                     "Legacy saves retain field rebates in flexible XP; new selections return them to the XP pool."
                   ]
@@ -2438,25 +3553,25 @@
               {"Stat":"skill:perception","Quantity":50},
               {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":75},
               {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":150},
-              {"Stat":"attribute:dexterity","Quantity":25,"If":{"Tag":"affiliation:capellan-confideration"}},
-              {"Stat":"trait:citizenship","Quantity":75,"If":{"Tag":"affiliation:capellan-confideration"}},
-              {"Stat":"trait:dark-secret","Quantity":-50,"If":{"Tag":"affiliation:capellan-confideration"}},
-              {"Stat":"trait:fit","Quantity":25,"If":{"Tag":"affiliation:capellan-confideration"}},
-              {"Stat":"trait:reputation","Quantity":-50,"If":{"Tag":"affiliation:capellan-confideration"}},
-              {"Stat":"skill:climbing","Quantity":50,"If":{"Tag":"affiliation:capellan-confideration"}},
-              {"Stat":"skill:demolitions","Quantity":60,"If":{"Tag":"affiliation:capellan-confideration"}},
-              {"Stat":"skill:escape-artist","Quantity":35,"If":{"Tag":"affiliation:capellan-confideration"}},
-              {"Stat":"skill:interrogation","Quantity":50,"If":{"Tag":"affiliation:capellan-confideration"}},
-              {"Stat":"skill:investigation","Quantity":15,"If":{"Tag":"affiliation:capellan-confideration"}},
-              {"Stat":"skill:martial-arts","Quantity":75,"If":{"Tag":"affiliation:capellan-confideration"}},
-              {"Stat":"skill:perception","Quantity":25,"If":{"Tag":"affiliation:capellan-confideration"}},
+              {"Stat":"attribute:dexterity","Quantity":25,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:citizenship","Quantity":75,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:dark-secret","Quantity":-50,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:fit","Quantity":25,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:reputation","Quantity":-50,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:climbing","Quantity":50,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:demolitions","Quantity":60,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:escape-artist","Quantity":35,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:interrogation","Quantity":50,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:investigation","Quantity":15,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:martial-arts","Quantity":75,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:perception","Quantity":25,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
               {
                 "Stat": "skill:science",
                 "Params": {"subskill":"Chemistry"},
                 "Quantity": 40,
-                "If": {"Tag":"affiliation:capellan-confideration"}
+                "If": {"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
               },
-              {"Stat":"skill:stealth","Quantity":50,"If":{"Tag":"affiliation:capellan-confideration"}},
+              {"Stat":"skill:stealth","Quantity":50,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
               {
                 "Or": [
                   {"Stat":"skill:tactics","Params":{"subskill":"infantry"}},
@@ -2466,56 +3581,56 @@
                   {"Stat":"skill:tactics","Params":{"subskill":"space"}}
                 ],
                 "Quantity": 30,
-                "If": {"Tag":"affiliation:capellan-confideration"}
+                "If": {"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
               },
               {
                 "Stat": "skill:thrown-weapons",
                 "Params": {"subskill":{"Choose":true}},
                 "Quantity": 45,
-                "If": {"Tag":"affiliation:capellan-confideration"}
+                "If": {"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
               },
-              {"Stat":"attribute:intelligence","Quantity":50,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"attribute:willpower","Quantity":50,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"attribute:charisma","Quantity":-50,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"attribute:edge","Quantity":-50,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"trait:connections","Quantity":75,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"trait:enemy","Quantity":-25,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"trait:equipped","Quantity":50,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"trait:reputation","Quantity":-75,"If":{"Tag":"affiliation:draconis-combine"}},
+              {"Stat":"attribute:intelligence","Quantity":50,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"attribute:willpower","Quantity":50,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"attribute:charisma","Quantity":-50,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"attribute:edge","Quantity":-50,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:connections","Quantity":75,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:enemy","Quantity":-25,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:equipped","Quantity":50,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:reputation","Quantity":-75,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
               {
                 "Or": [
                   {"Stat":"trait:compulsion","Params":{"trigger":"Loyalty to House Kurita"}},
                   {"Stat":"trait:compulsion","Params":{"trigger":"Loyalty to Draconis Combine"}}
                 ],
                 "Quantity": -50,
-                "If": {"Tag":"affiliation:draconis-combine"}
+                "If": {"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
               },
               {
                 "Stat": "skill:acrobatics",
                 "Params": {"subskill":"gymnastics"},
                 "Quantity": 35,
-                "If": {"Tag":"affiliation:draconis-combine"}
+                "If": {"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
               },
-              {"Stat":"skill:climbing","Quantity":50,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"skill:computers","Quantity":25,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"skill:cryptography","Quantity":40,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"skill:interrogation","Quantity":60,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"skill:investigation","Quantity":25,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"skill:leadership","Quantity":40,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"skill:martial-arts","Quantity":55,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"skill:melee-weapons","Quantity":30,"If":{"Tag":"affiliation:draconis-combine"}},
+              {"Stat":"skill:climbing","Quantity":50,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:computers","Quantity":25,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:cryptography","Quantity":40,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:interrogation","Quantity":60,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:investigation","Quantity":25,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:leadership","Quantity":40,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:martial-arts","Quantity":55,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:melee-weapons","Quantity":30,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
               {
                 "Stat": "skill:protocol",
                 "Params": {"subskill":{"Bind":"affiliation"}},
                 "Quantity": 40,
-                "If": {"Tag":"affiliation:draconis-combine"}
+                "If": {"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
               },
-              {"Stat":"skill:stealth","Quantity":30,"If":{"Tag":"affiliation:draconis-combine"}},
+              {"Stat":"skill:stealth","Quantity":30,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
               {
                 "Stat": "skill:streetwise",
                 "Params": {"subskill":{"Bind":"affiliation"}},
                 "Quantity": 35,
-                "If": {"Tag":"affiliation:draconis-combine"}
+                "If": {"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
               },
               {
                 "Or": [
@@ -2526,27 +3641,130 @@
                   {"Stat":"skill:tactics","Params":{"subskill":"space"}}
                 ],
                 "Quantity": 35,
-                "If": {"Tag":"affiliation:draconis-combine"}
+                "If": {"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
               },
-              {"Stat":"skill:training","Quantity":25,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"trait:combat-sense","Quantity":50,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"trait:compulsion","Params":{"trigger":{"Choose":"{} Addiction"}},"Quantity":-25,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"trait:connections","Quantity":40,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"trait:enemy","Quantity":-75,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"trait:rank","Quantity":50,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"skill:acrobatics","Params":{"subskill":"free-fall"},"Quantity":20,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"skill:climbing","Quantity":35,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"skill:computers","Quantity":45,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"skill:cryptography","Quantity":30,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"skill:driving","Params":{"subskill":{"Choose":true}},"Quantity":25,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"skill:interrogation","Quantity":25,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"skill:investigation","Quantity":65,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"skill:leadership","Quantity":20,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"skill:navigation","Params":{"subskill":{"Choose":true}},"Quantity":35,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"skill:security-system","Params":{"subskill":{"Choose":true}},"Quantity":50,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":50,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"skill:support-weapons","Quantity":30,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"skill:tactics","Params":{"subskill":{"Choose":true}},"Quantity":30,"If":{"Tag":"affiliation:federated-suns"}}
+              {"Stat":"skill:training","Quantity":25,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:combat-sense","Quantity":50,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:compulsion","Params":{"trigger":{"Choose":"{} Addiction"}},"Quantity":-25,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:connections","Quantity":40,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:enemy","Quantity":-75,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:rank","Quantity":50,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:acrobatics","Params":{"subskill":"free-fall"},"Quantity":20,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:climbing","Quantity":35,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:computers","Quantity":45,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:cryptography","Quantity":30,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:driving","Params":{"subskill":{"Choose":true}},"Quantity":25,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:interrogation","Quantity":25,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:investigation","Quantity":65,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:leadership","Quantity":20,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:navigation","Params":{"subskill":{"Choose":true}},"Quantity":35,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:security-system","Params":{"subskill":{"Choose":true}},"Quantity":50,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":50,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:support-weapons","Quantity":30,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:tactics","Params":{"subskill":{"Choose":true}},"Quantity":30,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"attribute:intelligence","Quantity":25,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:combat-sense","Quantity":50,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:fast-learner","Quantity":50,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:impatient","Quantity":-50,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:reputation","Quantity":-50,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:administration","Quantity":50,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:communications","Params":{"subskill":{"Choose":true}},"Quantity":50,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:computers","Quantity":50,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:cryptography","Quantity":60,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:interrogation","Quantity":75,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:small-arms","Quantity":50,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:strategy","Quantity":50,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:tactics","Params":{"subskill":{"Choose":true}},"Quantity":40,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:technician","Params":{"subskill":{"Choose":true}},"Quantity":50,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"attribute:willpower","Quantity":50,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:alternative-id","Quantity":35,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:compulsion","Params":{"trigger":"Rasalhague Pride"},"Quantity":-75,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:equipped","Quantity":35,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:impatient","Quantity":-25,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:cryptography","Quantity":35,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:demolitions","Quantity":50,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:disguise","Quantity":35,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:interrogation","Quantity":25,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:medtech","Params":{"subskill":"general"},"Quantity":50,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:melee-weapons","Quantity":35,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:perception","Quantity":25,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:security-system","Params":{"subskill":{"Choose":true}},"Quantity":40,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:small-arms","Quantity":50,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:stealth","Quantity":50,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:tactics","Params":{"subskill":"infantry"},"Quantity":35,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:technician","Params":{"subskill":{"Choose":true}},"Quantity":25,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:tracking","Params":{"subskill":{"Choose":true}},"Quantity":25,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"attribute:willpower","Quantity":30,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:connections","Quantity":85,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:enemy","Quantity":-45,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:introvert","Quantity":-85,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:property","Quantity":25,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:rank","Quantity":85,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:reputation","Quantity":-20,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:acting","Quantity":30,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:computers","Quantity":50,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:cryptography","Quantity":35,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:driving","Params":{"subskill":{"Choose":true}},"Quantity":35,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:forgery","Quantity":20,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:investigation","Quantity":50,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:martial-arts","Quantity":40,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:negotiation","Quantity":50,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:strategy","Quantity":25,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:support-weapons","Quantity":25,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:tactics","Params":{"subskill":{"Choose":true}},"Quantity":25,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:training","Quantity":40,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"attribute:body","Quantity":25,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"attribute:willpower","Quantity":50,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:alternative-id","Quantity":50,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:compulsion","Params":{"trigger":"Gambling"},"Quantity":-35,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:connections","Quantity":25,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:introvert","Quantity":-35,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:administration","Quantity":50,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:driving","Params":{"subskill":{"Choose":true}},"Quantity":50,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:disguise","Quantity":35,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:interrogation","Quantity":65,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:melee-weapons","Quantity":25,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:negotiation","Quantity":25,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:security-system","Params":{"subskill":{"Choose":true}},"Quantity":25,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:small-arms","Quantity":60,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":50,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:thrown-weapons","Params":{"subskill":{"Choose":true}},"Quantity":35,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:slow-learner","Quantity":-50,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:tech-empathy","Quantity":50,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Or":[{"Stat":"trait:implant","Quantity":50},{"Stat":"trait:lost-limb","Quantity":-50}],"Quantity":0,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Or":[{"Stat":"trait:attractive","Quantity":50},{"Stat":"trait:dark-secret","Quantity":-50}],"Quantity":0,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:administration","Quantity":45,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:computers","Quantity":30,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:disguise","Quantity":35,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:driving","Params":{"subskill":{"Choose":true}},"Quantity":35,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:forgery","Quantity":45,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:interrogation","Quantity":35,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:investigation","Quantity":40,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:martial-arts","Quantity":25,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:medtech","Params":{"subskill":"general"},"Quantity":35,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":60,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:swimming","Quantity":50,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:tracking","Params":{"subskill":{"Choose":true}},"Quantity":65,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"attribute:reflexes","Quantity":75,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"attribute:charisma","Quantity":-50,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"trait:bloodmark","Quantity":-50,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"trait:connections","Quantity":75,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"trait:extra-income","Quantity":25,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"trait:reputation","Quantity":-75,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"trait:wealth","Quantity":-50,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"skill:acting","Quantity":50,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"skill:climbing","Quantity":35,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"skill:cryptography","Quantity":40,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"skill:escape-artist","Quantity":75,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":50,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":75,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"skill:martial-arts","Quantity":35,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"skill:navigation","Params":{"subskill":{"Choose":true}},"Quantity":25,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Choose":true}},"Quantity":45,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"skill:science","Params":{"subskill":"Chemistry"},"Quantity":25,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"skill:small-arms","Quantity":25,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Choose":true}},"Quantity":35,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"skill:tactics","Params":{"subskill":{"Choose":true}},"Quantity":35,"If":{"Tag":"choice:covert-independent-current"}}
             ],
             "Citation": {"Book":"book:a-time-of-war","Page":76}
           }
@@ -2605,25 +3823,25 @@
               {"Stat":"skill:perception","Quantity":50},
               {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":75},
               {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":150},
-              {"Stat":"attribute:dexterity","Quantity":25,"If":{"Tag":"affiliation:capellan-confideration"}},
-              {"Stat":"trait:citizenship","Quantity":75,"If":{"Tag":"affiliation:capellan-confideration"}},
-              {"Stat":"trait:dark-secret","Quantity":-50,"If":{"Tag":"affiliation:capellan-confideration"}},
-              {"Stat":"trait:fit","Quantity":25,"If":{"Tag":"affiliation:capellan-confideration"}},
-              {"Stat":"trait:reputation","Quantity":-50,"If":{"Tag":"affiliation:capellan-confideration"}},
-              {"Stat":"skill:climbing","Quantity":50,"If":{"Tag":"affiliation:capellan-confideration"}},
-              {"Stat":"skill:demolitions","Quantity":60,"If":{"Tag":"affiliation:capellan-confideration"}},
-              {"Stat":"skill:escape-artist","Quantity":35,"If":{"Tag":"affiliation:capellan-confideration"}},
-              {"Stat":"skill:interrogation","Quantity":50,"If":{"Tag":"affiliation:capellan-confideration"}},
-              {"Stat":"skill:investigation","Quantity":15,"If":{"Tag":"affiliation:capellan-confideration"}},
-              {"Stat":"skill:martial-arts","Quantity":75,"If":{"Tag":"affiliation:capellan-confideration"}},
-              {"Stat":"skill:perception","Quantity":25,"If":{"Tag":"affiliation:capellan-confideration"}},
+              {"Stat":"attribute:dexterity","Quantity":25,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:citizenship","Quantity":75,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:dark-secret","Quantity":-50,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:fit","Quantity":25,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:reputation","Quantity":-50,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:climbing","Quantity":50,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:demolitions","Quantity":60,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:escape-artist","Quantity":35,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:interrogation","Quantity":50,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:investigation","Quantity":15,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:martial-arts","Quantity":75,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:perception","Quantity":25,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
               {
                 "Stat": "skill:science",
                 "Params": {"subskill":"Chemistry"},
                 "Quantity": 40,
-                "If": {"Tag":"affiliation:capellan-confideration"}
+                "If": {"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
               },
-              {"Stat":"skill:stealth","Quantity":50,"If":{"Tag":"affiliation:capellan-confideration"}},
+              {"Stat":"skill:stealth","Quantity":50,"If":{"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
               {
                 "Or": [
                   {"Stat":"skill:tactics","Params":{"subskill":"infantry"}},
@@ -2633,56 +3851,56 @@
                   {"Stat":"skill:tactics","Params":{"subskill":"space"}}
                 ],
                 "Quantity": 30,
-                "If": {"Tag":"affiliation:capellan-confideration"}
+                "If": {"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
               },
               {
                 "Stat": "skill:thrown-weapons",
                 "Params": {"subskill":{"Choose":true}},
                 "Quantity": 45,
-                "If": {"Tag":"affiliation:capellan-confideration"}
+                "If": {"And":[{"Tag":"affiliation:capellan-confideration"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
               },
-              {"Stat":"attribute:intelligence","Quantity":50,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"attribute:willpower","Quantity":50,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"attribute:charisma","Quantity":-50,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"attribute:edge","Quantity":-50,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"trait:connections","Quantity":75,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"trait:enemy","Quantity":-25,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"trait:equipped","Quantity":50,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"trait:reputation","Quantity":-75,"If":{"Tag":"affiliation:draconis-combine"}},
+              {"Stat":"attribute:intelligence","Quantity":50,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"attribute:willpower","Quantity":50,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"attribute:charisma","Quantity":-50,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"attribute:edge","Quantity":-50,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:connections","Quantity":75,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:enemy","Quantity":-25,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:equipped","Quantity":50,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:reputation","Quantity":-75,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
               {
                 "Or": [
                   {"Stat":"trait:compulsion","Params":{"trigger":"Loyalty to House Kurita"}},
                   {"Stat":"trait:compulsion","Params":{"trigger":"Loyalty to Draconis Combine"}}
                 ],
                 "Quantity": -50,
-                "If": {"Tag":"affiliation:draconis-combine"}
+                "If": {"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
               },
               {
                 "Stat": "skill:acrobatics",
                 "Params": {"subskill":"gymnastics"},
                 "Quantity": 35,
-                "If": {"Tag":"affiliation:draconis-combine"}
+                "If": {"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
               },
-              {"Stat":"skill:climbing","Quantity":50,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"skill:computers","Quantity":25,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"skill:cryptography","Quantity":40,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"skill:interrogation","Quantity":60,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"skill:investigation","Quantity":25,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"skill:leadership","Quantity":40,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"skill:martial-arts","Quantity":55,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"skill:melee-weapons","Quantity":30,"If":{"Tag":"affiliation:draconis-combine"}},
+              {"Stat":"skill:climbing","Quantity":50,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:computers","Quantity":25,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:cryptography","Quantity":40,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:interrogation","Quantity":60,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:investigation","Quantity":25,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:leadership","Quantity":40,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:martial-arts","Quantity":55,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:melee-weapons","Quantity":30,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
               {
                 "Stat": "skill:protocol",
                 "Params": {"subskill":{"Bind":"affiliation"}},
                 "Quantity": 40,
-                "If": {"Tag":"affiliation:draconis-combine"}
+                "If": {"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
               },
-              {"Stat":"skill:stealth","Quantity":30,"If":{"Tag":"affiliation:draconis-combine"}},
+              {"Stat":"skill:stealth","Quantity":30,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
               {
                 "Stat": "skill:streetwise",
                 "Params": {"subskill":{"Bind":"affiliation"}},
                 "Quantity": 35,
-                "If": {"Tag":"affiliation:draconis-combine"}
+                "If": {"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
               },
               {
                 "Or": [
@@ -2693,27 +3911,130 @@
                   {"Stat":"skill:tactics","Params":{"subskill":"space"}}
                 ],
                 "Quantity": 35,
-                "If": {"Tag":"affiliation:draconis-combine"}
+                "If": {"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}
               },
-              {"Stat":"skill:training","Quantity":25,"If":{"Tag":"affiliation:draconis-combine"}},
-              {"Stat":"trait:combat-sense","Quantity":50,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"trait:compulsion","Params":{"trigger":{"Choose":"{} Addiction"}},"Quantity":-25,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"trait:connections","Quantity":40,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"trait:enemy","Quantity":-75,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"trait:rank","Quantity":50,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"skill:acrobatics","Params":{"subskill":"free-fall"},"Quantity":20,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"skill:climbing","Quantity":35,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"skill:computers","Quantity":45,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"skill:cryptography","Quantity":30,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"skill:driving","Params":{"subskill":{"Choose":true}},"Quantity":25,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"skill:interrogation","Quantity":25,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"skill:investigation","Quantity":65,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"skill:leadership","Quantity":20,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"skill:navigation","Params":{"subskill":{"Choose":true}},"Quantity":35,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"skill:security-system","Params":{"subskill":{"Choose":true}},"Quantity":50,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":50,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"skill:support-weapons","Quantity":30,"If":{"Tag":"affiliation:federated-suns"}},
-              {"Stat":"skill:tactics","Params":{"subskill":{"Choose":true}},"Quantity":30,"If":{"Tag":"affiliation:federated-suns"}}
+              {"Stat":"skill:training","Quantity":25,"If":{"And":[{"Tag":"affiliation:draconis-combine"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:combat-sense","Quantity":50,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:compulsion","Params":{"trigger":{"Choose":"{} Addiction"}},"Quantity":-25,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:connections","Quantity":40,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:enemy","Quantity":-75,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:rank","Quantity":50,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:acrobatics","Params":{"subskill":"free-fall"},"Quantity":20,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:climbing","Quantity":35,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:computers","Quantity":45,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:cryptography","Quantity":30,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:driving","Params":{"subskill":{"Choose":true}},"Quantity":25,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:interrogation","Quantity":25,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:investigation","Quantity":65,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:leadership","Quantity":20,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:navigation","Params":{"subskill":{"Choose":true}},"Quantity":35,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:security-system","Params":{"subskill":{"Choose":true}},"Quantity":50,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":50,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:support-weapons","Quantity":30,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:tactics","Params":{"subskill":{"Choose":true}},"Quantity":30,"If":{"And":[{"Tag":"affiliation:federated-suns"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"attribute:intelligence","Quantity":25,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:combat-sense","Quantity":50,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:fast-learner","Quantity":50,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:impatient","Quantity":-50,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:reputation","Quantity":-50,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:administration","Quantity":50,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:communications","Params":{"subskill":{"Choose":true}},"Quantity":50,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:computers","Quantity":50,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:cryptography","Quantity":60,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:interrogation","Quantity":75,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:small-arms","Quantity":50,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:strategy","Quantity":50,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:tactics","Params":{"subskill":{"Choose":true}},"Quantity":40,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:technician","Params":{"subskill":{"Choose":true}},"Quantity":50,"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"attribute:willpower","Quantity":50,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:alternative-id","Quantity":35,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:compulsion","Params":{"trigger":"Rasalhague Pride"},"Quantity":-75,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:equipped","Quantity":35,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:impatient","Quantity":-25,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:cryptography","Quantity":35,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:demolitions","Quantity":50,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:disguise","Quantity":35,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:interrogation","Quantity":25,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:medtech","Params":{"subskill":"general"},"Quantity":50,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:melee-weapons","Quantity":35,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:perception","Quantity":25,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:security-system","Params":{"subskill":{"Choose":true}},"Quantity":40,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:small-arms","Quantity":50,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:stealth","Quantity":50,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:tactics","Params":{"subskill":"infantry"},"Quantity":35,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:technician","Params":{"subskill":{"Choose":true}},"Quantity":25,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:tracking","Params":{"subskill":{"Choose":true}},"Quantity":25,"If":{"And":[{"Tag":"affiliation:free-rasalhague"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"attribute:willpower","Quantity":30,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:connections","Quantity":85,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:enemy","Quantity":-45,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:introvert","Quantity":-85,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:property","Quantity":25,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:rank","Quantity":85,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:reputation","Quantity":-20,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:acting","Quantity":30,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:computers","Quantity":50,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:cryptography","Quantity":35,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:driving","Params":{"subskill":{"Choose":true}},"Quantity":35,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:forgery","Quantity":20,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:investigation","Quantity":50,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:martial-arts","Quantity":40,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:negotiation","Quantity":50,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:strategy","Quantity":25,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:support-weapons","Quantity":25,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:tactics","Params":{"subskill":{"Choose":true}},"Quantity":25,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:training","Quantity":40,"If":{"And":[{"Tag":"affiliation:lyran-alliance"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"attribute:body","Quantity":25,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"attribute:willpower","Quantity":50,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:alternative-id","Quantity":50,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:compulsion","Params":{"trigger":"Gambling"},"Quantity":-35,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:connections","Quantity":25,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:introvert","Quantity":-35,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:administration","Quantity":50,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:driving","Params":{"subskill":{"Choose":true}},"Quantity":50,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:disguise","Quantity":35,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:interrogation","Quantity":65,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:melee-weapons","Quantity":25,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:negotiation","Quantity":25,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:security-system","Params":{"subskill":{"Choose":true}},"Quantity":25,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:small-arms","Quantity":60,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":50,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:thrown-weapons","Params":{"subskill":{"Choose":true}},"Quantity":35,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:slow-learner","Quantity":-50,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"trait:tech-empathy","Quantity":50,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Or":[{"Stat":"trait:implant","Quantity":50},{"Stat":"trait:lost-limb","Quantity":-50}],"Quantity":0,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Or":[{"Stat":"trait:attractive","Quantity":50},{"Stat":"trait:dark-secret","Quantity":-50}],"Quantity":0,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:administration","Quantity":45,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:computers","Quantity":30,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:disguise","Quantity":35,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:driving","Params":{"subskill":{"Choose":true}},"Quantity":35,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:forgery","Quantity":45,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:interrogation","Quantity":35,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:investigation","Quantity":40,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:martial-arts","Quantity":25,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:medtech","Params":{"subskill":"general"},"Quantity":35,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":60,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:swimming","Quantity":50,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"skill:tracking","Params":{"subskill":{"Choose":true}},"Quantity":65,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Stat":"attribute:reflexes","Quantity":75,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"attribute:charisma","Quantity":-50,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"trait:bloodmark","Quantity":-50,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"trait:connections","Quantity":75,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"trait:extra-income","Quantity":25,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"trait:reputation","Quantity":-75,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"trait:wealth","Quantity":-50,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"skill:acting","Quantity":50,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"skill:climbing","Quantity":35,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"skill:cryptography","Quantity":40,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"skill:escape-artist","Quantity":75,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":50,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":75,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"skill:martial-arts","Quantity":35,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"skill:navigation","Params":{"subskill":{"Choose":true}},"Quantity":25,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Choose":true}},"Quantity":45,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"skill:science","Params":{"subskill":"Chemistry"},"Quantity":25,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"skill:small-arms","Quantity":25,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Choose":true}},"Quantity":35,"If":{"Tag":"choice:covert-independent-current"}},
+              {"Stat":"skill:tactics","Params":{"subskill":{"Choose":true}},"Quantity":35,"If":{"Tag":"choice:covert-independent-current"}}
             ],
             "Citation": {"Book":"book:a-time-of-war","Page":76}
           }
@@ -3032,7 +4353,7 @@
                 "Citation": {
                   "Book": "book:a-time-of-war",
                   "Page": 78,
-                  "Notes": ["Due to system limitations the five skills are just any skill for now."]
+                  "Notes": ["Skill picks are checked against the named Field definitions when available."]
                 }
               }
             },
@@ -3057,7 +4378,7 @@
                 "Citation": {
                   "Book": "book:a-time-of-war",
                   "Page": 78,
-                  "Notes": ["Due to system limitations the five skills are just any skill for now."]
+                  "Notes": ["Skill picks are checked against the named Field definitions when available."]
                 }
               }
             },
@@ -3082,7 +4403,7 @@
                 "Citation": {
                   "Book": "book:a-time-of-war",
                   "Page": 78,
-                  "Notes": ["Due to system limitations the five skills are just any skill for now."]
+                  "Notes": ["Skill picks are checked against the named Field definitions when available."]
                 }
               }
             }
@@ -3112,7 +4433,7 @@
                 "Citation": {
                   "Book": "book:a-time-of-war",
                   "Page": 78,
-                  "Notes": ["Due to system limitations the six skills are just any skill for now."]
+                  "Notes": ["Skill picks are checked against the named Field definitions when available."]
                 }
               }
             },
@@ -3138,7 +4459,7 @@
                 "Citation": {
                   "Book": "book:a-time-of-war",
                   "Page": 78,
-                  "Notes": ["Due to system limitations the six skills are just any skill for now."]
+                  "Notes": ["Skill picks are checked against the named Field definitions when available."]
                 }
               }
             },
@@ -3164,7 +4485,7 @@
                 "Citation": {
                   "Book": "book:a-time-of-war",
                   "Page": 78,
-                  "Notes": ["Due to system limitations the six skills are just any skill for now."]
+                  "Notes": ["Skill picks are checked against the named Field definitions when available."]
                 }
               }
             }
@@ -3196,7 +4517,7 @@
                 "Citation": {
                   "Book": "book:a-time-of-war",
                   "Page": 78,
-                  "Notes": ["Due to system limitations the six skills are just any skill for now."]
+                  "Notes": ["Skill picks are checked against the named Field definitions when available."]
                 }
               }
             },
@@ -3224,7 +4545,7 @@
                 "Citation": {
                   "Book": "book:a-time-of-war",
                   "Page": 78,
-                  "Notes": ["Due to system limitations the six skills are just any skill for now."]
+                  "Notes": ["Skill picks are checked against the named Field definitions when available."]
                 }
               }
             },
@@ -3252,7 +4573,7 @@
                 "Citation": {
                   "Book": "book:a-time-of-war",
                   "Page": 78,
-                  "Notes": ["Due to system limitations the six skills are just any skill for now."]
+                  "Notes": ["Skill picks are checked against the named Field definitions when available."]
                 }
               }
             }
@@ -3302,7 +4623,7 @@
                 "Citation": {
                   "Book": "book:a-time-of-war",
                   "Page": 78,
-                  "Notes": ["Field-limited Skill choices are represented as generic Skill picks."]
+                  "Notes": ["Skill picks are checked against named Field definitions or held Warrior Fields; unresolved Warrior Field provenance requires manual review."]
                 },
                 "Cost": 1000
               }
@@ -3354,7 +4675,7 @@
                 "Citation": {
                   "Book": "book:a-time-of-war",
                   "Page": 78,
-                  "Notes": ["Field-limited Skill choices are represented as generic Skill picks."]
+                  "Notes": ["Skill picks are checked against named Field definitions or held Warrior Fields; unresolved Warrior Field provenance requires manual review."]
                 },
                 "Cost": 1000
               }
@@ -3670,13 +4991,13 @@
             "Cost": 400,
             "Duration": 2,
             "PreviousStageTags": ["module-2:freeborn-sibko", "module-2:trueborn-sibko"],
-            "Prereq": {
+            "Prereq": {"And":[{
               "And": [
                 {"Tag":"location:clan"},
                 {"Or":[{"Tag":"module-2:freeborn-sibko"},{"Tag":"module-2:trueborn-sibko"}]},
                 {"Not":{"Tag":"field:protomech-warrior"}}
               ]
-            },
+            },{"Not":{"Tag":"module-4:clan-warrior-washout"}}]},
             "Experience": [
               {"Stat":"attribute:charisma","Quantity":-25},
               {"Stat":"attribute:willpower","Quantity":-50},
@@ -3850,7 +5171,7 @@
             "Label": "Cloister Training",
             "Cost": 700,
             "Duration": 3,
-            "Prereq": {
+            "Prereq": {"And":[{
               "And": [
                 {"Tag":"location:clan"},
                 {"Stat":"attribute:willpower","Op":">=","Level":5},
@@ -3859,7 +5180,7 @@
                   "Or": [{"Tag":"affiliation:clan-cloud-cobra"},{"Stat":"trait:connections","Op":">=","Level":2}]
                 }
               ]
-            },
+            },{"Not":{"Tag":"module-4:cloister-training"}}]},
             "Experience": [
               {"Stat":"attribute:willpower","Quantity":75},
               {"Stat":"trait:connections","Quantity":50},
@@ -3883,7 +5204,7 @@
             "Label": "Cloister Training",
             "Cost": 700,
             "Duration": 3,
-            "Prereq": {
+            "Prereq": {"And":[{
               "And": [
                 {"Tag":"location:clan"},
                 {"Stat":"attribute:willpower","Op":">=","Level":5},
@@ -3892,7 +5213,7 @@
                   "Or": [{"Tag":"affiliation:clan-cloud-cobra"},{"Stat":"trait:connections","Op":">=","Level":2}]
                 }
               ]
-            },
+            },{"Not":{"Tag":"module-4:cloister-training"}}]},
             "Experience": [
               {"Stat":"attribute:willpower","Quantity":75},
               {"Stat":"trait:connections","Quantity":50},
@@ -3913,7 +5234,12 @@
           "From": 3101,
           "Set": {
             "Cost": 600,
-            "Prereq": {
+            "Citation": {
+              "Book": "book:era-report-3145",
+              "Page": 193,
+              "Notes": ["Era Digest: Dark Age p. 27 also reduces the base cost (A Time of War p. 76) by 100 XP and applies -100 XP to Reputation."]
+            },
+            "Prereq": {"And":[{
               "And": [
                 {"Tag":"location:clan"},
                 {"Tag":"location:inner-sphere"},
@@ -3923,7 +5249,7 @@
                   "Or": [{"Tag":"affiliation:clan-cloud-cobra"},{"Stat":"trait:connections","Op":">=","Level":2}]
                 }
               ]
-            },
+            },{"Not":{"Tag":"module-4:cloister-training"}}]},
             "Experience": [
               {"Stat":"attribute:willpower","Quantity":75},
               {"Stat":"trait:connections","Quantity":50},
@@ -4050,6 +5376,7 @@
               {"Stat":"attribute:dexterity","Quantity":50},
               {"Stat":"attribute:intelligence","Quantity":50},
               {"Stat":"trait:combat-sense","Quantity":75},
+              {"Stat":"trait:in-for-life","Quantity":-100},
               {"Stat":"trait:tech-empathy","Quantity":35},
               {
                 "Or": [{"Stat":"trait:equipped"},{"Stat":"trait:vehicle-level"},{"Stat":"trait:wealth"}],
@@ -4070,29 +5397,25 @@
               {"Stat":"skill:martial-arts","Quantity":45},
               {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":35},
               {"Stat":"skill:protocol","Params":{"subskill":{"Choose":true}},"Quantity":20},
-              {"Stat":"trait:in-for-life","Quantity":-175},
-              {"Stat":"attribute:willpower","Quantity":25},
-              {"Stat":"attribute:edge","Quantity":-25},
-              {"Stat":"trait:equipped","Quantity":80},
-              {"Stat":"trait:rank","Quantity":80},
-              {"Stat":"skill:communications","Params":{"subskill":"hyperpulse-generator"},"Quantity":15},
-              {"Stat":"skill:leadership","Quantity":20},
-              {"Stat":"skill:negotiation","Quantity":15},
-              {
-                "Or": [
-                  {"Stat":"skill:technician","Params":{"subskill":"aeronautics"}},
-                  {"Stat":"skill:technician","Params":{"subskill":"cybernetics"}},
-                  {"Stat":"skill:technician","Params":{"subskill":"electronics"}},
-                  {"Stat":"skill:technician","Params":{"subskill":"jets"}},
-                  {"Stat":"skill:technician","Params":{"subskill":"mechanical"}},
-                  {"Stat":"skill:technician","Params":{"subskill":"myomer"}},
-                  {"Stat":"skill:technician","Params":{"subskill":"nuclear"}},
-                  {"Stat":"skill:technician","Params":{"subskill":"weapons"}}
-                ],
-                "Quantity": 15
-              },
-              {"Stat":"skill:training","Quantity":15},
-              {"Pick":{"Count":4,"Options":[{"AnyOf":"skill"}]},"Quantity":40}
+                {"Stat":"attribute:intelligence","Quantity":25},
+                {"Stat":"attribute:charisma","Quantity":-25},
+                {"Stat":"trait:equipped","Quantity":70},
+                {"Stat":"trait:rank","Quantity":70},
+                {
+                  "Or": [
+                    {"Stat":"skill:communications","Params":{"subskill":"black-box"}},
+                    {"Stat":"skill:communications","Params":{"subskill":"conventional"}},
+                    {"Stat":"skill:communications","Params":{"subskill":"hyperpulse-generator"}}
+                  ],
+                  "Quantity": 50
+                },
+                {"Stat":"skill:computers","Quantity":35},
+                {"Stat":"skill:cryptography","Quantity":25},
+                {"Stat":"skill:interest","Params":{"subskill":"Writings of Jerome Blake"},"Quantity":50},
+                {"Stat":"skill:interrogation","Quantity":40},
+                {"Stat":"skill:perception","Quantity":25},
+                {"Pick":{"Count":4,"Options":[{"AnyOf":"skill"}]},"Quantity":40},
+              {"Stat":"trait:in-for-life","Quantity":-175}
             ],
             "Citation": {"Book":"book:a-time-of-war","Page":76}
           }
@@ -4416,7 +5739,7 @@
             "Label": "Postgraduate Studies",
             "Cost": 700,
             "Duration": 4,
-            "Prereq": {"And":[{"Tag":"school:university"},{"Not":{"Tag":"affiliation:minor-periphery"}}]},
+            "Prereq": {"And":[{"And":[{"Tag":"school:university"},{"Not":{"Tag":"affiliation:minor-periphery"}}]},{"Not":{"Tag":"module-4:postgraduate-studies"}}]},
             "Experience": [
               {"Stat":"attribute:intelligence","Quantity":50},
               {"Stat":"attribute:willpower","Quantity":-50},
@@ -4454,7 +5777,7 @@
             "Label": "ProtoMech Pilot Training",
             "Cost": 600,
             "Duration": 2,
-            "Prereq": {
+            "Prereq": {"And":[{
               "And": [
                     {"If":[{"Tag":"era:dark-age","Year":"campaign"}],"Then":[{"Or":[{"Tag":"affiliation:clan-hells-horses"},{"Tag":"affiliation:clan-snow-raven"}]}]},
                 {
@@ -4477,7 +5800,7 @@
                 {"Stat":"trait:poor-vision","Op":"=","Level":0},
                 {"Stat":"trait:slow-learner","Op":"=","Level":0}
               ]
-            },
+            },{"Not":{"Tag":"module-4:protomech-pilot-training"}}]},
             "Experience": [
               {"Stat":"attribute:reflexes","Quantity":50},
               {"Stat":"trait:fast-learner","Quantity":50},
@@ -4547,90 +5870,39 @@
       ],
       "Options": [
         {
-          "Id": "fast-learner-natural-aptitude-interest",
+          "Id": "fast-learner-and-combat-paralysis",
           "Timeline": [
             {
               "From": 2784,
               "Add": {
-                "Label": "Fast Learner / Natural Aptitude: Interest",
-                "Experience": [
-                  {"Stat":"trait:fast-learner","Quantity":75},
-                  {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:interest"},"Quantity":75}
-                ],
+                "Label": "Fast Learner and Combat Paralysis",
+                "Experience": [{"Stat":"trait:fast-learner","Quantity":75},{"Stat":"trait:combat-paralysis","Quantity":-75}],
                 "Citation": {"Book":"book:a-time-of-war","Page":79}
               }
             }
           ]
         },
         {
-          "Id": "fast-learner-natural-aptitude-science",
+          "Id": "natural-aptitude-interest-and-dark-secret",
           "Timeline": [
             {
               "From": 2784,
               "Add": {
-                "Label": "Fast Learner / Natural Aptitude: Science",
-                "Experience": [
-                  {"Stat":"trait:fast-learner","Quantity":75},
-                  {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:science"},"Quantity":75}
-                ],
+                "Label": "Natural Aptitude: Interest and Dark Secret",
+                "Experience": [{"Stat":"trait:natural-aptitude","Params":{"skill":"skill:interest"},"Quantity":75},{"Stat":"trait:dark-secret","Quantity":-75}],
                 "Citation": {"Book":"book:a-time-of-war","Page":79}
               }
             }
           ]
         },
         {
-          "Id": "fast-learner-dark-secret",
+          "Id": "natural-aptitude-science-and-dark-secret",
           "Timeline": [
             {
               "From": 2784,
               "Add": {
-                "Label": "Fast Learner / Dark Secret",
-                "Experience": [{"Stat":"trait:fast-learner","Quantity":75},{"Stat":"trait:dark-secret","Quantity":-75}],
-                "Citation": {"Book":"book:a-time-of-war","Page":79}
-              }
-            }
-          ]
-        },
-        {
-          "Id": "combat-paralysis-natural-aptitude-interest",
-          "Timeline": [
-            {
-              "From": 2784,
-              "Add": {
-                "Label": "Combat Paralysis / Natural Aptitude: Interest",
-                "Experience": [
-                  {"Stat":"trait:combat-paralysis","Quantity":-75},
-                  {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:interest"},"Quantity":75}
-                ],
-                "Citation": {"Book":"book:a-time-of-war","Page":79}
-              }
-            }
-          ]
-        },
-        {
-          "Id": "combat-paralysis-natural-aptitude-science",
-          "Timeline": [
-            {
-              "From": 2784,
-              "Add": {
-                "Label": "Combat Paralysis / Natural Aptitude: Science",
-                "Experience": [
-                  {"Stat":"trait:combat-paralysis","Quantity":-75},
-                  {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:science"},"Quantity":75}
-                ],
-                "Citation": {"Book":"book:a-time-of-war","Page":79}
-              }
-            }
-          ]
-        },
-        {
-          "Id": "combat-paralysis-dark-secret",
-          "Timeline": [
-            {
-              "From": 2784,
-              "Add": {
-                "Label": "Combat Paralysis / Dark Secret",
-                "Experience": [{"Stat":"trait:combat-paralysis","Quantity":-75},{"Stat":"trait:dark-secret","Quantity":-75}],
+                "Label": "Natural Aptitude: Science and Dark Secret",
+                "Experience": [{"Stat":"trait:natural-aptitude","Params":{"skill":"skill:science"},"Quantity":75},{"Stat":"trait:dark-secret","Quantity":-75}],
                 "Citation": {"Book":"book:a-time-of-war","Page":79}
               }
             }
@@ -4965,6 +6237,12 @@
             "Label": "Tour of Duty",
             "Cost": 700,
             "Duration": 3,
+            "CampaignDuration": {
+              "From": 3100,
+              "Through": 3132,
+              "Years": 5,
+              "Citation": {"Book":"book:era-report-3145","Page":193,"Notes":["Duration only; base module: A Time of War p. 80."]}
+            },
             "Prereq": {"Tag":"field:military-skill-field"},
             "Experience": [
               {"Stat":"trait:connections","Quantity":25},
@@ -4985,9 +6263,7 @@
             ],
             "Citation": {"Book":"book:a-time-of-war","Page":80}
           }
-        },
-        {"From":3100,"Set":{"Duration":5}},
-        {"From":3132,"Set":{"Duration":3}}
+        }
       ],
       "Options": [
         {
@@ -5352,7 +6628,7 @@
             ],
             "Citation": {
               "Book": "book:a-time-of-war",
-              "Page": 80,
+              "Page": 81,
               "Notes": [
                 "The four generic Skill picks are checked against held Police/Police Tactical/Detective Fields when provenance is available."
               ]
@@ -5362,53 +6638,27 @@
       ],
       "Options": [
         {
-          "Id": "attractive-and-fit",
+          "Id": "attractive-and-handicap",
           "Timeline": [
             {
               "From": 2398,
               "Add": {
-                "Label": "Attractive and Fit",
-                "Experience": [{"Stat":"trait:attractive","Quantity":50},{"Stat":"trait:fit","Quantity":50}],
-                "Citation": {"Book":"book:a-time-of-war","Page":80}
+                "Label": "Attractive and Handicap",
+                "Experience": [{"Stat":"trait:attractive","Quantity":50},{"Stat":"trait:handicap","Quantity":-50}],
+                "Citation": {"Book":"book:a-time-of-war","Page":81}
               }
             }
           ]
         },
         {
-          "Id": "attractive-and-dependent",
+          "Id": "fit-and-dependent",
           "Timeline": [
             {
               "From": 2398,
               "Add": {
-                "Label": "Attractive and Dependent",
-                "Experience": [{"Stat":"trait:attractive","Quantity":50},{"Stat":"trait:dependent","Quantity":-50}],
-                "Citation": {"Book":"book:a-time-of-war","Page":80}
-              }
-            }
-          ]
-        },
-        {
-          "Id": "handicap-and-fit",
-          "Timeline": [
-            {
-              "From": 2398,
-              "Add": {
-                "Label": "Handicap and Fit",
-                "Experience": [{"Stat":"trait:handicap","Quantity":-50},{"Stat":"trait:fit","Quantity":50}],
-                "Citation": {"Book":"book:a-time-of-war","Page":80}
-              }
-            }
-          ]
-        },
-        {
-          "Id": "handicap-and-dependent",
-          "Timeline": [
-            {
-              "From": 2398,
-              "Add": {
-                "Label": "Handicap and Dependent",
-                "Experience": [{"Stat":"trait:handicap","Quantity":-50},{"Stat":"trait:dependent","Quantity":-50}],
-                "Citation": {"Book":"book:a-time-of-war","Page":80}
+                "Label": "Fit and Dependent",
+                "Experience": [{"Stat":"trait:fit","Quantity":50},{"Stat":"trait:dependent","Quantity":-50}],
+                "Citation": {"Book":"book:a-time-of-war","Page":81}
               }
             }
           ]

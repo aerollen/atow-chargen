@@ -2,6 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { lifeEventModifiers, outcomeFor, rollRange } from './life-events';
 import { LifeEventModifierRule, LifeEventOutcome } from './rules-data';
 import { TagRegistry } from './tags/tags';
+import { bundledRules } from './rules-files';
+
+it('matches the Companion p. 77 life-event restrictions and roll 8 label', () => {
+  const { Citation, Outcomes } = bundledRules.lifeEvents;
+  expect(Citation).toEqual({ Book: 'book:a-time-of-war-companion', Page: 77 });
+  expect(Outcomes.filter(o => o.Restricted).map(o => [o.Roll, o.Restricted])).toEqual(
+    [[2, 2], [3, 3], [11, 3], [12, 2]].map(([roll, Fraction]) =>
+      [roll, { Fraction, Kinds: ['attribute', 'trait'] }])
+  );
+  expect(outcomeFor(Outcomes, 8).Label).toBe('Mediocre');
+});
 
 const registry = new TagRegistry([{ Id: 'origin:coast', Label: 'Coast' }, { Id: 'stage:4', Label: 'Stage 4' }]);
 

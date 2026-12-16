@@ -155,7 +155,7 @@
             }
           }
         },
-        {"From":2951,"Set":{"BonusTraits":[{"Stat":"trait:g-tolerance"},{"Stat":"trait:glass-jaw"}],"FieldAptitude":"Clan Fighter Pilot"},"Unset":["BonusRulesUnverified"]}
+        {"From":2951,"Set":{"BonusTraits":[{"Stat":"trait:g-tolerance"},{"Stat":"trait:glass-jaw"}],"FieldAptitude":"Clan Fighter Pilot","FieldAptitudeField":"field:clan-aerospace-warrior"},"Unset":["BonusRulesUnverified"]}
       ]
     },
     {

@@ -97,6 +97,12 @@ export function evaluate(requirement: Requirement, context: EvaluationContext): 
       return isKnown(current.Tag) ? false : undefined;
     }
     if ('Sum' in current) {
+      if ('Exp' in current) {
+        const stats = context.stats;
+        if (!stats) return undefined;
+        const total = current.Sum.flatMap(ref => stats.totals(ref)).reduce((sum, xp) => sum + xp, 0);
+        return compare(total, current.Op, current.Exp);
+      }
       const each = current.Sum.map(levels);
       if (each.some(value => value === undefined)) return undefined;
       const total = (each as number[][]).reduce((sum, value) => sum + Math.max(...value), 0);

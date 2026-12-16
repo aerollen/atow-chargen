@@ -120,6 +120,8 @@ export class NewaffComponent {
     }
     this.subaff.currentSubaffiliationIndex = subindex;
     this.onSubaffiliationChanged();
+    if (saved.subaffiliation === 'subaffiliation:victoria-commonality' && (this.subaff.exp?.orChoices?.length ?? 0) > saved.subaffiliationExperience.or.length)
+      report('Choose Victoria’s Canopian language; the previous saved award used an unresolved TODO.');
     this.subaff.exp?.restore(saved.subaffiliationExperience, report);
     if (saved.overlay && this.overlay) {
       const index = this.overlay.subaffiliations.findIndex(item => item.Id === saved.overlay);
