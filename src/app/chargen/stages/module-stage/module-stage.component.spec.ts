@@ -8,7 +8,7 @@ import { RulesService } from '../../../rules-engine/rules.service';
 import { provideTestRules, testRules, testWorld, year } from '../../../rules-engine/testing/fixtures';
 import { bundledRules } from '../../../rules-engine/rules-files';
 import { TagId } from '../../../rules-engine/tags/tags';
-import { all, choose, chooseText, one, optionTexts, settle } from '../../../testing/dom';
+import { all, choose, chooseText, one, optionTexts, settle, type } from '../../../testing/dom';
 import { RngService } from '../../../utils/rng.service';
 import { ExpComponent } from '../../../utils/exp/exp.component';
 import { Affiliation } from '../affiliation';
@@ -485,6 +485,64 @@ describe('ModuleStageComponent campaign restrictions', () => {
     expect(reports.join()).toContain('affiliation language');
     expect(view.componentInstance.exp!.orChoices.last.isComplete).toBe(false);
   });
+  it.each(['ordinary', 'repeat', 'Clan'])('binds both Organized Crime awards to one reviewed syndicate (%s)', async mode => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const rules = TestBed.inject(RulesService);
+    const year = rules.year(3076)!;
+    const affiliations = rules.affiliations(year);
+    const primary = affiliations.find(a => a.Id === (mode === 'Clan' ? 'affiliation:invading-clan' : 'affiliation:federated-suns'))!;
+    const create = async () => {
+      const view = TestBed.createComponent(ModuleStageComponent);
+      view.componentRef.setInput('stage', 4);
+      view.componentRef.setInput('startingYear', new BehaviorSubject(year));
+      view.componentRef.setInput('birthYear', rules.year(3050));
+      view.componentRef.setInput('campaignYear', 3100);
+      view.componentRef.setInput('affiliation', { primary });
+      await settle(view);
+      if (mode === 'Clan') expect(optionTexts(one(view, '#bkg4'))).not.toContain('Organized Crime');
+      view.componentRef.setInput('priorTags', mode === 'Clan' ? ['module-4:dark-caste'] : mode === 'repeat' ? ['module-4:organized-crime'] : []);
+      await settle(view);
+      return view;
+    };
+    const view = await create();
+    await chooseText(view, '#bkg4', 'Organized Crime');
+    const stage = view.componentInstance;
+    const pair = (item: ModuleStageComponent) => item.moduleExperience.filter(entry =>
+      'Stat' in entry && ['skill:career', 'skill:language'].includes(entry.Stat));
+    const confirm = one<HTMLInputElement>(view, '[title="Confirm syndicate"]');
+    await type(view, '[title="Syndicate"]', '  ', 'input');
+    await type(view, '[title="Syndicate language"]', 'English', 'input');
+    expect(confirm.disabled).toBe(true);
+    await type(view, '[title="Syndicate"]', ' Example ', 'input');
+    expect(pair(stage)).toEqual([]);
+    confirm.click();
+    await settle(view);
+    expect(pair(stage)).toEqual([
+      { Stat: 'skill:career', Params: { subskill: 'Example' }, Quantity: 100 },
+      { Stat: 'skill:language', Params: { subskill: 'English' }, Quantity: 50 }
+    ]);
+    expect(stage.experience).toEqual(expect.arrayContaining(pair(stage)));
+    expect(stage.moduleExperience.some(entry => 'Stat' in entry && entry.Stat === 'attribute:edge')).toBe(mode === 'ordinary');
+    const saved = stage.snapshot();
+    const loaded = await create();
+    loaded.componentInstance.restore(saved, issue => { throw new Error(issue); });
+    await settle(loaded);
+    expect(pair(loaded.componentInstance)).toEqual(pair(stage));
+    expect(loaded.componentInstance.snapshot().syndicate).toEqual(saved.syndicate);
+    await type(view, '[title="Syndicate language"]', 'German', 'input');
+    expect(pair(stage)).toEqual([]);
+    expect(stage.experience).not.toContainEqual({ Stat: 'skill:language', Params: { subskill: 'English' }, Quantity: 50 });
+    loaded.componentRef.setInput('affiliation', { primary, subaffiliation: primary.Subaffiliations[0] });
+    await settle(loaded);
+    expect(pair(loaded.componentInstance)).toEqual([]);
+    one<HTMLInputElement>(loaded, '[title="Confirm syndicate"]').click();
+    await settle(loaded);
+    expect(pair(loaded.componentInstance)).toHaveLength(2);
+    loaded.componentRef.setInput('affiliation', { primary: affiliations.find(a => a.Id === 'affiliation:draconis-combine')! });
+    await settle(loaded);
+    expect(pair(loaded.componentInstance)).toEqual([]);
+  });
+
   it('saves Independent Covert selection, replaces the normal package, and blocks repeating that selection', async () => {
     const world = structuredClone(bundledRules);
     const entity = world.modules.Modules.find(item => item.Id === 'module-4:covert-operations')!;
@@ -538,6 +596,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     await chooseText(view, '#bkg4', 'Covert Operations');
     view.componentInstance.changeCovertSkillCount(1);
     await settle(view);
+    expect(view.componentInstance.exp!.pickChoices.last.pickers.first.options).toEqual([{ Stat: 'skill:acting' }]);
     view.componentInstance.exp!.pickChoices.last.restore([{ option: 'skill:acting' }], () => {});
     const saved = view.componentInstance.snapshot();
     const reports: string[] = [];
@@ -604,6 +663,37 @@ describe('ModuleStageComponent campaign restrictions', () => {
     component.careerFieldSkills = [picks];
     expect(component.clanWarriorPicksSatisfied).toBe(true);
   });
+  it.each([3076, 3102])('filters and restores Service Field choices in %i', async year => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const rules = TestBed.inject(RulesService);
+    const view = TestBed.createComponent(ModuleStageComponent);
+    const stage = view.componentInstance;
+    const skills = ['acting', 'training', 'leadership', 'negotiation'].map(id => ({ Stat: `skill:${id}` as const }));
+    view.componentRef.setInput('stage', 4);
+    view.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(year)));
+    view.componentRef.setInput('birthYear', rules.year(3050));
+    view.componentRef.setInput('campaignYear', 3110);
+    view.componentRef.setInput('priorTags', ['affiliation:comstar', 'field:doctor', 'field:manager']);
+    view.componentRef.setInput('careerFieldIds', ['field:doctor', 'field:manager']);
+    view.componentRef.setInput('careerFieldSkills', [skills.slice(0, 2), skills.slice(2)]);
+    await settle(view);
+    await chooseText(view, '#bkg4', year === 3076 ? 'ComStar/Word of Blake Service' : 'ComStar Service');
+    if (year === 3076) await chooseText(view, '#bkgopt4', 'ComStar Service');
+    const picker = () => (year === 3076 ? stage.optionalexp : stage.exp)!.pickChoices.last;
+    expect(picker().pickers.first.options).toEqual(skills);
+    const saved = skills.map(skill => ({ option: skill.Stat }));
+    const report = (message: string) => { throw new Error(message); };
+    picker().restore(saved, report);
+    stage.restore(stage.snapshot(), report);
+    expect(picker().snapshot()).toEqual(saved);
+    view.componentRef.setInput('careerFieldSkills', [skills.slice(0, 2), skills.slice(2, 3)]);
+    await settle(view);
+    expect(picker().snapshot()[3]).toEqual({});
+    view.componentRef.setInput('priorTags', ['affiliation:comstar']);
+    await settle(view);
+    expect(picker().pickers.first.options.length).toBeGreaterThan(4);
+  });
+
   it('validates the service bonus in either the selected option or the standalone module', () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const component = TestBed.createComponent(ModuleStageComponent).componentInstance;
@@ -640,6 +730,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     await settle(view);
     await chooseText(view, '#bkg4', 'To Serve and Protect');
     const picks = view.componentInstance.exp!.pickChoices.last;
+    expect(picks.pickers.first.options).toEqual(police);
     const savedPicks = police.map(skill => ({ option: skill.Stat }));
     const reports: string[] = [];
     picks.restore(savedPicks, issue => reports.push(issue));
@@ -654,6 +745,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     expect(view.componentInstance.policeFieldPicksSatisfied).toBe(false);
     view.componentRef.setInput('priorTags', ['field:police-officer', 'field:detective', 'field:doctor']);
     await settle(view);
+    expect(view.componentInstance.exp!.pickChoices.last.pickers.first.options.length).toBeGreaterThan(4);
     expect(view.componentInstance.policeFieldProvenanceComplete).toBe(false);
     expect(view.componentInstance.policeFieldPicksSatisfied).toBe(true);
     spy.mockReturnValue([awarded[0], awarded[0], ...awarded.slice(2)]);
@@ -719,6 +811,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     await settle(view);
     await chooseText(view, '#bkg4', 'Solaris VII Games');
     const picks = view.componentInstance.exp!.pickChoices.last;
+    expect(picks.pickers.first.options).toEqual(cavalry);
     const awarded = cavalry.map(ref => ({ ...ref, Quantity: 45 }));
     const spy = vi.spyOn(picks, 'experience', 'get').mockReturnValue(awarded);
     expect(view.componentInstance.solarisFieldPicksSatisfied).toBe(true);
@@ -726,6 +819,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     expect(view.componentInstance.solarisFieldPicksSatisfied).toBe(false);
     view.componentRef.setInput('priorTags', ['field:clan-cavalry', 'field:officer-training', 'field:engineer']);
     await settle(view);
+    expect(picks.pickers.first.options.length).toBeGreaterThan(6);
     expect(view.componentInstance.solarisFieldProvenanceComplete).toBe(false);
     expect(view.componentInstance.solarisFieldPicksSatisfied).toBe(true);
   });
@@ -774,6 +868,8 @@ describe('ModuleStageComponent campaign restrictions', () => {
     first.componentRef.setInput('priorTags', ['field:clan-cavalry', 'field:clan-elemental', 'field:doctor']);
     await settle(first);
     expect(first.componentInstance.tourFieldProvenanceComplete).toBe(false);
+    expect(picks.snapshot()).toEqual([{}]);
+    picks.restore([{ option: 'skill:negotiation' }], message => { throw new Error(message); });
     expect(first.componentInstance.tourSkillPicksSatisfied).toBe(true);
     first.componentInstance.changeTourSkillCount(2);
     await settle(first);

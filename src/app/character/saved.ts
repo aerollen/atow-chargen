@@ -59,6 +59,7 @@ export type SavedModuleStage = SavedStageCommon & {
   tourSkillCount?: number,
   covertSkillCount?: number,
   covertIndependent?: boolean,
+  syndicate?: { name: string, language: string, affiliation?: TagId, subaffiliation?: TagId },
   module?: TagId,
   option?: string,
   experience: SavedExperience,
@@ -95,6 +96,8 @@ export type SavedCharacter = {
   version: typeof SAVED_VERSION,
   vitals: SavedVitals,
   stage0: SavedStage0,
+  /** General Rank Table column, not a second XP balance. Optional for unranked characters and drafts. */
+  rankTrack?: 'enlisted' | 'officer',
   /** Stages 1 and 2, then any real-life stages, oldest first. */
   adjustments?: { Stat: `${string}:${string}`, Params?: Record<string, string>, Quantity: number, source: string }[],
   stages: SavedStage[]
@@ -180,6 +183,10 @@ const defs = {
       tourSkillCount: { type: 'integer', minimum: 0, maximum: 10 },
       covertSkillCount: { type: 'integer', minimum: 0, maximum: 6 },
       covertIndependent: { type: 'boolean' },
+      syndicate: {
+        type: 'object', required: ['name', 'language'], additionalProperties: false,
+        properties: { name: { type: 'string' }, language: { type: 'string' }, affiliation: id, subaffiliation: id }
+      },
       module: id,
       option: { type: 'string' },
       experience: { $ref: '#/$defs/experience' },
@@ -219,6 +226,7 @@ const schema = {
   properties: {
     format: { const: SAVED_FORMAT },
     version: { const: SAVED_VERSION },
+    rankTrack: { enum: ['enlisted', 'officer'] },
     vitals: {
       type: 'object',
       required: ['name', 'startingYear', 'startingAge', 'targetExperience'],

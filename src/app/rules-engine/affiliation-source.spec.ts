@@ -12,6 +12,31 @@ const affiliation = (id: string, year: number) => rules.affiliations(rules.year(
 const sub = (id: string, year: number) => affiliation('federated-suns', year).Subaffiliations.find(item => item.Id === `subaffiliation:${id}`)!;
 
 describe('affiliation source boundaries', () => {
+  it('keeps both Chesterton packages on one timeline with a 3040–3134 gap', () => {
+    const id = 'subaffiliation:chesterton-commonality';
+    expect(bundledRules.affiliations.Subaffiliations.filter(row => row.Id === id)).toHaveLength(1);
+    const chesterton = (year: number) => affiliation('capellan-confederation', year).Subaffiliations.find(row => row.Id === id);
+    expect(chesterton(3039)?.Experience).toContainEqual({ Stat: 'attribute:intelligence', Quantity: 45 });
+    expect(chesterton(3040)).toBeUndefined();
+    expect(chesterton(3134)).toBeUndefined();
+    expect(chesterton(3135)?.Experience).toContainEqual({ Stat: 'attribute:edge', Quantity: 15 });
+  });
+
+  it('resolves the core Free Rasalhague snapshot and both native packages (core lines 734–777)', () => {
+    const frr = affiliation('free-rasalhague', 3076);
+    expect(frr.Cost).toBe(100);
+    expect([frr.PrimaryLanguage, ...frr.SecondaryLanguages!].map(ref => ref?.Params?.['subskill']))
+      .toEqual(['Swedish', 'English', 'Japanese', 'Swedenese', 'German']);
+    expect(frr.Experience).toEqual([
+      { Stat: 'attribute:willpower', Quantity: 25 }, { Stat: 'attribute:edge', Quantity: -25 },
+      { Stat: 'skill:negotiation', Quantity: 15 }, { Stat: 'skill:interest', Params: choose, Quantity: 10 }
+    ]);
+    const [expat, dominion] = frr.Subaffiliations;
+    expect(expat.Experience.map(row => row.Quantity)).toEqual([125, 100, -150, -50, 15, 10, 10, 15]);
+    expect(dominion.Experience.map(row => row.Quantity)).toEqual([50, -25, -25, 20, 10, 10, 10, 15, 10]);
+    for (const year of [3075, 3077]) expect(affiliation('free-rasalhague', year)).toBeUndefined();
+  });
+
   it('uses the 3145 unrestricted Federated Suns secondary language for Capellan parent and related packages', () => {
     const capellan = affiliation('capellan-confederation', 3145);
     const open = { Stat: 'skill:language', Params: { subskill: { Choose: true } } };
@@ -754,4 +779,16 @@ describe('affiliation source boundaries', () => {
     expect(sub('outback', 3076).Experience).toContainEqual({ Stat: 'attribute:body', Quantity: 150 });
     expect(sub('periphery-march', 3080).Experience).toContainEqual({ Stat: 'attribute:body', Quantity: 150 });
   });
+});
+
+it('resolves the Lyran snapshot and Liao language union (core pp. 54–56)', () => {
+  const lyran = affiliation('lyran-alliance', 3076);
+  expect(lyran.Cost).toBe(150);
+  expect(lyran.Experience).toContainEqual({ Or: [{ Stat: 'trait:combat-paralysis' }, { Stat: 'trait:glass-jaw' }], Quantity: -100 });
+  expect(lyran.Subaffiliations.map(a => a.Label)).toEqual(['Alarion Province', 'Bolan Province', 'Coventry Province', 'Donegal Province', 'Skye Province']);
+  expect(lyran.Subaffiliations[4].Experience).toContainEqual({ Stat: 'skill:protocol', Params: { subskill: 'Lyran' }, Quantity: -15 });
+  for (const year of [3075, 3077]) expect(affiliation('lyran-alliance', year)).toBeUndefined();
+  const liao = affiliation('capellan-confederation', 3076).Subaffiliations.find(a => a.Id === 'subaffiliation:liao-commonality')!;
+  expect(liao.Experience).toContainEqual({ Or: ['English', 'French', 'German', 'Hindi', 'Russian', 'Italian', 'Scots Gaelic', 'Swedish']
+    .map(subskill => ({ Stat: 'skill:language', Params: { subskill } })), Quantity: 15 });
 });

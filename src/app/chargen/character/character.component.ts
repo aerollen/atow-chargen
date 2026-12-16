@@ -51,6 +51,7 @@ export class CharacterComponent implements AfterViewInit {
 
   /** Stages 3 and 4, oldest first. */
   RealLife: RealLifeStage[] = [];
+  rankTrack: SavedCharacter['rankTrack'];
   private wrapupOpened = false;
   private selectedRiverTab: 'stages' | 'wrapup' = 'stages';
   private nextId = 0;
@@ -135,6 +136,11 @@ export class CharacterComponent implements AfterViewInit {
       const changed = stage.currentAffiliation.primary.Id !== stage.affiliation.primary.Id;
       if (share && changed) held = [...scale(held, share.Held), ...scale(stage.affiliationExperience, share.New)];
     }
+    // Core FRR: joining a mercenary command is a one-time birth-origin penalty,
+    // not part of the affiliation awards scaled on subsequent changes.
+    if (this.stageZero.currentAffiliation.primary.Id === 'affiliation:free-rasalhague' &&
+        this.stages.some(stage => affiliationTags(stage.currentAffiliation).includes('affiliation:independent-mercenary')))
+      return [...held, { Stat: 'trait:reputation', Quantity: -100 }];
     return held;
   }
 
@@ -239,9 +245,33 @@ export class CharacterComponent implements AfterViewInit {
 
   /* ---------- tags ---------- */
 
-  /** Tags every stage's choices grant, besides affiliations'. */
+  /** Character choices, besides affiliations. */
   get grantedTags(): TagId[] {
-    return this.stages.flatMap(stage => stage.grantedTags);
+    const tags = this.stages.flatMap(stage => stage.grantedTags);
+    if (this.rankTrack) tags.push(`rank:${this.rankTrack}`);
+    return tags;
+  }
+
+  get hasOfficerTraining(): boolean {
+    return this.grantedTags.includes('field:officer-training');
+  }
+
+  get rankLevel(): number {
+    return this.ledger.level({ Stat: 'trait:rank' }) ?? 0;
+  }
+
+  get rankGrade(): string | undefined {
+    const tp = this.rankLevel;
+    if (this.rankTrack === 'officer' && this.hasOfficerTraining && tp >= 4 && tp <= 15) return `O${tp - 3}`;
+    if (this.rankTrack === 'enlisted' && tp >= 1 && tp <= 12) return `E${tp}`;
+    return undefined;
+  }
+
+  get rankProblem(): string | undefined {
+    if (this.hasOfficerTraining && this.rankTrack !== 'officer') return 'Officer Training requires an officer grade. Select Officer to continue.';
+    if (!this.hasOfficerTraining && this.rankTrack === 'officer') return 'Officer rank requires Officer Training.';
+    if (this.rankTrack === 'enlisted' && this.rankLevel > 12) return 'Enlisted grades end at E12.';
+    return undefined;
   }
 
   /** The tags a stage and the stages before it grant: what the next stage starts with. */
@@ -363,6 +393,7 @@ export class CharacterComponent implements AfterViewInit {
       version: SAVED_VERSION,
       vitals: this.vitals.snapshot(),
       stage0: this.stageZero.snapshot(),
+      ...(this.rankTrack ? { rankTrack: this.rankTrack } : {}),
       stages: this.stages.map(stage => stage.snapshot()),
       ...(this.wrapUpAdjustments.length ? { adjustments: this.wrapUpAdjustments } : {})
     };
@@ -377,6 +408,7 @@ export class CharacterComponent implements AfterViewInit {
     const problems: string[] = [];
     const report = (problem: string) => problems.push(problem);
     if (!this.vitals || !this.stageZero) return ['The character form isn’t ready.'];
+    this.rankTrack = saved.rankTrack;
     this.vitals.restore(saved.vitals, within(report, 'Vitals'));
     this.ref.detectChanges();
     this.stageZero.restore(saved.stage0, within(report, this.stageZero.title));
@@ -435,7 +467,7 @@ export class CharacterComponent implements AfterViewInit {
     if (!this.vitals || !this.stageZero?.isComplete || !this.stageOne || !this.stageTwo || this.ledger.phenotype.problems.length) return false;
     const cutoff = this.vitals.startingYear;
     if (!this.stages.every(stage => stage.isComplete && !this.stageOverruns(stage, cutoff))) return false;
-    if (this.latestStage?.nextStage !== undefined) return false;
+    if (this.latestStage?.nextStage !== undefined || this.rankProblem) return false;
     if (this.canAddRealLifeStage) return false;
     // In Theory a character could be ready to start at the end of stage 2
     //  For example, a capellan could take civilian job stage 2 and start at age 18.

@@ -188,9 +188,37 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   covertSkillCount = 6;
   legacyCovertAllocation = false;
   covertIndependent = false;
+  syndicate: NonNullable<SavedModuleStage['syndicate']> = { name: '', language: '' };
+
+  get syndicateFilled(): boolean {
+    return !!this.syndicate.name.trim() && !!this.syndicate.language.trim();
+  }
+
+  get syndicateConfirmed(): boolean {
+    return this.syndicateFilled && this.syndicate.affiliation === this.affiliation.primary.Id &&
+      this.syndicate.subaffiliation === this.affiliation.subaffiliation?.Id;
+  }
+
+  setSyndicate(name: string, language: string, confirm = false): void {
+    this.syndicate = confirm ? {
+      name: name.trim(), language: language.trim(), affiliation: this.affiliation.primary.Id,
+      subaffiliation: this.affiliation.subaffiliation?.Id
+    } : { name, language };
+    this.checkForComplete();
+  }
+
+  override get bindings(): Bindings {
+    if (this.currentModuleId !== 'module-4:organized-crime' || !this.syndicateConfirmed) return super.bindings;
+    return { ...super.bindings, syndicate: this.syndicate.name.trim(), 'syndicate-language': this.syndicate.language.trim() };
+  }
 
   override get context(): EvaluationContext {
     const context = super.context;
+    if (this.currentModuleId === 'module-4:organized-crime' && this.syndicateConfirmed)
+      return { ...context, tags: [...context.tags, 'choice:syndicate-confirmed'] };
+    // Dominion natives use Clan childhood modules, not Clan membership or caste benefits.
+    if ((this.stage === 1 || this.stage === 2) && context.tags.includes('subaffiliation:ghost-bear-dominion'))
+      return { ...context, tags: [...context.tags, 'location:clan'] };
     return this.currentModuleId === 'module-4:covert-operations' && this.covertIndependent
       ? { ...context, tags: [...context.tags, 'choice:covert-independent-current'] } : context;
   }
@@ -296,11 +324,23 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
 
   get effectiveTourSkillCount(): number { return Math.max(0, Math.min(this.tourMaxSkills, this.tourSkillCount ?? this.tourMaxSkills)); }
 
-  get tourMilitarySkills(): StatRef[] {
+  private heldSkills(eligible: (id: TagId) => boolean): StatRef[] {
     return this.careerFieldSkills.flatMap((skills, index) => {
       const id = this.careerFieldIds[index];
-      return id && this.priorTags.includes(id) && this.rules.tags.closure(id).has('field:military-skill-field') ? [...skills] : [];
+      return id && this.priorTags.includes(id) && eligible(id) ? [...skills] : [];
     });
+  }
+
+  get tourMilitarySkills(): StatRef[] {
+    return this.heldSkills(id => this.rules.tags.closure(id).has('field:military-skill-field'));
+  }
+
+  private get solarisSkills(): StatRef[] {
+    return this.heldSkills(id => id !== 'field:officer-training' && this.rules.tags.closure(id).has('field:military-skill-field'));
+  }
+
+  private get policeSkills(): StatRef[] {
+    return this.heldSkills(id => this.policeFieldIds.includes(id));
   }
 
   private fieldsResolved(eligible: (id: TagId) => boolean): boolean {
@@ -331,11 +371,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     const picks = this.exp?.pickChoices?.last?.experience ?? [];
     if (picks.length !== 6 || !tourFieldPicksValid(picks, picks)) return false;
     if (!this.solarisFieldProvenanceComplete) return true;
-    const eligible = this.careerFieldSkills.flatMap((skills, index) => {
-      const id = this.careerFieldIds[index];
-      return id && this.priorTags.includes(id) && id !== 'field:officer-training' && this.rules.tags.closure(id).has('field:military-skill-field') ? [...skills] : [];
-    });
-    return tourFieldPicksValid(picks, eligible);
+    return tourFieldPicksValid(picks, this.solarisSkills);
   }
 
   get insiderFieldProvenanceComplete(): boolean {
@@ -368,8 +404,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     const picks = this.exp?.pickChoices?.last?.experience ?? [];
     if (picks.length !== 4 || !tourFieldPicksValid(picks, picks)) return false;
     if (!this.policeFieldProvenanceComplete) return true;
-    const eligible = this.careerFieldSkills.flatMap((skills, index) => this.priorTags.includes(this.careerFieldIds[index]) && this.policeFieldIds.includes(this.careerFieldIds[index]) ? [...skills] : []);
-    return tourFieldPicksValid(picks, eligible);
+    return tourFieldPicksValid(picks, this.policeSkills);
   }
 
   get heldFieldProvenanceComplete(): boolean {
@@ -434,6 +469,40 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     return this.fieldsResolved(id => this.isCovertField(id));
   }
 
+  private get covertSkills(): StatRef[] {
+    return this.heldSkills(id => this.isCovertField(id));
+  }
+
+  private get heldFields() {
+    return this.careerFieldSkills.filter((_, i) => this.priorTags.includes(this.careerFieldIds[i]));
+  }
+
+  private get servicePickFields() {
+    if (!this.priorTags.some(tag => tag.startsWith('field:')) || !this.heldFieldProvenanceComplete) return undefined;
+    return [this.heldFields.flat()];
+  }
+
+  get modulePickFields() {
+    if (this.currentModule?.Id === 'module-4:comstar-word-of-blake-service' && !this.currentOption)
+      return this.servicePickFields;
+    if (this.currentModule?.Id === 'module-4:to-serve-and-protect' && this.policeFieldProvenanceComplete)
+      return [this.policeSkills];
+    if (this.currentModule?.Id === 'module-4:solaris-vii-games' && this.solarisFieldProvenanceComplete)
+      return [this.solarisSkills];
+    if (this.currentModule?.Id === 'module-4:covert-operations' && !this.legacyCovertAllocation && this.covertSkillCount && this.covertFieldProvenanceComplete)
+      return [this.covertSkills];
+    if (this.currentModule?.Id === 'module-4:civilian-job' && this.priorTags.some(tag => tag.startsWith('field:')) && this.heldFieldProvenanceComplete)
+      return this.heldFields;
+    return undefined;
+  }
+
+  get optionPickFields() {
+    if (this.currentModule?.Id === 'module-4:comstar-word-of-blake-service' && this.currentOption)
+      return this.servicePickFields;
+    return this.currentModule?.Id === 'module-4:tour-of-duty' && this.effectiveTourSkillCount && this.tourFieldProvenanceComplete
+      ? [this.tourMilitarySkills] : undefined;
+  }
+
   get covertSkillPicksSatisfied(): boolean {
     if (this.currentModule?.Id !== 'module-4:covert-operations') return true;
     if (this.legacyCovertAllocation) return false;
@@ -441,8 +510,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     const picks = this.exp?.pickChoices?.last?.experience ?? [];
     if (picks.length !== this.covertSkillCount || !tourFieldPicksValid(picks, picks)) return false;
     if (!this.covertFieldProvenanceComplete) return true;
-    const eligible = this.careerFieldSkills.flatMap((skills, index) => this.priorTags.includes(this.careerFieldIds[index]) && this.isCovertField(this.careerFieldIds[index]) ? [...skills] : []);
-    return tourFieldPicksValid(picks, eligible);
+    return tourFieldPicksValid(picks, this.covertSkills);
   }
 
   changeCovertSkillCount(value: number): void {
@@ -508,6 +576,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   }
 
   protected get selectionComplete(): boolean {
+    if (this.currentModuleId === 'module-4:organized-crime' && !this.syndicateConfirmed) return false;
     if (!this.currentModule || this.selectionEndsTooLate || !(this.exp?.isComplete ?? false)) return false;
     if (!this.postgraduateMinimumSatisfied) return false;
     if (!this.civilianJobFieldSatisfied) return false;
@@ -527,7 +596,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     if (this.currentModule?.Id !== 'module-4:civilian-job' || !this.priorTags.some(tag => tag.startsWith('field:'))) return true;
     const picks = this.exp?.pickChoices?.last?.experience ?? [];
     if (!this.heldFieldProvenanceComplete) return picks.length === 4 && tourFieldPicksValid(picks, picks);
-    return civilianJobFieldMatches(picks, this.careerFieldSkills.filter((_, index) => this.priorTags.includes(this.careerFieldIds[index])));
+    return civilianJobFieldMatches(picks, this.heldFields);
   }
 
   get postgraduateMinimumSatisfied(): boolean {
@@ -569,6 +638,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
       ...(this.currentModule?.Id === 'module-4:tour-of-duty' && this.tourSkillCount !== undefined ? { tourSkillCount: this.effectiveTourSkillCount } : {}),
       ...(this.currentModule?.Id === 'module-4:covert-operations' && !this.legacyCovertAllocation ? { covertSkillCount: this.covertSkillCount } : {}),
       ...(this.currentModule?.Id === 'module-4:covert-operations' && this.covertIndependent ? { covertIndependent: true } : {}),
+      ...(this.currentModule?.Id === 'module-4:organized-crime' ? { syndicate: { ...this.syndicate } } : {}),
       experience: this.exp?.snapshot() ?? EMPTY_EXPERIENCE,
       ...(optionExperience ? { optionExperience } : {}),
       ...this.snapshotCommon()
@@ -584,6 +654,10 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     }
     this.currentModuleId = saved.module;
     this.moduleChanged();
+    if (saved.module === 'module-4:organized-crime' && saved.syndicate) {
+      this.syndicate = { ...saved.syndicate };
+      this.ref.detectChanges();
+    }
     if (saved.module === 'module-4:covert-operations') {
       this.covertIndependent = saved.covertIndependent === true;
       this.legacyCovertAllocation = saved.covertSkillCount === undefined;
@@ -626,6 +700,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   }
 
   moduleChanged(): void {
+    this.syndicate = { name: '', language: '' };
     this.tourSkillCount = undefined;
     this.covertSkillCount = 6;
     this.legacyCovertAllocation = false;

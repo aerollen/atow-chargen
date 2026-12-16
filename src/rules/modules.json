@@ -3090,6 +3090,7 @@
                   },
                   {
                     "Stat": "trait:implant",
+                    "Params": {"subtype":"ei-neural"},
                     "Quantity": 200
                   },
                   {
@@ -3191,6 +3192,7 @@
                   },
                   {
                     "Stat": "trait:implant",
+                    "Params": {"subtype":"ei-neural"},
                     "Quantity": 200
                   },
                   {
@@ -3746,7 +3748,7 @@
               {"Stat":"skill:thrown-weapons","Params":{"subskill":{"Choose":true}},"Quantity":35,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
               {"Stat":"trait:slow-learner","Quantity":-50,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
               {"Stat":"trait:tech-empathy","Quantity":50,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
-              {"Or":[{"Stat":"trait:implant","Quantity":50},{"Stat":"trait:lost-limb","Quantity":-50}],"Quantity":0,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Or":[{"Stat":"trait:implant","Params":{"subtype":"prosthetic"},"Quantity":50},{"Stat":"trait:lost-limb","Quantity":-50}],"Quantity":0,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
               {"Or":[{"Stat":"trait:attractive","Quantity":50},{"Stat":"trait:dark-secret","Quantity":-50}],"Quantity":0,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
               {"Stat":"skill:administration","Quantity":45,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
               {"Stat":"skill:computers","Quantity":30,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
@@ -4016,7 +4018,7 @@
               {"Stat":"skill:thrown-weapons","Params":{"subskill":{"Choose":true}},"Quantity":35,"If":{"And":[{"Tag":"location:periphery"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
               {"Stat":"trait:slow-learner","Quantity":-50,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
               {"Stat":"trait:tech-empathy","Quantity":50,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
-              {"Or":[{"Stat":"trait:implant","Quantity":50},{"Stat":"trait:lost-limb","Quantity":-50}],"Quantity":0,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
+              {"Or":[{"Stat":"trait:implant","Params":{"subtype":"prosthetic"},"Quantity":50},{"Stat":"trait:lost-limb","Quantity":-50}],"Quantity":0,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
               {"Or":[{"Stat":"trait:attractive","Quantity":50},{"Stat":"trait:dark-secret","Quantity":-50}],"Quantity":0,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
               {"Stat":"skill:administration","Quantity":45,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
               {"Stat":"skill:computers","Quantity":30,"If":{"And":[{"Tag":"affiliation:free-worlds-league"},{"Not":{"Tag":"choice:covert-independent-current"}}]}},
@@ -4200,6 +4202,16 @@
               {"Stat":"skill:small-arms","Quantity":35},
               {"Stat":"skill:support-weapons","Quantity":35},
               {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":35},
+              {"Stat":"trait:bloodmark","Quantity":-35,"If":{"Tag":"affiliation:free-rasalhague"}},
+              {"Stat":"trait:combat-sense","Quantity":40,"If":{"Tag":"affiliation:free-rasalhague"}},
+              {"Stat":"trait:lost-limb","Quantity":-50,"If":{"Tag":"affiliation:free-rasalhague"}},
+              {"Stat":"trait:prosthetic","Quantity":50,"If":{"Tag":"affiliation:free-rasalhague"}},
+              {"Stat":"skill:demolitions","Quantity":40,"If":{"Tag":"affiliation:free-rasalhague"}},
+              {"Stat":"skill:forgery","Quantity":40,"If":{"Tag":"affiliation:free-rasalhague"}},
+              {"Stat":"skill:leadership","Quantity":35,"If":{"Tag":"affiliation:free-rasalhague"}},
+              {"Stat":"skill:protocol","Params":{"subskill":"Rasalhague"},"Quantity":35,"If":{"Tag":"affiliation:free-rasalhague"}},
+              {"Stat":"skill:streetwise","Params":{"subskill":"Rasalhague"},"Quantity":40,"If":{"Tag":"affiliation:free-rasalhague"}},
+              {"Stat":"skill:tactics","Params":{"subskill":{"Choose":true}},"Quantity":25,"If":{"Tag":"affiliation:free-rasalhague"}},
               {"Stat":"attribute:edge","Quantity":-25,"If":{"Not":{"Tag":"affiliation:free-rasalhague"}}},
               {"Stat":"trait:dark-secret","Quantity":-50,"If":{"Not":{"Tag":"affiliation:free-rasalhague"}}},
               {"Stat":"trait:enemy","Quantity":-50,"If":{"Not":{"Tag":"affiliation:free-rasalhague"}}},
@@ -4847,7 +4859,6 @@
               {"Stat":"trait:in-for-life","Quantity":-150,"If":{"Not":{"Tag":"location:clan"}}},
               {"Or":[{"Stat":"trait:dark-secret"},{"Stat":"trait:compulsion","Params":{"trigger":"Loyalty to Crime Boss"}}],"Quantity":-85,"If":{"Not":{"Tag":"location:clan"}}},
               {"Stat":"skill:acting","Quantity":60},
-              {"Stat":"skill:career","Params":{"subskill":{"Choose":true}},"Quantity":100},
               {"Stat":"skill:computers","Quantity":15},
               {"Stat":"skill:demolitions","Quantity":50},
               {"Or":[{"Stat":"skill:driving","Params":{"subskill":"ground"}},{"Stat":"skill:driving","Params":{"subskill":"rail"}},{"Stat":"skill:driving","Params":{"subskill":"sea"}}],"Quantity":30},
@@ -4855,7 +4866,6 @@
               {"Stat":"skill:forgery","Quantity":35},
               {"Stat":"skill:interest","Params":{"subskill":{"Choose":"{} Sport"}},"Quantity":55},
               {"Stat":"skill:interrogation","Quantity":85},
-              {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":50},
               {"Stat":"skill:leadership","Quantity":25},
               {"Stat":"skill:martial-arts","Quantity":30},
               {"Stat":"skill:melee-weapons","Quantity":45},
@@ -4868,7 +4878,9 @@
               {"Stat":"skill:stealth","Quantity":35},
               {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":50},
               {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":100,"If":{"Not":{"Tag":"location:clan"}}},
-              {"Set":{"Options":[{"AnyOf":"skill"}]},"Quantity":100,"If":{"Tag":"location:clan"}}
+              {"Set":{"Options":[{"AnyOf":"skill"}]},"Quantity":100,"If":{"Tag":"location:clan"}},
+              {"Stat":"skill:career","Params":{"subskill":{"Bind":"syndicate"}},"Quantity":100,"If":{"Tag":"choice:syndicate-confirmed"}},
+              {"Stat":"skill:language","Params":{"subskill":{"Bind":"syndicate-language"}},"Quantity":50,"If":{"Tag":"choice:syndicate-confirmed"}}
             ],
             "Citation": {
               "Book": "book:a-time-of-war",
@@ -5807,7 +5819,7 @@
                 {"Tag":"location:clan"},
                 {"Tag":"caste:warrior"},
                 {"Stat":"trait:phenotype","Params":{"phenotype":"aerospace"},"Present":true},
-                {"Stat":"trait:implant","Op":">","Level":0},
+                {"Stat":"trait:implant","Params":{"subtype":"ei-neural"},"Op":">","Level":0},
                 {"Stat":"trait:combat-paralysis","Op":"=","Level":0},
                 {"Stat":"trait:glass-jaw","Op":"=","Level":0},
                 {"Stat":"trait:lost-limb","Op":"=","Level":0},
@@ -5822,7 +5834,7 @@
               {"Stat":"trait:toughness","Quantity":80},
               {"Stat":"trait:vehicle-level","Quantity":75},
               {"Stat":"trait:compulsion","Params":{"trigger":"Chemical Addiction"},"Quantity":-80},
-              {"Stat":"trait:implant","Quantity":150},
+              {"Stat":"trait:implant","Params":{"subtype":"ei-neural"},"Quantity":150},
               {"Stat":"trait:reputation","Quantity":-75},
               {"Stat":"skill:career","Params":{"subskill":"Soldier"},"Quantity":15},
               {"Stat":"skill:escape-artist","Quantity":20},

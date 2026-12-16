@@ -12,6 +12,17 @@
           <p>Field Aptitude: {{ aptitude }}@if (aptitudeUnresolved) { (field mapping unresolved for this year) }</p>
         }
         <app-vitals #vitals [character]="character" />
+        @if (hasOfficerTraining || rankTrack || rankLevel > 0) {
+          <label for="rank-track">Rank</label>
+          <select id="rank-track" [ngModel]="rankTrack" (ngModelChange)="rankTrack = $event">
+            <option [ngValue]="undefined">Unspecified</option>
+            <option value="enlisted">Enlisted</option>
+            <option value="officer" [disabled]="!hasOfficerTraining">Officer</option>
+          </select>
+          @if (rankProblem; as problem) { <p class="incomplete">{{ problem }}</p> }
+          @else if (rankGrade; as grade) { <span>General grade: {{ grade }}</span> }
+          @else if (rankTrack === 'officer') { <p class="incomplete">O1 requires +4 Rank TP. Increase Rank in Wrap-up.</p> }
+        }
         <h4 class="river-exp-total"><span>Total Exp </span><span class="river-exp-value">{{ TotalExp }}</span></h4>
         <div class="summary-toggle experience-toggle">
           <label for="showExp">show exp?</label>
@@ -108,6 +119,7 @@
               <app-wrap-up-step [Birth]="birthContext"
                 #wrapUpStep
                 [Reqs]="sourcedReqs"
+                [Tags]="grantedTags"
                 [BaseAwards]="wrapUp.baseAwards"
                 [Adjustments]="wrapUp.adjustments"
                 [XpPool]="wrapUp.xpPool"

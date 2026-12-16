@@ -6,12 +6,15 @@
     "TagId": {
       "description": "A tag: one defined in tags.json, or the id of an affiliation, module, field or school.",
       "enum": [
+        "rank:enlisted",
+        "rank:officer",
         "location:clan",
         "location:inner-sphere",
         "location:periphery",
         "policy:child-labor",
         "rule:gm-permission",
         "choice:covert-independent-current",
+        "choice:syndicate-confirmed",
         "module-choice:covert-independent",
         "era:dark-age",
         "era:dark-age-before-3132",
@@ -56,9 +59,7 @@
         "affiliation:clan-snow-raven",
         "affiliation:clan-smoke-jaguar",
         "affiliation:comstar",
-        "affiliation:free-rasalhague",
         "affiliation:free-worlds-league",
-        "affiliation:lyran-alliance",
         "affiliation:independent-mercenary",
         "affiliation:minor-periphery",
         "affiliation:star-league-defense-force",
@@ -93,11 +94,20 @@
         "field:natural-aptitude-in-one-of-the-eligible-fields",
         "field:protomech-warrior",
         "residence:solaris-vii",
+        "affiliation:lyran-alliance",
+        "affiliation:free-rasalhague",
         "affiliation:invading-clan",
         "affiliation:homeworld-clan",
         "affiliation:capellan-confederation",
         "affiliation:draconis-combine",
         "affiliation:federated-suns",
+        "subaffiliation:alarion-province",
+        "subaffiliation:bolan-province",
+        "subaffiliation:coventry-province",
+        "subaffiliation:donegal-province",
+        "subaffiliation:skye-province",
+        "subaffiliation:clan-war-expatriate",
+        "subaffiliation:ghost-bear-dominion",
         "subaffiliation:clan-smoke-jaguar",
         "subaffiliation:clan-hells-horses-homeworld",
         "subaffiliation:clan-snow-raven-homeworld",
@@ -243,12 +253,15 @@
         "phenotype:mechwarrior"
       ],
       "enumDescriptions": [
+        "Enlisted rank",
+        "Officer rank",
         "Clan",
         "Inner Sphere",
         "Periphery",
         "Child labor",
         "Requires GM permission",
         "Independent Covert Operations selected",
+        "Syndicate and language confirmed for this affiliation",
         "Independent Covert Operations completed",
         "Dark Age",
         "Dark Age before 3132",
@@ -293,9 +306,7 @@
         "Clan Snow Raven",
         "Clan Smoke Jaguar",
         "ComStar",
-        "Free Rasalhague",
         "Free Worlds League",
-        "Lyran Alliance",
         "Independent/Mercenary",
         "Minor Periphery",
         "Star League Defense Force",
@@ -330,11 +341,20 @@
         "Natural Aptitude in one of the eligible Fields",
         "ProtoMech Warrior",
         "Solaris VII",
+        "affiliation:lyran-alliance",
+        "affiliation:free-rasalhague",
         "Inner Sphere Clans",
         "affiliation:homeworld-clan",
         "affiliation:capellan-confederation",
         "affiliation:draconis-combine",
         "affiliation:federated-suns",
+        "subaffiliation:alarion-province",
+        "subaffiliation:bolan-province",
+        "subaffiliation:coventry-province",
+        "subaffiliation:donegal-province",
+        "subaffiliation:skye-province",
+        "subaffiliation:clan-war-expatriate",
+        "subaffiliation:ghost-bear-dominion",
         "subaffiliation:clan-smoke-jaguar",
         "subaffiliation:clan-hells-horses-homeworld",
         "subaffiliation:clan-snow-raven-homeworld",
@@ -741,11 +761,15 @@
     "BindingId": {
       "enum": [
         "attribute",
-        "affiliation"
+        "affiliation",
+        "syndicate",
+        "syndicate-language"
       ],
       "enumDescriptions": [
         "Selected effect attribute",
-        "The affiliation's sub-skill"
+        "The affiliation's sub-skill",
+        "Criminal organization",
+        "Criminal organization's language"
       ]
     },
     "BookId": {
@@ -826,6 +850,8 @@
     },
     "AffiliationId": {
       "enum": [
+        "affiliation:lyran-alliance",
+        "affiliation:free-rasalhague",
         "affiliation:invading-clan",
         "affiliation:homeworld-clan",
         "affiliation:capellan-confederation",
@@ -833,6 +859,8 @@
         "affiliation:federated-suns"
       ],
       "enumDescriptions": [
+        "affiliation:lyran-alliance",
+        "affiliation:free-rasalhague",
         "Inner Sphere Clans",
         "affiliation:homeworld-clan",
         "affiliation:capellan-confederation",
@@ -1076,7 +1104,6 @@
                   "trait:good-hearing",
                   "trait:good-vision",
                   "trait:gregarious",
-                  "trait:implant",
                   "trait:prosthetic",
                   "trait:pain-resistance",
                   "trait:patient",
@@ -1779,7 +1806,7 @@
                         ],
                         "enumDescriptions": [
                           "Aerospace",
-                          "Aircraft",
+                          "Air Vehicle",
                           "Battlesuit",
                           "Ground",
                           "Mech",
@@ -2290,6 +2317,49 @@
             "required": [
               "Params"
             ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Stat": {
+                "const": "trait:implant"
+              }
+            },
+            "required": [
+              "Stat"
+            ]
+          },
+          "then": {
+            "properties": {
+              "Params": {
+                "type": "object",
+                "properties": {
+                  "subtype": {
+                    "description": "Modification",
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "prosthetic",
+                          "ei-neural"
+                        ],
+                        "enumDescriptions": [
+                          "Prosthetic",
+                          "EI Neural Implant"
+                        ]
+                      },
+                      {
+                        "$ref": "#/$defs/Choose"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
           }
         },
         {

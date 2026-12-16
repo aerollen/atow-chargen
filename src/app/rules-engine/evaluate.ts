@@ -21,6 +21,8 @@ export type EvaluationContext = {
    * unknown, because a later choice could still grant it.
    */
   known: ReadonlySet<string> | 'all',
+  /** Choices made after stage selection, even when all stage tags are known. */
+  deferredTags?: readonly TagId[],
   /** When given, stat requirements are decided from the character's current XP; otherwise they are unknown. */
   stats?: { catalog: Catalog, totals: StatTotals, level?: (ref: StatRef) => number | undefined }
 };
@@ -94,7 +96,7 @@ export function evaluate(requirement: Requirement, context: EvaluationContext): 
       }
       const held = counts.get(current.Tag) ?? 0;
       if (held >= (current.Count ?? 1)) return true;
-      return isKnown(current.Tag) ? false : undefined;
+      return isKnown(current.Tag) && !context.deferredTags?.includes(current.Tag) ? false : undefined;
     }
     if ('Sum' in current) {
       if ('Exp' in current) {

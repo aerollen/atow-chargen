@@ -28,6 +28,7 @@ export class OrExpComponent {
   }
   get options(): readonly OrAwardOption[] { return this.optionValues; }
   @Input({ required: true }) quantity!: number;
+  @Input() autoSelect = true;
   @Input() showQuantity = true;
   /** Show each option's full label; otherwise only what follows the stat's name. */
   @Input() showLabel = true;
@@ -43,13 +44,14 @@ export class OrExpComponent {
 
   /** 0 while nothing is picked; otherwise one more than the option's index. */
   selectedIndex = 0;
+  private needsReselection = false;
   private last?: Award;
 
   private readonly rules = inject(RulesService);
   private readonly ref = inject(ChangeDetectorRef);
 
   ngOnChanges(): void {
-    if (this.options.length === 1 && !this.isDisabled(0) && this.selectedIndex === 0) {
+    if (this.autoSelect && !this.needsReselection && this.options.length === 1 && !this.isDisabled(0) && this.selectedIndex === 0) {
       this.selectedIndex = 1;
       this.picked.emit(0);
       this.update();
@@ -100,6 +102,10 @@ export class OrExpComponent {
   restore(saved: SavedPick, report: Report): void {
     if (saved.option === undefined) return;
     let index = this.options.findIndex(option => this.rules.catalog.key(option) === saved.option);
+    // Legacy Covert choices predate implant subtypes. Never infer EI from a generic pick.
+    if (index < 0 && saved.option === 'trait:implant') {
+      index = this.options.findIndex(option => option.Stat === 'trait:implant' && option.Params?.['subtype'] === 'prosthetic');
+    }
     let needsSubtype = false;
     let unresolvedLanguage = false;
     if (index < 0 && saved.option === this.rules.catalog.key({ Stat: 'skill:language', Params: { subskill: 'TODO' } })) {
@@ -115,9 +121,14 @@ export class OrExpComponent {
       needsSubtype = index >= 0;
     }
     if (index < 0 || this.isDisabled(index)) {
+      this.needsReselection = true;
+      this.selectedIndex = 0;
+      this.picked.emit(-1);
+      this.update();
       report(`'${saved.option}' is no longer offered`);
       return;
     }
+    this.needsReselection = false;
     this.selectedIndex = index + 1;
     this.ref.detectChanges();
     if (saved.params) this.detail?.restore(saved.params, report);
@@ -128,6 +139,7 @@ export class OrExpComponent {
   }
 
   onOrChanged(select: HTMLSelectElement): void {
+    this.needsReselection = false;
     this.selectedIndex = select.selectedIndex;
     this.picked.emit(this.selectedIndex - 1);
     this.update();

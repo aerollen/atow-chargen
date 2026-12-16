@@ -37,6 +37,24 @@
       @if (currentCost !== undefined) {
         <p>Module Cost: {{ currentCost }} XP</p>
       }
+      @if (currentModule.Id === 'module-4:organized-crime') {
+        <fieldset>
+          <legend>Syndicate — {{ affiliation.primary.Label }}@if (affiliation.subaffiliation) { / {{ affiliation.subaffiliation.Label }} }</legend>
+          <label>Career: syndicate (+100 XP)
+            <input #organization title="Syndicate" type="text" required [value]="syndicate.name"
+              (input)="setSyndicate(organization.value, syndicate.language)" />
+          </label>
+          <label>Language (+50 XP)
+            <input #language title="Syndicate language" type="text" required [value]="syndicate.language"
+              (input)="setSyndicate(syndicate.name, language.value)" />
+          </label>
+          <label [class.incomplete]="!syndicateConfirmed">
+            <input #review title="Confirm syndicate" type="checkbox" [disabled]="!syndicateFilled" [checked]="syndicateConfirmed"
+              (change)="setSyndicate(syndicate.name, syndicate.language, review.checked)" />
+            I confirm this syndicate fits the affiliation and uses this language.
+          </label>
+        </fieldset>
+      }
       @if (currentModule.Id === 'module-4:covert-operations') {
         <label><input type="checkbox" [checked]="covertIndependent" [disabled]="!covertIndependentAllowed && !covertIndependent" #covertIndependentChoice (change)="changeCovertIndependent(covertIndependentChoice.checked)" /> Use Independent Affiliations package</label>
         @if (covertIndependent && !covertIndependentSatisfied) { <p class="incomplete">Independent Affiliations requires an Inner Sphere or Periphery affiliation and cannot be repeated.</p> }
@@ -49,7 +67,7 @@
         }
       }
       <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{ subtotal }}</span></h4>
-      <app-exp #exp [values]="moduleExperience" (choice)="checkForComplete()" (completed)="checkForComplete()" />
+      <app-exp #exp [values]="moduleExperience" [lastPickFields]="modulePickFields" (choice)="checkForComplete()" (completed)="checkForComplete()" />
       @if (currentModule.Id === 'module-4:postgraduate-studies') {
         <p [class.incomplete]="!postgraduateMinimumSatisfied">At least 100 flexible XP must go to no more than four skills selected in your University fields.</p>
       }
@@ -98,7 +116,7 @@
             <label>Number of Military Field skill awards (0–{{ tourMaxSkills }}) <input type="number" title="Military Field skill awards" min="0" [max]="tourMaxSkills" [value]="effectiveTourSkillCount" #tourCount (change)="changeTourSkillCount(tourCount.valueAsNumber)" /></label>
           }
           <h4 class="river-exp-total"><span>{{ currentOption.Label }} Subtotal: </span><span class="river-exp-value">{{ optionSubtotal }}</span></h4>
-          <app-exp #optionalexp [values]="optionExperience" (choice)="checkForComplete()" (completed)="checkForComplete()" />
+          <app-exp #optionalexp [values]="optionExperience" [lastPickFields]="optionPickFields" (choice)="checkForComplete()" (completed)="checkForComplete()" />
         }
       }
     </div>

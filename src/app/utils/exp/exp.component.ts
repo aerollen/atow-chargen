@@ -39,6 +39,8 @@ export class ExpComponent {
   @ViewChildren(PickExpComponent) pickChoices!: QueryList<PickExpComponent>;
   @ViewChildren(SetExpComponent) setChoices!: QueryList<SetExpComponent>;
 
+  @Input() lastPickFields?: readonly (readonly StatRef[])[];
+  lastPick?: Row;
   rows: Row[] = [];
   flexibleOptions: StatOption[] = [];
   flexibleQuantity = 0;
@@ -53,6 +55,7 @@ export class ExpComponent {
     if (key === this.valuesKey) return;
     this.valuesKey = key;
     this.rows = entries.map(entry => this.row(entry));
+    this.lastPick = this.rows.filter(row => row.kind === 'pick').at(-1);
   }
 
   @Input()

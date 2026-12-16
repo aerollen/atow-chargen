@@ -14,7 +14,10 @@ import { EMPTY_EXPERIENCE, Report, SavedField, SavedSchoolStage, SavedStage } fr
 export type FieldSelection = { level: string, fieldId?: TagId };
 
 function schoolContext(context: EvaluationContext, school: School): EvaluationContext {
-  return { ...context, tags: [...context.tags, school.Id, ...(school.Tags ?? [])] };
+  // Officer Training enables officer grades; keep the grade requirement for wrap-up
+  // rather than hiding the field that makes the choice possible.
+  return { ...context, tags: [...context.tags, school.Id, ...(school.Tags ?? [])],
+    deferredTags: [...(context.deferredTags ?? []), 'rank:officer'] };
 }
 
 export function schoolCanStart(

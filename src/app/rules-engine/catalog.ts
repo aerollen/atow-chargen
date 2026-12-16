@@ -243,6 +243,13 @@ export class Catalog {
     return level >= 4 && skill?.AdvancedTier ? skill.AdvancedTier : skill;
   }
 
+  /** Unmodified trained TN, Master Skills List (core p. 142). */
+  skillTargetNumber(id: StatId, level: number): number | undefined {
+    const complexity = this.skillRating(id, level)?.Complexity;
+    if (!complexity) return undefined;
+    return 7 + Number(complexity.ActionType === 'Complex') + Number(complexity.TrainingLevel === 'Advanced');
+  }
+
   progression(id: StatId): Progression | undefined {
     return this.kinds.get(kindOf(id))?.Progression;
   }

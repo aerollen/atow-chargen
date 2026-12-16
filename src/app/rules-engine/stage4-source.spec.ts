@@ -12,6 +12,41 @@ const choose = { subskill: { Choose: true as const } };
 const conditional = (tag: string) => ({ And: [{ Tag: tag }, { Not: { Tag: 'choice:covert-independent-current' } }] });
 
 describe('Stage 4 source awards', () => {
+  it('resolves Covert faction awards from bundled core affiliations', () => {
+    const entries = moduleAt('covert-operations').Experience.filter(entry => entry.If);
+    const reachable = rules.affiliations(rules.year(3076)!).filter(primary =>
+      applicable(entries, { registry: rules.tags, known: 'all', tags: [primary.Id] }).length);
+    expect(reachable.map(a => a.Id).sort()).toEqual(['affiliation:capellan-confederation',
+      'affiliation:draconis-combine', 'affiliation:federated-suns', 'affiliation:free-rasalhague', 'affiliation:lyran-alliance']);
+  });
+
+  it('adds only the matching Guerilla Insurgent package to shared awards (core pp. 77–78)', () => {
+    const entries = moduleAt('guerilla-insurgent').Experience;
+    const awards = (tag: `affiliation:${string}`) => applicable(entries, { registry: rules.tags, known: 'all', tags: [tag] });
+    const shared = entries.filter(entry => !entry.If);
+    const rasalhague = awards('affiliation:free-rasalhague');
+    expect(rasalhague.filter(entry => !shared.includes(entry))).toEqual([
+      { Stat: 'trait:bloodmark', Quantity: -35 },
+      { Stat: 'trait:combat-sense', Quantity: 40 },
+      { Stat: 'trait:lost-limb', Quantity: -50 },
+      { Stat: 'trait:prosthetic', Quantity: 50 },
+      { Stat: 'skill:demolitions', Quantity: 40 },
+      { Stat: 'skill:forgery', Quantity: 40 },
+      { Stat: 'skill:leadership', Quantity: 35 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Rasalhague' }, Quantity: 35 },
+      { Stat: 'skill:streetwise', Params: { subskill: 'Rasalhague' }, Quantity: 40 },
+      { Stat: 'skill:tactics', Params: choose, Quantity: 25 }
+    ]);
+    const general = awards('affiliation:federated-suns');
+    expect(general).toHaveLength(shared.length + 12);
+    expect(general).toContainEqual({ Stat: 'attribute:edge', Quantity: -25 });
+    expect(general).not.toContainEqual({ Stat: 'trait:prosthetic', Quantity: 50 });
+    for (const branch of [general, rasalhague]) {
+      expect(branch).toContainEqual({ Stat: 'skill:demolitions', Quantity: 65 });
+      expect(branch.filter(entry => 'Set' in entry).map(entry => entry.Quantity)).toEqual([180]);
+    }
+  });
+
   it('offers only complete Scientist Caste Service trait pairs (core p. 79)', () => {
     const secret = { Stat: 'trait:dark-secret', Quantity: -75 };
     expect(moduleAt('scientist-caste-service').Options.map(o => o.Experience)).toEqual([
@@ -64,7 +99,7 @@ describe('Stage 4 source awards', () => {
     expect(entries).toHaveLength(16);
     expect(entries).toEqual(expect.arrayContaining([
       { Stat: 'trait:slow-learner', Quantity: -50 }, { Stat: 'trait:tech-empathy', Quantity: 50 },
-      { Or: [{ Stat: 'trait:implant', Quantity: 50 }, { Stat: 'trait:lost-limb', Quantity: -50 }], Quantity: 0 },
+      { Or: [{ Stat: 'trait:implant', Params: { subtype: 'prosthetic' }, Quantity: 50 }, { Stat: 'trait:lost-limb', Quantity: -50 }], Quantity: 0 },
       { Or: [{ Stat: 'trait:attractive', Quantity: 50 }, { Stat: 'trait:dark-secret', Quantity: -50 }], Quantity: 0 },
       { Stat: 'skill:administration', Quantity: 45 }, { Stat: 'skill:computers', Quantity: 30 },
       { Stat: 'skill:disguise', Quantity: 35 }, { Stat: 'skill:driving', Params: choose, Quantity: 35 },
@@ -155,7 +190,8 @@ describe('Stage 4 source awards', () => {
     expect(evaluate(module.Prereq!, clan)).toBe(false);
     expect(evaluate(module.Prereq!, { ...clan, tags: ['location:clan', 'module-4:dark-caste'] })).toBe(true);
     expect(module.Experience).toEqual(expect.arrayContaining([
-      { Stat: 'skill:language', Params: choose, Quantity: 50 },
+      { Stat: 'skill:career', Params: { subskill: { Bind: 'syndicate' } }, Quantity: 100, If: { Tag: 'choice:syndicate-confirmed' } },
+      { Stat: 'skill:language', Params: { subskill: { Bind: 'syndicate-language' } }, Quantity: 50, If: { Tag: 'choice:syndicate-confirmed' } },
       { Stat: 'skill:leadership', Quantity: 25 }, { Stat: 'skill:martial-arts', Quantity: 30 },
       { Stat: 'skill:melee-weapons', Quantity: 45 }, { Stat: 'skill:perception', Quantity: 35 },
       { Stat: 'skill:protocol', Params: { subskill: { Bind: 'affiliation' } }, Quantity: 25 },

@@ -15,6 +15,46 @@
     {"Id":"caste:aerospace-naval","Label":"Aerospace (Naval)","Tags":["caste:aerospace"],"Prereq":{"Stat":"trait:phenotype","Params":{"phenotype":"aerospace"},"Present":true},"Experience":[{"Stat":"attribute:dexterity","Quantity":50},{"Stat":"attribute:reflexes","Quantity":50},{"Stat":"attribute:willpower","Quantity":-50},{"Stat":"attribute:edge","Quantity":-50},{"Stat":"trait:compulsion","Params":{"trigger":"Glory-Hound"},"Quantity":-50},{"Stat":"skill:gunnery","Params":{"subskill":"air"},"Quantity":25},{"Stat":"skill:protocol","Params":{"subskill":"Clan"},"Quantity":10},{"Stat":"skill:zero-g-operations","Quantity":10}],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core caste awards; Snow Raven and Aerospace phenotype restrictions inferred for 3048–3062 from Golden Century and Field Manual 3085."]}}
   ]}],
   "Affiliations": [
+    {"Id":"affiliation:lyran-alliance","Timeline":[{"From":3076,"Add":{
+      "Label":"Lyran Alliance",
+      "Cost":150,
+      "Tags":["location:inner-sphere"],
+      "Bindings":{"affiliation":"Lyran"},
+      "PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"German"}},
+      "SecondaryLanguages":[{"Stat":"skill:language","Params":{"subskill":"English"}},{"Stat":"skill:language","Params":{"subskill":"Italian"}},{"Stat":"skill:language","Params":{"subskill":"Scots Gaelic"}},{"Stat":"skill:language","Params":{"subskill":"Swedish"}}],
+      "Protocol":{"Stat":"skill:protocol","Params":{"subskill":"Lyran"}},
+      "Experience":[
+        {"Stat":"attribute:willpower","Quantity":-50},
+        {"Stat":"attribute:edge","Quantity":-50},
+        {"Stat":"trait:equipped","Quantity":100},
+        {"Stat":"trait:extra-income","Quantity":50},
+        {"Stat":"trait:wealth","Quantity":100},
+        {"Or":[{"Stat":"trait:combat-paralysis"},{"Stat":"trait:glass-jaw"}],"Quantity":-100},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:appraisal","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Lyran"},"Quantity":15}
+      ],
+      "Citation":{"Book":"book:a-time-of-war","Page":56}
+    }},{"From":3077,"Remove":true}]},
+    {"Id":"affiliation:free-rasalhague","Timeline":[{"From":3076,"Add":{
+      "Label":"Free Rasalhague Republic","Cost":100,"Tags":["location:inner-sphere"],
+      "Bindings":{"affiliation":"Rasalhague"},
+      "PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"Swedish"}},
+      "SecondaryLanguages":[
+        {"Stat":"skill:language","Params":{"subskill":"English"}},
+        {"Stat":"skill:language","Params":{"subskill":"Japanese"}},
+        {"Stat":"skill:language","Params":{"subskill":"Swedenese"}},
+        {"Stat":"skill:language","Params":{"subskill":"German"}}
+      ],
+      "Protocol":{"Stat":"skill:protocol","Params":{"subskill":"Rasalhague"}},
+      "Experience":[
+        {"Stat":"attribute:willpower","Quantity":25},
+        {"Stat":"attribute:edge","Quantity":-25},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":10}
+      ],
+      "Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Free Rasalhague Republic, core snapshot only. Rasalhague-born characters joining a mercenary command receive Reputation −100 XP."]}
+    }},{"From":3077,"Remove":true}]},
     {
       "Id":"affiliation:invading-clan",
       "CampaignProfiles":[
@@ -428,6 +468,95 @@
     }
   ],
   "Subaffiliations": [
+    {"Id":"subaffiliation:alarion-province","Parent":"affiliation:lyran-alliance","Timeline":[{"From":3076,"Add":{
+      "Label":"Alarion Province",
+      "Experience":[
+        {"Stat":"attribute:charisma","Quantity":-50},
+        {"Stat":"trait:wealth","Quantity":70},
+        {"Stat":"skill:administration","Quantity":10},
+        {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:negotiation","Quantity":10}
+      ],
+      "Citation":{"Book":"book:a-time-of-war","Page":56}
+    }},{"From":3077,"Remove":true}]},
+    {"Id":"subaffiliation:bolan-province","Parent":"affiliation:lyran-alliance","Timeline":[{"From":3076,"Add":{
+      "Label":"Bolan Province",
+      "Experience":[
+        {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of House Marik"},"Quantity":-50},
+        {"Stat":"trait:connections","Quantity":50},
+        {"Stat":"trait:wealth","Quantity":25},
+        {"Stat":"skill:administration","Quantity":5},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:protocol","Params":{"subskill":"Lyran"},"Quantity":10},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Lyran"},"Quantity":5}
+      ],
+      "Citation":{"Book":"book:a-time-of-war","Page":56}
+    }},{"From":3077,"Remove":true}]},
+    {"Id":"subaffiliation:coventry-province","Parent":"affiliation:lyran-alliance","Timeline":[{"From":3076,"Add":{
+      "Label":"Coventry Province",
+      "Experience":[
+        {"Stat":"attribute:willpower","Quantity":100},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Clans"},"Quantity":-95},
+        {"Stat":"trait:wealth","Quantity":25},
+        {"Stat":"skill:administration","Quantity":10},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Lyran"},"Quantity":10}
+      ],
+      "Citation":{"Book":"book:a-time-of-war","Page":56}
+    }},{"From":3077,"Remove":true}]},
+    {"Id":"subaffiliation:donegal-province","Parent":"affiliation:lyran-alliance","Timeline":[{"From":3076,"Add":{
+      "Label":"Donegal Province",
+      "Experience":[
+        {"Stat":"attribute:willpower","Quantity":50},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Greedy"},"Quantity":-75},
+        {"Stat":"trait:connections","Quantity":50},
+        {"Stat":"trait:reputation","Quantity":-50},
+        {"Stat":"trait:wealth","Quantity":50},
+        {"Stat":"skill:appraisal","Quantity":10},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Lyran"},"Quantity":15}
+      ],
+      "Citation":{"Book":"book:a-time-of-war","Page":56}
+    }},{"From":3077,"Remove":true}]},
+    {"Id":"subaffiliation:skye-province","Parent":"affiliation:lyran-alliance","Timeline":[{"From":3076,"Add":{
+      "Label":"Skye Province",
+      "Experience":[
+        {"Stat":"attribute:willpower","Quantity":100},
+        {"Stat":"trait:connections","Quantity":85},
+        {"Stat":"trait:reputation","Quantity":-150},
+        {"Stat":"skill:language","Params":{"subskill":"Scots Gaelic"},"Quantity":10},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:protocol","Params":{"subskill":"Lyran"},"Quantity":-15},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Lyran"},"Quantity":15}
+      ],
+      "Citation":{"Book":"book:a-time-of-war","Page":56}
+    }},{"From":3077,"Remove":true}]},
+    {"Id":"subaffiliation:clan-war-expatriate","Parent":"affiliation:free-rasalhague","Timeline":[{"From":3076,"Add":{
+      "Label":"Clan War Expatriate","Experience":[
+        {"Stat":"attribute:willpower","Quantity":125},
+        {"Stat":"attribute:edge","Quantity":100},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Clans"},"Quantity":-150},
+        {"Stat":"trait:wealth","Quantity":-50},
+        {"Or":[{"Stat":"skill:language","Params":{"subskill":"Lyran"}},{"Stat":"skill:language","Params":{"subskill":"Draconis"}}],"Quantity":15},
+        {"Stat":"skill:martial-arts","Quantity":10},
+        {"Or":[{"Stat":"skill:protocol","Params":{"subskill":"Lyran"}},{"Stat":"skill:protocol","Params":{"subskill":"Draconis"}}],"Quantity":10},
+        {"Stat":"skill:small-arms","Quantity":15}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Free Rasalhague Republic: Clan War Expatriate."]}
+    }},{"From":3077,"Remove":true}]},
+    {"Id":"subaffiliation:ghost-bear-dominion","Parent":"affiliation:free-rasalhague","Timeline":[{"From":3076,"Add":{
+      "Label":"Ghost Bear Dominion","Experience":[
+        {"Stat":"trait:equipped","Quantity":50},
+        {"Stat":"trait:introvert","Quantity":-25},
+        {"Stat":"trait:reputation","Quantity":-25},
+        {"Stat":"skill:protocol","Params":{"subskill":"Clan (Ghost Bear)"},"Quantity":20},
+        {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:interest","Params":{"subskill":"Remembrance"},"Quantity":10},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:martial-arts","Quantity":15},
+        {"Stat":"skill:melee-weapons","Quantity":10}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Native non-Clan Rasalhagians use Clan module eligibility in Stages 1 and 2 only."]}
+    }},{"From":3077,"Remove":true}]},
     {"Id":"subaffiliation:clan-smoke-jaguar","Parent":"affiliation:invading-clan","Timeline":[{"From":3048,"Add":{
       "Label":"Smoke Jaguar","Tags":["affiliation:clan-smoke-jaguar"],"OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
         {"Stat":"attribute:reflexes","Quantity":50},{"Stat":"attribute:willpower","Quantity":50},{"Stat":"attribute:charisma","Quantity":-25},{"Stat":"attribute:edge","Quantity":-50},
@@ -982,7 +1111,37 @@
             "Citation": {"Book":"book:era-report-2750","Page":150}
           }
         },
-        {"From":3040,"Remove":true}
+        {"From":3040,"Remove":true},
+        {
+          "From": 3135,
+          "Add": {
+            "Label": "Chesterton Commonality",
+            "Experience": [
+              {"Stat":"attribute:edge","Quantity":15},
+              {"Stat":"trait:connections","Quantity":15},
+              {"Stat":"trait:wealth","Quantity":15},
+              {
+                "Or": [
+                  {"Stat":"skill:language","Params":{"subskill":"French"}},
+                  {"Stat":"skill:language","Params":{"subskill":"German"}},
+                  {"Stat":"skill:language","Params":{"subskill":"Hindi"}},
+                  {"Stat":"skill:language","Params":{"subskill":"Russian"}},
+                  {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}
+                ],
+                "Quantity": 10
+              },
+              {"Stat":"skill:negotiation","Quantity":10},
+              {
+                "Or": [
+                  {"Stat":"skill:protocol","Params":{"subskill":"FedSuns"}},
+                  {"Stat":"skill:protocol","Params":{"subskill":"Repub. o/t Sphere"}}
+                ],
+                "Quantity": 10
+              }
+            ],
+            "Citation": {"Book":"book:era-report-3145","Page":184,"Notes":["also see pg. 185"]}
+          }
+        }
       ]
     },
     {
@@ -1490,7 +1649,9 @@
                   {"Stat":"skill:language","Params":{"subskill":"German"}},
                   {"Stat":"skill:language","Params":{"subskill":"Hindi"}},
                   {"Stat":"skill:language","Params":{"subskill":"Russian"}},
-                  {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}
+                  {"Stat":"skill:language","Params":{"subskill":"Italian"}},
+                  {"Stat":"skill:language","Params":{"subskill":"Scots Gaelic"}},
+                  {"Stat":"skill:language","Params":{"subskill":"Swedish"}}
                 ],
                 "Quantity": 15
               },
@@ -1504,7 +1665,7 @@
               {"Stat":"skill:art","Params":{"subskill":{"Choose":true}},"Quantity":10},
               {"Stat":"skill:martial-arts","Quantity":15}
             ],
-            "Citation": {"Book":"book:a-time-of-war","Page":54,"Notes":["The open language option requires manual verification against the source affiliation and era."]}
+            "Citation": {"Book":"book:a-time-of-war","Page":54,"Notes":["FedSuns and Lyran languages from core pp. 55-56."]}
           },
           "Unset": ["Cost"]
         },
@@ -1562,42 +1723,6 @@
               {"Or":[{"Stat":"skill:language","Params":{"subskill":"English"}},{"Stat":"skill:language","Params":{"subskill":"Greek"}},{"Stat":"skill:language","Params":{"subskill":"Mandarin Chinese"}},{"Stat":"skill:language","Params":{"subskill":"Romanian"}},{"Stat":"skill:language","Params":{"subskill":"Spanish"}},{"Stat":"skill:language","Params":{"subskill":"Urdu"}}],"Quantity":15}
             ],
             "Citation": {"Book":"book:era-report-3145","Page":184,"Notes":["The 3145 Federated Suns profile permits any secondary language; the League alternative is therefore a subset of the offered choices."]}
-          }
-        }
-      ]
-    },
-    {
-      "Id": "subaffiliation:chesterton-commonality",
-      "Parent": "affiliation:capellan-confederation",
-      "Timeline": [
-        {
-          "From": 3135,
-          "Add": {
-            "Label": "Chesterton Commonality",
-            "Experience": [
-              {"Stat":"attribute:edge","Quantity":15},
-              {"Stat":"trait:connections","Quantity":15},
-              {"Stat":"trait:wealth","Quantity":15},
-              {
-                "Or": [
-                  {"Stat":"skill:language","Params":{"subskill":"French"}},
-                  {"Stat":"skill:language","Params":{"subskill":"German"}},
-                  {"Stat":"skill:language","Params":{"subskill":"Hindi"}},
-                  {"Stat":"skill:language","Params":{"subskill":"Russian"}},
-                  {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}
-                ],
-                "Quantity": 10
-              },
-              {"Stat":"skill:negotiation","Quantity":10},
-              {
-                "Or": [
-                  {"Stat":"skill:protocol","Params":{"subskill":"FedSuns"}},
-                  {"Stat":"skill:protocol","Params":{"subskill":"Repub. o/t Sphere"}}
-                ],
-                "Quantity": 10
-              }
-            ],
-            "Citation": {"Book":"book:era-report-3145","Page":184,"Notes":["also see pg. 185"]}
           }
         }
       ]

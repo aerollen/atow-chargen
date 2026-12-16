@@ -19,9 +19,25 @@ describe('parseSavedCharacter', () => {
     expect(parseSavedCharacter(JSON.stringify(character))).toEqual({ character });
   });
 
+  it('round-trips Rank track separately from XP and rejects invalid tracks', () => {
+    for (const rankTrack of ['enlisted', 'officer']) {
+      const saved = { ...character, rankTrack };
+      expect(parseSavedCharacter(JSON.stringify(saved))).toEqual({ character: saved });
+    }
+    expect(parseSavedCharacter(JSON.stringify({ ...character, rankTrack: 'O1' }))).toHaveProperty('problems');
+  });
+
   it('round-trips whether Sibko rebates were separated', () => {
     for (const separateFieldRebate of [true, false]) {
       const saved = { ...character, stages: [stage(1), { ...stage(2), separateFieldRebate }] };
+      expect(parseSavedCharacter(JSON.stringify(saved))).toEqual({ character: saved });
+    }
+  });
+
+  it('round-trips a syndicate draft and its affiliation-specific confirmation', () => {
+    for (const affiliation of [undefined, 'affiliation:federated-suns']) {
+      const syndicate = { name: 'Example', language: 'English', affiliation };
+      const saved = { ...character, stages: [stage(1), stage(2), { ...stage(2), stage: 4, module: 'module-4:organized-crime', syndicate }] };
       expect(parseSavedCharacter(JSON.stringify(saved))).toEqual({ character: saved });
     }
   });

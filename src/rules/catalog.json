@@ -482,7 +482,7 @@
           "Required": true,
           "Options": [
             {"Id":"aerospace","Label":"Aerospace"},
-            {"Id":"aircraft","Label":"Aircraft"},
+            {"Id":"aircraft","Label":"Air Vehicle"},
             {"Id":"battlesuit","Label":"Battlesuit"},
             {"Id":"ground","Label":"Ground"},
             {"Id":"mech","Label":"Mech"},
@@ -641,7 +641,7 @@
     {"Id":"trait:good-hearing","Label":"Good Hearing","Levels":[1]},
     {"Id":"trait:good-vision","Label":"Good Vision","Levels":[1]},
     {"Id":"trait:gregarious","Label":"Gregarious","Levels":[1]},
-    {"Id":"trait:implant","Label":"Implant","Levels":[1,2,3,4,5,6,7,8,9,10]},
+    {"Id":"trait:implant","Label":"Implant","Params":{"subtype":{"Label":"Modification","Options":[{"Id":"prosthetic","Label":"Prosthetic"},{"Id":"ei-neural","Label":"EI Neural Implant"}]}},"Levels":[1,2,3,4,5,6,7,8,9,10]},
     {"Id":"trait:prosthetic","Label":"Prosthetic","Levels":[1,2,3,4,5,6,7,8,9,10]},
     {
       "Id": "trait:natural-aptitude",
@@ -707,5 +707,10 @@
     {"Id":"trait:mutation","Label":"Mutation","Levels":[-5,-4,-3,-2,-1,1,2,3]},
     {"Id":"trait:dependent","Label":"Dependent","Levels":[-2,-1]}
   ],
-  "Bindings": [{"Id":"attribute","Label":"Selected effect attribute"},{"Id":"affiliation","Label":"The affiliation's sub-skill"}]
+  "Bindings": [
+    {"Id":"attribute","Label":"Selected effect attribute"},
+    {"Id":"affiliation","Label":"The affiliation's sub-skill"},
+    {"Id":"syndicate","Label":"Criminal organization"},
+    {"Id":"syndicate-language","Label":"Criminal organization's language"}
+  ]
 }

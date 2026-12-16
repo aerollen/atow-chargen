@@ -17,7 +17,7 @@
       }
       @case ('pick') {
         @if (row.kind === 'pick') {
-          <app-pick-exp [count]="row.count" [options]="row.options" [quantity]="row.quantity" (choice)="onChoice($event)" />
+          <app-pick-exp [fieldGroups]="row === lastPick ? lastPickFields : undefined" [count]="row.count" [options]="row.options" [quantity]="row.quantity" (choice)="onChoice($event)" />
         }
       }
       @case ('set') {

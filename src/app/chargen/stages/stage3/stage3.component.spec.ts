@@ -6,7 +6,42 @@ import { provideTestRules, testRules, year } from '../../../rules-engine/testing
 import { TagId } from '../../../rules-engine/tags/tags';
 import { all, chooseText, one, optionTexts, settle } from '../../../testing/dom';
 import { RngService } from '../../../utils/rng.service';
-import { Stage3Component } from './stage3.component';
+import { schoolCanStart, Stage3Component } from './stage3.component';
+import { bundledRules } from '../../../rules-engine/rules-files';
+import { RulesService } from '../../../rules-engine/rules.service';
+import { evaluate } from '../../../rules-engine/evaluate';
+
+it('offers and restores Officer Training before a grade is chosen, retaining the final O1 requirement', async () => {
+  TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+  const rules = TestBed.inject(RulesService);
+  const start = rules.year(3076)!;
+  const primary = rules.affiliations(start).find(item => item.Id === 'affiliation:federated-suns')!;
+  const create = async () => {
+    const fixture = TestBed.createComponent(Stage3Component);
+    fixture.componentRef.setInput('startingYear', new BehaviorSubject(start));
+    fixture.componentRef.setInput('campaignYear', rules.year(3080));
+    fixture.componentRef.setInput('birthYear', rules.year(3050));
+    fixture.componentRef.setInput('affiliation', { primary });
+    fixture.componentRef.setInput('priorTags', ['school:military-academy', 'field-level:basic', 'field-level:advanced', 'field:basic-training']);
+    await settle(fixture);
+    return fixture;
+  };
+  const fixture = await create();
+  const stage = fixture.componentInstance;
+  await chooseText(fixture, '#bkg3', 'Officer Candidate School');
+  expect(schoolCanStart(stage.currentSchool!, stage.firstLevel, 1, stage.context, stage.bindings)).toBe(true);
+  await chooseText(fixture, '#field-0', 'Officer Training');
+  const restored = (await create()).componentInstance;
+  const problems: string[] = [];
+  restored.restore(stage.snapshot(), issue => problems.push(issue));
+  expect(problems).toEqual([]);
+  expect(restored.grantedTags).toContain('field:officer-training');
+  const requirement = restored.fieldReq(restored.fieldSelections[0])!;
+  for (const track of ['rank:officer', 'rank:enlisted'] as const) {
+    expect(evaluate(requirement, { registry: rules.tags, known: 'all', tags: [track],
+      stats: { catalog: rules.catalog, totals: () => [400] } })).toBe(track === 'rank:officer');
+  }
+});
 
 describe('Stage3Component', () => {
   let fixture: ComponentFixture<Stage3Component>;

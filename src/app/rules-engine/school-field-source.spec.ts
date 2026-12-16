@@ -11,6 +11,32 @@ const field = (id: string) => rules.fields(year).find(item => item.Id === `field
 const choose = { subskill: { Choose: true as const } };
 
 describe('school and field source data', () => {
+  it('requires at least the O1 Rank TP floor and either basic training field', () => {
+    const officer = field('officer-training');
+    for (const tag of ['field:basic-training', 'field:basic-training-naval', 'field:marine'] as const) {
+      for (const level of [3, 4, 5]) {
+        expect(evaluate(officer.Prereq!, { registry: rules.tags, known: 'all', tags: [tag, 'rank:officer'],
+          stats: { catalog: rules.catalog, totals: () => [], level: ref => ref.Stat === 'trait:rank' ? level : 0 }
+        })).toBe(tag !== 'field:marine' && level >= 4);
+      }
+    }
+  });
+
+  it('distinguishes E4 from O1 at the same +4 TP without guessing a legacy grade', () => {
+    const req = field('officer-training').Prereq!;
+    const context = { registry: rules.tags, known: 'all' as const, tags: ['field:basic-training'] as const,
+      stats: { catalog: rules.catalog, totals: () => [400] } };
+    expect(evaluate(req, { ...context, tags: [...context.tags, 'rank:enlisted'] })).toBe(false);
+    expect(evaluate(req, { ...context, tags: [...context.tags, 'rank:officer'] })).toBe(true);
+    expect(evaluate(req, { ...context, deferredTags: ['rank:officer'] })).toBeUndefined();
+  });
+
+  it('grants Air Vehicle directly in combat training but keeps the civilian VTOL choice', () => {
+    const air = { Stat: 'skill:piloting', Params: { subskill: 'aircraft' } };
+    expect(field('pilot-aircraft-combat').Skills[2]).toEqual(air);
+    expect(field('pilot-aircraft-civilian').Skills).toContainEqual({ Or: [air, { Stat: 'skill:piloting', Params: { subskill: 'vtol' } }] });
+  });
+
   it('recognizes core Military and Clan Military Fields for Tour of Duty', () => {
     const tour = rules.modules(rules.year(3076)!, 4).find(item => item.Id === 'module-4:tour-of-duty')!;
     for (const id of ['field:basic-training', 'field:military-scientist', 'field:clan-cavalry', 'field:clan-basic-training'])

@@ -62,7 +62,16 @@ describe('source-based negative-trait restrictions', () => {
     expect(check(req, trait, fullXp)).toBe(false);
   });
 
-  it.each(['field:basic-training-naval', 'field:marine', 'field:pilot-aerospace-combat',
+  it('does not extend the naval TDS exclusion to combat aerospace pilots (core p. 84)', () => {
+    const pilot = rules.fields(year).find(item => item.Id === 'field:pilot-aerospace-combat')!;
+    expect(pilot.Prereq).toEqual({ And: [
+      { Or: [{ Tag: 'field:basic-training' }, { Tag: 'field:basic-training-naval' }] },
+      { Stat: 'attribute:dexterity', Op: '>=', Level: 4 },
+      { Stat: 'attribute:reflexes', Op: '>=', Level: 4 }
+    ] });
+  });
+
+  it.each(['field:basic-training-naval', 'field:marine',
     'field:pilot-warship', 'field:ships-crew', 'field:scout'] as const)('%s excludes its forbidden trait', id => {
     const field = rules.fields(year).find(item => item.Id === id)!;
     const trait = id === 'field:scout' ? 'trait:illiterate' : 'trait:tds';
@@ -82,9 +91,26 @@ describe('source-based negative-trait restrictions', () => {
     expect(check(req, trait, -100 * level)).toBe(false);
   });
 
+  it('requires EI specifically for both ProtoMech paths', () => {
+    const training = rules.modules(year, 4).find(m => m.Id === 'module-4:protomech-pilot-training')!;
+    const ei = { Stat: 'trait:implant', Params: { subtype: 'ei-neural' } } as const;
+    expect(training.Experience).toContainEqual({ ...ei, Quantity: 150 });
+    const field = rules.fields(rules.year(3076)!).find(f => f.Id === 'field:clan-protomech-warrior')!;
+    for (const req of [field.Prereq!, training.Prereq!]) {
+      const implant = restriction(req, 'trait:implant')!;
+      const ledger = new XpLedger(rules.catalog).add({ Stat: 'trait:implant' }, 200)
+        .add({ Stat: 'trait:prosthetic' }, 200).add({ Stat: 'trait:implant', Params: { subtype: 'prosthetic' } }, 200);
+      const context = { registry: rules.tags, tags: [], known: 'all' as const, stats: { catalog: rules.catalog, totals: ledger.totals } };
+      expect(evaluate(implant, context)).toBe(false);
+      ledger.add(ei, 200);
+      expect(evaluate(implant, context)).toBe(true);
+    }
+  });
+
   it.each(['protomech', 'protomech-advanced'] as const)('Trueborn Sibko %s excludes its listed negative traits', option => {
     const module = rules.modules(year, 2).find(item => item.Id === 'module-2:trueborn-sibko')!;
     const branch = module.Options.find(item => item.Id === option)!;
+    expect(branch.Experience).toContainEqual({ Stat: 'trait:implant', Params: { subtype: 'ei-neural' }, Quantity: 200 });
     for (const trait of ['trait:combat-paralysis', 'trait:glass-jaw', 'trait:lost-limb',
       'trait:poor-hearing', 'trait:poor-vision'] as const) {
       const req = restriction(branch.Prereq!, trait)!;

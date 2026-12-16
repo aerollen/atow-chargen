@@ -2,7 +2,7 @@
   <span class="river-exp-label">
     @let parent = sharedParent;
     @if (showLabel && parent) { <span>{{ parent | stat:'name' }}/</span> }
-    @if (options.length === 1 && !isDisabled(0)) {
+    @if (options.length === 1 && selectedIndex === 1 && !isDisabled(0)) {
       {{ showLabel && !parent ? (options[0] | stat) : (options[0] | stat:'params') }}
     } @else {
     <select title="or" #orSelect (change)="onOrChanged(orSelect)" [required]="true">

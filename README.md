@@ -9,10 +9,14 @@ New here? You don't need to be a developer to help. [Report bugs or rule issues]
 ## Features
 
 - Year-aware affiliations, subaffiliations, castes, childhood modules, higher education, and real-life stages.
-- Bundled affiliations: Capellan Confederation, Draconis Combine, Federated Suns, Homeworld Clans, and Invading Clans.
+- Bundled affiliations: Capellan Confederation, Draconis Combine, Federated Suns, Free Rasalhague Republic and Lyran Alliance (3076 only), Homeworld Clans, and Invading Clans.
+- ProtoMech Field and pilot training prerequisites distinguish EI Neural Implants from prosthetics and unspecified implants.
 - Parameterized stats, flexible XP allocation, affiliation changes, and random life events.
 - Aggregate XP and prerequisites, birth-phenotype handling, Natural Aptitude purchases, and wrap-up adjustments/optimization.
 - JSON save and load—including incomplete characters and wrap-up adjustments—with restoration notices.
+- Choose Enlisted or Officer in the character summary to see the general grade for your Rank TP. Officer Training requires Officer and at least +4 Rank TP (O1).
+- Tour of Duty, Covert Operations, To Serve and Protect, Solaris VII Games and ComStar/Word of Blake Service list eligible Field skills. Service allows any four distinct skills without a Field. Civilian Job narrows later picks to Fields shared by earlier picks. If Field records are incomplete, check membership manually.
+- For Organized Crime, enter the syndicate and its language together. Confirm they fit the displayed affiliation to apply both awards. Each repeat has its own selection.
 
 See the [Wiki](https://github.com/aerollen/atow-chargen/wiki) for the character-generation workflow and [Troubleshooting](https://github.com/aerollen/atow-chargen/wiki/Troubleshooting) for common questions.
 

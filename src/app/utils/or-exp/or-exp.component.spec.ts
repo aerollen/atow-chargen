@@ -38,6 +38,18 @@ describe('OrExpComponent', () => {
     expect(changes.at(-1)?.add).toEqual([component.experience]);
   });
 
+  it('requires explicit reselection after a saved option disappears, even with one replacement', async () => {
+    create([{ Stat: 'attribute:might' }]);
+    component.restore({ option: 'attribute:wit' }, () => {});
+    fixture.componentRef.setInput('quantity', 50);
+    fixture.detectChanges();
+    expect(component.experience).toBeUndefined();
+    expect(component.snapshot()).toEqual({});
+    expect(picks.at(-1)).toBe(-1);
+    await choose(fixture, one(fixture, 'select'), 1);
+    expect(component.experience).toEqual({ Stat: 'attribute:might', Quantity: 50 });
+  });
+
   it('gives XP in the stat picked', async () => {
     create([{ Stat: 'attribute:might' }, { Stat: 'attribute:wit' }]);
     const select = one<HTMLSelectElement>(fixture, 'select[title="or"]');
@@ -144,4 +156,22 @@ describe('Natural Aptitude subtype restoration', () => {
     expect(problems.join()).toContain('needs a sub-skill');
     expect(legacy.componentInstance.isComplete).toBe(false);
   });
+});
+
+it('upgrades legacy Covert implant picks and restores both signed awards', () => {
+  TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+  const options = [{ Stat: 'trait:implant', Params: { subtype: 'prosthetic' }, Quantity: 50 },
+    { Stat: 'trait:lost-limb', Quantity: -50 }];
+  for (const award of options) {
+    let saved = { option: award.Stat };
+    for (let pass = 0; pass < 2; pass++) {
+      const view = TestBed.createComponent(OrExpComponent);
+      view.componentRef.setInput('options', options);
+      view.componentRef.setInput('quantity', 0);
+      view.detectChanges();
+      view.componentInstance.restore(saved, message => { throw new Error(message); });
+      expect(view.componentInstance.experience).toEqual(award);
+      saved = { option: view.componentInstance.snapshot().option! };
+    }
+  }
 });

@@ -8,6 +8,8 @@ All line numbers are transcript lines. Hashes identify the exact supplied eviden
 
 ## Core affiliations and caste packages
 
+Core supplement SHA-256: `1d07626bfc4f9a630422ff5ad6303f13cad3518da821da081a4ee8300166d9b2`. Lines 11854 and 11867: Lyran and Master Skills tables.
+
 Source: [atimeofwar.md](../atow-transcripts/atimeofwar.md), lines 410–1607.
 
 SHA-256: `f9ff0233da2a0a9dfd74b86ab2e8ff706db3f179d04a5e2331f3402a1efea3f5`
@@ -16,9 +18,9 @@ This identifies the earlier audit snapshot; after the verified Ice Hellion, Star
 
 | Line | Source section | Identity coverage / processing disposition |
 | ---: | --- | --- |
-| 455 | **Capellan Confederation** | **Present, partial** — `affiliation:capellan-confideration`; see A01–A17. |
+| 455 | **Capellan Confederation** | **Present, partial** — `affiliation:capellan-confederation`; see A01–A17. |
 | 478 | Capellan Commonality | **Present, unverified/partial** — `subaffiliation:capella-commonality`; check the source-era revision. |
-| 486 | Liao Commonality | **Present, unverified/partial** — `subaffiliation:liao-commonality`; check the source-era revision. |
+| 486 | Liao Commonality | Core awards and FedSuns/Lyran language union verified (A05). Earlier sets remain A16. |
 | 494 | Sian Commonality | **Present, unverified/partial** — `subaffiliation:sian-commonality`; check the source-era revision. |
 | 502 | St. Ives Commonality | **Present, unverified/partial** — `subaffiliation:st-ives-commonality`; check the source-era revision. |
 | 510 | Victoria Commonality | **Present, unverified/partial** — `subaffiliation:victoria-commonality`; check the source-era revision. |
@@ -39,9 +41,10 @@ This identifies the earlier audit snapshot; after the verified Ice Hellion, Star
 | 701 | Duchy of Oriente | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 708 | Duchy of Andurien | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 716 | Other FWL Worlds | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 734 | **Free Rasalhague Republic** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 754 | Clan War Expatriate | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 762 | Ghost Bear Dominion | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 11854 | **Lyran Alliance** | Core p. 56: primary and all five provinces selectable in 3076. Historical variants separate. |
+| 734 | **Free Rasalhague Republic** | Core 3076 selectable; languages and awards tested. Mercenary penalty tested with simulated destination. |
+| 754 | Clan War Expatriate | Core 3076 selectable; language and Protocol choices round-trip. |
+| 762 | Ghost Bear Dominion | Core 3076 selectable; Clan childhood eligibility only, not Clan membership. |
 | 781 | **Minor Periphery** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 801 | Fiefdom of Randis | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 809 | Franklin Fiefs | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
@@ -116,7 +119,7 @@ Source: [eradigestageofwar.md](../atow-transcripts/eradigestageofwar.md), lines 
 
 SHA-256: `73f329659a1021e75c723b86cfe1bfeee778f76c76e271be0ff23ca803df1f1a`
 
-*(Prior snapshot SHA-256 `7f63f2bfee136e4dc2bf9384916013955eef386873647b928acb46ffa899b893` was a mislabeled `AToW` core duplicate containing an unverified `Lyran Alliance` section and has been replaced; core Lyran still needs verified `AToW pp. 55–56` source pages.)*
+*(Prior snapshot SHA-256 `7f63f2bfee136e4dc2bf9384916013955eef386873647b928acb46ffa899b893` was a mislabeled `AToW` core duplicate containing an unverified `Lyran Alliance` section and has been replaced; core Lyran verified separately on p. 56.)*
 
 | Line | Source section | Identity coverage / processing disposition |
 | ---: | --- | --- |
@@ -166,7 +169,7 @@ SHA-256: `5827ae6bbc7b46e74a4f7e6d58e4c4dbf26846e64b695aaa247e6679eb3193d1`
 
 | Line | Source section | Identity coverage / processing disposition |
 | ---: | --- | --- |
-| 47 | **Capellan Confederation** | **Present, partial** — `affiliation:capellan-confideration`; see A01–A17. |
+| 47 | **Capellan Confederation** | **Present, partial** — `affiliation:capellan-confederation`; see A01–A17. |
 | 68 | Andurien Commonality | **Present, unverified/partial** — `subaffiliation:andurien-commonality`; check the source-era revision. |
 | 76 | Capella Commonality | **Present, unverified/partial** — `subaffiliation:capella-commonality`; check the source-era revision. |
 | 84 | Chesterton Commonality | **Present, unverified/partial** — `subaffiliation:chesterton-commonality`; check the source-era revision. |
@@ -220,7 +223,7 @@ SHA-256: `5fd974b2b4177c2f96f2f4e4dad7f60cc72ae9d35dba58296ed97c41e5b13936`
 
 | Line | Source section | Identity coverage / processing disposition |
 | ---: | --- | --- |
-| 278 | **Capellan Confederation** | **Present, partial** — `affiliation:capellan-confideration`; see A01–A17. |
+| 278 | **Capellan Confederation** | **Present, partial** — `affiliation:capellan-confederation`; see A01–A17. |
 | 301 | Capellan Commonality | **Present, unverified/partial** — `subaffiliation:capella-commonality`; check the source-era revision. |
 | 309 | Liao Commonality | **Present, unverified/partial** — `subaffiliation:liao-commonality`; check the source-era revision. |
 | 313 | Sian Commonality | **Present, unverified/partial** — `subaffiliation:sian-commonality`; check the source-era revision. |
@@ -232,7 +235,7 @@ SHA-256: `5fd974b2b4177c2f96f2f4e4dad7f60cc72ae9d35dba58296ed97c41e5b13936`
 | 393 | **Federated Commonwealth** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 415 | Sarna March | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 423 | Tamar Pact | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 449 | **Free Rasalhague Republic** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
+| 449 | **Free Rasalhague Republic** | **Missing era variant** — core 3076 does not cover this period. |
 | 485 | **Major Periphery** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 493 | Circinus Federation | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 497 | Elysian Fields | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
@@ -272,7 +275,7 @@ This identifies the earlier snapshot; after the verified Blood Spirit correction
 
 | Line | Source section | Identity coverage / processing disposition |
 | ---: | --- | --- |
-| 330 | **Capellan Confederation** | **Present, partial** — `affiliation:capellan-confideration`; see A01–A17. |
+| 330 | **Capellan Confederation** | **Present, partial** — `affiliation:capellan-confederation`; see A01–A17. |
 | 353 | Capellan Commonality | **Present, unverified/partial** — `subaffiliation:capella-commonality`; check the source-era revision. |
 | 361 | Liao Commonality (3057+) | **Present, unverified/partial** — `subaffiliation:liao-commonality`; check the source-era revision. |
 | 369 | Sian Commonality | **Present, unverified/partial** — `subaffiliation:sian-commonality`; check the source-era revision. |
@@ -283,9 +286,9 @@ This identifies the earlier snapshot; after the verified Blood Spirit correction
 | 427 | Pesht District | **Present, unverified/partial** — `subaffiliation:pesht-district`; check the source-era revision. |
 | 454 | **Federated Commonwealth** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 469 | Sarna March (Prior to 3057) | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 499 | **Free Rasalhague Republic** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
+| 499 | **Free Rasalhague Republic** | **Missing era variant** — core 3076 does not cover this period. |
 | 521 | Free Republic | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 529 | Clan War Expatriate | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 529 | Clan War Expatriate | **Missing era variant** — distinct from core 3076. |
 | 537 | Ghost Bear Occupation Zone | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 562 | **Major Periphery** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 570 | Circinus Federation | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
@@ -324,7 +327,7 @@ SHA-256: `24ee5eb4e7ddcbfb09b3d84355ee78c30a541537bbc47d1bf728f86f4a45fe0b`
 
 | Line | Source section | Identity coverage / processing disposition |
 | ---: | --- | --- |
-| 1937 | **Capellan Confederation** | **Present, partial** — `affiliation:capellan-confideration`; see A01–A17. |
+| 1937 | **Capellan Confederation** | **Present, partial** — `affiliation:capellan-confederation`; see A01–A17. |
 | 1945 | Capellan Commonality | **Present, unverified/partial** — `subaffiliation:capella-commonality`; check the source-era revision. |
 | 1953 | Sarna Commonality | **Present, unverified/partial** — `subaffiliation:sarna-commonality`; check the source-era revision. |
 | 1961 | Sian Commonality | **Present, unverified/partial** — `subaffiliation:sian-commonality`; check the source-era revision. |
@@ -401,7 +404,7 @@ SHA-256: `0167846d2ec0af3cfebe2351d53b0a209160f98eab6d854c29a81e35669b7345`
 | 115 | Stormhammers | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 123 | Swordsworn | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 131 | Other Splinters | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 140 | **Capellan Confederation** | **Present, partial** — `affiliation:capellan-confideration`; see A01–A17. |
+| 140 | **Capellan Confederation** | **Present, partial** — `affiliation:capellan-confederation`; see A01–A17. |
 | 147 | **Draconis Combine** | **Present, partial** — `affiliation:draconis-combine`; see A01–A17. |
 | 156 | **Federated Suns** | **Present, partial** — `affiliation:federated-suns`; see A01–A17. |
 | 163 | **Former Free Worlds League** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
@@ -425,7 +428,7 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | 63 | Core (Fortress) Republican | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 71 | Terran System Republican | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 79 | Outer Prefecture Republican | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 114 | **Capellan Confederation** | **Present, partial** — `affiliation:capellan-confideration`; see A01–A17. |
+| 114 | **Capellan Confederation** | **Present, partial** — `affiliation:capellan-confederation`; see A01–A17. |
 | 137 | Capellan Commonality | **Present, unverified/partial** — `subaffiliation:capella-commonality`; check the source-era revision. |
 | 145 | Chesterton Commonality | **Present, unverified/partial** — `subaffiliation:chesterton-commonality`; check the source-era revision. |
 | 153 | Sarna Commonality | **Present, unverified/partial** — `subaffiliation:sarna-commonality`; check the source-era revision. |
@@ -505,7 +508,7 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | Core Stage 1, lines 1608–1899 | All 11 named modules present. Corrections M01–M05/M10; exact whole-package verification still required. |
 | Core Stage 2, lines 1900–2380 | All 12 named modules present. Corrections M06–M09; Clan branches are partially flattened, not proper field grants. |
 | Core Stage 3, lines 2381–2903 | All ten schools and 50 non-Clan fields present; six Clan fields missing. E01–E18 and F01–F04. |
-| Core Stage 4, lines 2904–3794 | Named core modules present; explicit faction subpackages/choice restrictions/repetition exceptions incomplete. M11–M22. |
+| Core Stage 4, lines 2904–3794 | M16 links syndicate awards with manual affiliation/language review. Named core modules present; explicit faction subpackages/choice restrictions/repetition exceptions incomplete. M11–M22. |
 | Age of War Life Modules, lines 115–124 | Excludes Clan/ComStar/Solaris Stage 1–4 modules and HPG Technician/Battle Armor fields; Stage 3 MechWarrior/Anti-'Mech availability cites unprinted `"page XX"` BattleMech timeline (`F13`). |
 | 2750 Life Modules, lines 582–710 | DOME present, with placeholder field prerequisites; Born Mercenary Brat partly modified; Stage 2 Mercenary Brat modification missing; Slave GM permission, LAM combined training and SLDF prerequisites need work. |
 | Golden Century Life Modules, lines 252–291 | Some module availability timelines exist; affiliations/castes/phenotype history absent or incomplete. Need campaign-specific restrictions, not globally suppressing Inner Sphere modules by calendar year. |
@@ -514,5 +517,5 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | FM3085 Life Modules/Final Adjustments, lines 2743–2765 | Standard modules reused; no-XP anti-Blakist trait and Republic vehicle exchange need separate mechanics. |
 | Dark Age Life Modules, lines 280–359 | Tour duration resolved (S04); Cloister discount verified (S05); missing Family Training/context restrictions; ordinary date changes alone are insufficient. |
 | 3145 Life Modules, lines 1230–1306 | Some date changes exist but have bad replacement semantics/era applicability and source boundary conflicts; M10, M18, E05. |
-| Core traits/skills/finalization, lines 3795–end | Named trait ranges/core phenotype attribute table checked; most subtype/rank/title tables, detailed skill ratings/subskills, trait effects and non-chargen use rules not exhaustively verified. F07–F13. Existing XP/optimization mechanisms are not missing JSON. |
+| Core traits/skills/finalization, lines 3795–end | General enlisted/officer grades and O1 training checked; named trait ranges/core phenotype attribute table checked; most subtype/rank/title tables, detailed subskills, trait effects and non-chargen use rules not exhaustively verified. F07–F13. Existing XP/optimization mechanisms are not missing JSON. |
 | Economics, currencies, equipment availability, unit RATs, tactical and narrative rules | Outside the supplied chargen JSON domains. Retain as separate feature/reference backlog, not invented stat/module records. |

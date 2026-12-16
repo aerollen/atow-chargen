@@ -2,14 +2,25 @@
 
 ## Goal and constraints
 
+**Save scope:** Support current-format saves and drafts only. Prior data is disposable; do not add migrations, compatibility shims or legacy tests. Older completion notes describe past work, not compatibility requirements.
+
 Continue the source-backed character-generation rules audit and fixes. User wants concise updates, test-first changes, reuse of existing functionality and types, simple shared designs, and a recommendation for the next batch after each task. Treat transcripts as supplied evidence, not verified printed books. Preserve uncertain source conflicts instead of guessing. Whenever a transcription error is confirmed against a reliable source, correct the saved rules Markdown as well as any application data.
 
 Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTORY.md](./RULES-AUDIT-INVENTORY.md) for source coverage. Source excerpts are in the sibling [atow-transcripts](../atow-transcripts/) directory.
 
 ## Completed
 
+- A05/N01/F13: Verified core pp. 54–56 and 142. Lyran Alliance and five provinces are selectable in the 3076 snapshot, including Covert routing. Liao uses the eight-language FedSuns/Lyran union for its core package. All 57 Master Skills rows match the catalog; base TN now derives from complexity. Scrounge remains unsourced. Age of War has a brief timeline, but acquisition and negotiation are not necessarily development dates.
+
+- M20/F02: To Serve and Protect filters to held Police Officer, Police Tactical Officer and Detective skills. Service pools held skills on both option and standalone paths; no Field allows any four distinct skills. Solaris VII Games excludes Officer Training and filters known Military skills, including repeats. Missing records or uncertain Tech membership leave manual choices. Changed Fields clear stale picks; existing saves retain their format.
+
+- M20/F02/F04: Tour pools held Military skills; Covert also includes Intelligence/Police. Civilian Job requires four picks from a single Field; earlier picks narrow later lists. Concrete subskills remain distinct. Changes clear incompatible picks, restore reports unavailable choices and saves retain separate parameter values. Incomplete records retain manual membership review, counts and distinctness.
+
+- M13/F08/E17: In 3076 the bundled Capellan, Combine, FedSuns and FRR origins trigger Covert packages. FWL, ComStar, Word of Blake and Terran Hegemony lack primary packages; no bundled origin grants Periphery. This checks award routing, not training eligibility. Independent remains a replacement.
+- [Core transcript](../atow-transcripts/atimeofwar.md) lines 2324/2331, 2902, 3226, 3373 and 3549–3557: both Trueborn ProtoMech branches and pilot training award EI Neural Implant. The Field and training check that subtype. Covert Implant/Prosthetic (+50) restores from the old generic option key; Lost Limb (−50) and standalone Guerilla Prosthetic remain distinct. Generic implants do not count as EI.
+
 - S02: Companion p. 77 confirms existing half/third allocation rules. Corrected transcript footnotes and roll 8 label; F10 remains open for modifiers and points-only results.
-- S01: reopened and corrected the page citations and Stage 3 omissions (transcript line 123); verified printed *Era Digest: Age of War* pp. 19–20, 22. Replaced the mislabeled *AToW* core duplicate in `eradigestageofwar.md` with the actual Age of War rules (`2400–2570`): Baseline Human only, Affiliation Restrictions, Principality of Rasalhague, Major Periphery State (including `Rim Worlds Republic`), Stage 1–4 Life Module restrictions (preserving the printed `"page XX"` BattleMech-timeline placeholder), economic adjustments (noting the printed `"GOLDEN CENTURY"` header typo on Price Multipliers), and the Age of War RAT. Application integration remains open (`N02`, `F01`, `F05`, `F13`); the deleted file's garbled `Lyran Alliance` excerpt was not from Age of War, so core Lyran (`pp. 55–56`) still needs verified source pages.
+- S01: reopened and corrected the page citations and Stage 3 omissions (transcript line 123); verified printed *Era Digest: Age of War* pp. 19–20, 22. Replaced the mislabeled *AToW* core duplicate in `eradigestageofwar.md` with the actual Age of War rules (`2400–2570`): Baseline Human only, Affiliation Restrictions, Principality of Rasalhague, Major Periphery State (including `Rim Worlds Republic`), Stage 1–4 Life Module restrictions (preserving the printed `"page XX"` BattleMech-timeline placeholder), economic adjustments (noting the printed `"GOLDEN CENTURY"` header typo on Price Multipliers), and the Age of War RAT. Application integration remains open (`N02`, `F01`, `F05`, `F13`); the deleted file's garbled `Lyran Alliance` excerpt was not from Age of War, and core Lyran was subsequently verified on printed p. 56.
 
 - S07: verified the Golden Century rules and affiliation pages against printed *Era Digest: Golden Century* pages. Updated `eradigestgoldencentury.md` with the missing `Golden Century Phenotypes (2860 through 2900)` table (including bonus traits and no Field Aptitudes), resolved the `2900` overlap (`2860–2900` vs. `after 2900 through 2950`), split Fire Mandrill's `Natural Aptitude/Any` and `Sixth Sense` trait options, fixed Goliath Scorpion (`Battle Language`, `Necrosia`), Sea Fox wording, and the Freeborn `Normal Human` fallback note, and confirmed Hell's Horses prints `"Ghost Bear hatred of Clan Hell's Horses begins after 2921..."` verbatim alongside `Compulsion/Hate Ghost Bears (−200 XP)*` as an upstream copy-paste error. Application data/engine integration remains tracked under F06/F07/N03.
 
@@ -19,9 +30,9 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 - Independent Covert Operations is an optional replacement for the normal affiliation awards, selectable for Inner Sphere/Periphery characters and persisted independently of old saves. Its distinct prior-stage tag prevents repeating this package without banning a later normal Covert module. Washout, Cloister Training, Postgraduate Studies and ProtoMech Pilot Training now use ordinary no-repeat tag prerequisites across their timelines. Full Independent awards, replacement, restoration and no-repeat checks are covered.
 
-- Covert Operations' Free Worlds League package is encoded for both timeline states, including its two opposite-sign trait choices. `Or` experience options can override the common XP quantity, retain existing saved-choice keys, and reflect the selected XP in module subtotals. The League remains a planned, unselectable affiliation; Implant/Prosthetic subtype remains unmodeled.
+- Covert Operations' Free Worlds League package is encoded for both timeline states, including its two opposite-sign trait choices. `Or` experience options can override the common XP quantity, retain existing saved-choice keys, and reflect the selected XP in module subtotals. The League remains a planned, unselectable affiliation.
 
-- Covert Operations adds complete conditional ComStar/Word of Blake/Terran, Free Rasalhague, Lyran and Periphery packages for both timeline states, with source-award tests. ComStar, Word of Blake, Terran Hegemony, Free Rasalhague and Lyran are planned tags, not selectable affiliations; Periphery likewise requires a source that grants its location tag. Open or closed subskill choices use the existing parameter selector. Existing saved choice indices are preserved by appending entries.
+- Covert Operations adds complete conditional ComStar/Word of Blake/Terran, Free Rasalhague, Lyran and Periphery packages for both timeline states, with source-award tests. Free Rasalhague is selectable in the core 3076 snapshot. ComStar, Word of Blake and Terran Hegemony are planned tags, not selectable affiliations; Periphery likewise requires a source that grants its location tag. Open or closed subskill choices use the existing parameter selector. Existing saved choice indices are preserved by appending entries.
 
 - Covert Operations now allows zero through six distinct +25 XP awards from held Military or Intelligence/Police Fields, checking concrete skills when provenance is known. Its former unrestricted 150-XP allocation remains visible and saved for old characters, but must be explicitly converted to complete the module; new counts round-trip and old allocations are not silently discarded.
 
@@ -55,13 +66,13 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 - Tour of Duty now supports choosing zero through the source maximum of six/seven/ten +25-XP skill awards. When all held Military Field provenance is known, each selected skill must be distinct and present in those Fields; unknown Field provenance is explicitly left for manual validation. The count is saved optionally, with older saves defaulting to their former maximum. Tests cover valid/invalid picks, count changes, zero, legacy saves and restoration.
 
-- Tour of Duty audit: core p.80 specifies skills the character possesses from Military Fields, not simply generic military skills; corrected all three core Markdown summaries. Core-listed Military and Clan Military Field IDs now imply the Tour of Duty prerequisite, replacing an ungrantable planned tag. The bonus-skill picker still forces the maximum number of unrestricted picks; the UI explicitly identifies both limitations.
+- Tour of Duty audit: core p.80 specifies skills the character possesses from Military Fields, not simply generic military skills; corrected all three core Markdown summaries. Core-listed Military and Clan Military Field IDs now imply the Tour of Duty prerequisite, replacing an ungrantable planned tag.
 
 - Think Tank flexible XP now excludes attributes: the local core printing p.80 limits it to non-military, non-combat Traits and Skills. Corrected the core Markdown's broader category label; the Trait/Skill classification remains a manual check because no comprehensive classification was found.
 
 - Full bundled-rules character regression now completes Freeborn Sibko/Cavalry and Civilian Job, round-trips the saved character, verifies concrete Field choices and valid awards, and rejects an invalid pick after reload.
 
-- Bundled Clan Cavalry Field regression now selects and restores all three real choice-bearing rows and checks valid and invalid Civilian Job picks. This exercises the actual shared rules data, but still is not the complete character save/restore path.
+- Bundled Clan Cavalry Field regression now selects and restores all three real choice-bearing rows and checks valid and invalid Civilian Job picks.
 
 - Added a character-level regression for carrying a prior module's Field to Civilian Job, checking valid versus invalid picks and excluding later Fields. It uses mocked Field provenance and does not replace the still-needed full bundled-rules saved-character round trip.
 
@@ -159,10 +170,10 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 - M14/M22: signed negative-trait prerequisites corrected; M17/S05: both printed sources confirm the Cloister discount (700 → 600 XP) and Reputation −100 XP. Corrected the 3145 transcript and tested both.
 - M01–M09: core childhood award discrepancies corrected; M08 verified including era variants (S03); M06 remains tracked.
-- E01–E04, E06–E12 and E14: school and field corrections, Solaris prerequisite references, generated schema refresh. E13 identity issue remains open.
+- E01–E04, E06–E12 and E14: school and field corrections, Solaris prerequisite references, generated schema refresh. E13, E15 and E16 are now corrected for the general rules.
 - Wrap-up row output binding corrected; full UI test suite now passes.
-- M11–M13/M16: Agitator and Explorer corrections; Covert Operations core/Capellan/Combine corrections and Federated Suns package; Organized Crime source skills, flexible pool and Clan restriction. M12/M13/M16 remain partial as recorded in the audit.
-- Capellan primary 3048/3053 boundaries and 3076 Capella/Liao awards corrected. FedSuns core 3076 primary and subregions restored; Periphery March starts with core Outback package. A02/A05/A12/A13 remain partial for subaffiliations, language options, 2750 prerequisite and intervening dates.
+- M11–M13/M16: Agitator and Explorer corrections; Covert Operations core/Capellan/Combine corrections and Federated Suns package; Organized Crime source skills, flexible pool and Clan restriction. M13 remains partial; see M16 below for syndicate handling.
+- Capellan primary 3048/3053 boundaries and 3076 Capella/Liao awards corrected. FedSuns core 3076 primary and subregions restored; Periphery March starts with core Outback package. A02/A12/A13 remain partial for subaffiliations, 2750 prerequisite and intervening dates.
 - A06/A08 and the numeric/spelling portion of A11: Victoria available from 3048; core Combine Azami, Dieron and Pesht awards and 2750 Rasalhague traits corrected. Rasalhague's removal date remains unverified.
 - A07/A09: St. Ives invasion-era costs and availability through 3062 corrected; Combine core and Pesht invasion-era packages and substitutions corrected. St. Ives cross-affiliation module access and unverified intervening years remain open.
 - A03/F05: Capellan Dark Age affiliations resolve by campaign age, using the 3145 package below 50 and the 3085 package from 50; Chesterton and Tikonov are excluded before 3135. Context reaches initial and later affiliation choices; other affiliations and contextual rules remain open.
@@ -176,7 +187,19 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 ## Recommended next work
 
-**Next: Trait identities and module packages (M13, M15, M16, E13, E15–E16, F08).** Start with Covert faction eligibility and implant subtype, then FRR Guerilla Insurgent and linked Organized Crime choices. Preserve existing Field validation.
+**Next: Concrete Field picks (M20/F02).** Filter Clan Warrior Washout to one eligible Warrior Field, pool eligible Warrior Fields for Cloister Training, and filter Solaris Insider by resolved Internship skills. Keep uncertain Clan categories manual. Handle named Field definitions with open subskills (Insider fallback and Merchant) separately.
+
+**M16:** Each Organized Crime occurrence binds Career +100 and Language +50 to one reviewed pair. Editing either removes both awards until reconfirmed. Approval applies only to the selected primary/subaffiliation. The [core note](../atow-transcripts/atimeofwar.md#organized-crime) supplies no mapping, so appropriateness is player-confirmed, not automatically verified. Tests cover drafts, restore, repeats and Clan Dark Caste restrictions.
+
+**A01 and XP restore completed:** Chesterton now has one timeline (through 3039 and again from 3135). Invalid XP choices are reported and cleared rather than saved again or silently replaced.
+
+**Pilot and officer fields:** Combat aircraft now grants Air Vehicle directly; civilian VTOL remains an explicit choice. Combat aerospace no longer imposes TDS independently of training. Officer Training requires both an explicit Officer choice and Rank +4 TP or higher.
+
+**E16 / F08:** The summary stores an optional enlisted/officer track separately from pooled Rank XP. General grades are E1–E12 and O1–O12. Stage 3 defers the officer tag so the qualifying field can be selected and restored. Wrap-up requires the correct track; Rank TP can be increased there. Faction titles, organizational identities, multiple simultaneous ranks and special grade exceptions remain F08 work.
+
+**N01/M13/M15 — core Free Rasalhague Republic:** [Core transcript](../atow-transcripts/atimeofwar.md#free-rasalhague-republic) packages, languages and both subaffiliations are selectable at 3076. Ghost Bear Dominion natives use Clan eligibility only in childhood. Both origins round-trip with Guerilla Insurgent (ten faction awards plus shared awards and 180 flexible XP). Restored tags also select Covert awards when the test supplies Police Academy training. The one-time −100 Reputation on joining a mercenary command uses a simulated destination until Independent/Mercenary is selectable. The Combine district remains separate.
+
+**FRR dates (N04):** 3076 is a core snapshot, not a historical start/end claim. Enter the 3052 and 3062 variants separately. Reconcile the [FM:3085 replacement note](../atow-transcripts/fieldmanual3085.md#fallen-factions) naming 3052 with the later FRR packages before extending availability.
 
 **Sequence and Field XP:** M21/F03 fixed: repeated Stage 4 flexible pools retain all categories and conditions; fixed Attributes and Traits do not repeat. Washout already checks the immediately preceding Sibko, including restore. M18: Tour checks each held Military Field occurrence, with missing or empty skill groups flagged for manual review. Shared checks also cover other Field-linked picks. Civilian Job still requires four distinct picks when a Field is held but unresolved. Sibko rebates now use per-grant rates and shared Field sizes. The old option rebate is the frozen amount embedded in legacy flexible XP; do not pay it twice.
 
@@ -188,14 +211,14 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 
 ### Remaining batches
 
-- **Trait identities and module packages (M13, M15, M16, E13, E15–E16, F08):** Covert faction availability and implant subtype, FRR Guerilla Insurgent awards, linked Organized Crime syndicate, pilot identities, TDS exclusions and officer rank. Do not rebuild existing Covert field picks.
-- **Affiliations (A01, A02, A05, A07, A09, A11–A13, A15–A16, F05):** Save-compatible ID fixes, language options, St. Ives access, Combine profiles, FedSuns prerequisites and Commonwealth overlays. Verify Rasalhague removal, 2750–3076 transitions and core Lyran pp. 55–56 before assigning dates or awards.
+- **Trait identities and module packages (M13, F08):** Covert faction availability, individual modification identities, faction-specific ranks and titles. Do not rebuild existing Covert field picks.
+- **Affiliations (A02, A07, A09, A11–A13, A15–A16, F05):** Language options, St. Ives access, Combine profiles, FedSuns prerequisites and Commonwealth overlays. Verify Rasalhague removal and 2750–3076 transitions before assigning dates or awards.
 - **Clans and phenotypes (F01, F06–F07, E17, M19):** Historical castes, Sibko eligibility, Golden Century bonuses and Ghost Bear pilot designation/single-skill substitution. Do not generalize to all Ghost Bears. Preserve S09/S11; TankWarrior's 3106 birth versus campaign cutoff is unresolved.
 - **Character-wide effects (F09–F10):** Era-triggered awards and precise affiliation modifiers for life events. Allocation limits are already verified.
-- **Field follow-up (M20, F02, F04):** Dynamic skill filtering remains open. Keep ambiguous Solaris Tech and Clan Warrior Fields, Civilian Job career relevance and Think Tank classifications manual. Core line 3955 concerns optional Field purchases, not a retroactive minimum after Washout.
-- **Source gaps and deferred scope:** F13 needs skill ratings and Age of War BattleMech school dates. Keep F11–F12 (specialties, new trait purchases, aging, points-only and equipment/economy) separate from rules corrections.
+- **Field follow-up (M20, F02, F04):** Remaining picker integrations: Washout, Cloister, Solaris Insider and Merchant. Keep ambiguous Solaris Tech and Clan Warrior Fields, Civilian Job career relevance and Think Tank classifications manual. Core line 3955 concerns optional Field purchases, not a retroactive minimum after Washout.
+- **Source gaps and deferred scope:** F13 needs Age of War BattleMech school dates. Keep F11–F12 (specialties, new trait purchases, aging, points-only and equipment/economy) separate from rules corrections.
 
-**Open audit inventory:** 31 tracked finding IDs remain open or partial (no open S findings): A01, A02, A05, A07, A09, A11–A13, A15, A16 (10); M13, M15, M16, M19, M20 (5); E13, E15–E17 (4); F01–F02, F04–F13 (12). These are broad, overlapping findings, including deferred/out-of-scope features F11–F12 and source-blocked issues; they are not an exhaustive count of individual implementation tasks. Some audit descriptions are historical and superseded by completed notes above.
+**Open audit inventory:** 24 tracked finding IDs remain open or partial (no open S findings): A02, A07, A09, A11–A13, A15, A16 (8); M13, M19, M20 (3); E17 (1); F01–F02, F04–F13 (12). These are broad, overlapping findings, including deferred/out-of-scope features F11–F12 and source-blocked issues; they are not an exhaustive count of individual implementation tasks. Some audit descriptions are historical and superseded by completed notes above.
 
 ### Further Breakdown
 
@@ -203,7 +226,6 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 
 * **Blockers**
 	* None
-* Full bundled-rules saved-character round-trip for Sibko/Cavalry into Civilian Job (currently only covered via synthetic fixtures or mocked Field provenance)
 * Full bundled-rules saved-character round trips replacing remaining partial, synthetic, or mocked save/restore regression paths across modules and fields
 
 #### 2. Modules, Fields & Picker / Classification Caveats
@@ -212,7 +234,6 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 	* Missing Tech category definition in the supplied core Field list and unverified source sections for certain field and language rules
 * Four named Clan fields absent in `fields.json` (52 fields currently populated)
 * Remaining mechanical fidelity checks, branches, and conditional awards across the 48 modules in `modules.json`
-* Tour of Duty bonus-skill picker forcing maximum unrestricted picks rather than flexible zero-to-max picks
 * Think Tank non-military/non-combat Trait/Skill classification check (manual check required because no comprehensive classification was found)
 * Solaris VII Games six `+45`-XP picks requiring manual Tech/Military Field checking due to missing separate Tech category
 * Era-specific Free Worlds League and Lyran language restrictions remaining manual
@@ -222,17 +243,15 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 * **Blockers**
 	* Save/reference ID migration needed when renaming or unifying affiliation/subaffiliation IDs
 	* Unmodeled trait, caste, and faction subtypes/mechanics and missing selection axes
-* `A01`: `capellan-confideration` / `"Confideration"` spelling and `chesterson-commonality` vs. `chesterton-commonality` ID unification/save-reference migration
 * Missing primary affiliations, selection axes, and unverified subaffiliation era revisions across Inner Sphere, Periphery, Clan, Terran, Independent, and ComStar/Word of Blake factions (`F01`, `N02`, `N03`, plus `RULES-AUDIT-INVENTORY.md` entries)
-* Unmodeled trait, caste, and faction subtypes/mechanics (including Implant/Prosthetic subtype and faction/rank rules)
+* Unmodeled trait, caste, and faction subtypes/mechanics (including repeated modifications and faction/rank rules)
 
 #### 4. Era Rules & Historical Transitions
 
 * **Blockers**
 	* Unprinted `"page XX"` BattleMech-timeline placeholder in Age of War Stage 3
-	* Unverified core Lyran (`pp. 55–56`) source pages
 	* Remaining engine and data integration
-* `S01` / `N02` / `F01` / `F05` / `F13`: Age of War (`2400–2570`) affiliation, phenotype, and module/field restrictions in data and engine, Stage 3 unprinted `"page XX"` placeholder, and core Lyran (`pp. 55–56`) source page verification
+* `S01` / `N02` / `F01` / `F05` / `F13`: Age of War (`2400–2570`) affiliation, phenotype, and module/field restrictions in data and engine, Stage 3 unprinted `"page XX"` placeholder, and uncertain development cutoffs
 * `S07` / `F06` / `F07` / `N03`: Golden Century (`2860–2900` vs. `2900–2950`, including emergent Clan `CHA -1 (7)`) phenotype and affiliation rules in data and engine
 * `A02`: Capellan subaffiliation transitions beyond the primary 3048 and 3053 packages
 * `A03` / `S06`: Affiliation-specific Dark Age age and district cutoffs (including Combine ER:3145 vs. FM:3085 at age 50+ and campaign-dated Dieron and Nova Cat districts)
@@ -251,8 +270,8 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 
 ## Verification and working state
 
-Full run after the sequence and Field XP batch: 590 tests passed across 52 files; npx tsc --noEmit -p tsconfig.spec.json passed. Production build not rerun for this batch. The prior build used a 1.25 MB initial error budget (500 kB warning), not a bundle reduction.
+A05/N01/F13: 616 tests passed across 52 files. TypeScript spec check and production build passed. Angular required access outside the sandbox; initial bundle (1.16 MB), component style budgets and AJV CommonJS warnings remain. Regenerated the schema for Lyran identities.
 
 Each correction should have source-derived regression tests, including timeline boundaries and full resolved packages where practical. Generated schemas are produced with `npm run rules:schema`; do not hand-edit them. Presence, schema validity, selectability and source correctness are distinct statuses.
 
-Pre-commit base: 886aeca. Check status and recent history in both repositories before resuming. The sibling [transcripts](../atow-transcripts/) checkout has separately staged Markdown and errata PDFs; they are not part of this chargen commit.
+Working base: 8894ae8. Check status and recent history in both repositories before resuming. Verified core tables appended to [the transcript](../atow-transcripts/atimeofwar.md#core-supplements) to preserve previous references.

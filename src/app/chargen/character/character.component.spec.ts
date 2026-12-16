@@ -11,8 +11,72 @@ import { CharacterComponent } from './character.component';
 import { SavedCharacter, parseSavedCharacter } from '../../character/saved';
 import { QueryList } from '@angular/core';
 import { Stage3Component } from '../stages/stage3/stage3.component';
-import { ModuleStageComponent } from '../stages/module-stage/module-stage.component';
-import { civilianJobFieldMatches } from '../stages/module-stage/module-stage.component';
+import { availableModules, civilianJobFieldMatches, ModuleStageComponent } from '../stages/module-stage/module-stage.component';
+import { applicable } from '../../rules-engine/experience';
+import { RulesService } from '../../rules-engine/rules.service';
+
+async function fillChoices(fixture: ComponentFixture<CharacterComponent>, host: Element) {
+  for (let i = 0; i < 30; i++) {
+    const input = [...host.querySelectorAll<HTMLInputElement>('input[type="text"]')].find(item => !item.value);
+    if (input) { await type(fixture, input, 'Test'); continue; }
+    const select = [...host.querySelectorAll<HTMLSelectElement>('select[title="or"], app-stat-choice select')].find(item => item.selectedIndex <= 0 && [...item.options].some((option, index) => index > 0 && !option.disabled));
+    if (select) { await choose(fixture, select, [...select.options].findIndex((option, index) => index > 0 && !option.disabled)); continue; }
+    break;
+  }
+}
+
+describe('Free Rasalhague character persistence', () => {
+  it.each(['Ghost Bear Dominion', 'Clan War Expatriate'])('restores %s and resolves both faction packages', async origin => {
+    let die = 0;
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules), { provide: RngService, useValue: { Roll: () => (die++ % 2) + 3 } }] });
+    const create = async () => {
+      const fixture = TestBed.createComponent(CharacterComponent);
+      fixture.componentRef.setInput('character', new Character({ Option: Option.Create }));
+      await settle(fixture);
+      return fixture;
+    };
+    const fixture = await create();
+    await type(fixture, '#startingYear', '3100', 'change');
+    await type(fixture, '#startingAge', '24', 'change');
+    await chooseText(fixture, 'app-stage0 #aff', 'Free Rasalhague Republic');
+    await chooseText(fixture, 'app-stage0 #subaff', origin);
+    await fillChoices(fixture, one(fixture, 'app-stage0'));
+    expect(fixture.componentInstance.stageZero!.grantedTags).not.toContain('location:clan');
+    const dominion = origin === 'Ghost Bear Dominion';
+    expect(optionTexts(one(fixture, '#bkg1')).includes('Nobility')).toBe(!dominion);
+    for (const stage of [1, 2]) {
+      const host = all(fixture, 'app-module-stage')[stage - 1];
+      if (stage === 2) expect(fixture.componentInstance.stageTwo!.modules.some(m => m.Id === 'module-2:clan-apprenticeship')).toBe(dominion);
+      await chooseText(fixture, host.querySelector<HTMLSelectElement>('#bkg' + stage)!, 'Farm');
+      await fillChoices(fixture, host);
+      host.querySelector<HTMLInputElement>('#accept')!.click();
+      await settle(fixture);
+      await fillChoices(fixture, host);
+    }
+    fixture.componentInstance.addRealLife(4);
+    await settle(fixture);
+    await chooseText(fixture, '#bkg4', 'Guerilla Insurgent');
+    const saved = fixture.componentInstance.snapshot()!;
+    const loaded = await create();
+    expect(loaded.componentInstance.restore(JSON.parse(JSON.stringify(saved)))).toEqual([]);
+    await settle(loaded);
+    expect(loaded.componentInstance.snapshot()).toEqual(saved);
+    const stage = loaded.componentInstance.realLife!.last as ModuleStageComponent;
+    expect(stage.moduleExperience).toContainEqual({ Stat: 'trait:prosthetic', Quantity: 50 });
+    const rules = TestBed.inject(RulesService);
+    const options = (context: typeof stage.context) => availableModules(rules, rules.year(3092)!, 4, context, {});
+    expect(options(stage.context).some(m => m.Id === 'module-4:covert-operations')).toBe(false);
+    const trained = { ...stage.context, tags: [...stage.context.tags, 'school:police-academy' as const] };
+    const covert = options(trained).find(m => m.Id === 'module-4:covert-operations')!;
+    expect(applicable(covert.Experience, trained)).toContainEqual({ Stat: 'trait:alternative-id', Quantity: 35 });
+    // The Independent/Mercenary destination is still a planned tag.
+    const mercenary = { primary: { ...stage.affiliation.primary, Id: 'affiliation:independent-mercenary' as const } };
+    const penalty = { Stat: 'trait:reputation', Quantity: -100 };
+    expect(loaded.componentInstance.affiliationExperience).not.toContainEqual(penalty);
+    vi.spyOn(stage, 'currentAffiliation', 'get').mockReturnValue(mercenary);
+    expect(loaded.componentInstance.affiliationExperience).toContainEqual(penalty);
+  });
+});
 
 describe('bundled Sibko career character persistence', () => {
   it('restores choice-bearing Sibko Fields before Civilian Job and Tour of Duty', async () => {
@@ -35,15 +99,7 @@ describe('bundled Sibko career character persistence', () => {
     await chooseText(fixture, 'app-stage0 #aff', 'Inner Sphere Clans');
     await chooseText(fixture, 'app-stage0 #subaff', "Hell's Horses");
     await chooseText(fixture, 'app-stage0 #caste', 'Merchant');
-    const fill = async (host: Element) => {
-      for (let i = 0; i < 30; i++) {
-        const input = [...host.querySelectorAll<HTMLInputElement>('input[type="text"]')].find(item => !item.value);
-        if (input) { await type(fixture, input, 'Test'); continue; }
-        const select = [...host.querySelectorAll<HTMLSelectElement>('select[title="or"], app-stat-choice select')].find(item => item.selectedIndex <= 0 && [...item.options].some((option, index) => index > 0 && !option.disabled));
-        if (select) { await choose(fixture, select, [...select.options].findIndex((option, index) => index > 0 && !option.disabled)); continue; }
-        break;
-      }
-    };
+    const fill = (host: Element) => fillChoices(fixture, host);
     await fill(one(fixture, 'app-stage0'));
     await settle(fixture);
     expect(fixture.componentInstance.stageZero?.currentAffiliation?.primary.Id).toBe('affiliation:invading-clan');
@@ -74,7 +130,8 @@ describe('bundled Sibko career character persistence', () => {
     await settle(fixture);
     await fill(jobHost);
     const job = fixture.componentInstance.realLife!.last as ModuleStageComponent;
-    expect(job.civilianJobFieldSatisfied).toBe(false);
+    expect(job.civilianJobFieldSatisfied).toBe(true);
+    expect(job.exp!.pickChoices.last.pickers.first.options.map(ref => ref.Stat)).not.toContain('skill:negotiation');
     const validPicks = [
       { option: 'skill:artillery' }, { option: 'skill:driving', params: { subskill: 'ground' } },
       { option: 'skill:gunnery', params: { subskill: 'ground' } }, { option: 'skill:sensor-operations' }
@@ -102,6 +159,7 @@ describe('bundled Sibko career character persistence', () => {
     expect(restored.exp!.pickChoices.last.snapshot()).toEqual(validPicks);
     restored.exp!.pickChoices.last.restore([{ option: 'skill:small-arms' }, ...validPicks.slice(1)], issue => reports.push(issue));
     await settle(loaded);
+    expect(reports.splice(0)).toContainEqual(expect.stringContaining('no longer offered'));
     expect(restored.civilianJobFieldSatisfied).toBe(false);
     expect(restored.isComplete).toBe(false);
 
@@ -137,6 +195,7 @@ describe('bundled Sibko career character persistence', () => {
     expect(restoredTour.tourSkillPicksSatisfied).toBe(true);
     restoredTour.optionalexp!.pickChoices.last.restore([{ option: 'skill:negotiation' }, validPicks[1]], issue => reports.push(issue));
     await settle(tourLoaded);
+    expect(reports.splice(0)).toEqual([expect.stringContaining('skill:negotiation')]);
     expect(restoredTour.tourSkillPicksSatisfied).toBe(false);
     expect(restoredTour.isComplete).toBe(false);
     const legacy = structuredClone(tourSaved);
@@ -207,7 +266,9 @@ describe('bundled Sibko career character persistence', () => {
     expect(restoredRepeat.solarisFieldPicksSatisfied).toBe(false);
     restoredRepeat.priorTags = [...restoredRepeat.priorTags, 'field:engineer'];
     expect(restoredRepeat.solarisFieldProvenanceComplete).toBe(false);
-    expect(restoredRepeat.solarisFieldPicksSatisfied).toBe(true);
+    expect(restoredRepeat.exp!.pickChoices.last.snapshot()[0]).toEqual({});
+    expect(restoredRepeat.modulePickFields).toBeUndefined();
+    expect(restoredRepeat.solarisFieldPicksSatisfied).toBe(false);
     restoredRepeat.priorTags = originalTags;
     restoredRepeat.careerFieldIds = originalIds;
     restoredRepeat.careerFieldSkills = originalSkills;
@@ -355,7 +416,9 @@ describe('bundled Sibko career character persistence', () => {
     expect(restoredServe.policeFieldPicksSatisfied).toBe(false);
     restoredServe.careerFieldIds = [];
     expect(restoredServe.policeFieldProvenanceComplete).toBe(false);
-    expect(restoredServe.policeFieldPicksSatisfied).toBe(true);
+    expect(restoredServe.exp!.pickChoices.last.snapshot()[0]).toEqual({});
+    expect(restoredServe.modulePickFields).toBeUndefined();
+    expect(restoredServe.policeFieldPicksSatisfied).toBe(false);
   }, 120000);
 });
 
@@ -704,6 +767,32 @@ describe('CharacterComponent', () => {
     vi.spyOn(component.stageTwo!, 'nextStage', 'get').mockReturnValue(4);
     expect(component.restore(saved).join()).toContain('Stage 4 must immediately follow');
     expect(component.RealLife).toEqual([]);
+  });
+
+  it('requires an explicit officer choice for Officer Training and restores the selected track', async () => {
+    await setCampaignYear(3076);
+    await type(fixture, '#startingAge', '13', 'change');
+    await finishChildhood();
+    const tags = vi.spyOn(component.stageTwo!, 'grantedTags', 'get').mockReturnValue(['field:officer-training']);
+    vi.spyOn(component, 'rankLevel', 'get').mockReturnValue(4);
+    component.selectRiverTab('stages');
+    await settle(fixture);
+    expect(component.readyForWrapupStep).toBe(false);
+    await chooseText(fixture, '#rank-track', 'Enlisted');
+    expect(component.rankGrade).toBe('E4');
+    expect(component.readyForWrapupStep).toBe(false);
+    await chooseText(fixture, '#rank-track', 'Officer');
+    expect(component.rankGrade).toBe('O1');
+    expect(component.readyForWrapupStep).toBe(true);
+    expect(component.grantedTags).toContain('rank:officer');
+    const saved = component.snapshot()!;
+    expect(saved.rankTrack).toBe('officer');
+    await chooseText(fixture, '#rank-track', 'Enlisted');
+    expect(component.rankTrack).toBe('enlisted');
+    expect(component.restore(saved)).toEqual([]);
+    expect(component.rankTrack).toBe('officer');
+    tags.mockReturnValue([]);
+    expect(component.readyForWrapupStep).toBe(false);
   });
 
   it('opens Wrap-up when time remains but no eligible next stage fits', async () => {
