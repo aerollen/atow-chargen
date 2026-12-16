@@ -1,14 +1,22 @@
 # Backlog
 
-## Add new traits during wrap-up
+## Wrap-up purchases and adjustments
 
 **Status:** Deferred.
 
-- Provide a catalog-backed picker for traits not already listed, including required parameters.
-- Validate trait-specific purchase restrictions, prerequisites, valid levels, maximums, and available EXP.
-- Persist purchases and support undo without affecting other trait instances.
-- Keep optional negative-trait acquisition separate from optimization and enforce its 10% starting-EXP allowance.
+Support all wrap-up spending and adjustments, including new traits, optional negative traits and improvements to attributes, traits and skills.
 
+### Acceptance criteria
+
+- A catalog-backed picker adds traits and skills not already listed, including required parameters or subskills.
+- Players can improve existing attributes, traits and skills, and make any other adjustments the source rules allow.
+- Optional negative traits can be taken for additional EXP, up to 10% of starting EXP.
+- Negative-trait acquisition stays separate from optimization.
+- Purchase restrictions, prerequisites, valid levels, maximums and available EXP are validated.
+- The EXP balance shows each cost and gain.
+- Changes persist through JSON save and load without duplicate charges.
+- Undo reverses one change without affecting other instances, and is blocked or flagged if later purchases depend on it.
+- Each adjustment type has regression tests.
 
 ## Skill specialties
 
@@ -25,3 +33,276 @@ The catalog stores specialties as parameters, but adding and removing them does 
 - Specialty transaction costs are accounted for separately from skill advancement XP and are persisted without duplicate charges.
 
 **Rules source:** *A Time of War*, “Purchasing Attributes, Traits, and Skills — Skill Specialties”; rules transcript lines 3819–3824.
+
+## Cross-platform publishing
+
+**Status:** Deferred.
+
+The `cleanup` and `copy` publishing steps currently require Windows PowerShell.
+
+### Acceptance criteria
+
+- `npm run publish` works on Windows, macOS and Linux.
+- A failed step stops the remaining publish steps.
+- The README no longer lists PowerShell as a requirement.
+
+## Character dossier
+
+**Status:** Deferred.
+
+Provide a readable profile of a character for use outside the generator.
+
+### Acceptance criteria
+
+- The export includes stats, skills, traits and life path.
+- It prints legibly.
+- Incomplete characters are clearly marked.
+
+## Save-file compatibility
+
+**Status:** Deferred.
+
+Saved characters should remain usable as the rules data and save format change.
+
+### Acceptance criteria
+
+- Saved JSON includes a format version.
+- Older saves are migrated, and anything that cannot be restored is reported.
+- Tests load saves from earlier versions, including incomplete characters.
+
+## Life-path timeline
+
+**Status:** Deferred.
+
+Present the character's history as a narrative timeline.
+
+### Acceptance criteria
+
+- Modules, affiliation changes and life events appear in order, with years and ages.
+- The timeline updates when earlier choices change.
+- Allow/prompt players to explain why certain choices are made.
+
+## User-defined homebrew content
+
+**Status:** Deferred; needs design.
+
+Allow users to add their own setting content, including planetary context.
+
+### Acceptance criteria
+
+- Imported content is validated against a documented format.
+- Homebrew content is visibly separate from bundled rules.
+- Saved characters identify the homebrew they depend on and report it if missing.
+- Needs to identify conflicts 
+    - Maybe include some kind of diff / merge tool?
+- Should be exportable
+
+## Identities, titles, relationships and assets
+
+**Status:** Deferred; needs design and rules references.
+
+Summarize a character's alternate identities, titles, relationships and assets.
+
+### Acceptance criteria
+
+- Summaries reflect the character's current traits.
+- Users can enter names and notes for each entry.
+- Entries persist through JSON save and load.
+
+## Equipment
+
+**Status:** Deferred.
+
+Let users record and purchase a character's starting equipment, such as weapons, armor and personal gear.  Need to gather rules sources, example `shrapnel` pdfs usually contain equipment and gear but have not been converted into rules markdown yet.
+
+### Acceptance criteria
+
+- A catalog-backed picker lists equipment with its cost and relevant game statistics.
+- Starting funds and availability restrictions follow the source rules, including any effects from traits.
+- Adding or removing items updates the remaining funds without affecting EXP.
+- Equipment persists through JSON save and load, including incomplete characters.
+- Catalog data is checked against the source books and errata, and purchases have regression tests.
+
+**Rules source:**
+- *A Time of War*, See pg. 149 to 214 (book pg. 254 to 325).
+- *A Time of War Companion*, See pg. 67 to 100 (book pg. 158 to 195).
+
+## Vehicles
+
+**Status:** Deferred; follows Equipment, maybe Identities, titles, relationships and assets.  Need to gather rules sources.
+
+Let users record the vehicles or BattleMechs or etc their character has access to.
+
+### Acceptance criteria
+
+- Eligibility and limits follow the character's Vehicle and related traits.
+- A catalog-backed picker lists eligible units.
+- Ownership or assignment is recorded as the source rules describe.
+- Selections are flagged if later changes make them ineligible.
+- Selections persist through JSON save and load.
+- Ability to track customizations and history of vehicle
+
+## Suggestions in the rules engine
+
+**Status:** Deferred; needs design.
+
+Add a `Suggestions` construct, structured like requirements but never enforced, that highlights options and choices supporting an archetype, starting planet or other source.
+
+### Acceptance criteria
+
+- `Suggestions` reuse the requirement syntax where possible, and the rule schemas are updated to match.
+- Unmet suggestions never block progress, cause validation errors or change EXP.
+- Any content source can supply suggestions.
+- The UI prioritizes suggested options and shows why each was suggested.
+- Suggestions from multiple sources are combined without duplicate options, keeping every reason.
+- Every valid option stays available, and actual requirements still apply.
+- Suggestions update when their source changes or is removed.
+- Tests confirm that suggestions affect presentation only.
+
+## Archetypes
+
+**Status:** Deferred; depends on Suggestions in the rules engine.
+
+Let players pick an archetype (for example MechWarrior, tech or scout) to guide character creation.
+
+### Acceptance criteria
+
+- Archetypes are defined in rules data, and each supplies its own `Suggestions`.
+- Players can choose, change or clear an archetype at any point without losing selections.
+- The selected archetype persists through JSON save and load.
+
+**Rules source:** *A Time of War Companion*, See pg. 59 (book pg. 77).
+
+## Character aging
+
+**Status:** Deferred.
+
+Apply the effects of age as a character's life path advances.
+
+### Acceptance criteria
+
+- Current age is derived from the character's starting point and life modules.
+- Age-based effects are applied at the thresholds given in the source rules, including errata.
+- Traits, phenotypes or other rules that modify aging are respected.
+- Aging changes are shown separately from EXP purchases, with their cause.
+- Changing or removing modules recalculates the effects without applying them twice.
+- Prerequisites and final validation account for post-aging values.
+- Age and its effects are restored correctly from saved JSON.
+- Tests cover ages just before, at and after each threshold.
+
+**Rules source:** *A Time of War*, See table at top of pg. 218 (book pg. 333).
+
+## Starting planet
+
+**Status:** Deferred; depends on Suggestions in the rules engine.
+
+Let players choose a starting planet and use its history to suggest options. Sarna.net is a possible data source.
+
+### Acceptance criteria
+
+- Sarna.net reuse terms, attribution and data access are reviewed before any data is bundled.
+- Available planets and their affiliation reflect the character's starting year.
+- Planet data is stored with the app in a documented format, with sources recorded, so no live requests are needed.
+- Planet data supplies `Suggestions` for languages, interests, careers and affiliations.
+- Players can skip the planet, enter a custom one or change it without losing selections.
+- Gaps or uncertain data are shown as unknown rather than guessed.
+- The planet persists through JSON save and load.
+
+## GM override for disabled options
+
+**Status:** Deferred; needs design.
+
+Let players select an option that is disabled by unmet requirements when their GM allows it.
+
+### Acceptance criteria
+
+- Disabled options show which requirements are unmet and offer an explicit override action.
+- Using an override requires confirmation that the GM approved it, with an optional note.
+- An override applies only to the selected option and the requirements it was granted for.
+- XP costs and other effects still apply.
+- Overridden choices are clearly marked in the character summary and exports.
+- Final validation lists overrides separately instead of reporting them as errors.
+- A new unmet requirement is flagged until it is also approved.
+- Removing the choice or override restores normal validation.
+- Overrides and notes persist through JSON save and load.
+
+## GM campaign requirements
+
+**Status:** Deferred; needs design.
+
+Before or at Stage 0, let players import a file of requirements set by their GM, such as a fixed start year, maximum age, or required and disallowed traits.
+
+### Acceptance criteria
+
+- A documented, versioned file format reuses the rules engine's requirement syntax where possible.
+- Importing is optional, and invalid or unsupported files are rejected with a clear reason.
+- Players can review the GM's requirements before and during character creation.
+- Fixed values are applied, disallowed options are disabled and unmet requirements are shown with their source.
+- Requirements that can be met later, such as a required trait, only block final validation.
+- Importing into an existing character flags conflicts without removing selections.
+- Contradictory requirements are reported.
+- The requirements persist through JSON save and load.
+
+## GM requirements builder
+
+**Status:** Deferred; depends on GM campaign requirements.
+
+Provide a visual tool for GMs to create and edit requirement files without writing JSON.
+
+### Acceptance criteria
+
+- Catalog-backed pickers cover start year, maximum age, traits and other supported requirements.
+- Invalid values and contradictions are flagged while editing.
+- A readable summary shows what players will be held to.
+- Files can be exported and reopened without losing information.
+
+## NPC and organization details
+
+**Status:** Deferred; depends on Identities, titles, relationships and assets.
+
+Some traits, such as In For Life and Dependents, imply people or organizations in the game world. Let players outline them for the GM, or leave them for the GM to create.
+
+### Acceptance criteria
+
+- All traits that imply an NPC or organization are identified and listed, with source references.
+- Each listed trait defines which details to collect, based on the source rules.
+- Players can fill in the details or mark them for the GM to decide.
+- Entries link to the relevant trait and, where applicable, identity.
+- Sarna.net may supply suggestions, subject to the same licensing review and source recording as planet data.
+- Players can also enter their own NPCs and organizations.
+- Changing or removing a trait flags its entries without silently deleting them.
+- Missing details are listed for the GM but do not block completion unless required.
+- Entries persist through JSON save and load and appear in exports.
+
+## In-universe medical chart
+
+**Status:** Deferred; depends on Printable character dossier export and Life-path timeline.
+
+Add a flavorful in-universe medical chart to the character's personal file, tracking their conditions and identifying details.
+
+### Acceptance criteria
+
+- The chart appears as a section of the character dossier.
+- Phenotype, relevant traits, vitals and age effects are filled in from character data.
+- Users can track damage, fatigue, compulsions, prosthetics and mutations according to the source rules.
+- Users can record descriptive details such as hair color, eye color and scars.
+- Manual entries never grant traits or change EXP, and conflicts with traits are flagged.
+- Dated conditions and injuries can appear on the life-path timeline.
+- Unknown fields can be left blank.
+- The chart persists through JSON save and load and can be included in or left out of exports.
+
+## Affiliation color themes/schemes
+
+**Status:** Deferred.
+
+Offer color schemes for the app, with the default matching the colors of the character's affiliation.
+
+### Acceptance criteria
+
+- Each bundled affiliation has a theme based on its recognized colors, and new affiliations can define their own.
+- The theme updates when the character's affiliation changes.
+- A neutral theme is used when there is no affiliation or no theme for it.
+- Players can choose a different theme or turn affiliation matching off.
+- Themes keep text and controls readable, meeting WCAG AA contrast.
+- Disabled, suggested and overridden options remain distinguishable without relying on color alone.
+- The player's theme choice persists through JSON save and load.
