@@ -594,6 +594,21 @@
                     {"Stat":"trait:connections","Op":">=","Level":1}
                   ]
                 },
+                {
+                  "If": [{"Tag":"era:dark-age","Year":"campaign"}],
+                  "Then": [{
+                    "If": [{"Or":[{"Tag":"affiliation:republic-of-the-sphere"},{"Tag":"origin:republic-splinter"}]}],
+                    "Then": [
+                      {"Tag":"era:republic-splinter-training","Year":"campaign"},
+                      {"Tag":"origin:republic-splinter"},
+                      {"Stat":"trait:connections","Op":">=","Level":1}
+                    ],
+                    "Else": [{"Or":[
+                      {"Stat":"trait:connections","Op":">=","Level":2},
+                      {"And":[{"Tag":"module-2:military-school"},{"Stat":"trait:connections","Op":">=","Level":1}]}
+                    ]}]
+                  }]
+                },
                 {"Not":{"Tag":"school:family-training"}},
                 {"Not":{"Tag":"school-category:military"}}
               ]

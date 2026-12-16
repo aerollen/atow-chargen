@@ -159,7 +159,7 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 - M14/M22: signed negative-trait prerequisites corrected; M17/S05: both printed sources confirm the Cloister discount (700 → 600 XP) and Reputation −100 XP. Corrected the 3145 transcript and tested both.
 - M01–M09: core childhood award discrepancies corrected; M08 verified including era variants (S03); M06 remains tracked.
-- E01–E04, E06–E12 and E14: school and field corrections, Solaris prerequisite references, generated schema refresh. E05 and E13 identity issue remain open.
+- E01–E04, E06–E12 and E14: school and field corrections, Solaris prerequisite references, generated schema refresh. E13 identity issue remains open.
 - Wrap-up row output binding corrected; full UI test suite now passes.
 - M11–M13/M16: Agitator and Explorer corrections; Covert Operations core/Capellan/Combine corrections and Federated Suns package; Organized Crime source skills, flexible pool and Clan restriction. M12/M13/M16 remain partial as recorded in the audit.
 - Capellan primary 3048/3053 boundaries and 3076 Capella/Liao awards corrected. FedSuns core 3076 primary and subregions restored; Periphery March starts with core Outback package. A02/A05/A12/A13 remain partial for subaffiliations, language options, 2750 prerequisite and intervening dates.
@@ -176,29 +176,31 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 ## Recommended next work
 
-**Next: Dark Age campaign prerequisites (M10, M06, E05; shared context F05).** Start with failing tests in [childhood-source.spec.ts](src/app/rules-engine/childhood-source.spec.ts) and [school-field-source.spec.ts](src/app/rules-engine/school-field-source.spec.ts). Use existing campaign-year tag conditions, not module-start dates. Compare [Dark Age](../atow-transcripts/eradigestdarkage.md#born-mercenary-brat) and [3145](../atow-transcripts/erareport3145.md#born-mercenary-brat).
+**Next: Trait identities and module packages (M13, M15, M16, E13, E15–E16, F08).** Start with Covert faction eligibility and implant subtype, then FRR Guerilla Insurgent and linked Organized Crime choices. Preserve existing Field validation.
 
-1. **Born Mercenary Brat (M10):** Core defaults are already restored. Add the 3101–3131 campaign adjustment: EDG 4+, cost 245 instead of 270, total Reputation −75 instead of −50. Preserve the 2750 snapshot. Test 3100/3101 and 3131/3132 with a different module year, missing campaign year and save/restore.
-2. **Adolescent Warfare (M06):** The exclusion already exists; only Crucis March has a focused boundary test. Check that real origin selections supply Terran and Core Republican tags, test each exclusion and an allowed origin, and distinguish 3145 border guidance through 3132 from the Digest's pre-3132 prohibition.
-3. **Family Training (E05):** Reuse those origin and campaign checks for military training only. Test Republic exclusion, the 3133–3135 Splinter exception with Connections 1+, and other characters' Connections 2+ or 1+ with Military School. Verify civilian choices stay unaffected.
+**Sequence and Field XP:** M21/F03 fixed: repeated Stage 4 flexible pools retain all categories and conditions; fixed Attributes and Traits do not repeat. Washout already checks the immediately preceding Sibko, including restore. M18: Tour checks each held Military Field occurrence, with missing or empty skill groups flagged for manual review. Shared checks also cover other Field-linked picks. Civilian Job still requires four distinct picks when a Field is held but unresolved. Sibko rebates now use per-grant rates and shared Field sizes. The old option rebate is the frozen amount embedded in legacy flexible XP; do not pay it twice.
+
+**Dark Age campaign prerequisites (M10, M06, E05) implemented.** Born Mercenary Brat uses campaign years 3101–3131 (EDG 4+, cost 245, Reputation −75); absent campaign uses core and 2750 remains distinct. Adolescent Warfare exclusions end before 3132; border guidance includes 3132. Family Training is a military-only school; Republic Splinters need Connections 1+ in 3133–3135. No civilian schools changed.
+
+**Origin coverage (N01/N06):** Crucis March is selectable. Independent/Mercenary, Terran, Core Republican, Republic and Splinter tags are planned, not selectable bundled packages. Tests supply these facts directly. Wire them when adding the missing affiliations, including Outer Prefecture ancestry for Splinters, and retest actual selections.
 
 Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives apply EDG −25 **or** Reputation −25, never both. Tour duration (S04), Cloister cost (S05) and the Aerospace Warrior mapping (S10) are resolved. The ComStar 3101/3102 discrepancy is separate; retain 3102 pending evidence.
 
 ### Remaining batches
 
-- **Sequence and field XP (M18–M21, F02–F04):** Immediate-prior Sibko checks, flexible repeat awards, rebates and missing field provenance. Keep ambiguous Solaris Tech Fields, Civilian Job career relevance and Think Tank classifications manual pending evidence.
 - **Trait identities and module packages (M13, M15, M16, E13, E15–E16, F08):** Covert faction availability and implant subtype, FRR Guerilla Insurgent awards, linked Organized Crime syndicate, pilot identities, TDS exclusions and officer rank. Do not rebuild existing Covert field picks.
 - **Affiliations (A01, A02, A05, A07, A09, A11–A13, A15–A16, F05):** Save-compatible ID fixes, language options, St. Ives access, Combine profiles, FedSuns prerequisites and Commonwealth overlays. Verify Rasalhague removal, 2750–3076 transitions and core Lyran pp. 55–56 before assigning dates or awards.
 - **Clans and phenotypes (F01, F06–F07, E17, M19):** Historical castes, Sibko eligibility, Golden Century bonuses and Ghost Bear pilot designation/single-skill substitution. Do not generalize to all Ghost Bears. Preserve S09/S11; TankWarrior's 3106 birth versus campaign cutoff is unresolved.
 - **Character-wide effects (F09–F10):** Era-triggered awards and precise affiliation modifiers for life events. Allocation limits are already verified.
+- **Field follow-up (M20, F02, F04):** Dynamic skill filtering remains open. Keep ambiguous Solaris Tech and Clan Warrior Fields, Civilian Job career relevance and Think Tank classifications manual. Core line 3955 concerns optional Field purchases, not a retroactive minimum after Washout.
 - **Source gaps and deferred scope:** F13 needs skill ratings and Age of War BattleMech school dates. Keep F11–F12 (specialties, new trait purchases, aging, points-only and equipment/economy) separate from rules corrections.
 
-**Open audit inventory:** 37 tracked finding IDs remain open or partial (no open S findings): A01, A02, A05, A07, A09, A11–A13, A15, A16 (10); M06, M10, M13, M15, M16, M18–M21 (9); E05, E13, E15–E17 (5); F01–F13 (13). These are broad, overlapping findings, including deferred/out-of-scope features F11–F12 and source-blocked issues; they are not an exhaustive count of individual implementation tasks. Some audit descriptions are historical and superseded by completed notes above.
+**Open audit inventory:** 31 tracked finding IDs remain open or partial (no open S findings): A01, A02, A05, A07, A09, A11–A13, A15, A16 (10); M13, M15, M16, M19, M20 (5); E13, E15–E17 (4); F01–F02, F04–F13 (12). These are broad, overlapping findings, including deferred/out-of-scope features F11–F12 and source-blocked issues; they are not an exhaustive count of individual implementation tasks. Some audit descriptions are historical and superseded by completed notes above.
 
 ## Verification and working state
 
-Full run before this handoff commit: 584 tests passed across 52 files; npx tsc --noEmit -p tsconfig.spec.json passed. Production build not rerun for this batch. The prior build used a 1.25 MB initial error budget (500 kB warning), not a bundle reduction.
+Full run after the sequence and Field XP batch: 590 tests passed across 52 files; npx tsc --noEmit -p tsconfig.spec.json passed. Production build not rerun for this batch. The prior build used a 1.25 MB initial error budget (500 kB warning), not a bundle reduction.
 
 Each correction should have source-derived regression tests, including timeline boundaries and full resolved packages where practical. Generated schemas are produced with `npm run rules:schema`; do not hand-edit them. Presence, schema validity, selectability and source correctness are distinct statuses.
 
-Pre-commit base: 4eab6fa. Check status and recent history in both repositories before resuming. The sibling [transcripts](../atow-transcripts/) checkout has separately staged Markdown and errata PDFs; they are not part of this chargen commit.
+Pre-commit base: 886aeca. Check status and recent history in both repositories before resuming. The sibling [transcripts](../atow-transcripts/) checkout has separately staged Markdown and errata PDFs; they are not part of this chargen commit.

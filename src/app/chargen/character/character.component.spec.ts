@@ -63,6 +63,7 @@ describe('bundled Sibko career character persistence', () => {
     await settle(fixture);
     await fill(second);
     expect(fixture.componentInstance.stageTwo?.isComplete).toBe(true);
+    expect(fixture.componentInstance.stageTwo?.fieldRebate).toBe(86);
     expect(fixture.componentInstance.stageTwo?.acquiredFieldGroups.map(group => group.id)).toContain('field:clan-cavalry');
     fixture.componentInstance.addRealLife(4);
     await settle(fixture);
@@ -97,6 +98,7 @@ describe('bundled Sibko career character persistence', () => {
     expect(restored.isComplete).toBe(true);
     expect(restored.civilianJobFieldSatisfied).toBe(true);
     expect(restored.careerFieldSkills).toEqual(job.careerFieldSkills);
+    expect(restored.previousTags).toContain('module-2:freeborn-sibko');
     expect(restored.exp!.pickChoices.last.snapshot()).toEqual(validPicks);
     restored.exp!.pickChoices.last.restore([{ option: 'skill:small-arms' }, ...validPicks.slice(1)], issue => reports.push(issue));
     await settle(loaded);
@@ -188,6 +190,9 @@ describe('bundled Sibko career character persistence', () => {
     expect(solarisLoaded.componentInstance.snapshot()).toEqual(solarisSaved);
     const restoredRepeat = solarisLoaded.componentInstance.realLife!.last as ModuleStageComponent;
     expect(restoredRepeat.moduleExperience).toContainEqual({ Stat: 'trait:in-for-life', Quantity: -150 });
+    expect(restoredRepeat.moduleExperience).toContainEqual({
+      Set: { Options: [{ AnyOf: 'attribute' }, { AnyOf: 'trait' }, { AnyOf: 'skill' }] }, Quantity: 125
+    });
     expect(restoredRepeat.solarisFieldPicksSatisfied).toBe(true);
     restoredRepeat.exp!.pickChoices.last.restore([{ option: 'skill:negotiation' }, ...solarisPicks.slice(1)], issue => reports.push(issue));
     await settle(solarisLoaded);

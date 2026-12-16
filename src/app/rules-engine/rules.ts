@@ -1,6 +1,6 @@
 import { Catalog } from './catalog';
 import {
-  AffiliationChangeXp, AffiliationInfo, ArchetypeId, Citation, FieldInfo, LifeEventModifierRule, ModuleEntity, ModuleInfo, ModuleOptionInfo, Requirement,
+  AffiliationChangeXp, AffiliationInfo, ArchetypeId, Citation, FieldInfo, LifeEventModifierRule, ModuleEntity, ModuleFieldAward, ModuleInfo, ModuleOptionInfo, Requirement,
   RulesFiles, SchoolInfo, SchoolLevelDefinition, StageText, SubaffiliationInfo, TimelineEntity, Vitals
 } from './rules-data';
 import { TagId, TagRegistry } from './tags/tags';
@@ -166,7 +166,7 @@ export class Rules {
   }
 
   /** The modules of a stage in a year, including those another stage offers here under a condition. */
-  modules(year: Year, stage: number, campaignYear: number = year): Module[] {
+  modules(year: Year, stage: number, campaignYear?: number): Module[] {
     return this.files.modules.Modules.flatMap(entity => {
       const own = entity.Stage === stage ? [undefined] : [];
       const offered = (entity.AlsoOffered ?? []).filter(offer => offer.Stage === stage);
@@ -174,9 +174,16 @@ export class Rules {
         const module = this.module(entity, year);
         if (!module) return [];
         const duration = module.CampaignDuration;
+        const adjustment = module.CampaignAdjustment;
+        const durationYear = campaignYear ?? year;
         return [{
           ...module,
-          ...(duration && duration.From <= campaignYear && campaignYear <= duration.Through
+          ...(adjustment && campaignYear !== undefined && this.tags.inYear(adjustment.Tag, campaignYear) ? {
+            Cost: adjustment.Cost, Citation: adjustment.Citation,
+            Prereq: module.Prereq ? { And: [module.Prereq, adjustment.Prereq] } : adjustment.Prereq,
+            Experience: [...module.Experience, ...adjustment.Experience]
+          } : {}),
+          ...(duration && duration.From <= durationYear && durationYear <= duration.Through
             ? { Duration: duration.Years, Citation: duration.Citation } : {}),
           ...(offer ? { Stage: stage } : {}),
           ...(offer?.When ? { OfferedWhen: offer.When } : {}),
@@ -196,12 +203,24 @@ export class Rules {
     return { ...info, Experience: this.moduleExperience(info), Stage: entity.Stage, Options: options };
   }
 
+  /** Rebate rates belong to grants; the number of purchased skills comes from the shared Field. */
+  moduleFieldRebate(module: Module, option?: ModuleOption): number {
+    const grants = [...(module.FieldAwards ?? []), ...(option?.FieldAwards ?? [])];
+    if (!grants.some(grant => grant.RebatePerSkill !== undefined)) return option?.FieldRebate ?? 0;
+    return grants.reduce((sum, grant) => sum + (grant.RebatePerSkill ?? 0) * this.grantedField(grant).Skills.length, 0);
+  }
+
+  private grantedField(grant: ModuleFieldAward): Field {
+    const year = this.year(grant.RulesYear);
+    const field = year === undefined ? undefined : this.fields(year).find(item => item.Id === grant.Field);
+    if (!field) throw new Error(`Missing field ${grant.Field} in ${grant.RulesYear}`);
+    return field;
+  }
+
   private moduleExperience(info: ModuleInfo | ModuleOptionInfo) {
     const entries = [...info.Experience];
     for (const grant of [...(info.FieldAwards ?? [])].sort((a, b) => b.InsertAt - a.InsertAt)) {
-      const year = this.year(grant.RulesYear);
-      const field = year === undefined ? undefined : this.fields(year).find(item => item.Id === grant.Field);
-      if (!field) throw new Error(`Missing field ${grant.Field} in ${grant.RulesYear}`);
+      const field = this.grantedField(grant);
       entries.splice(grant.InsertAt, 0, ...fieldExperience(field.Skills, grant.Quantity));
     }
     return entries;

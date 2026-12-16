@@ -12,7 +12,29 @@ import { all, choose, chooseText, one, optionTexts, settle } from '../../../test
 import { RngService } from '../../../utils/rng.service';
 import { ExpComponent } from '../../../utils/exp/exp.component';
 import { Affiliation } from '../affiliation';
-import { ModuleStageComponent, postgraduateSkillMinimum, civilianJobExperience, civilianJobFieldMatches, tourFieldPicksValid, solarisRepeatExperience, insiderFieldPicksValid, serviceFieldPicksValid, clanWarriorFieldPicksValid, merchantFieldPicksValid } from './module-stage.component';
+import { repeatedStage4Experience, ModuleStageComponent, postgraduateSkillMinimum, civilianJobExperience, civilianJobFieldMatches, tourFieldPicksValid, solarisRepeatExperience, insiderFieldPicksValid, serviceFieldPicksValid, clanWarriorFieldPicksValid, merchantFieldPicksValid } from './module-stage.component';
+
+it('repeats flexible XP unchanged while dropping fixed attribute and trait choices', () => {
+  const pool = { Set: { Options: [{ AnyOf: 'attribute' as const }, { AnyOf: 'trait' as const }, { AnyOf: 'skill' as const, Limit: 30 }] }, Quantity: 125 };
+  const skill = { Stat: 'skill:acting' as const, Quantity: 20 };
+  const entries = [pool, skill, { Pick: { Count: 1, Options: [{ AnyOf: 'attribute' as const }] }, Quantity: 50 },
+    { Or: [{ Stat: 'trait:fit' as const }, { Stat: 'trait:wealth' as const }], Quantity: 25 }];
+  expect(repeatedStage4Experience(entries, true)).toEqual([pool, skill]);
+  expect(repeatedStage4Experience(entries, false)).toEqual(entries);
+});
+
+it('still requires four distinct Civilian Job skills when Field records are missing', () => {
+  TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+  const stage = TestBed.createComponent(ModuleStageComponent).componentInstance;
+  const rules = TestBed.inject(RulesService);
+  vi.spyOn(stage, 'currentModule', 'get').mockReturnValue(rules.modules(rules.year(3076)!, 4).find(m => m.Id === 'module-4:civilian-job'));
+  stage.priorTags = ['field:doctor'];
+  const picks = ['acting', 'training', 'leadership', 'acting'].map(id => ({ Stat: 'skill:' + id, Quantity: 20 }));
+  stage.exp = { pickChoices: { last: { experience: picks } } } as unknown as ExpComponent;
+  expect(stage.civilianJobFieldSatisfied).toBe(false);
+  picks[3].Stat = 'skill:negotiation';
+  expect(stage.civilianJobFieldSatisfied).toBe(true);
+});
 
 it('validates Merchant picks against either Field definitions or held Warrior Fields without mixing alternatives', () => {
   const picks = ['acting', 'training', 'leadership', 'negotiation', 'appraisal', 'administration'].map(id => ({ Stat: `skill:${id}` as const, Quantity: 35 }));
@@ -400,6 +422,50 @@ describe('ModuleStageComponent', () => {
 });
 
 describe('ModuleStageComponent campaign restrictions', () => {
+  it('excludes Crucis March but allows other Federated Suns origins before 3132', async () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const rules = TestBed.inject(RulesService);
+    const year = rules.year(3076)!;
+    const primary = rules.affiliations(year).find(item => item.Id === 'affiliation:federated-suns')!;
+    const view = TestBed.createComponent(ModuleStageComponent);
+    view.componentRef.setInput('stage', 2);
+    view.componentRef.setInput('startingYear', new BehaviorSubject(year));
+    view.componentRef.setInput('birthYear', rules.year(3066));
+    view.componentRef.setInput('campaignYear', 3131);
+    for (const subaffiliation of primary.Subaffiliations) {
+      view.componentRef.setInput('affiliation', { primary, subaffiliation });
+      await settle(view);
+      expect(view.componentInstance.modules.some(m => m.Id === 'module-2:adolescent-warfare'))
+        .toBe(subaffiliation.Id !== 'subaffiliation:crucis-march');
+    }
+  });
+
+  it('restores Born Mercenary Brat using the campaign year without duplicating its penalty', async () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const rules = TestBed.inject(RulesService);
+    const year = rules.year(3076)!;
+    const makeStage = async () => {
+      const view = TestBed.createComponent(ModuleStageComponent);
+      view.componentRef.setInput('stage', 1);
+      view.componentRef.setInput('startingYear', new BehaviorSubject(year));
+      view.componentRef.setInput('birthYear', year);
+      view.componentRef.setInput('campaignYear', 3101);
+      // Independent/Mercenary is still a planned affiliation.
+      view.componentRef.setInput('priorTags', ['affiliation:independent-mercenary']);
+      await settle(view);
+      return view;
+    };
+    const source = await makeStage();
+    await chooseText(source, '#bkg1', 'Born Mercenary Brat');
+    const restored = (await makeStage()).componentInstance;
+    const reports: string[] = [];
+    restored.restore(source.componentInstance.snapshot(), issue => reports.push(issue));
+    expect(reports).toEqual([]);
+    expect(restored.currentCost).toBe(245);
+    expect(restored.moduleExperience.filter(entry => 'Stat' in entry && entry.Stat === 'trait:reputation'))
+      .toEqual([{ Stat: 'trait:reputation', Quantity: -50 }, { Stat: 'trait:reputation', Quantity: -25 }]);
+  });
+
   it('keeps old choices and asks for a formerly automatic affiliation language on restore', async () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const rules = TestBed.inject(RulesService);
@@ -501,8 +567,11 @@ describe('ModuleStageComponent campaign restrictions', () => {
     expect(component.moduleExperience).toContainEqual({ Pick: { Count: 1, Options: [{ AnyOf: 'skill' }] }, Quantity: 25 });
     component.exp = { pickChoices: { last: { experience: [{ Stat: 'skill:acting', Quantity: 25 }] } } } as unknown as ExpComponent;
     expect(component.covertSkillPicksSatisfied).toBe(true);
-    component.careerFieldSkills = [[]];
+    component.careerFieldSkills = [[{ Stat: 'skill:negotiation' }]];
     expect(component.covertSkillPicksSatisfied).toBe(false);
+    component.careerFieldSkills = [[]];
+    expect(component.covertFieldProvenanceComplete).toBe(false);
+    expect(component.covertSkillPicksSatisfied).toBe(true);
     component.careerFieldIds = [];
     expect(component.covertSkillPicksSatisfied).toBe(true);
     component.changeCovertSkillCount(0);
@@ -624,8 +693,12 @@ describe('ModuleStageComponent campaign restrictions', () => {
     await settle(view);
     expect(view.componentInstance.insiderFieldProvenanceComplete).toBe(false);
     expect(view.componentInstance.insiderFieldPicksSatisfied).toBe(true);
+    // Start the repeat with a fresh picker rather than replacing the mocked one mid-check.
+    view.componentInstance.currentModuleId = undefined;
+    view.componentInstance.moduleChanged();
     view.componentRef.setInput('priorTags', ['module-4:solaris-insider']);
     await settle(view);
+    await chooseText(view, '#bkg4', 'Solaris Insider');
     expect(view.componentInstance.moduleExperience).toContainEqual({ Stat: 'trait:in-for-life', Quantity: -100 });
     spy.mockRestore();
   });
@@ -690,6 +763,12 @@ describe('ModuleStageComponent campaign restrictions', () => {
     first.componentRef.setInput('careerFieldSkills', [[{ Stat: 'skill:artillery' }], [{ Stat: 'skill:negotiation' }]]);
     await settle(first);
     expect(first.componentInstance.tourFieldProvenanceComplete).toBe(true);
+    first.componentRef.setInput('careerFieldSkills', [[], [{ Stat: 'skill:negotiation' }]]);
+    expect(first.componentInstance.tourFieldProvenanceComplete).toBe(false);
+    first.componentRef.setInput('careerFieldSkills', [[{ Stat: 'skill:artillery' }], [{ Stat: 'skill:negotiation' }]]);
+    first.componentRef.setInput('priorTags', ['field:clan-cavalry', 'field:clan-cavalry']);
+    expect(first.componentInstance.tourFieldProvenanceComplete).toBe(false);
+    first.componentRef.setInput('priorTags', ['field:clan-cavalry']);
     picks.restore([{ option: 'skill:negotiation' }], () => {});
     expect(first.componentInstance.tourSkillPicksSatisfied).toBe(false);
     first.componentRef.setInput('priorTags', ['field:clan-cavalry', 'field:clan-elemental', 'field:doctor']);

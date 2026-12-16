@@ -15,6 +15,9 @@
         "module-choice:covert-independent",
         "era:dark-age",
         "era:dark-age-before-3132",
+        "era:republic-splinter-training",
+        "affiliation:republic-of-the-sphere",
+        "origin:republic-splinter",
         "origin:terran",
         "subaffiliation:core-republican",
         "caste:warrior",
@@ -250,6 +253,9 @@
         "Independent Covert Operations completed",
         "Dark Age",
         "Dark Age before 3132",
+        "Republic Splinter training exception",
+        "Republic of the Sphere",
+        "Republic Splinter",
         "Terran affiliation origin",
         "Core Republican",
         "Warrior Caste",
@@ -3396,6 +3402,10 @@
         "Quantity": {
           "type": "integer"
         },
+        "RebatePerSkill": {
+          "type": "integer",
+          "minimum": 0
+        },
         "InsertAt": {
           "type": "integer",
           "minimum": 0
@@ -3722,6 +3732,37 @@
         "Duration": {
           "type": "integer",
           "description": "Years."
+        },
+        "CampaignAdjustment": {
+          "type": "object",
+          "properties": {
+            "Tag": {
+              "$ref": "#/$defs/TagId"
+            },
+            "Cost": {
+              "type": "integer"
+            },
+            "Prereq": {
+              "$ref": "#/$defs/Requirement"
+            },
+            "Experience": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Experience"
+              }
+            },
+            "Citation": {
+              "$ref": "#/$defs/Citation"
+            }
+          },
+          "required": [
+            "Tag",
+            "Cost",
+            "Prereq",
+            "Experience",
+            "Citation"
+          ],
+          "additionalProperties": false
         },
         "CampaignDuration": {
           "type": "object",
@@ -4328,6 +4369,7 @@
                         "Prereq",
                         "Citation",
                         "ArchetypeScore",
+                        "CampaignAdjustment",
                         "CampaignDuration",
                         "NextStage",
                         "PreviousStageTags",

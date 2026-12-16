@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output, ViewChild, inject } from '@angular/core';
 import { resolvePhenotype } from '../../../rules-engine/phenotypes';
 import { StatRef } from '../../../rules-engine/catalog';
-import { Award } from '../../../rules-engine/experience';
+import { Award, toAward } from '../../../rules-engine/experience';
 import { ArchetypeId, Requirement } from '../../../rules-engine/rules-data';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { Year } from '../../../rules-engine/year';
@@ -92,6 +92,11 @@ export class Stage0Component {
 
   get language(): Award | undefined {
     return this.langsel?.experience;
+  }
+
+  get automaticLanguage(): Award | undefined {
+    const languages = this.languages;
+    return languages.length === 1 ? toAward(this.rules.catalog, languages[0], this.languageExperienceQuantity) : undefined;
   }
 
   get isComplete(): boolean {

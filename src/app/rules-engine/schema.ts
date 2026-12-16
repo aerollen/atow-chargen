@@ -225,6 +225,8 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
       }, ['Id', 'From', 'Through', 'Prereq', 'Citation'])] })
     },
     ModuleInfo: { ...choice, Cost: integer, Duration: { ...integer, description: 'Years.' },
+      CampaignAdjustment: closed({ Tag: def('TagId'), Cost: integer, Prereq: def('Requirement'), Experience: experience, Citation: def('Citation') },
+        ['Tag', 'Cost', 'Prereq', 'Experience', 'Citation']),
       CampaignDuration: closed({ From: integer, Through: integer, Years: { ...integer, minimum: 1 }, Citation: def('Citation') }, ['From', 'Through', 'Years', 'Citation']),
       NextStage: { enum: [3, 4] }, PreviousStageTags: array(def('TagId'), { minItems: 1 }), IgnoreFieldPhenotype: { type: 'boolean' }, FieldAwards: array(def('ModuleFieldAward')), Experience: experience },
     ModuleOptionInfo: { ...choice, Experience: experience, Cost: integer, DurationModifier: integer, FieldAwards: array(def('ModuleFieldAward')), FieldRebate: { type: 'integer', minimum: 0 } },
@@ -323,7 +325,7 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
       ]
     },
     Citation: closed({ Book: def('BookId'), Page: { type: 'integer', minimum: 0 }, Notes: array({ type: 'string' }) }, ['Book', 'Page']),
-    ModuleFieldAward: closed({ Field: def('TagId'), Quantity: integer, InsertAt: { type: 'integer', minimum: 0 }, RulesYear: integer }, ['Field', 'Quantity', 'InsertAt', 'RulesYear']),
+    ModuleFieldAward: closed({ Field: def('TagId'), Quantity: integer, RebatePerSkill: { type: 'integer', minimum: 0 }, InsertAt: { type: 'integer', minimum: 0 }, RulesYear: integer }, ['Field', 'Quantity', 'InsertAt', 'RulesYear']),
 
     AffiliationOverlay: closed({ Id: tagId, ...choice, Experience: experience }, ['Id', 'Label', 'Experience']),
 

@@ -29,6 +29,15 @@ describe('OrExpComponent', () => {
 
   beforeEach(() => TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules()] }));
 
+  it('automatically selects and displays a sole option as text', () => {
+    create([{ Stat: 'attribute:might' }]);
+    expect(fixture.nativeElement.querySelector('select[title="or"]')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Might');
+    expect(component.experience).toEqual({ Stat: 'attribute:might', Quantity: 25 });
+    expect(picks).toEqual([0]);
+    expect(changes.at(-1)?.add).toEqual([component.experience]);
+  });
+
   it('gives XP in the stat picked', async () => {
     create([{ Stat: 'attribute:might' }, { Stat: 'attribute:wit' }]);
     const select = one<HTMLSelectElement>(fixture, 'select[title="or"]');
@@ -76,7 +85,7 @@ describe('OrExpComponent', () => {
     fixture.detectChanges();
     expect(component.experience).toEqual({ Stat: 'attribute:wit', Quantity: 25 });
     expect(component.snapshot()).toEqual(saved);
-    fixture.componentRef.setInput('options', [{ Stat: 'attribute:might' }]);
+    fixture.componentRef.setInput('options', [{ Stat: 'attribute:might' }, { Stat: 'attribute:body' }]);
     fixture.detectChanges();
     expect(component.isComplete).toBe(false);
     expect(changes.at(-1)).toEqual({ add: [], remove: [{ Stat: 'attribute:wit', Quantity: -25 }] });

@@ -27,9 +27,15 @@ describe('Sibko field awards', () => {
     const basic = files.fields.Fields.find(field => field.Id === 'field:clan-basic-training')!;
     const first = basic.Timeline[0];
     if (!('Add' in first)) throw new Error('missing field definition');
+    first.Add.Skills.push({ Stat: 'skill:acting' });
     first.Add.Skills[0] = { Stat: 'skill:running' };
     const rules = new Rules(files);
     const module = rules.modules(rules.year(3076)!, 2).find(entry => entry.Id === 'module-2:freeborn-sibko')!;
+    const cavalry = module.Options.find(option => option.Id === 'cavalry')!;
+    expect(rules.moduleFieldRebate(module, cavalry)).toBe(92);
+    expect(cavalry.FieldRebate).toBe(86); // legacy flexible amount is frozen
+    expect(module.FieldAwards![0]).toMatchObject({ RebatePerSkill: 6 });
+    expect(cavalry.FieldAwards![0]).toMatchObject({ RebatePerSkill: 10 });
     expect(module.Experience).toContainEqual({ Stat: 'skill:running', Quantity: 30 });
     expect(module.Experience).not.toContainEqual({ Stat: 'skill:martial-arts', Quantity: 30 });
   });
@@ -114,7 +120,9 @@ describe('Sibko field awards', () => {
     ['trueborn-sibko', 'protomech', 190], ['trueborn-sibko', 'protomech-advanced', 15]
   ])('preserves the source flexible pool for %s / %s', (module, optionId, flexible) => {
     const rules = new Rules(bundledRules);
-    const choice = rules.modules(rules.year(3076)!, 2).find(m => m.Id === `module-2:${module}`)!.Options.find(o => o.Id === optionId)!;
+    const parent = rules.modules(rules.year(3076)!, 2).find(m => m.Id === `module-2:${module}`)!;
+    const choice = parent.Options.find(o => o.Id === optionId)!;
+    expect(rules.moduleFieldRebate(parent, choice)).toBe(choice.FieldRebate);
     expect(separateFieldRebate(choice.Experience, choice.FieldRebate!, false).find(entry => 'Set' in entry)?.Quantity).toBe(flexible);
   });
 });

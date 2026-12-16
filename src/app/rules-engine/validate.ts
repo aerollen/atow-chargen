@@ -251,6 +251,11 @@ export function validateRules(rules: Rules): string[] {
     problems.push(...checkTimeline(entity.Timeline, REQUIRED_KEYS.module, entity.Id));
     for (const { from, set } of sets(entity)) {
       choice(set, `${entity.Id} (${from})`);
+      if (set.CampaignAdjustment) {
+        const where = `${entity.Id} (${from}) campaign adjustment`;
+        requirement({ Tag: set.CampaignAdjustment.Tag, Year: 'campaign' }, where);
+        choice(set.CampaignAdjustment, where);
+      }
       fieldAwards(set.FieldAwards, set.Experience, `${entity.Id} (${from})`);
     }
     const optionIds = new Set<string>();

@@ -90,6 +90,13 @@
           "Add": {
             "Label": "Born Mercenary Brat",
             "Cost": 270,
+            "CampaignAdjustment": {
+              "Tag": "era:dark-age-before-3132",
+              "Cost": 245,
+              "Prereq": {"Stat":"attribute:edge","Op":">=","Level":4},
+              "Experience": [{"Stat":"trait:reputation","Quantity":-25}],
+              "Citation": {"Book":"book:era-report-3145","Page":193}
+            },
             "Duration": 10,
             "Tags": [
               "upbringing:low-class"
@@ -210,6 +217,7 @@
         },
         {
           "From": 2750,
+          "Unset": ["CampaignAdjustment"],
           "Set": {
             "Label": "Born Mercenary Brat",
             "Cost": 220,
@@ -344,6 +352,13 @@
           "Set": {
             "Label": "Born Mercenary Brat",
             "Cost": 270,
+            "CampaignAdjustment": {
+              "Tag": "era:dark-age-before-3132",
+              "Cost": 245,
+              "Prereq": {"Stat":"attribute:edge","Op":">=","Level":4},
+              "Experience": [{"Stat":"trait:reputation","Quantity":-25}],
+              "Citation": {"Book":"book:era-report-3145","Page":193}
+            },
             "Duration": 10,
             "Tags": [
               "upbringing:low-class"
@@ -2343,7 +2358,7 @@
                 {"Stat":"attribute:willpower","Op":">=","Level":4}
               ]
             },
-            "FieldAwards": [{"Field":"field:clan-basic-training","Quantity":30,"InsertAt":9,"RulesYear":3076}],
+            "FieldAwards": [{"Field":"field:clan-basic-training","Quantity":30,"RebatePerSkill":6,"InsertAt":9,"RulesYear":3076}],
             "Experience": [
               {
                 "Stat": "attribute:body",
@@ -2416,7 +2431,7 @@
                     {"Stat":"attribute:willpower","Op":">=","Level":4}
                   ]
                 },
-                "FieldAwards": [{"Field":"field:clan-aerospace-warrior","Quantity":50,"InsertAt":1,"RulesYear":3076}],
+                "FieldAwards": [{"Field":"field:clan-aerospace-warrior","Quantity":50,"RebatePerSkill":10,"InsertAt":1,"RulesYear":3076}],
                 "Experience": [
                   {
                     "Stat": "trait:vehicle-level",
@@ -2462,7 +2477,7 @@
                 "Label": "Cavalry",
                 "FieldRebate": 86,
                 "Tags": ["field:clan-cavalry"],
-                "FieldAwards": [{"Field":"field:clan-cavalry","Quantity":50,"InsertAt":1,"RulesYear":3076}],
+                "FieldAwards": [{"Field":"field:clan-cavalry","Quantity":50,"RebatePerSkill":10,"InsertAt":1,"RulesYear":3076}],
                 "Experience": [
                   {
                     "Stat": "trait:vehicle-level",
@@ -2516,7 +2531,7 @@
                     {"Stat":"attribute:willpower","Op":">=","Level":4}
                   ]
                 },
-                "FieldAwards": [{"Field":"field:clan-elemental","Quantity":50,"InsertAt":1,"RulesYear":3076}],
+                "FieldAwards": [{"Field":"field:clan-elemental","Quantity":50,"RebatePerSkill":10,"InsertAt":1,"RulesYear":3076}],
                 "Experience": [
                   {
                     "Stat": "trait:vehicle-level",
@@ -2562,7 +2577,7 @@
                 "Label": "Infantry (Non-Elemental)",
                 "FieldRebate": 96,
                 "Tags": ["field:infantry"],
-                "FieldAwards": [{"Field":"field:infantry","Quantity":50,"InsertAt":1,"RulesYear":3076}],
+                "FieldAwards": [{"Field":"field:infantry","Quantity":50,"RebatePerSkill":10,"InsertAt":1,"RulesYear":3076}],
                 "Experience": [
                   {
                     "Stat": "trait:equipped",
@@ -2616,7 +2631,7 @@
                     {"Stat":"attribute:willpower","Op":">=","Level":5}
                   ]
                 },
-                "FieldAwards": [{"Field":"field:clan-mechwarrior","Quantity":50,"InsertAt":1,"RulesYear":3076}],
+                "FieldAwards": [{"Field":"field:clan-mechwarrior","Quantity":50,"RebatePerSkill":10,"InsertAt":1,"RulesYear":3076}],
                 "Experience": [
                   {
                     "Stat": "trait:vehicle-level",
@@ -2683,7 +2698,7 @@
                 {"Stat":"attribute:willpower","Op":">=","Level":3}
               ]
             },
-            "FieldAwards": [{"Field":"field:clan-basic-training","Quantity":50,"InsertAt":10,"RulesYear":3076}],
+            "FieldAwards": [{"Field":"field:clan-basic-training","Quantity":50,"RebatePerSkill":10,"InsertAt":10,"RulesYear":3076}],
             "Experience": [
               {
                 "Stat": "attribute:body",
@@ -2761,7 +2776,7 @@
                     {"Stat":"attribute:willpower","Op":">=","Level":4}
                   ]
                 },
-                "FieldAwards": [{"Field":"field:clan-aerospace-warrior","Quantity":80,"InsertAt":4,"RulesYear":3076}],
+                "FieldAwards": [{"Field":"field:clan-aerospace-warrior","Quantity":80,"RebatePerSkill":16,"InsertAt":4,"RulesYear":3076}],
                 "Experience": [
                   {
                     "Stat": "trait:custom-vehicle",
@@ -2838,7 +2853,7 @@
                     {"Stat":"attribute:willpower","Op":">=","Level":4}
                   ]
                 },
-                "FieldAwards": [{"Field":"field:clan-elemental","Quantity":80,"InsertAt":1,"RulesYear":3076}],
+                "FieldAwards": [{"Field":"field:clan-elemental","Quantity":80,"RebatePerSkill":16,"InsertAt":1,"RulesYear":3076}],
                 "Experience": [
                   {
                     "Stat": "trait:vehicle-level",
@@ -2894,7 +2909,7 @@
                     {"Stat":"attribute:willpower","Op":">=","Level":4}
                   ]
                 },
-                "FieldAwards": [{"Field":"field:clan-elemental","Quantity":80,"InsertAt":8,"RulesYear":3076}],
+                "FieldAwards": [{"Field":"field:clan-elemental","Quantity":80,"RebatePerSkill":16,"InsertAt":8,"RulesYear":3076}],
                 "Experience": [
                   {
                     "Stat": "attribute:charisma",
@@ -2986,7 +3001,7 @@
                     {"Stat":"attribute:willpower","Op":">=","Level":5}
                   ]
                 },
-                "FieldAwards": [{"Field":"field:clan-mechwarrior","Quantity":80,"InsertAt":4,"RulesYear":3076}],
+                "FieldAwards": [{"Field":"field:clan-mechwarrior","Quantity":80,"RebatePerSkill":16,"InsertAt":4,"RulesYear":3076}],
                 "Experience": [
                   {
                     "Stat": "trait:custom-vehicle",
@@ -3064,7 +3079,7 @@
                     {"Stat":"trait:poor-vision","Op":"=","Level":0}
                   ]
                 },
-                "FieldAwards": [{"Field":"field:clan-protomech-warrior","Quantity":50,"InsertAt":8,"RulesYear":3076}],
+                "FieldAwards": [{"Field":"field:clan-protomech-warrior","Quantity":50,"RebatePerSkill":10,"InsertAt":8,"RulesYear":3076}],
                 "Experience": [
                   {
                     "Stat": "trait:compulsion",
@@ -3165,7 +3180,7 @@
                     {"Stat":"trait:poor-vision","Op":"=","Level":0}
                   ]
                 },
-                "FieldAwards": [{"Field":"field:clan-protomech-warrior","Quantity":75,"InsertAt":8,"RulesYear":3076}],
+                "FieldAwards": [{"Field":"field:clan-protomech-warrior","Quantity":75,"RebatePerSkill":15,"InsertAt":8,"RulesYear":3076}],
                 "Experience": [
                   {
                     "Stat": "trait:compulsion",

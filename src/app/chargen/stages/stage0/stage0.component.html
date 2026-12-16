@@ -29,8 +29,9 @@
     [affiliationReqs]="affReqs"
     [affiliationExperience]="affiliationExperience" />
   <app-stage0-default-exp #default
-    [additionalExperience]="languageExperienceQuantity">
-      <li stage0LanguageExperience class="lang" [class.incomplete]="!language">
+    [additionalExperience]="languageExperienceQuantity"
+    [automaticAward]="automaticLanguage">
+      <li stage0LanguageExperience class="lang" [hidden]="!!automaticLanguage" [class.incomplete]="!language">
         <div class="river-exp-row">
           <span class="river-exp-label">
             @if (currentAffiliation) {

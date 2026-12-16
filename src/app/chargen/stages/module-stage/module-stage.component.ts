@@ -44,9 +44,7 @@ export function civilianJobExperience(entries: readonly Experience[], priorTags:
 /** Four distinct concrete skills must all be present in the same field. */
 export function civilianJobFieldMatches(awards: readonly Award[], fields: readonly (readonly StatRef[])[]): boolean {
   if (awards.length !== 4) return false;
-  const key = (award: StatRef) => JSON.stringify([award.Stat, Object.entries(award.Params ?? {}).sort(([a], [b]) => a.localeCompare(b))]);
-  if (new Set(awards.map(key)).size !== 4) return false;
-  return fields.some(field => awards.every(award => field.some(skill => matches(skill, award) && matches(award, skill))));
+  return fields.some(field => tourFieldPicksValid(awards, field));
 }
 
 export function tourFieldPicksValid(awards: readonly Award[], eligible: readonly StatRef[]): boolean {
@@ -54,23 +52,35 @@ export function tourFieldPicksValid(awards: readonly Award[], eligible: readonly
   return new Set(awards.map(key)).size === awards.length && awards.every(award => eligible.some(skill => matches(skill, award) && matches(award, skill)));
 }
 
+/** Match each held Field occurrence to a separate nonempty group of resolved skills. */
+function fieldsResolved(tags: readonly TagId[], ids: readonly TagId[], skills: readonly (readonly StatRef[])[], eligible: (id: TagId) => boolean): boolean {
+  const remaining = ids.filter((_, index) => skills[index]?.length);
+  return tags.every(id => {
+    if (!id.startsWith('field:') || !eligible(id)) return true;
+    const index = remaining.indexOf(id);
+    if (index < 0) return false;
+    remaining.splice(index, 1);
+    return true;
+  });
+}
+
 export function serviceFieldPicksValid(awards: readonly Award[], tags: readonly TagId[], ids: readonly TagId[], fields: readonly (readonly StatRef[])[]): boolean {
   if (awards.length !== 4 || !tourFieldPicksValid(awards, awards)) return false;
   const held = tags.filter(tag => tag.startsWith('field:'));
-  if (!held.length || held.some(tag => !ids.includes(tag))) return true;
+  if (!held.length || !fieldsResolved(held, ids, fields, () => true)) return true;
   return tourFieldPicksValid(awards, fields.flatMap((skills, index) => held.includes(ids[index]) ? [...skills] : []));
 }
 
 const clanWarriorFields: readonly TagId[] = ['field:clan-aerospace-warrior', 'field:clan-cavalry', 'field:clan-elemental', 'field:clan-mechwarrior', 'field:clan-protomech-warrior'];
 
-export function clanWarriorFieldProvenanceComplete(tags: readonly TagId[], ids: readonly TagId[]): boolean {
+export function clanWarriorFieldProvenanceComplete(tags: readonly TagId[], ids: readonly TagId[], fields: readonly (readonly StatRef[])[]): boolean {
   const held = tags.filter(tag => tag.startsWith('field:'));
-  return held.length > 0 && held.every(tag => clanWarriorFields.includes(tag) && ids.includes(tag));
+  return held.length > 0 && held.every(tag => clanWarriorFields.includes(tag)) && fieldsResolved(held, ids, fields, () => true);
 }
 
 export function clanWarriorFieldPicksValid(awards: readonly Award[], count: number, tags: readonly TagId[], ids: readonly TagId[], fields: readonly (readonly StatRef[])[]): boolean {
   if (awards.length !== count || !tourFieldPicksValid(awards, awards)) return false;
-  if (!clanWarriorFieldProvenanceComplete(tags, ids)) return true;
+  if (!clanWarriorFieldProvenanceComplete(tags, ids, fields)) return true;
   const eligible = fields.filter((_, index) => tags.includes(ids[index]) && clanWarriorFields.includes(ids[index]));
   return count === 2 ? eligible.some(field => tourFieldPicksValid(awards, field)) : tourFieldPicksValid(awards, eligible.flat());
 }
@@ -115,7 +125,7 @@ export function postgraduateSkillMinimum(awards: readonly Award[], universitySki
   return [...totals.values()].sort((a, b) => b - a).slice(0, 4).reduce((sum, xp) => sum + xp, 0) >= 100;
 }
 
-/** Repeated Stage 4 modules repeat Skills, but not Attributes or Traits. */
+/** Repeated Stage 4 modules retain Skills and full flexible pools, not fixed Attributes or Traits. */
 export function repeatedStage4Experience(entries: readonly Experience[], repeated: boolean): Experience[] {
   if (!repeated) return [...entries];
   return entries.flatMap((entry): Experience[] => {
@@ -127,10 +137,7 @@ export function repeatedStage4Experience(entries: readonly Experience[], repeate
       const options = entry.Pick.Options.filter(repeatableOption);
       return options.length ? [{ ...entry, Pick: { ...entry.Pick, Options: options } }] : [];
     }
-    if ('Set' in entry) {
-      const options = entry.Set.Options.filter(repeatableOption);
-      return options.length ? [{ ...entry, Set: { ...entry.Set, Options: options } }] : [];
-    }
+    if ('Set' in entry) return [entry];
     return kindOf(entry.Stat) === 'skill' ? [entry] : [];
   });
 }
@@ -292,12 +299,16 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   get tourMilitarySkills(): StatRef[] {
     return this.careerFieldSkills.flatMap((skills, index) => {
       const id = this.careerFieldIds[index];
-      return id && this.rules.tags.closure(id).has('field:military-skill-field') ? [...skills] : [];
+      return id && this.priorTags.includes(id) && this.rules.tags.closure(id).has('field:military-skill-field') ? [...skills] : [];
     });
   }
 
+  private fieldsResolved(eligible: (id: TagId) => boolean): boolean {
+    return fieldsResolved(this.priorTags, this.careerFieldIds, this.careerFieldSkills, eligible);
+  }
+
   get tourFieldProvenanceComplete(): boolean {
-    return this.priorTags.filter(tag => tag.startsWith('field:') && this.rules.tags.closure(tag).has('field:military-skill-field')).every(tag => this.careerFieldIds.includes(tag));
+    return this.fieldsResolved(id => this.rules.tags.closure(id).has('field:military-skill-field'));
   }
 
   get tourSkillPicksSatisfied(): boolean {
@@ -312,7 +323,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   get solarisFieldProvenanceComplete(): boolean {
     return this.priorTags.filter(tag => tag.startsWith('field:')).every(tag =>
       tag === 'field:officer-training' ||
-      (this.rules.tags.closure(tag).has('field:military-skill-field') && this.careerFieldIds.includes(tag)));
+      this.rules.tags.closure(tag).has('field:military-skill-field')) && this.fieldsResolved(id => id !== 'field:officer-training');
   }
 
   get solarisFieldPicksSatisfied(): boolean {
@@ -322,7 +333,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     if (!this.solarisFieldProvenanceComplete) return true;
     const eligible = this.careerFieldSkills.flatMap((skills, index) => {
       const id = this.careerFieldIds[index];
-      return id && id !== 'field:officer-training' && this.rules.tags.closure(id).has('field:military-skill-field') ? [...skills] : [];
+      return id && this.priorTags.includes(id) && id !== 'field:officer-training' && this.rules.tags.closure(id).has('field:military-skill-field') ? [...skills] : [];
     });
     return tourFieldPicksValid(picks, eligible);
   }
@@ -349,7 +360,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   private readonly policeFieldIds: readonly TagId[] = ['field:police-officer', 'field:police-tactical-officer', 'field:detective'];
 
   get policeFieldProvenanceComplete(): boolean {
-    return this.priorTags.filter(tag => this.policeFieldIds.includes(tag)).every(tag => this.careerFieldIds.includes(tag));
+    return this.fieldsResolved(id => this.policeFieldIds.includes(id));
   }
 
   get policeFieldPicksSatisfied(): boolean {
@@ -357,12 +368,12 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     const picks = this.exp?.pickChoices?.last?.experience ?? [];
     if (picks.length !== 4 || !tourFieldPicksValid(picks, picks)) return false;
     if (!this.policeFieldProvenanceComplete) return true;
-    const eligible = this.careerFieldSkills.flatMap((skills, index) => this.policeFieldIds.includes(this.careerFieldIds[index]) ? [...skills] : []);
+    const eligible = this.careerFieldSkills.flatMap((skills, index) => this.priorTags.includes(this.careerFieldIds[index]) && this.policeFieldIds.includes(this.careerFieldIds[index]) ? [...skills] : []);
     return tourFieldPicksValid(picks, eligible);
   }
 
-  get serviceFieldProvenanceComplete(): boolean {
-    return this.priorTags.filter(tag => tag.startsWith('field:')).every(tag => this.careerFieldIds.includes(tag));
+  get heldFieldProvenanceComplete(): boolean {
+    return this.fieldsResolved(() => true);
   }
 
   get serviceFieldPicksSatisfied(): boolean {
@@ -372,7 +383,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   }
 
   get clanWarriorProvenanceComplete(): boolean {
-    return clanWarriorFieldProvenanceComplete(this.priorTags, this.careerFieldIds);
+    return clanWarriorFieldProvenanceComplete(this.priorTags, this.careerFieldIds, this.careerFieldSkills);
   }
 
   get clanWarriorPicksSatisfied(): boolean {
@@ -395,7 +406,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   get merchantWarriorProvenanceComplete(): boolean {
     const knownOther = ['field:merchant', 'field:merchant-marine', 'field:manager'];
     return this.priorTags.filter(tag => tag.startsWith('field:')).every(tag =>
-      knownOther.includes(tag) || (clanWarriorFields.includes(tag) && this.careerFieldIds.includes(tag)));
+      knownOther.includes(tag) || clanWarriorFields.includes(tag)) && this.fieldsResolved(id => clanWarriorFields.includes(id));
   }
 
   get merchantFieldPicksSatisfied(): boolean {
@@ -420,7 +431,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   }
 
   get covertFieldProvenanceComplete(): boolean {
-    return this.priorTags.filter(tag => tag.startsWith('field:')).every(tag => !this.isCovertField(tag) || this.careerFieldIds.includes(tag));
+    return this.fieldsResolved(id => this.isCovertField(id));
   }
 
   get covertSkillPicksSatisfied(): boolean {
@@ -430,7 +441,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     const picks = this.exp?.pickChoices?.last?.experience ?? [];
     if (picks.length !== this.covertSkillCount || !tourFieldPicksValid(picks, picks)) return false;
     if (!this.covertFieldProvenanceComplete) return true;
-    const eligible = this.careerFieldSkills.flatMap((skills, index) => this.isCovertField(this.careerFieldIds[index]) ? [...skills] : []);
+    const eligible = this.careerFieldSkills.flatMap((skills, index) => this.priorTags.includes(this.careerFieldIds[index]) && this.isCovertField(this.careerFieldIds[index]) ? [...skills] : []);
     return tourFieldPicksValid(picks, eligible);
   }
 
@@ -441,8 +452,9 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   }
 
   get fieldRebate(): number {
-    return !this.legacyFieldRebate && this.exp?.isComplete && this.optionalexp?.isComplete
-      ? this.currentOption?.FieldRebate ?? 0 : 0;
+    const module = this.currentModule;
+    if (!module || this.legacyFieldRebate || !this.exp?.isComplete || (module.Options.length && !this.optionalexp?.isComplete)) return 0;
+    return this.rules.moduleFieldRebate(module, this.currentOption);
   }
 
   /** Concrete skills of explicit field grants, recovered from their source rows. */
@@ -513,8 +525,9 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
 
   get civilianJobFieldSatisfied(): boolean {
     if (this.currentModule?.Id !== 'module-4:civilian-job' || !this.priorTags.some(tag => tag.startsWith('field:'))) return true;
-    if (!this.careerFieldSkills.length || this.priorTags.some(tag => tag.startsWith('field:') && !this.careerFieldIds.includes(tag))) return true;
-    return civilianJobFieldMatches(this.exp?.pickChoices?.last?.experience ?? [], this.careerFieldSkills);
+    const picks = this.exp?.pickChoices?.last?.experience ?? [];
+    if (!this.heldFieldProvenanceComplete) return picks.length === 4 && tourFieldPicksValid(picks, picks);
+    return civilianJobFieldMatches(picks, this.careerFieldSkills.filter((_, index) => this.priorTags.includes(this.careerFieldIds[index])));
   }
 
   get postgraduateMinimumSatisfied(): boolean {

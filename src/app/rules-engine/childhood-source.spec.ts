@@ -17,9 +17,23 @@ describe('core childhood modules against source awards', () => {
       expect(module.Cost).toBe(270);
       expect(module.Experience).toContainEqual({ Stat: 'trait:reputation', Quantity: -50 });
     }
-    const historical = rules.modules(rules.year(2750)!, 1).find(item => item.Id === 'module-1:born-mercenary-brat')!;
+    const historical = rules.modules(rules.year(2750)!, 1, 3131).find(item => item.Id === 'module-1:born-mercenary-brat')!;
     expect(historical.Cost).toBe(220);
     expect(historical.Experience).toContainEqual({ Stat: 'trait:reputation', Quantity: -100 });
+  });
+
+  it('applies Born Mercenary Brat changes by campaign, not module year', () => {
+    for (const campaign of [undefined, 3100, 3101, 3131, 3132]) {
+      const active = campaign === 3101 || campaign === 3131;
+      const item = rules.modules(rules.year(3110)!, 1, campaign).find(m => m.Id === 'module-1:born-mercenary-brat')!;
+      expect(item.Cost).toBe(active ? 245 : 270);
+      expect(item.Experience.reduce((total, award) => total + ('Stat' in award && award.Stat === 'trait:reputation' ? award.Quantity : 0), 0)).toBe(active ? -75 : -50);
+      for (const edge of [3, 4]) {
+        const result = evaluate(item.Prereq!, { registry: rules.tags, known: 'all', tags: ['affiliation:independent-mercenary'],
+          years: { campaign }, stats: { catalog: rules.catalog, totals: () => [], level: ref => ref.Stat === 'attribute:edge' ? edge : 4 } });
+        expect(result).toBe(!active || edge >= 4);
+      }
+    }
   });
 
   it('keeps the two conflicting Dark Age Stage 2 packages separately selectable', () => {
@@ -40,9 +54,11 @@ describe('core childhood modules against source awards', () => {
 
   it('restricts Dark Age Adolescent Warfare by campaign year and origin', () => {
     const module = rules.modules(year, 2).find(item => item.Id === 'module-2:adolescent-warfare')!;
-    for (const campaign of [3100, 3131, 3132]) {
-      const result = evaluate(module.Prereq!, { registry: rules.tags, tags: ['subaffiliation:crucis-march'], known: 'all', years: { campaign } });
-      expect(result).toBe(campaign !== 3131);
+    for (const origin of ['origin:terran', 'affiliation:terran-hegemony', 'subaffiliation:core-republican', 'subaffiliation:crucis-march', 'affiliation:draconis-combine'] as const) {
+      for (const campaign of [3100, 3101, 3131, 3132]) {
+        const result = evaluate(module.Prereq!, { registry: rules.tags, tags: [origin], known: 'all', years: { campaign } });
+        expect(result).toBe(origin === 'affiliation:draconis-combine' || campaign < 3101 || campaign >= 3132);
+      }
     }
   });
   it('includes Fit in the Fugitives trait choice', () => {

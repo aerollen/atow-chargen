@@ -37,6 +37,21 @@ describe('school and field source data', () => {
     expect(special.Duration).toBe(1);
     expect(special.Fields.map(entry => entry.Id)).toContain('field:detective');
   });
+  it('gates military Family Training by campaign, origin and Connections', () => {
+    const allowed = (campaign: number, level: number, ...tags: `${string}:${string}`[]) =>
+      evaluate(school('family-training').Prereq!, { registry: rules.tags, known: 'all', tags,
+        years: { module: 3076, campaign }, stats: { catalog: rules.catalog, totals: () => [], level: () => level } });
+    expect(allowed(3100, 1)).toBe(true);
+    for (const campaign of [3101, 3132, 3133, 3135, 3136, 3145]) {
+      expect(allowed(campaign, 1)).toBe(false);
+      expect(allowed(campaign, 2)).toBe(true);
+      expect(allowed(campaign, 1, 'module-2:military-school')).toBe(true);
+      expect(allowed(campaign, 0, 'module-2:military-school')).toBe(false);
+      expect(allowed(campaign, 2, 'affiliation:republic-of-the-sphere')).toBe(false);
+      expect(allowed(campaign, 1, 'affiliation:republic-of-the-sphere', 'origin:republic-splinter')).toBe(campaign >= 3133 && campaign <= 3135);
+      expect(allowed(campaign, 0, 'affiliation:republic-of-the-sphere', 'origin:republic-splinter', 'module-2:military-school')).toBe(false);
+    }
+  });
   it('uses source Family Training fields and Driving choice', () => {
     const item = school('family-training');
     expect(item.Experience).toContainEqual({ Stat: 'skill:driving', Params: choose, Quantity: 15 });

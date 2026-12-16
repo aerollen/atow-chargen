@@ -109,11 +109,12 @@ export type SubaffiliationInfo = Omit<AffiliationInfo, 'Cost' | 'PrimaryLanguage
 
 export type AffiliationOverlay = Choice & { Id: TagId, Experience: Experience[] };
 
-export type ModuleFieldAward = { Field: TagId, Quantity: number, InsertAt: number, RulesYear: number };
+export type ModuleFieldAward = { Field: TagId, Quantity: number, RebatePerSkill?: number, InsertAt: number, RulesYear: number };
 
 export type ModuleInfo = Choice & {
   Cost: number,
   Duration: number,
+  CampaignAdjustment?: { Tag: TagId, Cost: number, Prereq: Requirement, Experience: Experience[], Citation: Citation },
   CampaignDuration?: { From: number, Through: number, Years: number, Citation: Citation },
   /** The stage that must immediately follow this module, if specified. */
   NextStage?: 3 | 4,

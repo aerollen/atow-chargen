@@ -48,6 +48,14 @@ export class OrExpComponent {
   private readonly rules = inject(RulesService);
   private readonly ref = inject(ChangeDetectorRef);
 
+  ngOnChanges(): void {
+    if (this.options.length === 1 && !this.isDisabled(0) && this.selectedIndex === 0) {
+      this.selectedIndex = 1;
+      this.picked.emit(0);
+      this.update();
+    }
+  }
+
   get selectedValue(): OrAwardOption | undefined {
     return this.selectedIndex === 0 ? undefined : this.options[this.selectedIndex - 1];
   }

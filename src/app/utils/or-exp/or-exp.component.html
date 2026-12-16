@@ -2,6 +2,9 @@
   <span class="river-exp-label">
     @let parent = sharedParent;
     @if (showLabel && parent) { <span>{{ parent | stat:'name' }}/</span> }
+    @if (options.length === 1 && !isDisabled(0)) {
+      {{ showLabel && !parent ? (options[0] | stat) : (options[0] | stat:'params') }}
+    } @else {
     <select title="or" #orSelect (change)="onOrChanged(orSelect)" [required]="true">
       <option hidden [value]="0" [selected]="selectedIndex === 0" class="incomplete"> -- select an option -- </option>
       @for (stat of options; track $index) {
@@ -10,6 +13,7 @@
         </option>
       }
     </select>
+    }
     @if (needsDetail) {
       <app-stat-choice
         [ref]="selectedValue!"
