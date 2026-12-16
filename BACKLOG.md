@@ -306,3 +306,152 @@ Offer color schemes for the app, with the default matching the colors of the cha
 - Themes keep text and controls readable, meeting WCAG AA contrast.
 - Disabled, suggested and overridden options remain distinguishable without relying on color alone.
 - The player's theme choice persists through JSON save and load.
+
+## Life-path branching
+
+**Status:** Deferred.
+
+Let players try alternative life paths and compare them.
+
+### Acceptance criteria
+
+- A character can be branched from any life-path stage.
+- Changes to one branch do not affect others.
+- Branches can be compared side by side, including stats, skills, traits and EXP.
+- Choices can be undone and redone.
+
+## Goal planner
+
+**Status:** Deferred; needs design.  Would probably depend on Suggestions in the rules engine. 
+
+Show which life paths can reach a player's chosen traits or skill levels.  These would be distinct and specific from archtype or GM Requirements as they are more player specific goals.
+
+### Acceptance criteria
+
+- Players can set one or more targets.
+- Suggested paths satisfy current requirements and EXP limits.
+- Unreachable targets are explained.
+- Applying a suggestion requires confirmation.
+
+## Explain this number
+
+**Status:** Deferred.
+
+Show how each stat, skill and EXP total was calculated.
+
+### Acceptance criteria
+
+- Each value lists its sources and adjustments.
+- The listed amounts add up to the displayed value.
+- Explanations update when choices change.
+
+## Autosave and character library
+
+**Status:** Deferred.
+
+Keep several characters in the browser and recover unfinished work.  This could probably be done via a browsers persistant storage.
+
+### Acceptance criteria
+
+- Changes are saved automatically.
+- Characters can be created, renamed, duplicated and deleted, with confirmation before deletion.
+- Storage failures are reported.
+- JSON export remains available as a backup.
+
+## Mobile and accessibility
+
+**Status:** Deferred.
+
+Make character creation usable on small screens and with assistive technology.
+
+### Acceptance criteria
+
+- All workflows work on phone-sized screens.
+- All controls work by keyboard and are labeled for screen readers.
+- Pages meet WCAG AA.
+
+## Guided random generation
+
+**Status:** Deferred.
+
+Randomly fill some or all of a character's choices.  Would really like it if it respected things like suggestions from archtype and such.  This could also be very useful for named NPC generation.
+
+### Acceptance criteria
+
+- Players can lock choices before generating.
+- Results satisfy active requirements and EXP limits.
+- Generation can be undone.
+
+## Glossary and source references
+
+**Status:** Deferred.  Partly exists via the citation values in json.
+
+Explain setting terms and point to the relevant books.
+
+### Acceptance criteria
+
+- Terms have short original definitions.
+- Options list book and page references.
+- Book text is not reproduced.
+
+## Name generator
+
+**Status:** Deferred.
+
+Suggest names and callsigns that fit the character.
+
+### Acceptance criteria
+
+- Suggestions reflect affiliation and, where data exists, planet.
+- Players can reroll, edit or ignore them.
+- Existing names are never replaced without confirmation.
+
+## Background writer
+
+**Status:** Deferred; needs design.
+
+Draft a biography from the character's life path.
+
+### Acceptance criteria
+
+- The draft matches the recorded choices and events.
+- Players can edit it.
+- Regenerating does not overwrite edits without confirmation.
+- Having it use multiple pre-canned 
+
+## Campaign EXP ledger
+
+**Status:** Deferred.
+
+Track EXP awards and spending after character creation.
+
+### Acceptance criteria
+
+- Awards and purchases record a date or session and a note.
+- Purchases follow advancement rules and available EXP.
+- Entries can be corrected while keeping the balance accurate.
+- The ledger persists through JSON save and load.
+
+## Career log
+
+**Status:** Deferred; depends on Life-path timeline.
+
+Record the character's arc during a campaign.
+
+### Acceptance criteria
+
+- Players can log missions, ranks, awards, injuries and reputation.
+- Entries appear on the timeline.
+- Entries persist through JSON save and load.
+
+## Play sheet
+
+**Status:** Deferred.
+
+Provide a compact view for use during sessions.
+
+### Acceptance criteria
+
+- Common rolls, damage and fatigue are visible at a glance.
+- Condition tracking shares data with the medical chart, if present.
+- An optional dice roller shows each die and modifier.
