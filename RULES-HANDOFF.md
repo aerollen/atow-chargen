@@ -197,6 +197,58 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 
 **Open audit inventory:** 31 tracked finding IDs remain open or partial (no open S findings): A01, A02, A05, A07, A09, A11–A13, A15, A16 (10); M13, M15, M16, M19, M20 (5); E13, E15–E17 (4); F01–F02, F04–F13 (12). These are broad, overlapping findings, including deferred/out-of-scope features F11–F12 and source-blocked issues; they are not an exhaustive count of individual implementation tasks. Some audit descriptions are historical and superseded by completed notes above.
 
+### Further Breakdown
+
+#### 1. End-to-End Save/Restore Regressions
+
+* **Blockers**
+	* None
+* Full bundled-rules saved-character round-trip for Sibko/Cavalry into Civilian Job (currently only covered via synthetic fixtures or mocked Field provenance)
+* Full bundled-rules saved-character round trips replacing remaining partial, synthetic, or mocked save/restore regression paths across modules and fields
+
+#### 2. Modules, Fields & Picker / Classification Caveats
+
+* **Blockers**
+	* Missing Tech category definition in the supplied core Field list and unverified source sections for certain field and language rules
+* Four named Clan fields absent in `fields.json` (52 fields currently populated)
+* Remaining mechanical fidelity checks, branches, and conditional awards across the 48 modules in `modules.json`
+* Tour of Duty bonus-skill picker forcing maximum unrestricted picks rather than flexible zero-to-max picks
+* Think Tank non-military/non-combat Trait/Skill classification check (manual check required because no comprehensive classification was found)
+* Solaris VII Games six `+45`-XP picks requiring manual Tech/Military Field checking due to missing separate Tech category
+* Era-specific Free Worlds League and Lyran language restrictions remaining manual
+
+#### 3. Affiliations, Castes & Faction Coverage
+
+* **Blockers**
+	* Save/reference ID migration needed when renaming or unifying affiliation/subaffiliation IDs
+	* Unmodeled trait, caste, and faction subtypes/mechanics and missing selection axes
+* `A01`: `capellan-confideration` / `"Confideration"` spelling and `chesterson-commonality` vs. `chesterton-commonality` ID unification/save-reference migration
+* Missing primary affiliations, selection axes, and unverified subaffiliation era revisions across Inner Sphere, Periphery, Clan, Terran, Independent, and ComStar/Word of Blake factions (`F01`, `N02`, `N03`, plus `RULES-AUDIT-INVENTORY.md` entries)
+* Unmodeled trait, caste, and faction subtypes/mechanics (including Implant/Prosthetic subtype and faction/rank rules)
+
+#### 4. Era Rules & Historical Transitions
+
+* **Blockers**
+	* Unprinted `"page XX"` BattleMech-timeline placeholder in Age of War Stage 3
+	* Unverified core Lyran (`pp. 55–56`) source pages
+	* Remaining engine and data integration
+* `S01` / `N02` / `F01` / `F05` / `F13`: Age of War (`2400–2570`) affiliation, phenotype, and module/field restrictions in data and engine, Stage 3 unprinted `"page XX"` placeholder, and core Lyran (`pp. 55–56`) source page verification
+* `S07` / `F06` / `F07` / `N03`: Golden Century (`2860–2900` vs. `2900–2950`, including emergent Clan `CHA -1 (7)`) phenotype and affiliation rules in data and engine
+* `A02`: Capellan subaffiliation transitions beyond the primary 3048 and 3053 packages
+* `A03` / `S06`: Affiliation-specific Dark Age age and district cutoffs (including Combine ER:3145 vs. FM:3085 at age 50+ and campaign-dated Dieron and Nova Cat districts)
+
+#### 5. Standalone Items (No Real Batching)
+
+* **Blockers**
+	* `F10`: Life-event modifiers and points-only results
+	* `S12`: Post-character-creation advancement modeling
+	* Missing `Dark Age` registration in `books.json`
+	* Independent sourcing for archetype packages/scoring
+* `F10`: Life events modifiers and points-only results beyond the base dice, XP, and allocation rules
+* `S12`: Post-character-creation advancement modeling (including post-creation Tech Empathy and Gremlins Technician XP modifiers)
+* `books.json`: Registering missing `Dark Age` (11 books currently registered)
+* `archetypes.json`: Independent sourcing for archetype packages and scoring beyond application guidance
+
 ## Verification and working state
 
 Full run after the sequence and Field XP batch: 590 tests passed across 52 files; npx tsc --noEmit -p tsconfig.spec.json passed. Production build not rerun for this batch. The prior build used a 1.25 MB initial error budget (500 kB warning), not a bundle reduction.
