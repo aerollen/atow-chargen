@@ -156,373 +156,367 @@ describe('bundled Sibko career character persistence', () => {
     ]);
   }, 30000);
 
-  it('restores choice-bearing Sibko Fields before Civilian Job and Tour of Duty', async () => {
-    let die = 0;
-    const files = structuredClone(bundledRules);
-    const farm = files.modules.Modules.find(item => item.Id === 'module-1:farm')!.Timeline[0];
-    if (!('Add' in farm)) throw new Error('missing Farm module');
-    farm.Add.Tags = [...(farm.Add.Tags ?? []), 'residence:solaris-vii'];
-    // Keep the fixture's full multi-stage path within the campaign cutoff.
-    for (const event of files.modules.Modules.find(item => item.Id === 'module-4:solaris-insider')!.Timeline)
-      if ('Add' in event) event.Add.Duration = 2;
-    for (const event of files.modules.Modules.find(item => item.Id === 'module-4:to-serve-and-protect')!.Timeline)
-      if ('Add' in event) event.Add.Duration = 2;
-    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(files), { provide: RngService, useValue: { Roll: () => (die++ % 2) + 3 } }] });
-    let fixture = await startSibko('Merchant');
-    const fill = (host: Element) => fillChoices(fixture, host);
-    const jobHost = all(fixture, 'app-module-stage')[2];
-    await chooseText(fixture, jobHost.querySelector<HTMLSelectElement>('#bkg4')!, 'Civilian Job');
-    await fill(jobHost);
-    jobHost.querySelector<HTMLInputElement>('#accept')!.click();
-    await settle(fixture);
-    await fill(jobHost);
-    const job = fixture.componentInstance.realLife!.last as ModuleStageComponent;
-    expect(job.civilianJobFieldSatisfied).toBe(true);
-    expect(job.exp!.pickChoices.last.pickers.first.options.map(ref => ref.Stat)).not.toContain('skill:negotiation');
-    const validPicks = [
+   describe('field-pick stages after a Sibko career', () => {
+    // TODO: if other specs need these helpers, move them (newCharacter, roundTrip,
+    // chooseModule, acceptModule, addModule, addSchool, solarisRules) to a shared testing
+    // file next to ../../testing/dom. Kept here for now so the whole flow is in one place.
+    // TODO: each test rebuilds the Sibko career through the UI. If total run time is a
+    // problem, build it once, keep the snapshot(), and restore() it per test.
+    // TODO: the 'provenance' tests set component internals directly; they would be
+    // better as small unit tests on the *ProvenanceComplete getters.
+
+    type Fixture = ComponentFixture<CharacterComponent>;
+    type Pick = { option: string; params?: Record<string, string> };
+    const SLOW = 60000;
+
+    const validPicks: Pick[] = [
       { option: 'skill:artillery' }, { option: 'skill:driving', params: { subskill: 'ground' } },
       { option: 'skill:gunnery', params: { subskill: 'ground' } }, { option: 'skill:sensor-operations' }
     ];
-    const reports: string[] = [];
-    job.exp!.pickChoices.last.restore(validPicks, issue => reports.push(issue));
-    await settle(fixture);
-    expect(reports).toEqual([]);
-    expect(job.civilianJobFieldSatisfied).toBe(true);
-    expect(job.isComplete).toBe(true);
-    const saved = fixture.componentInstance.snapshot()!;
-    const parsed = parseSavedCharacter(JSON.stringify(saved));
-    if (!('character' in parsed)) throw new Error(parsed.problems.join());
-    const loaded = TestBed.createComponent(CharacterComponent);
-    loaded.componentRef.setInput('character', new Character({ Option: Option.Create }));
-    await settle(loaded);
-    expect(loaded.componentInstance.restore(parsed.character)).toEqual([]);
-    await settle(loaded);
-    const restored = loaded.componentInstance.realLife!.last as ModuleStageComponent;
-    expect(loaded.componentInstance.snapshot()).toEqual(saved);
-    expect(restored.isComplete).toBe(true);
-    expect(restored.civilianJobFieldSatisfied).toBe(true);
-    expect(restored.careerFieldSkills).toEqual(job.careerFieldSkills);
-    expect(restored.previousTags).toContain('module-2:freeborn-sibko');
-    expect(restored.exp!.pickChoices.last.snapshot()).toEqual(validPicks);
-    restored.exp!.pickChoices.last.restore([{ option: 'skill:small-arms' }, ...validPicks.slice(1)], issue => reports.push(issue));
-    await settle(loaded);
-    expect(reports.splice(0)).toContainEqual(expect.stringContaining('no longer offered'));
-    expect(restored.civilianJobFieldSatisfied).toBe(false);
-    expect(restored.isComplete).toBe(false);
-
-    const host = all(loaded, 'app-module-stage')[2];
-    await chooseText(loaded, host.querySelector<HTMLSelectElement>('#bkg4')!, 'Clan Warrior Washout');
-    await chooseText(loaded, host.querySelector<HTMLSelectElement>('#bkgopt4')!, 'Merchant Caste');
-    await fillChoices(loaded, host);
-    restored.exp!.pickChoices.last.restore(validPicks.slice(0, 2), message => { throw new Error(message); });
-    await settle(loaded);
-    const washoutSave = parseSavedCharacter(JSON.stringify(loaded.componentInstance.snapshot()));
-    if (!('character' in washoutSave)) throw new Error(washoutSave.problems.join());
-    const washoutView = TestBed.createComponent(CharacterComponent);
-    washoutView.componentRef.setInput('character', new Character({ Option: Option.Create }));
-    await settle(washoutView);
-    expect(washoutView.componentInstance.restore(washoutSave.character)).toEqual([]);
-    await settle(washoutView);
-    const losses = (washoutView.componentInstance.realLife!.last as ModuleStageComponent).exp!.pickChoices.last;
-    expect(losses.snapshot()).toEqual(validPicks.slice(0, 2));
-    expect(losses.experience).toEqual([
-      { Stat: 'skill:artillery', Quantity: -30 },
-      { Stat: 'skill:driving', Params: { subskill: 'ground' }, Quantity: -30 }
-    ]);
-    expect(losses.pickers.first.options.map(skill => skill.Stat)).not.toContain('skill:martial-arts');
-    washoutView.destroy();
-
-    fixture.componentInstance.removeRealLife();
-    fixture.componentInstance.addRealLife(4);
-    await settle(fixture);
-    const tourHost = all(fixture, 'app-module-stage')[2];
-    await chooseText(fixture, tourHost.querySelector<HTMLSelectElement>('#bkg4')!, 'Tour of Duty');
-    await chooseText(fixture, tourHost.querySelector<HTMLSelectElement>('#bkgopt4')!, 'Clan Tour');
-    const tour = fixture.componentInstance.realLife!.last as ModuleStageComponent;
-    tour.changeTourSkillCount(2);
-    await settle(fixture);
-    await fill(tourHost);
-    tourHost.querySelector<HTMLInputElement>('#accept')!.click();
-    await settle(fixture);
-    await fill(tourHost);
-    const tourPicks = [validPicks[0], validPicks[1]];
-    tour.optionalexp!.pickChoices.last.restore(tourPicks, issue => reports.push(issue));
-    await settle(fixture);
-    expect(tour.tourSkillPicksSatisfied).toBe(true);
-    expect(tour.isComplete).toBe(true);
-    const tourSaved = fixture.componentInstance.snapshot()!;
-    const tourParsed = parseSavedCharacter(JSON.stringify(tourSaved));
-    if (!('character' in tourParsed)) throw new Error(tourParsed.problems.join());
-    const tourLoaded = TestBed.createComponent(CharacterComponent);
-    tourLoaded.componentRef.setInput('character', new Character({ Option: Option.Create }));
-    await settle(tourLoaded);
-    expect(tourLoaded.componentInstance.restore(tourParsed.character)).toEqual([]);
-    await settle(tourLoaded);
-    const restoredTour = tourLoaded.componentInstance.realLife!.last as ModuleStageComponent;
-    expect(tourLoaded.componentInstance.snapshot()).toEqual(tourSaved);
-    expect(restoredTour.effectiveTourSkillCount).toBe(2);
-    expect(restoredTour.tourSkillPicksSatisfied).toBe(true);
-    restoredTour.optionalexp!.pickChoices.last.restore([{ option: 'skill:negotiation' }, validPicks[1]], issue => reports.push(issue));
-    await settle(tourLoaded);
-    expect(reports.splice(0)).toEqual([expect.stringContaining('skill:negotiation')]);
-    expect(restoredTour.tourSkillPicksSatisfied).toBe(false);
-    expect(restoredTour.isComplete).toBe(false);
-    const legacy = structuredClone(tourSaved);
-    const legacyTour = legacy.stages[2];
-    if (legacyTour.stage === 3) throw new Error('expected Tour of Duty');
-    delete legacyTour.tourSkillCount;
-    const old = TestBed.createComponent(CharacterComponent);
-    old.componentRef.setInput('character', new Character({ Option: Option.Create }));
-    await settle(old);
-    expect(old.componentInstance.restore(legacy)).toEqual([]);
-    await settle(old);
-    const oldTour = old.componentInstance.realLife!.last as ModuleStageComponent;
-    expect(oldTour.effectiveTourSkillCount).toBe(10);
-    expect(oldTour.optionalexp!.pickChoices.last.snapshot().slice(0, 2)).toEqual(tourPicks);
-    expect(oldTour.isComplete).toBe(false);
-
-    fixture.componentInstance.removeRealLife();
-    fixture.componentInstance.addRealLife(4);
-    await settle(fixture);
-    const solarisHost = all(fixture, 'app-module-stage')[2];
-    await chooseText(fixture, solarisHost.querySelector<HTMLSelectElement>('#bkg4')!, 'Solaris VII Games');
-    await fill(solarisHost);
-    solarisHost.querySelector<HTMLInputElement>('#accept')!.click();
-    await settle(fixture);
-    await fill(solarisHost);
-    const solaris = fixture.componentInstance.realLife!.last as ModuleStageComponent;
-    const solarisPicks = [...validPicks, { option: 'skill:martial-arts' }, { option: 'skill:melee-weapons' }];
-    solaris.exp!.pickChoices.last.restore(solarisPicks, issue => reports.push(issue));
-    await settle(fixture);
-    expect(solaris.solarisFieldPicksSatisfied).toBe(true);
-    expect(solaris.clanServiceConfirmed).toBe(true);
-    expect(solaris.isComplete).toBe(true);
-    fixture.componentInstance.addRealLife(4);
-    await settle(fixture);
-    const repeatHost = all(fixture, 'app-module-stage')[3];
-    await chooseText(fixture, repeatHost.querySelector<HTMLSelectElement>('#bkg4')!, 'Solaris VII Games');
-    await fill(repeatHost);
-    repeatHost.querySelector<HTMLInputElement>('#accept')!.click();
-    await settle(fixture);
-    await fill(repeatHost);
-    const repeat = fixture.componentInstance.realLife!.last as ModuleStageComponent;
-    repeat.exp!.pickChoices.last.restore(solarisPicks, issue => reports.push(issue));
-    await settle(fixture);
-    expect(repeat.moduleExperience).toContainEqual({ Stat: 'trait:in-for-life', Quantity: -150 });
-    expect(repeat.isComplete).toBe(true);
-    const solarisSaved = fixture.componentInstance.snapshot()!;
-    const solarisLoaded = TestBed.createComponent(CharacterComponent);
-    solarisLoaded.componentRef.setInput('character', new Character({ Option: Option.Create }));
-    await settle(solarisLoaded);
-    expect(solarisLoaded.componentInstance.restore(solarisSaved)).toEqual([]);
-    await settle(solarisLoaded);
-    expect(solarisLoaded.componentInstance.snapshot()).toEqual(solarisSaved);
-    const restoredRepeat = solarisLoaded.componentInstance.realLife!.last as ModuleStageComponent;
-    expect(restoredRepeat.moduleExperience).toContainEqual({ Stat: 'trait:in-for-life', Quantity: -150 });
-    expect(restoredRepeat.moduleExperience).toContainEqual({
-      Set: { Options: [{ AnyOf: 'attribute' }, { AnyOf: 'trait' }, { AnyOf: 'skill' }] }, Quantity: 125
-    });
-    expect(restoredRepeat.solarisFieldPicksSatisfied).toBe(true);
-    restoredRepeat.exp!.pickChoices.last.restore([{ option: 'skill:negotiation' }, ...solarisPicks.slice(1)], issue => reports.push(issue));
-    await settle(solarisLoaded);
-    expect(restoredRepeat.solarisFieldPicksSatisfied).toBe(false);
-    const originalTags = restoredRepeat.priorTags;
-    const originalIds = restoredRepeat.careerFieldIds;
-    const originalSkills = restoredRepeat.careerFieldSkills;
-    restoredRepeat.priorTags = [...restoredRepeat.priorTags, 'field:officer-training'];
-    restoredRepeat.careerFieldIds = [...restoredRepeat.careerFieldIds, 'field:officer-training'];
-    restoredRepeat.careerFieldSkills = [...restoredRepeat.careerFieldSkills, [{ Stat: 'skill:negotiation' }]];
-    expect(restoredRepeat.solarisFieldProvenanceComplete).toBe(true);
-    expect(restoredRepeat.solarisFieldPicksSatisfied).toBe(false);
-    restoredRepeat.priorTags = [...restoredRepeat.priorTags, 'field:engineer'];
-    expect(restoredRepeat.solarisFieldProvenanceComplete).toBe(false);
-    expect(restoredRepeat.exp!.pickChoices.last.snapshot()[0]).toEqual({});
-    expect(restoredRepeat.modulePickFields).toBeUndefined();
-    expect(restoredRepeat.solarisFieldPicksSatisfied).toBe(false);
-    restoredRepeat.priorTags = originalTags;
-    restoredRepeat.careerFieldIds = originalIds;
-    restoredRepeat.careerFieldSkills = originalSkills;
-    solarisLoaded.detectChanges(false);
-    fixture = TestBed.createComponent(CharacterComponent);
-    fixture.componentRef.setInput('character', new Character({ Option: Option.Create }));
-    await settle(fixture);
-    expect(fixture.componentInstance.restore({ ...tourSaved, stages: tourSaved.stages.slice(0, 2) })).toEqual([]);
-    await settle(fixture);
-    fixture.componentInstance.addRealLife(4);
-    await settle(fixture);
-    const insiderHost = all(fixture, 'app-module-stage')[2];
-    await chooseText(fixture, insiderHost.querySelector<HTMLSelectElement>('#bkg4')!, 'Solaris Insider');
-    await fill(insiderHost);
-    insiderHost.querySelector<HTMLInputElement>('#accept')!.click();
-    await settle(fixture);
-    await fill(insiderHost);
-    const insider = fixture.componentInstance.realLife!.last as ModuleStageComponent;
-    const insiderPicks = [{ option: 'skill:protocol', params: { subskill: 'Solaris VII' } },
-      ...['administration', 'leadership', 'negotiation', 'training', 'sensor-operations'].map(id => ({ option: `skill:${id}` }))];
-    const insiderPicker = insider.exp!.pickChoices.last;
-    insiderPicker.restore(insiderPicks, issue => reports.push(issue));
-    await settle(fixture);
-    expect(insider.insiderFieldPicksSatisfied).toBe(true);
-    expect(insider.isComplete).toBe(true);
-    const insiderSaved = fixture.componentInstance.snapshot()!;
-    const insiderLoaded = TestBed.createComponent(CharacterComponent);
-    insiderLoaded.componentRef.setInput('character', new Character({ Option: Option.Create }));
-    await settle(insiderLoaded);
-    expect(insiderLoaded.componentInstance.restore(insiderSaved)).toEqual([]);
-    await settle(insiderLoaded);
-    expect(insiderLoaded.componentInstance.snapshot()).toEqual(insiderSaved);
-    const restoredInsider = insiderLoaded.componentInstance.realLife!.last as ModuleStageComponent;
-    expect(restoredInsider.insiderFieldPicksSatisfied).toBe(true);
-    expect(restoredInsider.exp!.pickChoices.last.experience[0]).toEqual({
-      Stat: 'skill:protocol', Params: { subskill: 'Solaris VII' }, Quantity: 25
-    });
-    fixture.componentInstance.addRealLife(4);
-    await settle(fixture);
-    const merchantHost = all(fixture, 'app-module-stage').at(-1)!;
-    await chooseText(fixture, merchantHost.querySelector<HTMLSelectElement>('#bkg4')!, 'Merchant');
-    await chooseText(fixture, merchantHost.querySelector<HTMLSelectElement>('#bkgopt4')!, 'Free Trader');
-    await fill(merchantHost);
-    merchantHost.querySelector<HTMLInputElement>('#accept')!.click();
-    await settle(fixture);
-    await fill(merchantHost);
-    const trader = fixture.componentInstance.realLife!.last as ModuleStageComponent;
-    const traderPicks = [{ option: 'skill:streetwise', params: { subskill: 'Solaris VII' } },
+    const tourPicks = validPicks.slice(0, 2);
+    const solarisPicks: Pick[] = [...validPicks, { option: 'skill:martial-arts' }, { option: 'skill:melee-weapons' }];
+    const insiderPicks: Pick[] = [
+      { option: 'skill:protocol', params: { subskill: 'Solaris VII' } },
+      ...['administration', 'leadership', 'negotiation', 'training', 'sensor-operations'].map(id => ({ option: `skill:${id}` }))
+    ];
+    const traderPicks: Pick[] = [
+      { option: 'skill:streetwise', params: { subskill: 'Solaris VII' } },
       { option: 'skill:technician', params: { subskill: 'jets' } },
-      ...['administration', 'appraisal', 'negotiation'].map(id => ({ option: `skill:${id}` }))];
-    trader.optionalexp!.pickChoices.last.restore(traderPicks, message => { throw new Error(message); });
-    await settle(fixture);
-    expect(trader.isComplete).toBe(true);
-    const traderSave = parseSavedCharacter(JSON.stringify(fixture.componentInstance.snapshot()));
-    if (!('character' in traderSave)) throw new Error(traderSave.problems.join());
-    fixture.destroy();
-    fixture = TestBed.createComponent(CharacterComponent);
-    fixture.componentRef.setInput('character', new Character({ Option: Option.Create }));
-    await settle(fixture);
-    expect(fixture.componentInstance.restore(traderSave.character)).toEqual([]);
-    await settle(fixture);
-    const restoredTrader = fixture.componentInstance.realLife!.last as ModuleStageComponent;
-    expect(restoredTrader.optionalexp!.pickChoices.last.snapshot()).toEqual(traderPicks);
-    expect(restoredTrader.optionalexp!.pickChoices.last.experience.map(skill => skill.Quantity)).toEqual([20, 20, 20, 20, 20]);
-    fixture.destroy();
-    restoredInsider.exp!.pickChoices.last.restore([{ option: 'skill:small-arms' }, ...insiderPicks.slice(1)], issue => reports.push(issue));
-    await settle(insiderLoaded);
-    expect(restoredInsider.insiderFieldPicksSatisfied).toBe(false);
-    fixture = TestBed.createComponent(CharacterComponent);
-    fixture.componentRef.setInput('character', new Character({ Option: Option.Create }));
-    await settle(fixture);
-    expect(fixture.componentInstance.restore(insiderSaved)).toEqual([]);
-    await settle(fixture);
-    fixture.componentInstance.addRealLife(3);
-    await settle(fixture);
-    const schoolHost = one(fixture, 'app-stage3');
-    await chooseText(fixture, schoolHost.querySelector<HTMLSelectElement>('#bkg3')!, 'Solaris Internship');
-    await chooseText(fixture, schoolHost.querySelector<HTMLSelectElement>('#field-0')!, 'Communications');
-    await fill(schoolHost);
-    schoolHost.querySelector<HTMLInputElement>('#accept')!.click();
-    await settle(fixture);
-    await fill(schoolHost);
-    const school = fixture.componentInstance.realLife!.last as Stage3Component;
-    expect(school.isComplete).toBe(true);
-    expect(school.internshipFieldSkills).toHaveLength(6);
-    fixture.componentInstance.addRealLife(4);
-    await settle(fixture);
-    const internshipInsiderHost = all(fixture, 'app-module-stage').at(-1)!;
-    await chooseText(fixture, internshipInsiderHost.querySelector<HTMLSelectElement>('#bkg4')!, 'Solaris Insider');
-    await fill(internshipInsiderHost);
-    internshipInsiderHost.querySelector<HTMLInputElement>('#accept')!.click();
-    await settle(fixture);
-    await fill(internshipInsiderHost);
-    const internshipInsider = fixture.componentInstance.realLife!.last as ModuleStageComponent;
-    expect(internshipInsider.moduleExperience).toContainEqual({ Stat: 'trait:in-for-life', Quantity: -100 });
-    const internshipPicks = school.internshipFieldSkills.map(skill => ({ option: skill.Stat, ...(skill.Params ? { params: skill.Params as Record<string, string> } : {}) }));
-    const internshipPicker = internshipInsider.exp!.pickChoices.last;
-    expect(internshipPicker.pickers.first.options.map(skill => skill.Stat)).toEqual(internshipPicks.map(pick => pick.option));
-    internshipPicker.restore(internshipPicks, issue => reports.push(issue));
-    await settle(fixture);
-    expect(internshipInsider.insiderFieldPicksSatisfied).toBe(true);
-    expect(internshipInsider.isComplete).toBe(true);
-    const internshipSaved = fixture.componentInstance.snapshot()!;
-    const internshipLoaded = TestBed.createComponent(CharacterComponent);
-    internshipLoaded.componentRef.setInput('character', new Character({ Option: Option.Create }));
-    await settle(internshipLoaded);
-    expect(internshipLoaded.componentInstance.restore(internshipSaved)).toEqual([]);
-    await settle(internshipLoaded);
-    expect(internshipLoaded.componentInstance.snapshot()).toEqual(internshipSaved);
-    const restoredInternshipInsider = internshipLoaded.componentInstance.realLife!.last as ModuleStageComponent;
-    expect(restoredInternshipInsider.moduleExperience).toContainEqual({ Stat: 'trait:in-for-life', Quantity: -100 });
-    expect(restoredInternshipInsider.insiderFieldPicksSatisfied).toBe(true);
-    expect(restoredInternshipInsider.exp!.pickChoices.last.experience).toEqual(
-      school.internshipFieldSkills.map(skill => ({ ...skill, Quantity: 25 })));
-    restoredInternshipInsider.internshipSkills = [];
-    expect(restoredInternshipInsider.insiderFieldProvenanceComplete).toBe(false);
-    expect(restoredInternshipInsider.insiderFieldPicksSatisfied).toBe(true);
-    internshipLoaded.destroy();
-    insiderLoaded.destroy();
-    solarisLoaded.destroy();
-    tourLoaded.destroy();
-    loaded.destroy();
-    old.destroy();
-    fixture.destroy();
+      ...['administration', 'appraisal', 'negotiation'].map(id => ({ option: `skill:${id}` }))
+    ];
+    const toPick = (skill: { Stat: string; Params?: unknown }): Pick =>
+      ({ option: skill.Stat, ...(skill.Params ? { params: skill.Params as Record<string, string> } : {}) });
+    const throwIssue = (message: string) => { throw new Error(message); };
 
-    fixture = TestBed.createComponent(CharacterComponent);
-    fixture.componentRef.setInput('character', new Character({ Option: Option.Create }));
-    await settle(fixture);
-    expect(fixture.componentInstance.restore(insiderSaved)).toEqual([]);
-    await settle(fixture);
-    fixture.componentInstance.addRealLife(3);
-    await settle(fixture);
-    const policeHost = one(fixture, 'app-stage3');
-    await chooseText(fixture, policeHost.querySelector<HTMLSelectElement>('#bkg3')!, 'Police Academy');
-    await chooseText(fixture, policeHost.querySelector<HTMLSelectElement>('#field-0')!, 'Police Officer');
-    await fill(policeHost);
-    policeHost.querySelector<HTMLInputElement>('#accept')!.click();
-    await settle(fixture);
-    await fill(policeHost);
-    const policeSchool = fixture.componentInstance.realLife!.last as Stage3Component;
-    expect(policeSchool.isComplete).toBe(true);
-    const policeSkills = policeSchool.acquiredFieldSkills[0];
-    expect(policeSkills.length).toBeGreaterThanOrEqual(4);
-    fixture.componentInstance.addRealLife(4);
-    await settle(fixture);
-    const serveHost = all(fixture, 'app-module-stage').at(-1)!;
-    await chooseText(fixture, serveHost.querySelector<HTMLSelectElement>('#bkg4')!, 'To Serve and Protect');
-    await choose(fixture, serveHost.querySelector<HTMLSelectElement>('#bkgopt4')!, 1);
-    await fill(serveHost);
-    serveHost.querySelector<HTMLInputElement>('#accept')!.click();
-    await settle(fixture);
-    await fill(serveHost);
-    const serve = fixture.componentInstance.realLife!.last as ModuleStageComponent;
-    const policePicks = policeSkills.slice(0, 4).map(skill => ({ option: skill.Stat, ...(skill.Params ? { params: skill.Params as Record<string, string> } : {}) }));
-    const policePicker = serve.exp!.pickChoices.last;
-    policePicker.selections = Array(4).fill(-1);
-    policePicker.pickers.forEach(picker => { picker.selectedIndex = 0; });
-    fixture.detectChanges(false);
-    policePicker.restore(policePicks, issue => reports.push(issue));
-    await settle(fixture);
-    expect(serve.policeFieldPicksSatisfied).toBe(true);
-    expect(serve.isComplete).toBe(true);
-    const policeSaved = fixture.componentInstance.snapshot()!;
-    const policeLoaded = TestBed.createComponent(CharacterComponent);
-    policeLoaded.componentRef.setInput('character', new Character({ Option: Option.Create }));
-    await settle(policeLoaded);
-    expect(policeLoaded.componentInstance.restore(policeSaved)).toEqual([]);
-    await settle(policeLoaded);
-    expect(policeLoaded.componentInstance.snapshot()).toEqual(policeSaved);
-    const restoredServe = policeLoaded.componentInstance.realLife!.last as ModuleStageComponent;
-    expect(restoredServe.policeFieldPicksSatisfied).toBe(true);
-    restoredServe.exp!.pickChoices.last.restore([{ option: 'skill:artillery' }, ...policePicks.slice(1)], issue => reports.push(issue));
-    await settle(policeLoaded);
-    expect(restoredServe.policeFieldPicksSatisfied).toBe(false);
-    restoredServe.careerFieldIds = [];
-    expect(restoredServe.policeFieldProvenanceComplete).toBe(false);
-    expect(restoredServe.exp!.pickChoices.last.snapshot()[0]).toEqual({});
-    expect(restoredServe.modulePickFields).toBeUndefined();
-    expect(restoredServe.policeFieldPicksSatisfied).toBe(false);
-  }, 120000);
+    // Bundled rules, adjusted so the Solaris paths fit inside the campaign cutoff.
+    function solarisRules() {
+      const files = structuredClone(bundledRules);
+      const module = (id: string) => files.modules.Modules.find(item => item.Id === id)!;
+      const farm = module('module-1:farm').Timeline[0];
+      if (!('Add' in farm)) throw new Error('missing Farm module');
+      farm.Add.Tags = [...(farm.Add.Tags ?? []), 'residence:solaris-vii'];
+      for (const id of ['module-4:solaris-insider', 'module-4:to-serve-and-protect'])
+        for (const event of module(id).Timeline) if ('Add' in event) event.Add.Duration = 2;
+      return files;
+    }
+
+    async function newCharacter() {
+      const fixture = TestBed.createComponent(CharacterComponent);
+      fixture.componentRef.setInput('character', new Character({ Option: Option.Create }));
+      await settle(fixture);
+      return fixture;
+    }
+
+    // Save -> JSON -> parse -> restore into a fresh component; nothing may change.
+    async function roundTrip(fixture: Fixture) {
+      const saved = fixture.componentInstance.snapshot()!;
+      const parsed = parseSavedCharacter(JSON.stringify(saved));
+      if (!('character' in parsed)) throw new Error(parsed.problems.join());
+      const loaded = await newCharacter();
+      expect(loaded.componentInstance.restore(parsed.character)).toEqual([]);
+      await settle(loaded);
+      expect(loaded.componentInstance.snapshot()).toEqual(saved);
+      return { saved, loaded, last: loaded.componentInstance.realLife!.last as ModuleStageComponent };
+    }
+
+    // startSibko() already adds one empty stage-4 slot; this is its host element.
+    const lastHost = (fixture: Fixture) => all(fixture, 'app-module-stage').at(-1)!;
+
+    async function chooseModule(fixture: Fixture, host: Element, background: string, option?: string) {
+      await chooseText(fixture, host.querySelector<HTMLSelectElement>('#bkg4')!, background);
+      if (option) await chooseText(fixture, host.querySelector<HTMLSelectElement>('#bkgopt4')!, option);
+    }
+
+    async function acceptModule(fixture: Fixture, host: Element) {
+      await fillChoices(fixture, host);
+      host.querySelector<HTMLInputElement>('#accept')!.click();
+      await settle(fixture);
+      await fillChoices(fixture, host);
+      return fixture.componentInstance.realLife!.last as ModuleStageComponent;
+    }
+
+    // Adds ANOTHER stage-4 module after the existing ones.
+    async function addModule(fixture: Fixture, background: string, option?: string) {
+      fixture.componentInstance.addRealLife(4);
+      await settle(fixture);
+      const host = lastHost(fixture);
+      await chooseModule(fixture, host, background, option);
+      return host;
+    }
+
+    async function addSchool(fixture: Fixture, school: string, field: string) {
+      fixture.componentInstance.addRealLife(3);
+      await settle(fixture);
+      const host = one(fixture, 'app-stage3');
+      await chooseText(fixture, host.querySelector<HTMLSelectElement>('#bkg3')!, school);
+      await chooseText(fixture, host.querySelector<HTMLSelectElement>('#field-0')!, field);
+      await fillChoices(fixture, host);
+      host.querySelector<HTMLInputElement>('#accept')!.click();
+      await settle(fixture);
+      await fillChoices(fixture, host);
+      return fixture.componentInstance.realLife!.last as Stage3Component;
+    }
+
+    beforeEach(() => {
+      let die = 0;
+      TestBed.configureTestingModule({
+        imports: [AppModule],
+        providers: [provideTestRules(solarisRules()), { provide: RngService, useValue: { Roll: () => (die++ % 2) + 3 } }]
+      });
+    });
+
+    it('Civilian Job: only offers skills the Sibko Field grants; restores picks; rejects a stale pick', async () => {
+      const fixture = await startSibko('Merchant');
+      const host = lastHost(fixture);
+      await chooseModule(fixture, host, 'Civilian Job');
+      const job = await acceptModule(fixture, host);
+      expect(job.civilianJobFieldSatisfied).toBe(true);
+      expect(job.exp!.pickChoices.last.pickers.first.options.map(ref => ref.Stat)).not.toContain('skill:negotiation');
+      job.exp!.pickChoices.last.restore(validPicks, throwIssue);
+      await settle(fixture);
+      expect(job.civilianJobFieldSatisfied).toBe(true);
+      expect(job.isComplete).toBe(true);
+
+      const { loaded, last } = await roundTrip(fixture);
+      expect(last.isComplete).toBe(true);
+      expect(last.civilianJobFieldSatisfied).toBe(true);
+      expect(last.careerFieldSkills).toEqual(job.careerFieldSkills);
+      expect(last.previousTags).toContain('module-2:freeborn-sibko');
+      expect(last.exp!.pickChoices.last.snapshot()).toEqual(validPicks);
+
+      const reports: string[] = [];
+      last.exp!.pickChoices.last.restore([{ option: 'skill:small-arms' }, ...validPicks.slice(1)], m => reports.push(m));
+      await settle(loaded);
+      expect(reports).toContainEqual(expect.stringContaining('no longer offered'));
+      expect(last.civilianJobFieldSatisfied).toBe(false);
+      expect(last.isComplete).toBe(false);
+    }, SLOW);
+
+    it('Clan Warrior Washout: restores skill losses and hides skills the Field blocks', async () => {
+      const fixture = await startSibko('Merchant');
+      const host = lastHost(fixture);
+      await chooseModule(fixture, host, 'Clan Warrior Washout', 'Merchant Caste');
+      await fillChoices(fixture, host);
+      const washout = fixture.componentInstance.realLife!.last as ModuleStageComponent;
+      washout.exp!.pickChoices.last.restore(tourPicks, throwIssue);
+      await settle(fixture);
+
+      const { last } = await roundTrip(fixture);
+      const losses = last.exp!.pickChoices.last;
+      expect(losses.snapshot()).toEqual(tourPicks);
+      expect(losses.experience).toEqual([
+        { Stat: 'skill:artillery', Quantity: -30 },
+        { Stat: 'skill:driving', Params: { subskill: 'ground' }, Quantity: -30 }
+      ]);
+      expect(losses.pickers.first.options.map(skill => skill.Stat)).not.toContain('skill:martial-arts');
+    }, SLOW);
+
+    describe('Tour of Duty', () => {
+      async function buildTour() {
+        const fixture = await startSibko('Merchant');
+        const host = lastHost(fixture);
+        await chooseModule(fixture, host, 'Tour of Duty', 'Clan Tour');
+        (fixture.componentInstance.realLife!.last as ModuleStageComponent).changeTourSkillCount(2);
+        await settle(fixture);
+        const tour = await acceptModule(fixture, host);
+        tour.optionalexp!.pickChoices.last.restore(tourPicks, throwIssue);
+        await settle(fixture);
+        expect(tour.tourSkillPicksSatisfied).toBe(true);
+        expect(tour.isComplete).toBe(true);
+        return fixture;
+      }
+
+      it('restores the skill count and picks; rejects a skill the tour does not offer', async () => {
+        const fixture = await buildTour();
+        const { loaded, last } = await roundTrip(fixture);
+        expect(last.effectiveTourSkillCount).toBe(2);
+        expect(last.tourSkillPicksSatisfied).toBe(true);
+
+        const reports: string[] = [];
+        last.optionalexp!.pickChoices.last.restore([{ option: 'skill:negotiation' }, tourPicks[1]], m => reports.push(m));
+        await settle(loaded);
+        expect(reports).toEqual([expect.stringContaining('skill:negotiation')]);
+        expect(last.tourSkillPicksSatisfied).toBe(false);
+        expect(last.isComplete).toBe(false);
+      }, SLOW);
+
+      it('a legacy save without tourSkillCount asks for 10 picks and is incomplete', async () => {
+        const fixture = await buildTour();
+        const legacy = structuredClone(fixture.componentInstance.snapshot()!);
+        const legacyTour = legacy.stages[2];
+        if (legacyTour.stage === 3) throw new Error('expected Tour of Duty');
+        delete legacyTour.tourSkillCount;
+
+        const old = await newCharacter();
+        expect(old.componentInstance.restore(legacy)).toEqual([]);
+        await settle(old);
+        const oldTour = old.componentInstance.realLife!.last as ModuleStageComponent;
+        expect(oldTour.effectiveTourSkillCount).toBe(10);
+        expect(oldTour.optionalexp!.pickChoices.last.snapshot().slice(0, 2)).toEqual(tourPicks);
+        expect(oldTour.isComplete).toBe(false);
+      }, SLOW);
+    });
+
+    describe('Solaris VII Games taken twice', () => {
+      async function buildRepeat() {
+        const fixture = await startSibko('Merchant');
+        const host = lastHost(fixture);
+        await chooseModule(fixture, host, 'Solaris VII Games');
+        const first = await acceptModule(fixture, host);
+        first.exp!.pickChoices.last.restore(solarisPicks, throwIssue);
+        await settle(fixture);
+        expect(first.solarisFieldPicksSatisfied).toBe(true);
+        expect(first.clanServiceConfirmed).toBe(true);
+        expect(first.isComplete).toBe(true);
+
+        const repeat = await acceptModule(fixture, await addModule(fixture, 'Solaris VII Games'));
+        repeat.exp!.pickChoices.last.restore(solarisPicks, throwIssue);
+        await settle(fixture);
+        return { fixture, repeat };
+      }
+
+      it('charges In For Life on the repeat, persists it, and rejects a stale pick', async () => {
+        const { fixture, repeat } = await buildRepeat();
+        expect(repeat.moduleExperience).toContainEqual({ Stat: 'trait:in-for-life', Quantity: -150 });
+        expect(repeat.isComplete).toBe(true);
+
+        const { loaded, last } = await roundTrip(fixture);
+        expect(last.moduleExperience).toContainEqual({ Stat: 'trait:in-for-life', Quantity: -150 });
+        expect(last.moduleExperience).toContainEqual({
+          Set: { Options: [{ AnyOf: 'attribute' }, { AnyOf: 'trait' }, { AnyOf: 'skill' }] }, Quantity: 125
+        });
+        expect(last.solarisFieldPicksSatisfied).toBe(true);
+
+        last.exp!.pickChoices.last.restore([{ option: 'skill:negotiation' }, ...solarisPicks.slice(1)], () => {});
+        await settle(loaded);
+        expect(last.solarisFieldPicksSatisfied).toBe(false);
+      }, SLOW);
+
+      // Sets internals directly because the UI cannot produce inconsistent provenance.
+      it('stops offering picks when the career-field provenance is ambiguous', async () => {
+        const { fixture } = await buildRepeat();
+        const { loaded, last } = await roundTrip(fixture);
+        last.exp!.pickChoices.last.restore([{ option: 'skill:negotiation' }, ...solarisPicks.slice(1)], () => {});
+        await settle(loaded);
+        last.priorTags = [...last.priorTags, 'field:officer-training'];
+        last.careerFieldIds = [...last.careerFieldIds, 'field:officer-training'];
+        last.careerFieldSkills = [...last.careerFieldSkills, [{ Stat: 'skill:negotiation' }]];
+        expect(last.solarisFieldProvenanceComplete).toBe(true);
+        expect(last.solarisFieldPicksSatisfied).toBe(false);
+
+        last.priorTags = [...last.priorTags, 'field:engineer'];
+        expect(last.solarisFieldProvenanceComplete).toBe(false);
+        expect(last.exp!.pickChoices.last.snapshot()[0]).toEqual({});
+        expect(last.modulePickFields).toBeUndefined();
+        expect(last.solarisFieldPicksSatisfied).toBe(false);
+      }, SLOW);
+    });
+
+    it('Solaris Insider: restores picks; rejects a stale pick', async () => {
+      const fixture = await startSibko('Merchant');
+      const host = lastHost(fixture);
+      await chooseModule(fixture, host, 'Solaris Insider');
+      const insider = await acceptModule(fixture, host);
+      insider.exp!.pickChoices.last.restore(insiderPicks, throwIssue);
+      await settle(fixture);
+      expect(insider.insiderFieldPicksSatisfied).toBe(true);
+      expect(insider.isComplete).toBe(true);
+
+      const { loaded, last } = await roundTrip(fixture);
+      expect(last.insiderFieldPicksSatisfied).toBe(true);
+      expect(last.exp!.pickChoices.last.experience[0]).toEqual({
+        Stat: 'skill:protocol', Params: { subskill: 'Solaris VII' }, Quantity: 25
+      });
+      last.exp!.pickChoices.last.restore([{ option: 'skill:small-arms' }, ...insiderPicks.slice(1)], () => {});
+      await settle(loaded);
+      expect(last.insiderFieldPicksSatisfied).toBe(false);
+    }, SLOW);
+
+    it('Solaris Insider after a Stage 3 Internship: picks come from the Internship skills', async () => {
+      const fixture = await startSibko('Merchant');
+      const host = lastHost(fixture);
+      await chooseModule(fixture, host, 'Solaris Insider');
+      const first = await acceptModule(fixture, host);
+      first.exp!.pickChoices.last.restore(insiderPicks, throwIssue);
+      await settle(fixture);
+
+      const school = await addSchool(fixture, 'Solaris Internship', 'Communications');
+      expect(school.isComplete).toBe(true);
+      expect(school.internshipFieldSkills).toHaveLength(6);
+
+      const repeat = await acceptModule(fixture, await addModule(fixture, 'Solaris Insider'));
+      expect(repeat.moduleExperience).toContainEqual({ Stat: 'trait:in-for-life', Quantity: -100 });
+      const picks = school.internshipFieldSkills.map(toPick);
+      const picker = repeat.exp!.pickChoices.last;
+      expect(picker.pickers.first.options.map(skill => skill.Stat)).toEqual(picks.map(pick => pick.option));
+      picker.restore(picks, throwIssue);
+      await settle(fixture);
+      expect(repeat.insiderFieldPicksSatisfied).toBe(true);
+      expect(repeat.isComplete).toBe(true);
+
+      const { last } = await roundTrip(fixture);
+      expect(last.moduleExperience).toContainEqual({ Stat: 'trait:in-for-life', Quantity: -100 });
+      expect(last.insiderFieldPicksSatisfied).toBe(true);
+      expect(last.exp!.pickChoices.last.experience).toEqual(
+        school.internshipFieldSkills.map(skill => ({ ...skill, Quantity: 25 })));
+      last.internshipSkills = [];
+      expect(last.insiderFieldProvenanceComplete).toBe(false);
+      expect(last.insiderFieldPicksSatisfied).toBe(true);
+    }, SLOW);
+
+    it('To Serve and Protect after Police Academy: picks come from the Academy Field', async () => {
+      const fixture = await startSibko('Merchant');
+      // startSibko leaves an empty stage-4 slot; remove it so the Academy (stage 3) comes first.
+      fixture.componentInstance.removeRealLife();
+      const school = await addSchool(fixture, 'Police Academy', 'Police Officer');
+      expect(school.isComplete).toBe(true);
+      const skills = school.acquiredFieldSkills[0];
+      expect(skills.length).toBeGreaterThanOrEqual(4);
+
+      const host = await addModule(fixture, 'To Serve and Protect');
+      await choose(fixture, host.querySelector<HTMLSelectElement>('#bkgopt4')!, 1);
+      const serve = await acceptModule(fixture, host);
+
+      const picks = skills.slice(0, 4).map(toPick);
+      const picker = serve.exp!.pickChoices.last;
+      // The picker pre-selects defaults; clear them so restore() starts blank.
+      picker.selections = Array(4).fill(-1);
+      picker.pickers.forEach(p => { p.selectedIndex = 0; });
+      fixture.detectChanges(false);
+      picker.restore(picks, throwIssue);
+      await settle(fixture);
+      expect(serve.policeFieldPicksSatisfied).toBe(true);
+      expect(serve.isComplete).toBe(true);
+
+      const { loaded, last } = await roundTrip(fixture);
+      expect(last.policeFieldPicksSatisfied).toBe(true);
+      last.exp!.pickChoices.last.restore([{ option: 'skill:artillery' }, ...picks.slice(1)], () => {});
+      await settle(loaded);
+      expect(last.policeFieldPicksSatisfied).toBe(false);
+      last.careerFieldIds = [];
+      expect(last.policeFieldProvenanceComplete).toBe(false);
+      expect(last.exp!.pickChoices.last.snapshot()[0]).toEqual({});
+      expect(last.modulePickFields).toBeUndefined();
+    }, SLOW);
+
+    it('Merchant (Free Trader): restores optional skill picks at 20 XP each', async () => {
+      const fixture = await startSibko('Merchant');
+      const host = lastHost(fixture);
+      await chooseModule(fixture, host, 'Merchant', 'Free Trader');
+      const trader = await acceptModule(fixture, host);
+      trader.optionalexp!.pickChoices.last.restore(traderPicks, throwIssue);
+      await settle(fixture);
+      expect(trader.isComplete).toBe(true);
+
+      const { last } = await roundTrip(fixture);
+      expect(last.optionalexp!.pickChoices.last.snapshot()).toEqual(traderPicks);
+      expect(last.optionalexp!.pickChoices.last.experience.map(skill => skill.Quantity)).toEqual([20, 20, 20, 20, 20]);
+    }, SLOW);
+  });
 });
 
 describe('CharacterComponent resolved core experience', () => {
-  it('carries an earlier module Field to Civilian Job without using later Fields', () => {
+    it('carries an earlier module Field to Civilian Job without using later Fields', () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const character = TestBed.createComponent(CharacterComponent).componentInstance;
     const sibko = TestBed.createComponent(ModuleStageComponent).componentInstance;
@@ -546,6 +540,7 @@ describe('CharacterComponent resolved core experience', () => {
     expect(civilianJobFieldMatches(skills.map(skill => ({ ...skill, Quantity: 20 })), fields)).toBe(true);
     expect(civilianJobFieldMatches([...skills.slice(0, 3), { Stat: 'skill:small-arms', Quantity: 20 }], fields)).toBe(false);
   });
+
   it('adds field rebates to the wrap-up pool without changing awarded skill XP', () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const component = TestBed.createComponent(CharacterComponent).componentInstance;
@@ -561,6 +556,7 @@ describe('CharacterComponent resolved core experience', () => {
     component.onWrapUpAdjustments([{ Stat: 'skill:running', Quantity: 12, source: 'Wrap-up adjustment' }]);
     expect(component.wrapUpState.xpPool).toBe(4940);
   });
+
   it('exposes the field aptitude modifier for matching character skills', () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const component = TestBed.createComponent(CharacterComponent).componentInstance;
@@ -574,6 +570,7 @@ describe('CharacterComponent resolved core experience', () => {
     expect(component.aptitudeModifier({ Stat: 'skill:sensor-operations', Quantity: 20 })).toBe(-1);
     expect(component.aptitudeModifier({ Stat: 'skill:small-arms', Quantity: 20 })).toBe(0);
   });
+  
   it('retains raw purchases when phenotype and cap-trait rules are edited', () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const component = TestBed.createComponent(CharacterComponent).componentInstance;
@@ -587,6 +584,7 @@ describe('CharacterComponent resolved core experience', () => {
     expect(component.ledger.attributeState('attribute:strength')).toMatchObject({ purchased: 6, effective: 5, effectiveMax: 8 });
     expect(component.ledger.xp({ Stat: 'attribute:strength' })).toBe(675);
   });
+  
   it('keeps biology birth-bound across campaign and later affiliation edits, but resolves birth edits', () => {
     const files = structuredClone(bundledRules);
     files.catalog.Phenotypes!.Entities.push({ Id: 'phenotype:custom', Timeline: [
@@ -838,7 +836,7 @@ describe('CharacterComponent', () => {
     expect(all(fixture, 'app-stage3').length).toBe(1);
     await chooseText(fixture, select(stage(1), '#bkg2'), 'Job');
     expect(component.RealLife).toEqual([]);
-  });
+  });  
 
   it('offers only the real-life stage types that fit', async () => {
     await finishChildhood();
@@ -847,7 +845,7 @@ describe('CharacterComponent', () => {
     expect(all(fixture, 'input[title="AddStage4"]')).toHaveLength(0);
     component.addRealLife(4);
     expect(component.RealLife).toHaveLength(0);
-  });
+  });  
 
   it('requires a specified next stage before allowing wrap-up', async () => {
     await finishChildhood();
