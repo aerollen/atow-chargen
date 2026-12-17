@@ -187,7 +187,11 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 ## Recommended next work
 
-**Next: Concrete Field picks (M20/F02).** Filter Clan Warrior Washout to one eligible Warrior Field, pool eligible Warrior Fields for Cloister Training, and filter Solaris Insider by resolved Internship skills. Keep uncertain Clan categories manual. Handle named Field definitions with open subskills (Insider fallback and Merchant) separately.
+**Next: Named Field picks (M20/F02).** Handle open subskills in the Solaris Insider fallback and Merchant, preserving their separate alternatives.
+
+**Resolved Field pickers:** [Washout](../atow-transcripts/rules/atimeofwar/real-life.md#clan-warrior-washout) uses two distinct skills (−30 each) from the preceding Sibko branch. We interpret the branch as separate from Basic Training, including Freeborn Infantry per core p. 68. [Solaris Insider](../atow-transcripts/rules/atimeofwar/real-life.md#solaris-insider) pools resolved Internship skills for six distinct +25 picks. Missing records remain manual. Both have character restore coverage.
+
+**Cloister Training (M20/F02)** is independent of Sibko and Washout. Core PDF p. 75 says three Clan Warrior Fields, not three skills; the [transcript](../atow-transcripts/rules/atimeofwar/real-life.md#cloister-training) now preserves this. The app interprets the 75 XP as three distinct skills at +25 each across held Warrior Fields. This is not errata. Keep unresolved eligibility manual; do not require prior training or three held Fields.
 
 **M16:** Each Organized Crime occurrence binds Career +100 and Language +50 to one reviewed pair. Editing either removes both awards until reconfirmed. Approval applies only to the selected primary/subaffiliation. The [core note](../atow-transcripts/rules/atimeofwar/real-life.md#organized-crime) supplies no mapping, so appropriateness is player-confirmed, not automatically verified. Tests cover drafts, restore, repeats and Clan Dark Caste restrictions.
 
@@ -215,7 +219,7 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 - **Affiliations (A02, A07, A09, A11–A13, A15–A16, F05):** Language options, St. Ives access, Combine profiles, FedSuns prerequisites and Commonwealth overlays. Verify Rasalhague removal and 2750–3076 transitions before assigning dates or awards.
 - **Clans and phenotypes (F01, F06–F07, E17, M19):** Historical castes, Sibko eligibility, Golden Century bonuses and Ghost Bear pilot designation/single-skill substitution. Do not generalize to all Ghost Bears. Preserve S09/S11; TankWarrior's 3106 birth versus campaign cutoff is unresolved.
 - **Character-wide effects (F09–F10):** Era-triggered awards and precise affiliation modifiers for life events. Allocation limits are already verified.
-- **Field follow-up (M20, F02, F04):** Remaining picker integrations: Washout, Cloister, Solaris Insider and Merchant. Keep ambiguous Solaris Tech and Clan Warrior Fields, Civilian Job career relevance and Think Tank classifications manual. Core line 3955 concerns optional Field purchases, not a retroactive minimum after Washout.
+- **Field follow-up (M20, F02, F04):** Remaining picker integrations: Cloister, Solaris Insider fallback and Merchant. Keep ambiguous Solaris Tech and Clan Warrior Fields, Civilian Job career relevance and Think Tank classifications manual. Core line 3955 concerns optional Field purchases, not a retroactive minimum after Washout.
 - **Source gaps and deferred scope:** F13 needs Age of War BattleMech school dates. Keep F11–F12 (specialties, new trait purchases, aging, points-only and equipment/economy) separate from rules corrections.
 
 **Open audit inventory:** 24 tracked finding IDs remain open or partial (no open S findings): A02, A07, A09, A11–A13, A15, A16 (8); M13, M19, M20 (3); E17 (1); F01–F02, F04–F13 (12). These are broad, overlapping findings, including deferred/out-of-scope features F11–F12 and source-blocked issues; they are not an exhaustive count of individual implementation tasks. Some audit descriptions are historical and superseded by completed notes above.

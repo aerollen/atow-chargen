@@ -38,16 +38,36 @@ Open the address printed by the CLI, normally `http://127.0.0.1:4200/`.
 | `npm test -- --watch=false` | One-shot Vitest run with coverage through Angular. |
 | `npm run ng -- test --watch=false` | CI-style unit tests without coverage. |
 | `npm run rules:schema` | Regenerate committed rule schemas after schema-relevant data changes. |
+| `npm run check-timelines` | Validate event order and required keys; flag availability gaps and overlapping campaign profiles. |
+| `npm run check-audit` | Compare finding IDs, counts and explicit status markers against the handoff. Findings are advisory: historical entries can cover only part of an ID. |
+| `npm run roundtrip-characters` | Run the character persistence scenarios, including bundled origins, adapted Sibko data and save/load fixtures. |
+| `npm run rules:inventory` | Check references, overlay use and documented data counts. |
+| `npm run rules:verify` | Check schema freshness, types, tool tests, timelines, audit and inventory, then run all application tests and a production build. |
 | `npm run ng -- build --configuration production --base-href /atow-chargen/` | Production build for the project's GitHub Pages path. |
 
 VS Code includes tasks for `npm: start` (supporting the browser launch configuration) and `npm: test` (one-shot test run).
 
 For setup, CI, and publishing details, see [Development](https://github.com/aerollen/atow-chargen/wiki/Development). For game-data changes, see [Rules authoring](https://github.com/aerollen/atow-chargen/wiki/Rules-authoring).
 
+Use `npm run --silent check-timelines -- --json` or `npm run --silent check-audit -- --json` for structured reports. The round-trip suite uses Angular's `--reporters=json` option. Warnings do not fail verification.
+
+The [transcript checks](https://github.com/BobRollenhagen/atow-transcripts#read-only-checks) also cover source identities, documentation links and shared agent definitions across sibling checkouts.
+
 ### Contributor skills
 
 - [rules-audit](.agents/skills/rules-audit/SKILL.md) — check a finding against source evidence and test corrections. [Audit guide](https://github.com/aerollen/atow-chargen/wiki/Rules-audit-skill)
 - [run-app](.claude/skills/run-app/SKILL.md) — run a Docker-based browser smoke test and inspect screenshots. [Browser guide](https://github.com/aerollen/atow-chargen/wiki/Run-app-skill)
+
+### Codex review agents
+
+- [rules-verifier](.codex/agents/rules-verifier.toml) compares a rule with generator behavior. Keep both repositories side by side for cross-checks.
+- [regression-auditor](.codex/agents/regression-auditor.toml) finds missing tests and suggests concrete assertions.
+- [rules-architect](.codex/agents/rules-architect.toml) reviews rule design and opportunities to reuse existing logic.
+- [historical-consistency](.codex/agents/historical-consistency.toml) checks era boundaries, faction transitions and source conflicts.
+- [character-playtester](.codex/agents/character-playtester.toml) checks character creation and save/restore in a local browser.
+- [documentation-curator](.codex/agents/documentation-curator.toml) checks documentation and sibling wiki pages against current behavior.
+
+Example: “Use the regression-auditor subagent to review save and restore coverage for the changed picker.” Reviewers report findings without editing.
 
 ### Deployment
 

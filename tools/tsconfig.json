@@ -8,5 +8,5 @@
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "include": ["rules-schema.mts", "rules-inventory.test.ts"]
+  "include": ["*.mts", "rules-inventory.test.ts"]
 }

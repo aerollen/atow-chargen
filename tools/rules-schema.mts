@@ -9,18 +9,13 @@
  * Needs Node 22.7 or later (it runs TypeScript directly).
  */
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { isNativeError } from 'node:util/types';
-import type { RulesFiles } from '../src/app/rules-engine/rules-data.ts';
-import { RULE_FILES, rulesSchemas } from '../src/app/rules-engine/schema.ts';
+import { rulesSchemas } from '../src/app/rules-engine/schema.ts';
+import { rulesDir, readRules } from './rules-files.mts';
 
-const rulesDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'rules');
 const schemaDir = join(rulesDir, 'schema');
-
-const files = Object.fromEntries(Object.entries(RULE_FILES).map(([key, name]) =>
-  [key, JSON.parse(readFileSync(join(rulesDir, `${name}.json`), 'utf8'))])) as RulesFiles;
-const schemas = rulesSchemas(files);
+const schemas = rulesSchemas(readRules());
 
 const check = process.argv.includes('--check');
 if (!check) mkdirSync(schemaDir, { recursive: true });

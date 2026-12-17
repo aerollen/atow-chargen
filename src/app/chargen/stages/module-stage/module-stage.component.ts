@@ -73,16 +73,20 @@ export function serviceFieldPicksValid(awards: readonly Award[], tags: readonly 
 
 const clanWarriorFields: readonly TagId[] = ['field:clan-aerospace-warrior', 'field:clan-cavalry', 'field:clan-elemental', 'field:clan-mechwarrior', 'field:clan-protomech-warrior'];
 
-export function clanWarriorFieldProvenanceComplete(tags: readonly TagId[], ids: readonly TagId[], fields: readonly (readonly StatRef[])[]): boolean {
+function warriorGroups(tags: readonly TagId[], ids: readonly TagId[], fields: readonly (readonly StatRef[])[]) {
   const held = tags.filter(tag => tag.startsWith('field:'));
-  return held.length > 0 && held.every(tag => clanWarriorFields.includes(tag)) && fieldsResolved(held, ids, fields, () => true);
+  if (!held.length || !held.every(tag => clanWarriorFields.includes(tag) ||
+    (tag === 'field:infantry' && tags.includes('module-2:freeborn-sibko'))) ||
+    !fieldsResolved(held, ids, fields, () => true)) return undefined;
+  return fields.filter((_, index) => held.includes(ids[index]));
 }
 
-export function clanWarriorFieldPicksValid(awards: readonly Award[], count: number, tags: readonly TagId[], ids: readonly TagId[], fields: readonly (readonly StatRef[])[]): boolean {
+export function clanWarriorFieldPicksValid(awards: readonly Award[], mode: 'washout' | 'cloister', tags: readonly TagId[], ids: readonly TagId[], fields: readonly (readonly StatRef[])[]): boolean {
+  const count = mode === 'washout' ? 2 : 3;
   if (awards.length !== count || !tourFieldPicksValid(awards, awards)) return false;
-  if (!clanWarriorFieldProvenanceComplete(tags, ids, fields)) return true;
-  const eligible = fields.filter((_, index) => tags.includes(ids[index]) && clanWarriorFields.includes(ids[index]));
-  return count === 2 ? eligible.some(field => tourFieldPicksValid(awards, field)) : tourFieldPicksValid(awards, eligible.flat());
+  const eligible = warriorGroups(tags, ids, fields);
+  if (!eligible) return true;
+  return mode === 'washout' ? eligible.some(field => tourFieldPicksValid(awards, field)) : tourFieldPicksValid(awards, eligible.flat());
 }
 
 export function insiderFieldPicksValid(awards: readonly Award[], eligible: readonly StatRef[]): boolean {
@@ -417,14 +421,21 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     return serviceFieldPicksValid(source?.pickChoices?.last?.experience ?? [], this.priorTags, this.careerFieldIds, this.careerFieldSkills);
   }
 
+  private get warriorTags() {
+    // Sibko grants Basic Training separately from the branch Field (core pp. 68–69).
+    return this.currentModule?.Id === 'module-4:clan-warrior-washout'
+      ? this.previousTags.filter(tag => tag !== 'field:clan-basic-training')
+      : this.priorTags;
+  }
+
   get clanWarriorProvenanceComplete(): boolean {
-    return clanWarriorFieldProvenanceComplete(this.priorTags, this.careerFieldIds, this.careerFieldSkills);
+    return !!warriorGroups(this.warriorTags, this.careerFieldIds, this.careerFieldSkills);
   }
 
   get clanWarriorPicksSatisfied(): boolean {
     const id = this.currentModule?.Id;
-    const count = id === 'module-4:clan-warrior-washout' ? 2 : id === 'module-4:cloister-training' ? 3 : 0;
-    return !count || clanWarriorFieldPicksValid(this.exp?.pickChoices?.last?.experience ?? [], count, this.priorTags, this.careerFieldIds, this.careerFieldSkills);
+    const mode = id === 'module-4:clan-warrior-washout' ? 'washout' : id === 'module-4:cloister-training' ? 'cloister' : undefined;
+    return !mode || clanWarriorFieldPicksValid(this.exp?.pickChoices?.last?.experience ?? [], mode, this.warriorTags, this.careerFieldIds, this.careerFieldSkills);
   }
 
   get merchantWarriorOption(): boolean {
@@ -483,6 +494,10 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   }
 
   get modulePickFields() {
+    if (this.currentModule?.Id === 'module-4:clan-warrior-washout')
+      return warriorGroups(this.warriorTags, this.careerFieldIds, this.careerFieldSkills);
+    if (this.currentModule?.Id === 'module-4:solaris-insider' && this.priorTags.includes('school:solaris-internship') && this.insiderFieldProvenanceComplete)
+      return [this.internshipSkills];
     if (this.currentModule?.Id === 'module-4:comstar-word-of-blake-service' && !this.currentOption)
       return this.servicePickFields;
     if (this.currentModule?.Id === 'module-4:to-serve-and-protect' && this.policeFieldProvenanceComplete)

@@ -57,10 +57,16 @@ describe('Free Rasalhague character persistence', () => {
     await settle(fixture);
     await chooseText(fixture, '#bkg4', 'Guerilla Insurgent');
     const saved = fixture.componentInstance.snapshot()!;
+    const awards = structuredClone(fixture.componentInstance.Experience);
+    const total = fixture.componentInstance.TotalExp;
+    const parsed = parseSavedCharacter(JSON.stringify(saved));
+    if ('problems' in parsed) throw Error(parsed.problems.join('; '));
     const loaded = await create();
-    expect(loaded.componentInstance.restore(JSON.parse(JSON.stringify(saved)))).toEqual([]);
+    expect(loaded.componentInstance.restore(parsed.character)).toEqual([]);
     await settle(loaded);
     expect(loaded.componentInstance.snapshot()).toEqual(saved);
+    expect(loaded.componentInstance.Experience).toEqual(awards);
+    expect(loaded.componentInstance.TotalExp).toEqual(total);
     const stage = loaded.componentInstance.realLife!.last as ModuleStageComponent;
     expect(stage.moduleExperience).toContainEqual({ Stat: 'trait:prosthetic', Quantity: 50 });
     const rules = TestBed.inject(RulesService);
@@ -162,6 +168,28 @@ describe('bundled Sibko career character persistence', () => {
     expect(reports.splice(0)).toContainEqual(expect.stringContaining('no longer offered'));
     expect(restored.civilianJobFieldSatisfied).toBe(false);
     expect(restored.isComplete).toBe(false);
+
+    const host = all(loaded, 'app-module-stage')[2];
+    await chooseText(loaded, host.querySelector<HTMLSelectElement>('#bkg4')!, 'Clan Warrior Washout');
+    await chooseText(loaded, host.querySelector<HTMLSelectElement>('#bkgopt4')!, 'Merchant Caste');
+    await fillChoices(loaded, host);
+    restored.exp!.pickChoices.last.restore(validPicks.slice(0, 2), message => { throw new Error(message); });
+    await settle(loaded);
+    const washoutSave = parseSavedCharacter(JSON.stringify(loaded.componentInstance.snapshot()));
+    if (!('character' in washoutSave)) throw new Error(washoutSave.problems.join());
+    const washoutView = TestBed.createComponent(CharacterComponent);
+    washoutView.componentRef.setInput('character', new Character({ Option: Option.Create }));
+    await settle(washoutView);
+    expect(washoutView.componentInstance.restore(washoutSave.character)).toEqual([]);
+    await settle(washoutView);
+    const losses = (washoutView.componentInstance.realLife!.last as ModuleStageComponent).exp!.pickChoices.last;
+    expect(losses.snapshot()).toEqual(validPicks.slice(0, 2));
+    expect(losses.experience).toEqual([
+      { Stat: 'skill:artillery', Quantity: -30 },
+      { Stat: 'skill:driving', Params: { subskill: 'ground' }, Quantity: -30 }
+    ]);
+    expect(losses.pickers.first.options.map(skill => skill.Stat)).not.toContain('skill:martial-arts');
+    washoutView.destroy();
 
     fixture.componentInstance.removeRealLife();
     fixture.componentInstance.addRealLife(4);
@@ -337,9 +365,7 @@ describe('bundled Sibko career character persistence', () => {
     expect(internshipInsider.moduleExperience).toContainEqual({ Stat: 'trait:in-for-life', Quantity: -100 });
     const internshipPicks = school.internshipFieldSkills.map(skill => ({ option: skill.Stat, ...(skill.Params ? { params: skill.Params as Record<string, string> } : {}) }));
     const internshipPicker = internshipInsider.exp!.pickChoices.last;
-    internshipPicker.selections = Array(6).fill(-1);
-    internshipPicker.pickers.forEach(picker => { picker.selectedIndex = 0; });
-    fixture.detectChanges(false);
+    expect(internshipPicker.pickers.first.options.map(skill => skill.Stat)).toEqual(internshipPicks.map(pick => pick.option));
     internshipPicker.restore(internshipPicks, issue => reports.push(issue));
     await settle(fixture);
     expect(internshipInsider.insiderFieldPicksSatisfied).toBe(true);
@@ -354,6 +380,8 @@ describe('bundled Sibko career character persistence', () => {
     const restoredInternshipInsider = internshipLoaded.componentInstance.realLife!.last as ModuleStageComponent;
     expect(restoredInternshipInsider.moduleExperience).toContainEqual({ Stat: 'trait:in-for-life', Quantity: -100 });
     expect(restoredInternshipInsider.insiderFieldPicksSatisfied).toBe(true);
+    expect(restoredInternshipInsider.exp!.pickChoices.last.experience).toEqual(
+      school.internshipFieldSkills.map(skill => ({ ...skill, Quantity: 25 })));
     restoredInternshipInsider.internshipSkills = [];
     expect(restoredInternshipInsider.insiderFieldProvenanceComplete).toBe(false);
     expect(restoredInternshipInsider.insiderFieldPicksSatisfied).toBe(true);

@@ -5221,7 +5221,7 @@
               {"Pick":{"Count":3,"Options":[{"AnyOf":"skill"}]},"Quantity":25},
               {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":150}
             ],
-            "Citation": {"Book":"book:a-time-of-war","Page":76}
+            "Citation": {"Book":"book:a-time-of-war","Page":75}
           }
         },
         {"From":2800,"Remove":true},
@@ -5254,7 +5254,7 @@
               {"Pick":{"Count":3,"Options":[{"AnyOf":"skill"}]},"Quantity":25},
               {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":150}
             ],
-            "Citation": {"Book":"book:a-time-of-war","Page":76}
+            "Citation": {"Book":"book:a-time-of-war","Page":75}
           }
         },
         {
@@ -5264,7 +5264,7 @@
             "Citation": {
               "Book": "book:era-report-3145",
               "Page": 193,
-              "Notes": ["Era Digest: Dark Age p. 27 also reduces the base cost (A Time of War p. 76) by 100 XP and applies -100 XP to Reputation."]
+              "Notes": ["Era Digest: Dark Age p. 27 also reduces the base cost (A Time of War p. 75) by 100 XP and applies -100 XP to Reputation."]
             },
             "Prereq": {"And":[{
               "And": [

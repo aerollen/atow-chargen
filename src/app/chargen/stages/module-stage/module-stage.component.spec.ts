@@ -47,21 +47,21 @@ it('validates Merchant picks against either Field definitions or held Warrior Fi
   expect(merchantFieldPicksValid(picks.slice(1), 6, picks, [], false, false)).toBe(false);
 });
 
-it.each([2, 3])('checks %s distinct Clan Warrior Field picks while deferring unclassified Fields', count => {
+it.each([['washout', 2], ['cloister', 3]] as const)('checks %s picks while deferring unclassified Fields', (mode, count) => {
   const picks = ['acting', 'training', 'leadership'].slice(0, count).map(id => ({ Stat: `skill:${id}` as const, Quantity: 25 }));
-  expect(clanWarriorFieldPicksValid(picks, count, ['field:clan-cavalry'], ['field:clan-cavalry'], [picks])).toBe(true);
-  expect(clanWarriorFieldPicksValid(picks, count, ['field:clan-cavalry'], ['field:clan-cavalry'], [picks.slice(0, -1)])).toBe(false);
-  expect(clanWarriorFieldPicksValid(picks, count, ['field:clan-cavalry'], [], [])).toBe(true);
-  expect(clanWarriorFieldPicksValid(picks, count, ['field:unknown'], [], [])).toBe(true);
-  expect(clanWarriorFieldPicksValid(Array(count).fill(picks[0]), count, ['field:unknown'], [], [])).toBe(false);
-  expect(clanWarriorFieldPicksValid(picks.slice(1), count, [], [], [])).toBe(false);
+  expect(clanWarriorFieldPicksValid(picks, mode, ['field:clan-cavalry'], ['field:clan-cavalry'], [picks])).toBe(true);
+  expect(clanWarriorFieldPicksValid(picks, mode, ['field:clan-cavalry'], ['field:clan-cavalry'], [picks.slice(0, -1)])).toBe(false);
+  expect(clanWarriorFieldPicksValid(picks, mode, ['field:clan-cavalry'], [], [])).toBe(true);
+  expect(clanWarriorFieldPicksValid(picks, mode, ['field:unknown'], [], [])).toBe(true);
+  expect(clanWarriorFieldPicksValid(Array(count).fill(picks[0]), mode, ['field:unknown'], [], [])).toBe(false);
+  expect(clanWarriorFieldPicksValid(picks.slice(1), mode, [], [], [])).toBe(false);
 });
 
 it('requires Washout picks from one Field but allows Cloister picks across Fields', () => {
   const picks = ['acting', 'training', 'leadership'].map(id => ({ Stat: `skill:${id}` as const, Quantity: 25 }));
   const ids = ['field:clan-cavalry', 'field:clan-elemental'] as const;
-  expect(clanWarriorFieldPicksValid(picks.slice(0, 2), 2, ids, ids, [[picks[0]], [picks[1]]])).toBe(false);
-  expect(clanWarriorFieldPicksValid(picks, 3, ids, ids, [[picks[0]], picks.slice(1)])).toBe(true);
+  expect(clanWarriorFieldPicksValid(picks.slice(0, 2), 'washout', ids, ids, [[picks[0]], [picks[1]]])).toBe(false);
+  expect(clanWarriorFieldPicksValid(picks, 'cloister', ids, ids, [[picks[0]], picks.slice(1)])).toBe(true);
 });
 
 it('checks service awards against acquired Fields, with a no-Field fallback and unknown provenance', () => {
@@ -657,6 +657,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     const picks = ['acting', 'training', 'leadership'].slice(0, count).map(skill => ({ Stat: `skill:${skill}` as const, Quantity: 25 }));
     component.exp = { pickChoices: { last: { experience: picks } } } as unknown as ExpComponent;
     component.priorTags = ['field:clan-cavalry'];
+    component.previousTags = ['module-2:freeborn-sibko', 'field:clan-cavalry'];
     component.careerFieldIds = ['field:clan-cavalry'];
     component.careerFieldSkills = [picks.slice(1)];
     expect(component.clanWarriorPicksSatisfied).toBe(false);
@@ -772,27 +773,33 @@ describe('ModuleStageComponent campaign restrictions', () => {
     expect(reports).toEqual([]);
     expect(view.componentInstance.exp!.pickChoices.last.snapshot()).toEqual(savedPicks);
     const awarded = ['acting', 'administration', 'leadership', 'negotiation', 'training', 'sensor-operations'].map(id => ({ Stat: `skill:${id}` as const, Quantity: 25 }));
-    const spy = vi.spyOn(view.componentInstance.exp!.pickChoices.last, 'experience', 'get').mockReturnValue(awarded);
+    const picker = () => view.componentInstance.exp!.pickChoices.last;
     expect(view.componentInstance.insiderFieldPicksSatisfied).toBe(true);
     view.componentRef.setInput('priorTags', ['school:solaris-internship']);
+    view.componentRef.setInput('internshipSkills', awarded);
+    await settle(view);
+    expect(picker().pickers.first.options.map(skill => skill.Stat)).toEqual(awarded.map(skill => skill.Stat));
+    view.componentInstance.restore(view.componentInstance.snapshot(), issue => reports.push(issue));
+    expect(reports).toEqual([]);
+    expect(picker().experience).toEqual(awarded);
     view.componentRef.setInput('internshipSkills', awarded.slice(0, 5));
     await settle(view);
+    expect(picker().snapshot()[5]).toEqual({});
     expect(view.componentInstance.insiderFieldPicksSatisfied).toBe(false);
     view.componentRef.setInput('internshipSkills', awarded);
     await settle(view);
+    picker().restore(savedPicks, issue => reports.push(issue));
     expect(view.componentInstance.insiderFieldPicksSatisfied).toBe(true);
     view.componentRef.setInput('internshipSkills', []);
     await settle(view);
     expect(view.componentInstance.insiderFieldProvenanceComplete).toBe(false);
     expect(view.componentInstance.insiderFieldPicksSatisfied).toBe(true);
-    // Start the repeat with a fresh picker rather than replacing the mocked one mid-check.
     view.componentInstance.currentModuleId = undefined;
     view.componentInstance.moduleChanged();
     view.componentRef.setInput('priorTags', ['module-4:solaris-insider']);
     await settle(view);
     await chooseText(view, '#bkg4', 'Solaris Insider');
     expect(view.componentInstance.moduleExperience).toContainEqual({ Stat: 'trait:in-for-life', Quantity: -100 });
-    spy.mockRestore();
   });
   it('checks Solaris picks from Military Fields, excluding Officer Training and deferring ambiguous Tech Fields', async () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
@@ -921,8 +928,23 @@ describe('ModuleStageComponent campaign restrictions', () => {
       await settle(fixture);
       expect(fixture.componentInstance.modules.some(m => m.Id === 'module-4:clan-warrior-washout')).toBe(true);
     }
-    const saved = { ...fixture.componentInstance.snapshot(), module: 'module-4:clan-warrior-washout' as TagId };
-    fixture.componentInstance.restore(saved, () => {});
+    const stage = fixture.componentInstance;
+    const branch = [{ Stat: 'skill:artillery' }, { Stat: 'skill:sensor-operations' }] as const;
+    const tags = ['module-2:freeborn-sibko', 'field:clan-basic-training', 'field:clan-cavalry'];
+    fixture.componentRef.setInput('previousTags', tags);
+    fixture.componentRef.setInput('priorTags', tags);
+    fixture.componentRef.setInput('careerFieldIds', tags.slice(1));
+    fixture.componentRef.setInput('careerFieldSkills', [[{ Stat: 'skill:martial-arts' }], branch]);
+    await settle(fixture);
+    await chooseText(fixture, '#bkg4', 'Clan Warrior Washout');
+    const picker = () => stage.exp!.pickChoices.last;
+    expect(picker().pickers.first.options).toEqual(branch);
+    const report = (message: string) => { throw new Error(message); };
+    picker().restore(branch.map(skill => ({ option: skill.Stat })), report);
+    const saved = stage.snapshot();
+    stage.restore(saved, report);
+    expect(picker().experience).toEqual(branch.map(skill => ({ ...skill, Quantity: -30 })));
+    expect(stage.clanWarriorPicksSatisfied).toBe(true);
     expect(fixture.componentInstance.currentModuleId).toBe(saved.module);
     for (const previous of [['module-4:other'], ['stage:3']]) {
       fixture.componentRef.setInput('previousTags', previous);

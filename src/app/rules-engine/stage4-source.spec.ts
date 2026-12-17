@@ -12,6 +12,18 @@ const choose = { subskill: { Choose: true as const } };
 const conditional = (tag: string) => ({ And: [{ Tag: tag }, { Not: { Tag: 'choice:covert-independent-current' } }] });
 
 describe('Stage 4 source awards', () => {
+  it.each([2784, 3076, 3101])('allows Cloister without Sibko, Washout or held Fields in %i', year => {
+    const module = moduleAt('cloister-training', year);
+    const ledger = new XpLedger(rules.catalog);
+    ledger.add({ Stat: 'attribute:willpower' }, 500);
+    const ctx = { registry: rules.tags, known: 'all' as const, stats: { catalog: rules.catalog, totals: ledger.totals } };
+    const tags = ['location:clan', 'location:inner-sphere', 'caste:warrior'] as const;
+    expect(evaluate(module.Prereq!, { ...ctx, tags: [...tags, 'affiliation:clan-cloud-cobra'] })).toBe(true);
+    expect(evaluate(module.Prereq!, { ...ctx, tags: [...tags] })).toBe(false);
+    ledger.add({ Stat: 'trait:connections' }, 200);
+    expect(evaluate(module.Prereq!, { ...ctx, tags: [...tags] })).toBe(true);
+    if (year < 3101) expect(module.Citation?.Page).toBe(75);
+  });
   it('resolves Covert faction awards from bundled core affiliations', () => {
     const entries = moduleAt('covert-operations').Experience.filter(entry => entry.If);
     const reachable = rules.affiliations(rules.year(3076)!).filter(primary =>
