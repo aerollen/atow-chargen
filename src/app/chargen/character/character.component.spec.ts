@@ -33,7 +33,7 @@ async function fillChoices(fixture: ComponentFixture<CharacterComponent>, host: 
 }
 
 describe('Free Rasalhague character persistence', () => {
-  it.each(['Ghost Bear Dominion', 'Clan War Expatriate'])('restores %s and resolves both faction packages', async origin => {
+  ['Ghost Bear Dominion', 'Clan War Expatriate'].forEach(origin => it(`restores ${origin} and resolves both faction packages`, async () => {
     let die = 0;
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules), { provide: RngService, useValue: { Roll: () => (die++ % 2) + 3 } }] });
     const create = async () => {
@@ -87,8 +87,8 @@ describe('Free Rasalhague character persistence', () => {
     const penalty = { Stat: 'trait:reputation', Quantity: -100 };
     expect(loaded.componentInstance.affiliationExperience).not.toContainEqual(penalty);
     vi.spyOn(stage, 'currentAffiliation', 'get').mockReturnValue(mercenary);
-    expect(loaded.componentInstance.affiliationExperience).toContainEqual(penalty);
-  });
+    expect(loaded.componentInstance.affiliationExperience).toContainEqual(penalty);                    // body unchanged, still uses `origin`
+  }));
 });
 
 describe('bundled Sibko career character persistence', () => {
