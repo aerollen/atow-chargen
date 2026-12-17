@@ -44,6 +44,11 @@ VS Code includes tasks for `npm: start` (supporting the browser launch configura
 
 For setup, CI, and publishing details, see [Development](https://github.com/aerollen/atow-chargen/wiki/Development). For game-data changes, see [Rules authoring](https://github.com/aerollen/atow-chargen/wiki/Rules-authoring).
 
+### Contributor skills
+
+- [rules-audit](.agents/skills/rules-audit/SKILL.md) — check a finding against source evidence and test corrections. [Audit guide](https://github.com/aerollen/atow-chargen/wiki/Rules-audit-skill)
+- [run-app](.claude/skills/run-app/SKILL.md) — run a Docker-based browser smoke test and inspect screenshots. [Browser guide](https://github.com/aerollen/atow-chargen/wiki/Run-app-skill)
+
 ### Deployment
 
 `npm run publish` runs `cleanup`, `build`, `copy`, and `ghpage` (`ng deploy --base-href=/atow-chargen/`) sequentially, stopping on failure. `cleanup` deletes generated contents under `dist` and `docs`; both `cleanup` and `copy` require Windows PowerShell. Run `npm run publish` only when updating the hosted site.

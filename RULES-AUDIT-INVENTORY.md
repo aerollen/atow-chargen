@@ -10,7 +10,7 @@ All line numbers are transcript lines. Hashes identify the exact supplied eviden
 
 Core supplement SHA-256: `1d07626bfc4f9a630422ff5ad6303f13cad3518da821da081a4ee8300166d9b2`. Lines 11854 and 11867: Lyran and Master Skills tables.
 
-Source: [atimeofwar.md](../atow-transcripts/atimeofwar.md), lines 410–1607.
+Source: [atimeofwar.md](../atow-transcripts/rules/atimeofwar.md), lines 410–1607.
 
 SHA-256: `f9ff0233da2a0a9dfd74b86ab2e8ff706db3f179d04a5e2331f3402a1efea3f5`
 
@@ -115,7 +115,7 @@ This identifies the earlier audit snapshot; after the verified Ice Hellion, Star
 
 ## Age of War era affiliations and restrictions
 
-Source: [eradigestageofwar.md](../atow-transcripts/eradigestageofwar.md), lines 115–182 (S01 verified against printed *Era Digest: Age of War* pp. 19–20, 22).
+Source: [eradigestageofwar.md](../atow-transcripts/rules/eradigestageofwar.md), lines 115–182 (S01 verified against printed *Era Digest: Age of War* pp. 19–20, 22).
 
 SHA-256: `73f329659a1021e75c723b86cfe1bfeee778f76c76e271be0ff23ca803df1f1a`
 
@@ -131,7 +131,7 @@ SHA-256: `73f329659a1021e75c723b86cfe1bfeee778f76c76e271be0ff23ca803df1f1a`
 
 ## Golden Century Clan packages and restrictions
 
-Source: [eradigestgoldencentury.md](../atow-transcripts/eradigestgoldencentury.md), lines 48–251 (earlier snapshot lines 37–240).
+Source: [eradigestgoldencentury.md](../atow-transcripts/rules/eradigestgoldencentury.md), lines 48–251 (earlier snapshot lines 37–240).
 
 SHA-256: `b4efb452c00c1280915ebf1a0b30779d75de0b601734739e4b220c18c805e9b5`
 
@@ -163,7 +163,7 @@ This identifies the earlier audit snapshot; after the verified S07 Golden Centur
 
 ## Star League era affiliations
 
-Source: [erareport2750.md](../atow-transcripts/erareport2750.md), lines 39–581.
+Source: [erareport2750.md](../atow-transcripts/rules/erareport2750.md), lines 39–581.
 
 SHA-256: `5827ae6bbc7b46e74a4f7e6d58e4c4dbf26846e64b695aaa247e6679eb3193d1`
 
@@ -217,7 +217,7 @@ SHA-256: `5827ae6bbc7b46e74a4f7e6d58e4c4dbf26846e64b695aaa247e6679eb3193d1`
 
 ## Early Clan Invasion affiliation changes
 
-Source: [erareport3052.md](../atow-transcripts/erareport3052.md), lines 270–745.
+Source: [erareport3052.md](../atow-transcripts/rules/erareport3052.md), lines 270–745.
 
 SHA-256: `5fd974b2b4177c2f96f2f4e4dad7f60cc72ae9d35dba58296ed97c41e5b13936`
 
@@ -267,7 +267,7 @@ SHA-256: `5fd974b2b4177c2f96f2f4e4dad7f60cc72ae9d35dba58296ed97c41e5b13936`
 
 ## Late Clan Invasion affiliation changes
 
-Source: [erareport3062.md](../atow-transcripts/erareport3062.md), lines 324–848.
+Source: [erareport3062.md](../atow-transcripts/rules/erareport3062.md), lines 324–848.
 
 SHA-256: `2f98ffa6e716d617a6cdaf620f05739eae461117af2d0b36cf2a707c78a3cce1`
 
@@ -321,7 +321,7 @@ This identifies the earlier snapshot; after the verified Blood Spirit correction
 
 ## Post-Jihad affiliations
 
-Source: [fieldmanual3085.md](../atow-transcripts/fieldmanual3085.md), lines 1932–2742.
+Source: [fieldmanual3085.md](../atow-transcripts/rules/fieldmanual3085.md), lines 1932–2742.
 
 SHA-256: `24ee5eb4e7ddcbfb09b3d84355ee78c30a541537bbc47d1bf728f86f4a45fe0b`
 
@@ -389,7 +389,7 @@ SHA-256: `24ee5eb4e7ddcbfb09b3d84355ee78c30a541537bbc47d1bf728f86f4a45fe0b`
 
 ## Dark Age affiliation changes and Republican splinters
 
-Source: [eradigestdarkage.md](../atow-transcripts/eradigestdarkage.md), lines 56–279.
+Source: [eradigestdarkage.md](../atow-transcripts/rules/eradigestdarkage.md), lines 56–279.
 
 SHA-256: `0167846d2ec0af3cfebe2351d53b0a209160f98eab6d854c29a81e35669b7345`
 
@@ -418,7 +418,7 @@ SHA-256: `0167846d2ec0af3cfebe2351d53b0a209160f98eab6d854c29a81e35669b7345`
 
 ## 3145 affiliations and predecessor-date rules
 
-Source: [erareport3145.md](../atow-transcripts/erareport3145.md), lines 7–1229.
+Source: [erareport3145.md](../atow-transcripts/rules/erareport3145.md), lines 7–1229.
 
 SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 

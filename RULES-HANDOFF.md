@@ -17,7 +17,7 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 - M20/F02/F04: Tour pools held Military skills; Covert also includes Intelligence/Police. Civilian Job requires four picks from a single Field; earlier picks narrow later lists. Concrete subskills remain distinct. Changes clear incompatible picks, restore reports unavailable choices and saves retain separate parameter values. Incomplete records retain manual membership review, counts and distinctness.
 
 - M13/F08/E17: In 3076 the bundled Capellan, Combine, FedSuns and FRR origins trigger Covert packages. FWL, ComStar, Word of Blake and Terran Hegemony lack primary packages; no bundled origin grants Periphery. This checks award routing, not training eligibility. Independent remains a replacement.
-- [Core transcript](../atow-transcripts/atimeofwar.md) lines 2324/2331, 2902, 3226, 3373 and 3549–3557: both Trueborn ProtoMech branches and pilot training award EI Neural Implant. The Field and training check that subtype. Covert Implant/Prosthetic (+50) restores from the old generic option key; Lost Limb (−50) and standalone Guerilla Prosthetic remain distinct. Generic implants do not count as EI.
+- [Core transcript](../atow-transcripts/rules/atimeofwar.md) lines 2324/2331, 2902, 3226, 3373 and 3549–3557: both Trueborn ProtoMech branches and pilot training award EI Neural Implant. The Field and training check that subtype. Covert Implant/Prosthetic (+50) restores from the old generic option key; Lost Limb (−50) and standalone Guerilla Prosthetic remain distinct. Generic implants do not count as EI.
 
 - S02: Companion p. 77 confirms existing half/third allocation rules. Corrected transcript footnotes and roll 8 label; F10 remains open for modifiers and points-only results.
 - S01: reopened and corrected the page citations and Stage 3 omissions (transcript line 123); verified printed *Era Digest: Age of War* pp. 19–20, 22. Replaced the mislabeled *AToW* core duplicate in `eradigestageofwar.md` with the actual Age of War rules (`2400–2570`): Baseline Human only, Affiliation Restrictions, Principality of Rasalhague, Major Periphery State (including `Rim Worlds Republic`), Stage 1–4 Life Module restrictions (preserving the printed `"page XX"` BattleMech-timeline placeholder), economic adjustments (noting the printed `"GOLDEN CENTURY"` header typo on Price Multipliers), and the Age of War RAT. Application integration remains open (`N02`, `F01`, `F05`, `F13`); the deleted file's garbled `Lyran Alliance` excerpt was not from Age of War, and core Lyran was subsequently verified on printed p. 56.
@@ -189,7 +189,7 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 **Next: Concrete Field picks (M20/F02).** Filter Clan Warrior Washout to one eligible Warrior Field, pool eligible Warrior Fields for Cloister Training, and filter Solaris Insider by resolved Internship skills. Keep uncertain Clan categories manual. Handle named Field definitions with open subskills (Insider fallback and Merchant) separately.
 
-**M16:** Each Organized Crime occurrence binds Career +100 and Language +50 to one reviewed pair. Editing either removes both awards until reconfirmed. Approval applies only to the selected primary/subaffiliation. The [core note](../atow-transcripts/atimeofwar.md#organized-crime) supplies no mapping, so appropriateness is player-confirmed, not automatically verified. Tests cover drafts, restore, repeats and Clan Dark Caste restrictions.
+**M16:** Each Organized Crime occurrence binds Career +100 and Language +50 to one reviewed pair. Editing either removes both awards until reconfirmed. Approval applies only to the selected primary/subaffiliation. The [core note](../atow-transcripts/rules/atimeofwar.md#organized-crime) supplies no mapping, so appropriateness is player-confirmed, not automatically verified. Tests cover drafts, restore, repeats and Clan Dark Caste restrictions.
 
 **A01 and XP restore completed:** Chesterton now has one timeline (through 3039 and again from 3135). Invalid XP choices are reported and cleared rather than saved again or silently replaced.
 
@@ -197,9 +197,9 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 **E16 / F08:** The summary stores an optional enlisted/officer track separately from pooled Rank XP. General grades are E1–E12 and O1–O12. Stage 3 defers the officer tag so the qualifying field can be selected and restored. Wrap-up requires the correct track; Rank TP can be increased there. Faction titles, organizational identities, multiple simultaneous ranks and special grade exceptions remain F08 work.
 
-**N01/M13/M15 — core Free Rasalhague Republic:** [Core transcript](../atow-transcripts/atimeofwar.md#free-rasalhague-republic) packages, languages and both subaffiliations are selectable at 3076. Ghost Bear Dominion natives use Clan eligibility only in childhood. Both origins round-trip with Guerilla Insurgent (ten faction awards plus shared awards and 180 flexible XP). Restored tags also select Covert awards when the test supplies Police Academy training. The one-time −100 Reputation on joining a mercenary command uses a simulated destination until Independent/Mercenary is selectable. The Combine district remains separate.
+**N01/M13/M15 — core Free Rasalhague Republic:** [Core transcript](../atow-transcripts/rules/atimeofwar.md#free-rasalhague-republic) packages, languages and both subaffiliations are selectable at 3076. Ghost Bear Dominion natives use Clan eligibility only in childhood. Both origins round-trip with Guerilla Insurgent (ten faction awards plus shared awards and 180 flexible XP). Restored tags also select Covert awards when the test supplies Police Academy training. The one-time −100 Reputation on joining a mercenary command uses a simulated destination until Independent/Mercenary is selectable. The Combine district remains separate.
 
-**FRR dates (N04):** 3076 is a core snapshot, not a historical start/end claim. Enter the 3052 and 3062 variants separately. Reconcile the [FM:3085 replacement note](../atow-transcripts/fieldmanual3085.md#fallen-factions) naming 3052 with the later FRR packages before extending availability.
+**FRR dates (N04):** 3076 is a core snapshot, not a historical start/end claim. Enter the 3052 and 3062 variants separately. Reconcile the [FM:3085 replacement note](../atow-transcripts/rules/fieldmanual3085.md#fallen-factions) naming 3052 with the later FRR packages before extending availability.
 
 **Sequence and Field XP:** M21/F03 fixed: repeated Stage 4 flexible pools retain all categories and conditions; fixed Attributes and Traits do not repeat. Washout already checks the immediately preceding Sibko, including restore. M18: Tour checks each held Military Field occurrence, with missing or empty skill groups flagged for manual review. Shared checks also cover other Field-linked picks. Civilian Job still requires four distinct picks when a Field is held but unresolved. Sibko rebates now use per-grant rates and shared Field sizes. The old option rebate is the frozen amount embedded in legacy flexible XP; do not pay it twice.
 
@@ -232,8 +232,7 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 
 * **Blockers**
 	* Missing Tech category definition in the supplied core Field list and unverified source sections for certain field and language rules
-* Four named Clan fields absent in `fields.json` (52 fields currently populated)
-* Remaining mechanical fidelity checks, branches, and conditional awards across the 48 modules in `modules.json`
+* Remaining mechanical fidelity checks, branches, and conditional awards across bundled modules and fields
 * Think Tank non-military/non-combat Trait/Skill classification check (manual check required because no comprehensive classification was found)
 * Solaris VII Games six `+45`-XP picks requiring manual Tech/Military Field checking due to missing separate Tech category
 * Era-specific Free Worlds League and Lyran language restrictions remaining manual
@@ -261,17 +260,19 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 * **Blockers**
 	* `F10`: Life-event modifiers and points-only results
 	* `S12`: Post-character-creation advancement modeling
-	* Missing `Dark Age` registration in `books.json`
 	* Independent sourcing for archetype packages/scoring
 * `F10`: Life events modifiers and points-only results beyond the base dice, XP, and allocation rules
 * `S12`: Post-character-creation advancement modeling (including post-creation Tech Empathy and Gremlins Technician XP modifiers)
-* `books.json`: Registering missing `Dark Age` (11 books currently registered)
 * `archetypes.json`: Independent sourcing for archetype packages and scoring beyond application guidance
 
 ## Verification and working state
+
+Run `npm run rules:inventory` to compare bundled counts with the audit table, validate references and flag orphaned overlay sets. Uncited books are advisory; this does not establish source coverage.
+
+Use the [rules-audit skill](.agents/skills/rules-audit/SKILL.md) for the audit workflow. Run `npm run rules:verify` to check schema freshness without rewriting files, type-check tools and specs, run all tests and build for production.
 
 A05/N01/F13: 616 tests passed across 52 files. TypeScript spec check and production build passed. Angular required access outside the sandbox; initial bundle (1.16 MB), component style budgets and AJV CommonJS warnings remain. Regenerated the schema for Lyran identities.
 
 Each correction should have source-derived regression tests, including timeline boundaries and full resolved packages where practical. Generated schemas are produced with `npm run rules:schema`; do not hand-edit them. Presence, schema validity, selectability and source correctness are distinct statuses.
 
-Working base: 8894ae8. Check status and recent history in both repositories before resuming. Verified core tables appended to [the transcript](../atow-transcripts/atimeofwar.md#core-supplements) to preserve previous references.
+Working base: 8894ae8. Check status and recent history in both repositories before resuming. Verified core tables appended to [the transcript](../atow-transcripts/rules/atimeofwar.md#core-supplements) to preserve previous references.
