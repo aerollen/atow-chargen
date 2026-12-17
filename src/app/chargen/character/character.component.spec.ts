@@ -465,9 +465,19 @@ describe('bundled Sibko career character persistence', () => {
     }, SLOW);
 
     it('To Serve and Protect after Police Academy: picks come from the Academy Field', async () => {
-      const fixture = await startSibko('Merchant');
-      // startSibko leaves an empty stage-4 slot; remove it so the Academy (stage 3) comes first.
-      fixture.componentInstance.removeRealLife();
+      // into a fresh component, THEN the Police Academy and To Serve and Protect.
+      const first = await startSibko('Merchant');
+      const insiderHost = lastHost(first);
+      await chooseModule(first, insiderHost, 'Solaris Insider');
+      const insider = await acceptModule(first, insiderHost);
+      insider.exp!.pickChoices.last.restore(insiderPicks, throwIssue);
+      await settle(first);
+      expect(insider.insiderFieldPicksSatisfied).toBe(true);
+
+      const fixture = await newCharacter();
+      expect(fixture.componentInstance.restore(first.componentInstance.snapshot()!)).toEqual([]);
+      await settle(fixture);
+
       const school = await addSchool(fixture, 'Police Academy', 'Police Officer');
       expect(school.isComplete).toBe(true);
       const skills = school.acquiredFieldSkills[0];
