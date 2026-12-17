@@ -6,7 +6,7 @@
 
 Continue the source-backed character-generation rules audit and fixes. User wants concise updates, test-first changes, reuse of existing functionality and types, simple shared designs, and a recommendation for the next batch after each task. Treat transcripts as supplied evidence, not verified printed books. Preserve uncertain source conflicts instead of guessing. Whenever a transcription error is confirmed against a reliable source, correct the saved rules Markdown as well as any application data.
 
-Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTORY.md](./RULES-AUDIT-INVENTORY.md) for source coverage. Source excerpts are in the sibling [atow-transcripts](../atow-transcripts/) directory.
+Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTORY.md](./RULES-AUDIT-INVENTORY.md) for source coverage. Source excerpts are in [atow-transcripts/rules](../atow-transcripts/rules/). Follow the core, 3085 and 3145 indexes to topic files. Earlier line references describe historical snapshots.
 
 ## Completed
 
@@ -189,7 +189,7 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 **Next: Concrete Field picks (M20/F02).** Filter Clan Warrior Washout to one eligible Warrior Field, pool eligible Warrior Fields for Cloister Training, and filter Solaris Insider by resolved Internship skills. Keep uncertain Clan categories manual. Handle named Field definitions with open subskills (Insider fallback and Merchant) separately.
 
-**M16:** Each Organized Crime occurrence binds Career +100 and Language +50 to one reviewed pair. Editing either removes both awards until reconfirmed. Approval applies only to the selected primary/subaffiliation. The [core note](../atow-transcripts/rules/atimeofwar.md#organized-crime) supplies no mapping, so appropriateness is player-confirmed, not automatically verified. Tests cover drafts, restore, repeats and Clan Dark Caste restrictions.
+**M16:** Each Organized Crime occurrence binds Career +100 and Language +50 to one reviewed pair. Editing either removes both awards until reconfirmed. Approval applies only to the selected primary/subaffiliation. The [core note](../atow-transcripts/rules/atimeofwar/real-life.md#organized-crime) supplies no mapping, so appropriateness is player-confirmed, not automatically verified. Tests cover drafts, restore, repeats and Clan Dark Caste restrictions.
 
 **A01 and XP restore completed:** Chesterton now has one timeline (through 3039 and again from 3135). Invalid XP choices are reported and cleared rather than saved again or silently replaced.
 
@@ -197,9 +197,9 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 **E16 / F08:** The summary stores an optional enlisted/officer track separately from pooled Rank XP. General grades are E1–E12 and O1–O12. Stage 3 defers the officer tag so the qualifying field can be selected and restored. Wrap-up requires the correct track; Rank TP can be increased there. Faction titles, organizational identities, multiple simultaneous ranks and special grade exceptions remain F08 work.
 
-**N01/M13/M15 — core Free Rasalhague Republic:** [Core transcript](../atow-transcripts/rules/atimeofwar.md#free-rasalhague-republic) packages, languages and both subaffiliations are selectable at 3076. Ghost Bear Dominion natives use Clan eligibility only in childhood. Both origins round-trip with Guerilla Insurgent (ten faction awards plus shared awards and 180 flexible XP). Restored tags also select Covert awards when the test supplies Police Academy training. The one-time −100 Reputation on joining a mercenary command uses a simulated destination until Independent/Mercenary is selectable. The Combine district remains separate.
+**N01/M13/M15 — core Free Rasalhague Republic:** [Core transcript](../atow-transcripts/rules/atimeofwar/affiliations.md#free-rasalhague-republic) packages, languages and both subaffiliations are selectable at 3076. Ghost Bear Dominion natives use Clan eligibility only in childhood. Both origins round-trip with Guerilla Insurgent (ten faction awards plus shared awards and 180 flexible XP). Restored tags also select Covert awards when the test supplies Police Academy training. The one-time −100 Reputation on joining a mercenary command uses a simulated destination until Independent/Mercenary is selectable. The Combine district remains separate.
 
-**FRR dates (N04):** 3076 is a core snapshot, not a historical start/end claim. Enter the 3052 and 3062 variants separately. Reconcile the [FM:3085 replacement note](../atow-transcripts/rules/fieldmanual3085.md#fallen-factions) naming 3052 with the later FRR packages before extending availability.
+**FRR dates (N04):** 3076 is a core snapshot, not a historical start/end claim. Enter the 3052 and 3062 variants separately. Reconcile the [FM:3085 replacement note](../atow-transcripts/rules/fieldmanual3085/role-playing.md#fallen-factions) naming 3052 with the later FRR packages before extending availability.
 
 **Sequence and Field XP:** M21/F03 fixed: repeated Stage 4 flexible pools retain all categories and conditions; fixed Attributes and Traits do not repeat. Washout already checks the immediately preceding Sibko, including restore. M18: Tour checks each held Military Field occurrence, with missing or empty skill groups flagged for manual review. Shared checks also cover other Field-linked picks. Civilian Job still requires four distinct picks when a Field is held but unresolved. Sibko rebates now use per-grant rates and shared Field sizes. The old option rebate is the frozen amount embedded in legacy flexible XP; do not pay it twice.
 
@@ -275,4 +275,4 @@ A05/N01/F13: 616 tests passed across 52 files. TypeScript spec check and product
 
 Each correction should have source-derived regression tests, including timeline boundaries and full resolved packages where practical. Generated schemas are produced with `npm run rules:schema`; do not hand-edit them. Presence, schema validity, selectability and source correctness are distinct statuses.
 
-Working base: 8894ae8. Check status and recent history in both repositories before resuming. Verified core tables appended to [the transcript](../atow-transcripts/rules/atimeofwar.md#core-supplements) to preserve previous references.
+Working base: 8894ae8. Check status and recent history in both repositories before resuming. Verified core tables: [Lyran Alliance](../atow-transcripts/rules/atimeofwar/affiliations.md#lyran-alliance-house-steiner) and [Master Skills List](../atow-transcripts/rules/atimeofwar/skills.md#master-skills-list).

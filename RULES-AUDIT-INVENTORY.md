@@ -4,13 +4,13 @@ See the [audit and processing plan](./RULES-AUDIT.md) for numerical discrepancie
 
 This inventory is derived from source headings, not existing application records. It includes sections that inherit rules rather than introduce new selectable choices. A **present** match establishes identity only: it does not certify the full package, applicability, or notes. **Missing family** means no selectable primary affiliation exists; shared labels elsewhere do not supply it. Some packages can be flattened now, but caste/overlay/context rules still need application work. **Review** is not permission to invent an interpretation.
 
-All line numbers are transcript lines. Hashes identify the exact supplied evidence read for this audit.
+Line numbers refer to historical transcript snapshots, not current section files. Hashes identify the exact supplied evidence read for this audit.
 
 ## Core affiliations and caste packages
 
 Core supplement SHA-256: `1d07626bfc4f9a630422ff5ad6303f13cad3518da821da081a4ee8300166d9b2`. Lines 11854 and 11867: Lyran and Master Skills tables.
 
-Source: [atimeofwar.md](../atow-transcripts/rules/atimeofwar.md), lines 410–1607.
+Source: [Core affiliations](../atow-transcripts/rules/atimeofwar/affiliations.md), lines 410–1607.
 
 SHA-256: `f9ff0233da2a0a9dfd74b86ab2e8ff706db3f179d04a5e2331f3402a1efea3f5`
 
@@ -321,7 +321,7 @@ This identifies the earlier snapshot; after the verified Blood Spirit correction
 
 ## Post-Jihad affiliations
 
-Source: [fieldmanual3085.md](../atow-transcripts/rules/fieldmanual3085.md), lines 1932–2742.
+Source: [3085 role-playing rules](../atow-transcripts/rules/fieldmanual3085/role-playing.md), lines 1932–2742.
 
 SHA-256: `24ee5eb4e7ddcbfb09b3d84355ee78c30a541537bbc47d1bf728f86f4a45fe0b`
 
@@ -418,7 +418,7 @@ SHA-256: `0167846d2ec0af3cfebe2351d53b0a209160f98eab6d854c29a81e35669b7345`
 
 ## 3145 affiliations and predecessor-date rules
 
-Source: [erareport3145.md](../atow-transcripts/rules/erareport3145.md), lines 7–1229.
+Source: [3145 affiliations](../atow-transcripts/rules/erareport3145/affiliations.md), lines 7–1229.
 
 SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 
