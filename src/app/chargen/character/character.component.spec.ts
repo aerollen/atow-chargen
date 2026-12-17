@@ -17,6 +17,13 @@ import { RulesService } from '../../rules-engine/rules.service';
 
 async function fillChoices(fixture: ComponentFixture<CharacterComponent>, host: Element) {
   for (let i = 0; i < 30; i++) {
+    const clanService = host.querySelector<HTMLInputElement>('input.clan-service:not(:checked)');
+    if (clanService) {
+      clanService.checked = true;
+      clanService.dispatchEvent(new Event('change'));
+      await settle(fixture);
+      continue;
+    }
     const input = [...host.querySelectorAll<HTMLInputElement>('input[type="text"]')].find(item => !item.value);
     if (input) { await type(fixture, input, 'Test'); continue; }
     const select = [...host.querySelectorAll<HTMLSelectElement>('select[title="or"], app-stat-choice select')].find(item => item.selectedIndex <= 0 && [...item.options].some((option, index) => index > 0 && !option.disabled));
@@ -85,26 +92,15 @@ describe('Free Rasalhague character persistence', () => {
 });
 
 describe('bundled Sibko career character persistence', () => {
-  it('restores choice-bearing Sibko Fields before Civilian Job and Tour of Duty', async () => {
-    let die = 0;
-    const files = structuredClone(bundledRules);
-    const farm = files.modules.Modules.find(item => item.Id === 'module-1:farm')!.Timeline[0];
-    if (!('Add' in farm)) throw new Error('missing Farm module');
-    farm.Add.Tags = [...(farm.Add.Tags ?? []), 'residence:solaris-vii'];
-    // Keep the fixture's full multi-stage path within the campaign cutoff.
-    for (const event of files.modules.Modules.find(item => item.Id === 'module-4:solaris-insider')!.Timeline)
-      if ('Add' in event) event.Add.Duration = 2;
-    for (const event of files.modules.Modules.find(item => item.Id === 'module-4:to-serve-and-protect')!.Timeline)
-      if ('Add' in event) event.Add.Duration = 2;
-    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(files), { provide: RngService, useValue: { Roll: () => (die++ % 2) + 3 } }] });
-    let fixture = TestBed.createComponent(CharacterComponent);
+  async function startSibko(caste: string) {
+    const fixture = TestBed.createComponent(CharacterComponent);
     fixture.componentRef.setInput('character', new Character({ Option: Option.Create }));
     await settle(fixture);
     await type(fixture, '#startingYear', '3100', 'change');
     await type(fixture, '#startingAge', '24', 'change');
     await chooseText(fixture, 'app-stage0 #aff', 'Inner Sphere Clans');
     await chooseText(fixture, 'app-stage0 #subaff', "Hell's Horses");
-    await chooseText(fixture, 'app-stage0 #caste', 'Merchant');
+    await chooseText(fixture, 'app-stage0 #caste', caste);
     const fill = (host: Element) => fillChoices(fixture, host);
     await fill(one(fixture, 'app-stage0'));
     await settle(fixture);
@@ -129,6 +125,51 @@ describe('bundled Sibko career character persistence', () => {
     expect(fixture.componentInstance.stageTwo?.acquiredFieldGroups.map(group => group.id)).toContain('field:clan-cavalry');
     fixture.componentInstance.addRealLife(4);
     await settle(fixture);
+    return fixture;
+  }
+
+  it('restores Cloister picks from both Basic Training and Cavalry', async () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const fixture = await startSibko('Warrior (Other)');
+    const host = all(fixture, 'app-module-stage')[2];
+    await chooseText(fixture, host.querySelector<HTMLSelectElement>('#bkg4')!, 'Cloister Training');
+    await fillChoices(fixture, host);
+    const stage = fixture.componentInstance.realLife!.last as ModuleStageComponent;
+    const picks = [{ option: 'skill:martial-arts' }, { option: 'skill:artillery' },
+      { option: 'skill:driving', params: { subskill: 'ground' } }];
+    stage.exp!.pickChoices.last.restore(picks, message => { throw new Error(message); });
+    await settle(fixture);
+    expect(stage.clanWarriorPicksSatisfied).toBe(true);
+    const saved = parseSavedCharacter(JSON.stringify(fixture.componentInstance.snapshot()));
+    if (!('character' in saved)) throw new Error(saved.problems.join());
+    const loaded = TestBed.createComponent(CharacterComponent);
+    loaded.componentRef.setInput('character', new Character({ Option: Option.Create }));
+    await settle(loaded);
+    expect(loaded.componentInstance.restore(saved.character)).toEqual([]);
+    await settle(loaded);
+    const restored = loaded.componentInstance.realLife!.last as ModuleStageComponent;
+    expect(restored.modulePickFields).toHaveLength(1);
+    expect(restored.exp!.pickChoices.last.snapshot()).toEqual(picks);
+    expect(restored.exp!.pickChoices.last.experience).toEqual([
+      { Stat: 'skill:martial-arts', Quantity: 25 }, { Stat: 'skill:artillery', Quantity: 25 },
+      { Stat: 'skill:driving', Params: { subskill: 'ground' }, Quantity: 25 }
+    ]);
+  }, 30000);
+
+  it('restores choice-bearing Sibko Fields before Civilian Job and Tour of Duty', async () => {
+    let die = 0;
+    const files = structuredClone(bundledRules);
+    const farm = files.modules.Modules.find(item => item.Id === 'module-1:farm')!.Timeline[0];
+    if (!('Add' in farm)) throw new Error('missing Farm module');
+    farm.Add.Tags = [...(farm.Add.Tags ?? []), 'residence:solaris-vii'];
+    // Keep the fixture's full multi-stage path within the campaign cutoff.
+    for (const event of files.modules.Modules.find(item => item.Id === 'module-4:solaris-insider')!.Timeline)
+      if ('Add' in event) event.Add.Duration = 2;
+    for (const event of files.modules.Modules.find(item => item.Id === 'module-4:to-serve-and-protect')!.Timeline)
+      if ('Add' in event) event.Add.Duration = 2;
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(files), { provide: RngService, useValue: { Roll: () => (die++ % 2) + 3 } }] });
+    let fixture = await startSibko('Merchant');
+    const fill = (host: Element) => fillChoices(fixture, host);
     const jobHost = all(fixture, 'app-module-stage')[2];
     await chooseText(fixture, jobHost.querySelector<HTMLSelectElement>('#bkg4')!, 'Civilian Job');
     await fill(jobHost);
@@ -254,6 +295,7 @@ describe('bundled Sibko career character persistence', () => {
     solaris.exp!.pickChoices.last.restore(solarisPicks, issue => reports.push(issue));
     await settle(fixture);
     expect(solaris.solarisFieldPicksSatisfied).toBe(true);
+    expect(solaris.clanServiceConfirmed).toBe(true);
     expect(solaris.isComplete).toBe(true);
     fixture.componentInstance.addRealLife(4);
     await settle(fixture);
@@ -315,11 +357,9 @@ describe('bundled Sibko career character persistence', () => {
     await settle(fixture);
     await fill(insiderHost);
     const insider = fixture.componentInstance.realLife!.last as ModuleStageComponent;
-    const insiderPicks = ['acting', 'administration', 'leadership', 'negotiation', 'training', 'sensor-operations'].map(id => ({ option: `skill:${id}` }));
+    const insiderPicks = [{ option: 'skill:protocol', params: { subskill: 'Solaris VII' } },
+      ...['administration', 'leadership', 'negotiation', 'training', 'sensor-operations'].map(id => ({ option: `skill:${id}` }))];
     const insiderPicker = insider.exp!.pickChoices.last;
-    insiderPicker.selections = Array(6).fill(-1);
-    insiderPicker.pickers.forEach(picker => { picker.selectedIndex = 0; });
-    fixture.detectChanges(false);
     insiderPicker.restore(insiderPicks, issue => reports.push(issue));
     await settle(fixture);
     expect(insider.insiderFieldPicksSatisfied).toBe(true);
@@ -333,6 +373,37 @@ describe('bundled Sibko career character persistence', () => {
     expect(insiderLoaded.componentInstance.snapshot()).toEqual(insiderSaved);
     const restoredInsider = insiderLoaded.componentInstance.realLife!.last as ModuleStageComponent;
     expect(restoredInsider.insiderFieldPicksSatisfied).toBe(true);
+    expect(restoredInsider.exp!.pickChoices.last.experience[0]).toEqual({
+      Stat: 'skill:protocol', Params: { subskill: 'Solaris VII' }, Quantity: 25
+    });
+    fixture.componentInstance.addRealLife(4);
+    await settle(fixture);
+    const merchantHost = all(fixture, 'app-module-stage').at(-1)!;
+    await chooseText(fixture, merchantHost.querySelector<HTMLSelectElement>('#bkg4')!, 'Merchant');
+    await chooseText(fixture, merchantHost.querySelector<HTMLSelectElement>('#bkgopt4')!, 'Free Trader');
+    await fill(merchantHost);
+    merchantHost.querySelector<HTMLInputElement>('#accept')!.click();
+    await settle(fixture);
+    await fill(merchantHost);
+    const trader = fixture.componentInstance.realLife!.last as ModuleStageComponent;
+    const traderPicks = [{ option: 'skill:streetwise', params: { subskill: 'Solaris VII' } },
+      { option: 'skill:technician', params: { subskill: 'jets' } },
+      ...['administration', 'appraisal', 'negotiation'].map(id => ({ option: `skill:${id}` }))];
+    trader.optionalexp!.pickChoices.last.restore(traderPicks, message => { throw new Error(message); });
+    await settle(fixture);
+    expect(trader.isComplete).toBe(true);
+    const traderSave = parseSavedCharacter(JSON.stringify(fixture.componentInstance.snapshot()));
+    if (!('character' in traderSave)) throw new Error(traderSave.problems.join());
+    fixture.destroy();
+    fixture = TestBed.createComponent(CharacterComponent);
+    fixture.componentRef.setInput('character', new Character({ Option: Option.Create }));
+    await settle(fixture);
+    expect(fixture.componentInstance.restore(traderSave.character)).toEqual([]);
+    await settle(fixture);
+    const restoredTrader = fixture.componentInstance.realLife!.last as ModuleStageComponent;
+    expect(restoredTrader.optionalexp!.pickChoices.last.snapshot()).toEqual(traderPicks);
+    expect(restoredTrader.optionalexp!.pickChoices.last.experience.map(skill => skill.Quantity)).toEqual([20, 20, 20, 20, 20]);
+    fixture.destroy();
     restoredInsider.exp!.pickChoices.last.restore([{ option: 'skill:small-arms' }, ...insiderPicks.slice(1)], issue => reports.push(issue));
     await settle(insiderLoaded);
     expect(restoredInsider.insiderFieldPicksSatisfied).toBe(false);

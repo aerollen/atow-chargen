@@ -78,6 +78,22 @@ describe('NewaffComponent', () => {
 describe('NewaffComponent campaign context', () => {
   beforeEach(() => TestBed.configureTestingModule({ imports: [AppModule] }));
 
+  it('carries Steel Viper Trueborn into requirements only for a Warrior selection', async () => {
+    const fixture = TestBed.createComponent(NewaffComponent);
+    fixture.componentRef.setInput('currentYear', 3076);
+    fixture.componentRef.setInput('birthYear', 3076);
+    fixture.componentRef.setInput('campaignYear', 3096);
+    fixture.detectChanges();
+    await chooseText(fixture, '#aff', 'Homeworld Clan');
+    await chooseText(fixture, '#subaff', 'Steel Viper');
+    await chooseText(fixture, '#caste', 'MechWarrior');
+    const prerequisite = { Stat: 'trait:trueborn', Op: '>=', Level: 2 };
+    expect(fixture.componentInstance.reqs).toContainEqual(prerequisite);
+    expect(fixture.componentInstance.experience).toContainEqual({ Stat: 'trait:fit', Quantity: 25 });
+    await chooseText(fixture, '#caste', 'Merchant');
+    expect(fixture.componentInstance.reqs).not.toContainEqual(prerequisite);
+  });
+
   it('restores a shared Clan caste selection and its awards', async () => {
     const make = () => {
       const fixture = TestBed.createComponent(NewaffComponent);
@@ -96,7 +112,7 @@ describe('NewaffComponent campaign context', () => {
     restored.componentInstance.restore(saved, () => {});
     restored.detectChanges();
     expect(restored.componentInstance.currentAffiliation?.overlay?.Id).toBe('caste:merchant');
-    expect(restored.componentInstance.experience).toContainEqual({ Stat: 'attribute:charisma', Quantity: 100 });
+    expect(restored.componentInstance.experience).toContainEqual({ Stat: 'attribute:charisma', Quantity: 75 });
   });
 
   it('requires a separate Nova Cat caste, grants its awards and restores it by id', async () => {
@@ -117,13 +133,13 @@ describe('NewaffComponent campaign context', () => {
     await chooseText(fixture, '#caste', 'Merchant');
     expect(fixture.componentInstance.currentAffiliation?.overlay?.Id).toBe('caste:merchant');
     expect(affiliationTags(fixture.componentInstance.currentAffiliation)).toContain('caste:merchant');
-    expect(fixture.componentInstance.experience).toContainEqual({ Stat: 'attribute:charisma', Quantity: 100 });
+    expect(fixture.componentInstance.experience).toContainEqual({ Stat: 'attribute:charisma', Quantity: 75 });
     const saved = fixture.componentInstance.snapshot();
     const restored = make();
     restored.componentInstance.restore(saved, () => {});
     restored.detectChanges();
     expect(restored.componentInstance.currentAffiliation?.overlay?.Id).toBe('caste:merchant');
-    expect(restored.componentInstance.experience).toContainEqual({ Stat: 'attribute:charisma', Quantity: 100 });
+    expect(restored.componentInstance.experience).toContainEqual({ Stat: 'attribute:charisma', Quantity: 75 });
   });
 
   it('marks Mystic as requiring GM permission without blocking its selection', async () => {

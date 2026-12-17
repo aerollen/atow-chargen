@@ -648,6 +648,14 @@ describe('ModuleStageComponent campaign restrictions', () => {
     const invalid = ['acting', 'small-arms', 'martial-arts', 'gunnery', 'piloting', 'artillery'].slice(0, count).map(skill => ({ Stat: `skill:${skill}` as const, Quantity: 25 }));
     component.optionalexp = { pickChoices: { last: { experience: invalid } } } as unknown as ExpComponent;
     expect(component.merchantFieldDefinitions).toHaveLength(count === 5 ? 2 : 3);
+    const named = component.optionPickFields![0];
+    expect(named.some(skill => skill.Stat === 'skill:leadership')).toBe(count === 6);
+    expect(named.some(skill => skill.Stat === 'skill:acting')).toBe(false);
+    if (component.merchantWarriorOption) {
+      component.priorTags = component.careerFieldIds = ['field:clan-cavalry'];
+      component.careerFieldSkills = [invalid.slice(1)];
+      expect(component.optionPickFields).toEqual([named, invalid.slice(1)]);
+    }
     expect(component.merchantFieldPicksSatisfied).toBe(false);
   });
   it.each([['module-4:clan-warrior-washout', 2], ['module-4:cloister-training', 3]] as const)('applies Field validation to %s', (id, count) => {
@@ -663,6 +671,41 @@ describe('ModuleStageComponent campaign restrictions', () => {
     expect(component.clanWarriorPicksSatisfied).toBe(false);
     component.careerFieldSkills = [picks];
     expect(component.clanWarriorPicksSatisfied).toBe(true);
+  });
+  it.each([3076, 3101])('pools Cloister skills independently of the previous module in %i', async year => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const rules = TestBed.inject(RulesService);
+    const view = TestBed.createComponent(ModuleStageComponent);
+    const stage = view.componentInstance;
+    const ids = ['field:clan-basic-training', 'field:clan-cavalry'];
+    const basic = [{ Stat: 'skill:martial-arts' }, { Stat: 'skill:small-arms' }];
+    const branch = [{ Stat: 'skill:artillery' }, { Stat: 'skill:driving', Params: { subskill: 'ground' } }];
+    view.componentRef.setInput('stage', 4);
+    view.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(year)));
+    view.componentRef.setInput('birthYear', rules.year(year - 24));
+    view.componentRef.setInput('campaignYear', year + 5);
+    view.componentRef.setInput('priorTags', ['location:clan', 'location:inner-sphere', 'caste:warrior', ...ids]);
+    view.componentRef.setInput('careerFieldIds', ids);
+    view.componentRef.setInput('careerFieldSkills', [basic, branch]);
+    await settle(view);
+    await chooseText(view, '#bkg4', 'Cloister Training');
+    const picker = () => stage.exp!.pickChoices.last;
+    expect(picker().pickers.first.options).toEqual([...basic, ...branch]);
+    const report = (message: string) => { throw new Error(message); };
+    const picks = [basic[0], ...branch];
+    picker().restore([{ option: 'skill:martial-arts' }, { option: 'skill:artillery' },
+      { option: 'skill:driving', params: { subskill: 'ground' } }], report);
+    stage.restore(stage.snapshot(), report);
+    expect(picker().experience).toEqual(picks.map(skill => ({ ...skill, Quantity: 25 })));
+    expect(stage.clanWarriorPicksSatisfied).toBe(true);
+    view.componentRef.setInput('careerFieldSkills', [basic, branch.slice(0, 1)]);
+    await settle(view);
+    expect(picker().snapshot()[2]).toEqual({});
+    expect(stage.clanWarriorPicksSatisfied).toBe(false);
+    view.componentRef.setInput('careerFieldSkills', [basic, []]);
+    await settle(view);
+    expect(stage.modulePickFields).toBeUndefined();
+    expect(picker().pickers.first.options.length).toBeGreaterThan(4);
   });
   it.each([3076, 3102])('filters and restores Service Field choices in %i', async year => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
@@ -752,6 +795,35 @@ describe('ModuleStageComponent campaign restrictions', () => {
     spy.mockReturnValue([awarded[0], awarded[0], ...awarded.slice(2)]);
     expect(view.componentInstance.policeFieldPicksSatisfied).toBe(false);
   });
+  it('restores Free Trader open and fixed subskills without admitting Manager skills', async () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const rules = TestBed.inject(RulesService);
+    const view = TestBed.createComponent(ModuleStageComponent);
+    view.componentRef.setInput('stage', 4);
+    view.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(3076)));
+    view.componentRef.setInput('birthYear', rules.year(3050));
+    view.componentRef.setInput('campaignYear', 3100);
+    view.componentRef.setInput('priorTags', ['field:merchant']);
+    await settle(view);
+    await chooseText(view, '#bkg4', 'Merchant');
+    await chooseText(view, '#bkgopt4', 'Free Trader');
+    const stage = view.componentInstance;
+    const picker = () => stage.optionalexp!.pickChoices.last;
+    expect(picker().pickers.first.options.map(skill => skill.Stat)).not.toContain('skill:leadership');
+    const saved = [
+      { option: 'skill:streetwise', params: { subskill: 'Solaris VII' } },
+      { option: 'skill:technician', params: { subskill: 'jets' } },
+      { option: 'skill:career', params: { subskill: 'Merchant Marine' } },
+      { option: 'skill:protocol', params: { subskill: 'Lyran' } },
+      { option: 'skill:appraisal' }
+    ];
+    const report = (message: string) => { throw new Error(message); };
+    picker().restore(saved, report);
+    stage.restore(stage.snapshot(), report);
+    expect(picker().snapshot()).toEqual(saved);
+    expect(picker().experience).toEqual(saved.map(({ option, params }) => ({ Stat: option, Params: params, Quantity: 20 })));
+    expect(stage.merchantFieldPicksSatisfied).toBe(true);
+  });
   it('uses Solaris Insider fallback fields only without an Internship and preserves the source repeat penalty', async () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const rules = TestBed.inject(RulesService);
@@ -766,6 +838,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     await chooseText(view, '#bkg4', 'Solaris Insider');
     const picks = view.componentInstance.exp!.pickChoices.last;
     const savedPicks = ['acting', 'administration', 'leadership', 'negotiation', 'training', 'sensor-operations'].map(id => ({ option: `skill:${id}` }));
+    expect(picks.pickers.first.options.map(skill => skill.Stat)).not.toContain('skill:small-arms');
     const reports: string[] = [];
     picks.restore(savedPicks, issue => reports.push(issue));
     const saved = view.componentInstance.snapshot();
@@ -911,6 +984,92 @@ describe('ModuleStageComponent campaign restrictions', () => {
     await settle(old);
     expect(old.componentInstance.effectiveTourSkillCount).toBe(10);
   });
+  it('restores naval schooling and adds two years only to the naval branch', async () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const rules = TestBed.inject(RulesService);
+    const primary = rules.affiliations(rules.year(3076)!).find(a => a.Id === 'affiliation:homeworld-clan')!;
+    const subaffiliation = primary.Subaffiliations.find(s => s.Label === 'Steel Viper')!;
+    const make = async () => {
+      const view = TestBed.createComponent(ModuleStageComponent);
+      view.componentRef.setInput('stage', 2);
+      view.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(3076)));
+      view.componentRef.setInput('birthYear', rules.year(3066));
+      view.componentRef.setInput('campaignYear', 3083);
+      view.componentRef.setInput('affiliation', { primary, subaffiliation });
+      await settle(view);
+      return view;
+    };
+    const view = await make();
+    await chooseText(view, '#bkg2', 'Trueborn Sibko');
+    await chooseText(view, '#bkgopt2', 'Aerospace');
+    expect(view.componentInstance.changeYear).toBe(3081);
+    await chooseText(view, '#bkgopt2', 'Aerospace + Pilot/JumpShip (+2 years)');
+    const restored = await make();
+    restored.componentInstance.restore(view.componentInstance.snapshot(), message => { throw new Error(message); });
+    await settle(restored);
+    expect(restored.componentInstance.changeYear).toBe(3083);
+    expect(restored.componentInstance.experience).toContainEqual(expect.objectContaining({ Stat: 'skill:administration', Quantity: 20 }));
+    restored.componentRef.setInput('campaignYear', 3082);
+    await settle(restored);
+    expect(restored.componentInstance.selectionEndsTooLate).toBe(true);
+  });
+  it.each([['invading-clan', 3052, 5], ['homeworld-clan', 3076, 5], ['invading-clan', 3076, 6]] as const)(
+    'applies the Trueborn Steel Viper year reduction for %s in %i', async (parent, year, duration) => {
+      TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+      const rules = TestBed.inject(RulesService);
+      const primary = rules.affiliations(rules.year(year)!).find(a => a.Id === `affiliation:${parent}`)!;
+      const subaffiliation = primary.Subaffiliations.find(s => s.Label === (duration === 5 ? 'Steel Viper' : 'Ghost Bear'))!;
+      const view = TestBed.createComponent(ModuleStageComponent);
+      view.componentRef.setInput('stage', 2);
+      view.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(year)));
+      view.componentRef.setInput('birthYear', rules.year(year - 10));
+      view.componentRef.setInput('campaignYear', year + duration);
+      view.componentRef.setInput('affiliation', { primary, subaffiliation });
+      await settle(view);
+      const stage = view.componentInstance;
+      expect(stage.moduleEndsTooLate(stage.modules.find(m => m.Id === 'module-2:trueborn-sibko')!)).toBe(false);
+      await chooseText(view, '#bkg2', 'Trueborn Sibko');
+      expect(stage.stageCompletionAge).toBe(10 + duration);
+      stage.restore(stage.snapshot(), message => { throw new Error(message); });
+      expect(stage.changeYear).toBe(year + duration);
+      view.componentRef.setInput('campaignYear', year + duration - 1);
+      await settle(view);
+      expect(stage.selectionEndsTooLate).toBe(true);
+    });
+  it('requires review for an unclassified first Freeborn follow-up but only offers the Clan tour', async () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const rules = TestBed.inject(RulesService);
+    const view = TestBed.createComponent(ModuleStageComponent);
+    view.componentRef.setInput('stage', 4);
+    view.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(3076)));
+    view.componentRef.setInput('birthYear', rules.year(3050));
+    view.componentRef.setInput('campaignYear', 3090);
+    view.componentRef.setInput('priorTags', ['location:inner-sphere', 'location:clan', 'module-2:freeborn-sibko', 'field:clan-cavalry']);
+    view.componentRef.setInput('previousTags', ['module-2:freeborn-sibko']);
+    await settle(view);
+    await chooseText(view, '#bkg4', 'Civilian Job');
+    const stage = view.componentInstance;
+    const confirm = () => view.nativeElement.querySelector('input.clan-service') as HTMLInputElement;
+    expect(confirm()).toBeTruthy();
+    confirm().click();
+    const saved = stage.snapshot();
+    await chooseText(view, '#bkg4', 'Tour of Duty');
+    expect(stage.currentOptions.map(o => o.Id)).toEqual(['clan-tour']);
+    await chooseText(view, '#bkg4', 'Civilian Job');
+    expect(confirm().checked).toBe(false);
+    stage.restore(saved, message => { throw new Error(message); });
+    await settle(view);
+    expect(confirm().checked).toBe(true);
+    view.componentRef.setInput('previousTags', ['module-4:civilian-job']);
+    await settle(view);
+    expect(confirm()).toBeNull();
+    view.componentRef.setInput('priorTags', ['location:inner-sphere', 'module-2:freeborn-sibko']);
+    await settle(view);
+    expect(stage.modules.some(m => m.Id === 'module-4:guerilla-insurgent')).toBe(true);
+    view.componentRef.setInput('previousTags', ['module-2:freeborn-sibko']);
+    await settle(view);
+    expect(stage.modules.some(m => m.Id === 'module-4:guerilla-insurgent')).toBe(false);
+  });
   it('offers Washout only immediately after Sibko, including on restore', async () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const rules = TestBed.inject(RulesService);
@@ -982,6 +1141,22 @@ describe('ModuleStageComponent campaign restrictions', () => {
     expect(restored.componentInstance.optionExperience.find(e => 'Set' in e)?.Quantity).toBe(286);
     expect(restored.componentInstance.fieldRebate).toBe(0);
     expect(restored.componentInstance.snapshot().separateFieldRebate).toBe(false);
+  });
+  it.each([3060, 3075, 3076])('checks the granted ProtoMech Field prerequisite in %i', async year => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const rules = TestBed.inject(RulesService);
+    const fixture = TestBed.createComponent(ModuleStageComponent);
+    fixture.componentRef.setInput('stage', 2);
+    fixture.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(year)));
+    fixture.componentRef.setInput('birthYear', rules.year(year - 10));
+    fixture.componentRef.setInput('campaignYear', 3090);
+    fixture.componentRef.setInput('priorTags', ['location:clan']);
+    await settle(fixture);
+    await chooseText(fixture, '#bkg2', 'Trueborn Sibko');
+    await chooseText(fixture, '#bkgopt2', 'ProtoMech');
+    expect(fixture.componentInstance.reqs).toContainEqual({ And: expect.arrayContaining([
+      { Stat: 'trait:implant', Params: { subtype: 'ei-neural' }, Present: true }
+    ]) });
   });
   it('updates offered options when campaign year changes without changing the module year', async () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });

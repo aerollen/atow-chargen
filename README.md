@@ -43,7 +43,11 @@ Open the address printed by the CLI, normally `http://127.0.0.1:4200/`.
 | `npm run roundtrip-characters` | Run the character persistence scenarios, including bundled origins, adapted Sibko data and save/load fixtures. |
 | `npm run rules:inventory` | Check references, overlay use and documented data counts. |
 | `npm run rules:verify` | Check schema freshness, types, tool tests, timelines, audit and inventory, then run all application tests and a production build. |
+| `npm run rules:verify -- --changed` | Keep the shared checks, but run only changed Angular specs and matching sibling specs for staged, unstaged and untracked files. Skip the production build. |
+| `npm run rules:verify -- --since HEAD~1` | Same focused checks, including changes since the specified Git ref (here, the last commit plus local edits). |
 | `npm run ng -- build --configuration production --base-href /atow-chargen/` | Production build for the project's GitHub Pages path. |
+
+Focused runs do not trace dependencies. If no specs match, source changes run all Angular tests; other changes skip Angular tests. Use full verification for shared rules and data changes.
 
 VS Code includes tasks for `npm: start` (supporting the browser launch configuration) and `npm: test` (one-shot test run).
 

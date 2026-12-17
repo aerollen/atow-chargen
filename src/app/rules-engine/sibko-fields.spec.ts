@@ -6,6 +6,42 @@ import { validateRules } from './validate';
 import { evaluate } from './evaluate';
 
 describe('Sibko field awards', () => {
+  it.each([['freeborn', 200], ['trueborn', 150]] as const)('funds %s naval schooling from flexible XP', (kind, pool) => {
+    const rules = new Rules(bundledRules);
+    const module = rules.modules(rules.year(3076)!, 2).find(m => m.Id === `module-2:${kind}-sibko`)!;
+    const base = module.Options.find(o => o.Id === 'aerospace')!;
+    expect(base.DurationModifier ?? 0).toBe(0);
+    for (const [ship, count] of [['dropship', 6], ['jumpship', 4], ['warship', 7]] as const) {
+      const option = module.Options.find(o => o.Id === `aerospace-${ship}`)!;
+      expect(option.DurationModifier).toBe(2);
+      expect(option.Tags).toContain(`field:pilot-${ship}`);
+      expect(rules.moduleFieldRebate(module, option)).toBe(rules.moduleFieldRebate(module, base));
+      const entries = separateFieldRebate(option.Experience, option.FieldRebate!, false);
+      expect(entries.find(e => 'Set' in e)?.Quantity).toBe(pool - 20 * count);
+      expect(entries.slice(-count).map(e => e.Quantity)).toEqual(Array(count).fill(20));
+      expect(option.Prereq).toMatchObject({ And: expect.arrayContaining([{ Stat: 'trait:rank', Op: '>=', Exp: 300, Strict: true }]) });
+      const pilot = rules.grantedField(option.FieldAwards!.at(-1)!);
+      const requirements = moduleFieldRequirements([pilot], option.Tags!, false, option.navalField);
+      expect(requirements).toEqual([{ And: expect.arrayContaining([{ Stat: 'trait:tds', Op: '=', Level: 0 }]) }]);
+      expect(requirements[0]).toMatchObject({ And: expect.not.arrayContaining([{ Tag: 'field:pilot-dropship' }]) });
+    }
+  });
+  it.each([2870, 2871, 2872])('limits advanced Elemental training to eligible Clans after 2870 (%i)', year => {
+    const rules = new Rules(bundledRules);
+    const sibko = rules.modules(rules.year(year)!, 2).find(m => m.Id === 'module-2:trueborn-sibko')!;
+    const branch = sibko.Options.find(o => o.Id === 'elemental-advanced');
+    if (year === 2870) {
+      expect(branch).toBeUndefined();
+      return;
+    }
+    const allowed = (clan: `affiliation:${string}`) => evaluate(branch!.Prereq!, {
+      registry: rules.tags, tags: [clan], known: 'all'
+    });
+    // Attribute and phenotype checks still need a ledger.
+    expect(allowed('affiliation:clan-ghost-bear')).toBeUndefined();
+    expect(allowed('affiliation:clan-hells-horses')).toBeUndefined();
+    expect(allowed('affiliation:clan-snow-raven')).toBe(false);
+  });
   it('backs every bundled module Field tag with an unconditional explicit Field award', () => {
     const findings: string[] = [];
     for (const module of bundledRules.modules.Modules) {

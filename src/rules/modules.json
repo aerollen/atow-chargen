@@ -2829,8 +2829,7 @@
                   "Notes": [
                     "Legacy saves retain field rebates in flexible XP; new selections return them to the XP pool."
                   ]
-                },
-                "DurationModifier": 2
+                }
               }
             }
           ]

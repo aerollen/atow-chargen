@@ -47,6 +47,20 @@ describe('PickExpComponent', () => {
     expect(component.disabledFor(1)).toEqual([]);
   });
 
+  it('keeps an open subskill in its own pool and rejects a mixed restoration', () => {
+    const craft = { Stat: 'skill:craft', Params: { subskill: { Choose: true as const } } };
+    const wit = { Stat: 'attribute:wit' } as const;
+    const might = { Stat: 'attribute:might' } as const;
+    create(2, [{ Stat: 'skill:craft' }, wit, might]);
+    fixture.componentRef.setInput('fieldGroups', [[craft, wit], [might]]);
+    const reports: string[] = [];
+    const wood = { option: 'skill:craft', params: { subskill: 'wood' } };
+    component.restore([wood, { option: might.Stat }], issue => reports.push(issue));
+    expect(reports).toEqual(["'attribute:might' is no longer offered"]);
+    expect(component.snapshot()).toEqual([wood, {}]);
+    expect(component.pickers.last.options).toEqual([craft, wit]);
+  });
+
   it('asks once for each pick and gives XP in each stat picked', async () => {
     create(2, [{ Stat: 'attribute:might' }, { Stat: 'attribute:wit' }, { Stat: 'trait:fortune' }]);
     expect(selects().length).toBe(2);

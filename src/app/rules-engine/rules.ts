@@ -13,7 +13,7 @@ import { fieldExperience } from './experience';
 export type Subaffiliation = SubaffiliationInfo & { Id: TagId, Parent: TagId };
 export type PrimaryAffiliation = AffiliationInfo & { Id: TagId, Subaffiliations: Subaffiliation[] };
 export type AffiliationContext = { birthYear: number, campaignYear: number };
-export type ModuleOption = ModuleOptionInfo & { Id: string };
+export type ModuleOption = ModuleOptionInfo & { Id: string, navalField?: TagId };
 export type Module = ModuleInfo & {
   Id: TagId,
   Stage: number,
@@ -196,11 +196,44 @@ export class Rules {
   private module(entity: ModuleEntity, year: Year): Module | undefined {
     const info = present(entity, year);
     if (!info) return undefined;
-    const options = (entity.Options ?? []).flatMap(option => {
+    const options: ModuleOption[] = (entity.Options ?? []).flatMap(option => {
       const optionInfo = at(option.Timeline, year);
-      return optionInfo ? [{ ...optionInfo, Experience: this.moduleExperience(optionInfo), Id: option.Id }] : [];
+      return optionInfo ? [{ ...optionInfo, Id: option.Id }] : [];
     });
-    return { ...info, Experience: this.moduleExperience(info), Stage: entity.Stage, Options: options };
+    if (entity.Id === 'module-2:freeborn-sibko' || entity.Id === 'module-2:trueborn-sibko') {
+      const aerospace = options.find(option => option.Id === 'aerospace');
+      if (aerospace) options.push(...this.navalSchooling(aerospace));
+    }
+    return { ...info, Experience: this.moduleExperience(info), Stage: entity.Stage,
+      Options: options.map(option => ({ ...option, Experience: this.moduleExperience(option) })) };
+  }
+
+  /** Core pp. 68, 70: reserve the minimum; extra XP stays discretionary. */
+  private navalSchooling(base: ModuleOption): ModuleOption[] {
+    const rulesYear = base.FieldAwards?.[0]?.RulesYear;
+    const year = rulesYear === undefined ? undefined : this.year(rulesYear);
+    if (year === undefined) return [];
+    const fields = this.fields(year);
+    return ['DropShip', 'JumpShip', 'WarShip'].flatMap(ship => {
+      const id = ship.toLowerCase();
+      const field = fields.find(f => f.Id === `field:pilot-${id}`);
+      if (!field) return [];
+      const minimum = 20 * field.Skills.length;
+      const pool = base.Experience.find(entry => 'Set' in entry);
+      if (!pool || pool.Quantity - (base.FieldRebate ?? 0) < minimum) return [];
+      return [{
+        ...base, Id: `aerospace-${id}`, Label: `Aerospace + Pilot/${ship} (+2 years)`,
+        DurationModifier: (base.DurationModifier ?? 0) + 2,
+        Tags: [...(base.Tags ?? []), field.Id], navalField: field.Id,
+        Prereq: { And: [...(base.Prereq ? [base.Prereq] : []),
+          { Stat: 'trait:rank', Op: '>=', Exp: 300, Strict: true }] },
+        FieldAwards: [...(base.FieldAwards ?? []), {
+          Field: field.Id, Quantity: 20, RulesYear: year,
+          InsertAt: base.Experience.length
+        }],
+        Experience: base.Experience.map(entry => entry === pool ? { ...entry, Quantity: entry.Quantity - minimum } : entry)
+      }];
+    });
   }
 
   /** Rebate rates belong to grants; the number of purchased skills comes from the shared Field. */
@@ -210,7 +243,7 @@ export class Rules {
     return grants.reduce((sum, grant) => sum + (grant.RebatePerSkill ?? 0) * this.grantedField(grant).Skills.length, 0);
   }
 
-  private grantedField(grant: ModuleFieldAward): Field {
+  grantedField(grant: ModuleFieldAward): Field {
     const year = this.year(grant.RulesYear);
     const field = year === undefined ? undefined : this.fields(year).find(item => item.Id === grant.Field);
     if (!field) throw new Error(`Missing field ${grant.Field} in ${grant.RulesYear}`);

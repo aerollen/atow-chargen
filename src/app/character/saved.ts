@@ -59,6 +59,7 @@ export type SavedModuleStage = SavedStageCommon & {
   tourSkillCount?: number,
   covertSkillCount?: number,
   covertIndependent?: boolean,
+  clanServiceConfirmed?: boolean,
   syndicate?: { name: string, language: string, affiliation?: TagId, subaffiliation?: TagId },
   module?: TagId,
   option?: string,
@@ -183,6 +184,7 @@ const defs = {
       tourSkillCount: { type: 'integer', minimum: 0, maximum: 10 },
       covertSkillCount: { type: 'integer', minimum: 0, maximum: 6 },
       covertIndependent: { type: 'boolean' },
+      clanServiceConfirmed: { type: 'boolean' },
       syndicate: {
         type: 'object', required: ['name', 'language'], additionalProperties: false,
         properties: { name: { type: 'string' }, language: { type: 'string' }, affiliation: id, subaffiliation: id }

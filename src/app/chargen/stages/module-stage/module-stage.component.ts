@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 import { EvaluationContext, evaluate } from '../../../rules-engine/evaluate';
-import { Award, Bindings, bindExperience, experienceTotal, fieldExperience } from '../../../rules-engine/experience';
+import { Award, Bindings, experienceTotal } from '../../../rules-engine/experience';
 import { Experience, ModuleFieldAward, OptionEntry, Requirement } from '../../../rules-engine/rules-data';
 import { Field, Module, ModuleOption } from '../../../rules-engine/rules';
 import { kindOf } from '../../../rules-engine/catalog';
 import { StatRef } from '../../../rules-engine/catalog';
-import { matches } from '../../../rules-engine/xp';
+import { matches, resolveBindings } from '../../../rules-engine/xp';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId } from '../../../rules-engine/tags/tags';
 import { Year } from '../../../rules-engine/year';
@@ -16,10 +16,13 @@ import { EMPTY_EXPERIENCE, Report, SavedModuleStage, SavedStage } from '../../..
 import { isAffiliationLanguageAward } from '../affiliation';
 
 /** Field requirements for a module's actual field identities. */
-export function moduleFieldRequirements(fields: readonly Field[], tags: readonly TagId[], ignorePhenotype: boolean): Requirement[] {
+export function moduleFieldRequirements(fields: readonly Field[], tags: readonly TagId[], ignorePhenotype: boolean, navalField?: TagId): Requirement[] {
   return fields.filter(field => tags.includes(field.Id)).flatMap(field => {
     const req = field.Prereq;
     if (!req) return [];
+    // Sibko waives prior DropShip training, not the selected Field's stat checks.
+    if (field.Id === navalField && 'And' in req)
+      return [{ ...req, And: req.And.filter(part => !('Tag' in part && part.Tag === 'field:pilot-dropship')) }];
     if (!ignorePhenotype) return [req];
     if ('Stat' in req && req.Stat === 'trait:phenotype') return [];
     if (!('And' in req)) return [req];
@@ -73,20 +76,23 @@ export function serviceFieldPicksValid(awards: readonly Award[], tags: readonly 
 
 const clanWarriorFields: readonly TagId[] = ['field:clan-aerospace-warrior', 'field:clan-cavalry', 'field:clan-elemental', 'field:clan-mechwarrior', 'field:clan-protomech-warrior'];
 
-function warriorGroups(tags: readonly TagId[], ids: readonly TagId[], fields: readonly (readonly StatRef[])[]) {
+type WarriorMode = 'washout' | 'cloister';
+
+function warriorGroups(mode: WarriorMode, tags: readonly TagId[], ids: readonly TagId[], fields: readonly (readonly StatRef[])[]) {
   const held = tags.filter(tag => tag.startsWith('field:'));
   if (!held.length || !held.every(tag => clanWarriorFields.includes(tag) ||
+    (mode === 'cloister' && tag === 'field:clan-basic-training') ||
     (tag === 'field:infantry' && tags.includes('module-2:freeborn-sibko'))) ||
     !fieldsResolved(held, ids, fields, () => true)) return undefined;
-  return fields.filter((_, index) => held.includes(ids[index]));
+  const groups = fields.filter((_, index) => held.includes(ids[index]));
+  return mode === 'cloister' ? [groups.flat()] : groups;
 }
 
-export function clanWarriorFieldPicksValid(awards: readonly Award[], mode: 'washout' | 'cloister', tags: readonly TagId[], ids: readonly TagId[], fields: readonly (readonly StatRef[])[]): boolean {
+export function clanWarriorFieldPicksValid(awards: readonly Award[], mode: WarriorMode, tags: readonly TagId[], ids: readonly TagId[], fields: readonly (readonly StatRef[])[]): boolean {
   const count = mode === 'washout' ? 2 : 3;
   if (awards.length !== count || !tourFieldPicksValid(awards, awards)) return false;
-  const eligible = warriorGroups(tags, ids, fields);
-  if (!eligible) return true;
-  return mode === 'washout' ? eligible.some(field => tourFieldPicksValid(awards, field)) : tourFieldPicksValid(awards, eligible.flat());
+  const eligible = warriorGroups(mode, tags, ids, fields);
+  return !eligible || eligible.some(field => tourFieldPicksValid(awards, field));
 }
 
 export function insiderFieldPicksValid(awards: readonly Award[], eligible: readonly StatRef[]): boolean {
@@ -102,9 +108,20 @@ export function merchantFieldPicksValid(awards: readonly Award[], count: number,
 export function availableModules(
   rules: RulesService, year: Year, stage: number, context: EvaluationContext, bindings: Bindings, previousTags: readonly TagId[] = []
 ): Module[] {
-  return availableChoices(rules.modules(year, stage, context.years?.campaign)
+  const modules = availableChoices(rules.modules(year, stage, context.years?.campaign)
     .filter(module => (!module.PreviousStageTags || module.PreviousStageTags.some(tag => previousTags.includes(tag))) &&
       (!module.OfferedWhen || evaluate(module.OfferedWhen, context) === true)), context, bindings);
+  // Core p. 70: apply once, before checking option cutoffs or advancing the timeline.
+  if (stage === 2 && context.tags.some(tag => tag === 'subaffiliation:clan-steel-viper' || tag === 'subaffiliation:clan-steel-viper-invading'))
+    return modules.map(module => module.Id === 'module-2:trueborn-sibko' ? { ...module, Duration: module.Duration! - 1 } : module);
+  if (stage !== 4 || !previousTags.includes('module-2:freeborn-sibko')) return modules;
+  // Check Clan compatibility as well as actual eligibility, even after an affiliation change.
+  const clanContext: EvaluationContext = { ...context, tags: [...context.tags, 'location:clan'] };
+  return availableChoices(modules, clanContext, bindings).flatMap(module => {
+    if (module.Id !== 'module-4:tour-of-duty') return [module];
+    const Options = availableChoices(module.Options.filter(option => option.Id === 'clan-tour'), context, bindings);
+    return Options.length ? [{ ...module, Options }] : [];
+  });
 }
 
 function moduleEndYear(start: number, birth: number, module?: Module, option?: ModuleOption): number {
@@ -192,6 +209,16 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   covertSkillCount = 6;
   legacyCovertAllocation = false;
   covertIndependent = false;
+  clanServiceConfirmed = false;
+
+  get needsClanServiceReview(): boolean {
+    if (this.stage !== 4 || !this.previousTags.includes('module-2:freeborn-sibko') || !this.currentModuleId) return false;
+    // The book has no exhaustive classification for general-purpose modules.
+    return !['module-4:clan-watch-operative', 'module-4:clan-warrior-washout', 'module-4:cloister-training',
+      'module-4:dark-caste', 'module-4:goliath-scorpion-seeker', 'module-4:protomech-pilot-training',
+      'module-4:scientist-caste-service', 'module-4:tour-of-duty'].includes(this.currentModuleId) &&
+      !(this.currentModuleId === 'module-4:merchant' && this.merchantWarriorOption);
+  }
   syndicate: NonNullable<SavedModuleStage['syndicate']> = { name: '', language: '' };
 
   get syndicateFilled(): boolean {
@@ -378,23 +405,36 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     return tourFieldPicksValid(picks, this.solarisSkills);
   }
 
+  private namedFields(ids: string[]): Field[] | undefined {
+    if (this.currentStartingYear === undefined) return undefined;
+    const fields = this.rules.fields(this.currentStartingYear).filter(field => ids.includes(field.Id));
+    return fields.length === ids.length ? fields : undefined;
+  }
+
+  private namedSkills(fields: Field[]): StatRef[] {
+    const bindings = this.bindings;
+    return fields.flatMap(field => field.Skills.flatMap(skill =>
+      'Or' in skill ? skill.Or : 'Pick' in skill ? skill.Pick.Options.filter((option): option is StatRef => 'Stat' in option) : [skill]
+    )).map(skill => resolveBindings(skill, bindings));
+  }
+
+  private get insiderSkills() {
+    if (this.priorTags.includes('school:solaris-internship'))
+      return this.internshipSkills.length ? this.internshipSkills : undefined;
+    const fields = this.namedFields(['field:communications', 'field:manager', 'field:politician']);
+    return fields && this.namedSkills(fields);
+  }
+
   get insiderFieldProvenanceComplete(): boolean {
-    if (this.priorTags.includes('school:solaris-internship')) return this.internshipSkills.length > 0;
-    if (this.currentStartingYear === undefined) return false;
-    return this.rules.fields(this.currentStartingYear).filter(field => ['field:communications', 'field:manager', 'field:politician'].includes(field.Id)).length === 3;
+    return !!this.insiderSkills;
   }
 
   get insiderFieldPicksSatisfied(): boolean {
     if (this.currentModule?.Id !== 'module-4:solaris-insider') return true;
     const picks = this.exp?.pickChoices?.last?.experience ?? [];
     if (picks.length !== 6 || !tourFieldPicksValid(picks, picks)) return false;
-    if (!this.insiderFieldProvenanceComplete) return true;
-    if (this.priorTags.includes('school:solaris-internship')) return insiderFieldPicksValid(picks, this.internshipSkills);
-    const fields = this.rules.fields(this.currentStartingYear!).filter(field => ['field:communications', 'field:manager', 'field:politician'].includes(field.Id));
-    if (fields.length !== 3) return true;
-    const eligible = bindExperience(fields.flatMap(field => fieldExperience(field.Skills, 25)), this.bindings).flatMap(entry =>
-      'Or' in entry ? entry.Or : 'Pick' in entry ? entry.Pick.Options.filter((option): option is StatRef => 'Stat' in option) : 'Set' in entry ? [] : [entry]);
-    return insiderFieldPicksValid(picks, eligible);
+    const eligible = this.insiderSkills;
+    return !eligible || insiderFieldPicksValid(picks, eligible);
   }
 
   private readonly policeFieldIds: readonly TagId[] = ['field:police-officer', 'field:police-tactical-officer', 'field:detective'];
@@ -428,13 +468,13 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
       : this.priorTags;
   }
 
-  get clanWarriorProvenanceComplete(): boolean {
-    return !!warriorGroups(this.warriorTags, this.careerFieldIds, this.careerFieldSkills);
+  private get warriorMode(): WarriorMode | undefined {
+    const id = this.currentModule?.Id;
+    return id === 'module-4:clan-warrior-washout' ? 'washout' : id === 'module-4:cloister-training' ? 'cloister' : undefined;
   }
 
   get clanWarriorPicksSatisfied(): boolean {
-    const id = this.currentModule?.Id;
-    const mode = id === 'module-4:clan-warrior-washout' ? 'washout' : id === 'module-4:cloister-training' ? 'cloister' : undefined;
+    const mode = this.warriorMode;
     return !mode || clanWarriorFieldPicksValid(this.exp?.pickChoices?.last?.experience ?? [], mode, this.warriorTags, this.careerFieldIds, this.careerFieldSkills);
   }
 
@@ -443,10 +483,8 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   }
 
   get merchantFieldDefinitions(): Field[] | undefined {
-    if (this.currentStartingYear === undefined) return undefined;
     const ids = ['field:merchant', 'field:merchant-marine', ...(this.currentOptionId === 'free-trader' || this.currentOptionId === 'deep-periphery-trader' ? [] : ['field:manager'])];
-    const fields = this.rules.fields(this.currentStartingYear).filter(field => ids.includes(field.Id));
-    return fields.length === ids.length ? fields : undefined;
+    return this.namedFields(ids);
   }
 
   get merchantWarriorProvenanceComplete(): boolean {
@@ -459,9 +497,8 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     if (this.currentModule?.Id !== 'module-4:merchant' || !this.currentOption) return true;
     const count = this.currentOptionId === 'free-trader' || this.currentOptionId === 'deep-periphery-trader' ? 5 : 6;
     const fields = this.merchantFieldDefinitions;
-    const eligible = fields && bindExperience(fields.flatMap(field => fieldExperience(field.Skills, 25)), this.bindings).flatMap(entry =>
-      'Or' in entry ? entry.Or : 'Pick' in entry ? entry.Pick.Options.filter((option): option is StatRef => 'Stat' in option) : 'Set' in entry ? [] : [entry]);
-    const warrior = this.careerFieldSkills.flatMap((skills, index) => this.priorTags.includes(this.careerFieldIds[index]) && clanWarriorFields.includes(this.careerFieldIds[index]) ? [...skills] : []);
+    const eligible = fields && this.namedSkills(fields);
+    const warrior = this.heldSkills(id => clanWarriorFields.includes(id));
     return merchantFieldPicksValid(this.optionalexp?.pickChoices?.last?.experience ?? [], count, eligible, warrior, this.merchantWarriorOption, !this.merchantWarriorProvenanceComplete);
   }
 
@@ -494,10 +531,12 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   }
 
   get modulePickFields() {
-    if (this.currentModule?.Id === 'module-4:clan-warrior-washout')
-      return warriorGroups(this.warriorTags, this.careerFieldIds, this.careerFieldSkills);
-    if (this.currentModule?.Id === 'module-4:solaris-insider' && this.priorTags.includes('school:solaris-internship') && this.insiderFieldProvenanceComplete)
-      return [this.internshipSkills];
+    const mode = this.warriorMode;
+    if (mode) return warriorGroups(mode, this.warriorTags, this.careerFieldIds, this.careerFieldSkills);
+    if (this.currentModule?.Id === 'module-4:solaris-insider') {
+      const skills = this.insiderSkills;
+      return skills && [skills];
+    }
     if (this.currentModule?.Id === 'module-4:comstar-word-of-blake-service' && !this.currentOption)
       return this.servicePickFields;
     if (this.currentModule?.Id === 'module-4:to-serve-and-protect' && this.policeFieldProvenanceComplete)
@@ -512,6 +551,13 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   }
 
   get optionPickFields() {
+    if (this.currentModule?.Id === 'module-4:merchant' && this.currentOption) {
+      const fields = this.merchantFieldDefinitions;
+      if (!fields || (this.merchantWarriorOption && !this.merchantWarriorProvenanceComplete)) return undefined;
+      const groups = [this.namedSkills(fields)];
+      if (this.merchantWarriorOption) groups.push(this.heldSkills(id => clanWarriorFields.includes(id)));
+      return groups;
+    }
     if (this.currentModule?.Id === 'module-4:comstar-word-of-blake-service' && this.currentOption)
       return this.servicePickFields;
     return this.currentModule?.Id === 'module-4:tour-of-duty' && this.effectiveTourSkillCount && this.tourFieldProvenanceComplete
@@ -543,17 +589,12 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   /** Concrete skills of explicit field grants, recovered from their source rows. */
   private fieldAwardGroups(grants: readonly ModuleFieldAward[], entries: readonly Experience[], exp: ExpComponent | undefined): { id: TagId, skills: Award[] }[] {
     if (!exp?.isComplete || !grants.length || entries.some(entry => entry.If) || entries.length !== exp.rows.length) return [];
-    const resolved = grants.map(grant => {
-      const year = this.rules.year(grant.RulesYear);
-      const field = year === undefined ? undefined : this.rules.fields(year).find(item => item.Id === grant.Field);
-      return { grant, count: field?.Skills.length };
-    });
-    if (resolved.some(item => item.count === undefined)) return [];
-    const baseCount = exp.rows.length - resolved.reduce((sum, item) => sum + item.count!, 0);
+    const resolved = grants.map(grant => ({ grant, count: this.rules.grantedField(grant).Skills.length }));
+    const baseCount = exp.rows.length - resolved.reduce((sum, item) => sum + item.count, 0);
     if (baseCount < 0) return [];
     const slots: (TagId | undefined)[] = Array(baseCount).fill(undefined);
     for (const item of [...resolved].sort((a, b) => b.grant.InsertAt - a.grant.InsertAt))
-      slots.splice(item.grant.InsertAt, 0, ...Array(item.count!).fill(item.grant.Field));
+      slots.splice(item.grant.InsertAt, 0, ...Array(item.count).fill(item.grant.Field));
     if (slots.length !== exp.rows.length) return [];
     const rows = exp.rowExperience;
     return grants.flatMap(grant => {
@@ -591,6 +632,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   }
 
   protected get selectionComplete(): boolean {
+    if (this.needsClanServiceReview && !this.clanServiceConfirmed) return false;
     if (this.currentModuleId === 'module-4:organized-crime' && !this.syndicateConfirmed) return false;
     if (!this.currentModule || this.selectionEndsTooLate || !(this.exp?.isComplete ?? false)) return false;
     if (!this.postgraduateMinimumSatisfied) return false;
@@ -625,9 +667,10 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   }
 
   protected get selectionPrereqs(): Requirement[] {
-    const fields = this.currentStartingYear === undefined ? [] : this.rules.fields(this.currentStartingYear);
+    const grants = [...(this.currentModule?.FieldAwards ?? []), ...(this.currentOption?.FieldAwards ?? [])];
+    const fields = grants.map(grant => this.rules.grantedField(grant));
     const granted = [...(this.currentModule?.Tags ?? []), ...(this.currentOption?.Tags ?? [])];
-    return [this.currentModule?.Prereq, this.currentOption?.Prereq, ...moduleFieldRequirements(fields, granted, !!this.currentModule?.IgnoreFieldPhenotype)]
+    return [this.currentModule?.Prereq, this.currentOption?.Prereq, ...moduleFieldRequirements(fields, granted, !!this.currentModule?.IgnoreFieldPhenotype, this.currentOption?.navalField)]
       .flatMap(prereq => prereq ? [prereq] : []);
   }
 
@@ -648,6 +691,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     return {
       stage: this.stage === 1 || this.stage === 2 ? this.stage : 4,
       ...(this.currentModule ? { module: this.currentModule.Id } : {}),
+      ...(this.needsClanServiceReview && this.clanServiceConfirmed ? { clanServiceConfirmed: true } : {}),
       ...(this.currentOption ? { option: this.currentOption.Id } : {}),
       ...(this.currentOption?.FieldRebate !== undefined ? { separateFieldRebate: !this.legacyFieldRebate } : {}),
       ...(this.currentModule?.Id === 'module-4:tour-of-duty' && this.tourSkillCount !== undefined ? { tourSkillCount: this.effectiveTourSkillCount } : {}),
@@ -699,6 +743,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
         report(`the option '${saved.option}' isn't offered`);
       }
     }
+    this.clanServiceConfirmed = this.needsClanServiceReview && saved.clanServiceConfirmed === true && saved.option === this.currentOptionId;
     this.restoreCommon(saved, report);
   }
 
@@ -715,6 +760,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   }
 
   moduleChanged(): void {
+    this.clanServiceConfirmed = false;
     this.syndicate = { name: '', language: '' };
     this.tourSkillCount = undefined;
     this.covertSkillCount = 6;
@@ -728,6 +774,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   }
 
   optionChanged(): void {
+    this.clanServiceConfirmed = false;
     this.tourSkillCount = undefined;
     this.legacyFieldRebate = false;
     this.yearChanged();

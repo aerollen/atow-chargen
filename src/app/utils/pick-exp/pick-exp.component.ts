@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output, QueryList, ViewChildren, inject } from '@angular/core';
 import { Award, AwardChange, StatOption, openParams } from '../../rules-engine/experience';
 import { RulesService } from '../../rules-engine/rules.service';
+import { matches } from '../../rules-engine/xp';
 import { Report, SavedPick } from '../../character/saved';
 import { OrExpComponent } from '../or-exp/or-exp.component';
 import { StatChoiceComponent } from '../stat-choice/stat-choice.component';
@@ -61,16 +62,15 @@ export class PickExpComponent {
     return this._options;
   }
 
-  /** One pooled group for Tour/Covert; separate groups for Civilian Job. */
+  /** Each group is an alternative pool. Earlier picks must all fit the same pool. */
   optionsFor(index: number): readonly StatOption[] {
     if (!this.fieldGroups) return this.options;
     const key = (stat: StatOption) => this.rules.catalog.key(stat);
-    const used = new Set(this.pickers?.toArray().slice(0, index).flatMap(picker =>
-      picker.experience ? [key(picker.experience)] : []));
+    const previous = this.pickers?.toArray().slice(0, index).flatMap(picker => picker.experience ?? []) ?? [];
+    const used = new Set(previous.map(key));
     const options = new Map<string, StatOption>();
     for (const group of this.fieldGroups) {
-      const keys = new Set(group.map(key));
-      if (![...used].every(id => keys.has(id))) continue;
+      if (!previous.every(award => group.some(option => matches(option, award)))) continue;
       for (const { Stat, Params } of group) {
         const ref = Params ? { Stat, Params } : { Stat };
         if (!used.has(key(ref))) options.set(key(ref), ref);
@@ -111,7 +111,16 @@ export class PickExpComponent {
       else {
         const picker = this.pickers.get(index);
         const stat = this.fieldGroups && pick.params && this.options.find(option => option.Stat === pick.option);
-        picker?.restore(stat ? { option: this.rules.catalog.key({ Stat: stat.Stat, Params: pick.params }) } : pick, report);
+        if (!picker) return;
+        if (!stat) picker.restore(pick, report);
+        else {
+          const ref = { Stat: stat.Stat, Params: pick.params };
+          const key = this.rules.catalog.key(ref);
+          // Prefer a concrete Field skill, otherwise restore the detail of an open subskill.
+          const exact = picker.options.some(option => this.rules.catalog.key(option) === key);
+          const open = !exact && picker.options.find(option => matches(option, ref) && openParams(this.rules.catalog, option).length);
+          picker.restore(open ? { option: this.rules.catalog.key(open), params: pick.params } : { option: key }, report);
+        }
       }
       this.ref.detectChanges();
     });
@@ -135,7 +144,7 @@ export class PickExpComponent {
   isIndexComplete(index: number): boolean {
     if (this.fieldGroups) {
       const selected = this.pickers?.get(index)?.selectedValue;
-      return !!selected && this.optionsFor(index).some(option => this.rules.catalog.key(option) === this.rules.catalog.key(selected));
+      return !!selected && !!this.pickers.get(index)?.isComplete && this.optionsFor(index).some(option => this.rules.catalog.key(option) === this.rules.catalog.key(selected));
     }
     const parts = this.isDirectFreeformOption ? this.freeform : this.pickers;
     return parts?.toArray()[index]?.isComplete ?? false;

@@ -79,7 +79,7 @@ This identifies the earlier audit snapshot; after the verified Ice Hellion, Star
 | 1209 | Ice Hellion | **Present, partial** — package corrected against the supplied core PDF page 60; earlier and later era transitions unverified. |
 | 1217 | Star Adder | **Present, partial** — core package corrected against supplied PDF page 60; historical transition gaps remain. |
 | 1225 | Steel Viper | **Present, partial** — core package corrected against supplied PDF page 60; earlier years and transitions remain unmodeled. |
-| 1251 | **Clan Castes** | **Missing selection axis** — F01; do not confuse these with one regional subaffiliation. |
+| 1251 | [Clan Castes](../atow-transcripts/rules/atimeofwar/affiliations.md#clan-castes) | **Partial** — F01; shared caste choices separate from regional subaffiliations. Core awards checked against p. 61; ProtoMech service dates still open. |
 | 1253 | MechWarrior | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 1261 | Elemental | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 1269 | Elemental (Advanced) | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
