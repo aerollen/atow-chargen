@@ -33,6 +33,40 @@ async function fillChoices(fixture: ComponentFixture<CharacterComponent>, host: 
   }
 }
 
+describe('Independent character persistence', () => {
+  it.each(['Antallos', 'Astrokaszy', 'Generic', 'Mercenary', 'Pirate', 'Spacer', 'Tortuga'])('restores %s picks and language (core p. 63)', async origin => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules), { provide: RngService, useValue: { Roll: () => 3 } }] });
+    const create = async () => {
+      const view = TestBed.createComponent(CharacterComponent);
+      view.componentRef.setInput('character', new Character({ Option: Option.Create }));
+      await settle(view);
+      return view;
+    };
+    const view = await create();
+    await type(view, '#startingYear', '3100', 'change');
+    await type(view, '#startingAge', '24', 'change');
+    await chooseText(view, 'app-stage0 #aff', 'Independent');
+    await chooseText(view, 'app-stage0 #subaff', origin);
+    await fillChoices(view, one(view, 'app-stage0'));
+    const source = view.componentInstance;
+    expect(source.stageZero?.isComplete).toBe(true);
+    expect(source.stageZero?.language?.Params?.['subskill']).toBe(['Generic', 'Pirate'].includes(origin) ? 'Test' : origin === 'Astrokaszy' ? 'Arabic' : 'English');
+    const modules = [...source.stageOne!.modules, ...source.stageTwo!.modules].map(m => m.Id);
+    expect(modules.includes('module-1:born-mercenary-brat')).toBe(origin === 'Mercenary');
+    if (['Antallos', 'Pirate', 'Tortuga'].includes(origin)) {
+      for (const id of ['module-1:nobility', 'module-2:preparatory-school', 'module-2:military-school'])
+        expect(modules).not.toContain(id);
+    }
+    const saved = source.snapshot()!;
+    const loaded = await create();
+    expect(loaded.componentInstance.restore(saved)).toEqual([]);
+    await settle(loaded);
+    expect(loaded.componentInstance.stageZero?.isComplete).toBe(true);
+    expect(loaded.componentInstance.stageZero?.language).toEqual(source.stageZero?.language);
+    expect(loaded.componentInstance.affiliationExperience).toEqual(source.affiliationExperience);
+  });
+});
+
 describe('Dominion origins', () => {
   it('substitutes one Fighter Pilot skill for Ghost Bear MechWarrior aptitude', async () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
@@ -79,7 +113,8 @@ describe('Dominion origins', () => {
     await chooseText(view, 'app-stage0 #subaff', 'Rasalhague Native');
     await fillChoices(view, one(view, 'app-stage0'));
     expect(view.componentInstance.stageZero?.isComplete).toBe(true);
-    view.componentInstance.dominionMilitaryService = true;
+    one<HTMLInputElement>(view, '#external-service').click();
+    await settle(view);
     expect(view.componentInstance.affiliationExperience.filter(a => a.Stat === 'trait:reputation' && a.Quantity === -100)).toHaveLength(1);
     const saved = view.componentInstance.snapshot()!;
     const loaded = await create();
@@ -144,12 +179,12 @@ describe('Free Rasalhague character persistence', () => {
     const trained = { ...stage.context, tags: [...stage.context.tags, 'school:police-academy' as const] };
     const covert = options(trained).find(m => m.Id === 'module-4:covert-operations')!;
     expect(applicable(covert.Experience, trained)).toContainEqual({ Stat: 'trait:alternative-id', Quantity: 35 });
-    // The Independent/Mercenary destination is still a planned tag.
-    const mercenary = { primary: { ...stage.affiliation.primary, Id: 'affiliation:independent-mercenary' as const } };
+    // Core p. 63: later mercenary service does not change birth affiliation.
     const penalty = { Stat: 'trait:reputation', Quantity: -100 };
     expect(loaded.componentInstance.affiliationExperience).not.toContainEqual(penalty);
-    vi.spyOn(stage, 'currentAffiliation', 'get').mockReturnValue(mercenary);
-    expect(loaded.componentInstance.affiliationExperience).toContainEqual(penalty);                    // body unchanged, still uses `origin`
+    one<HTMLInputElement>(loaded, '#external-service').click();
+    await settle(loaded);
+    expect(loaded.componentInstance.affiliationExperience).toContainEqual(penalty);
   }, 30000));
 });
 

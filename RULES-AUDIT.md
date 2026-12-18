@@ -21,7 +21,7 @@ References below use transcript line numbers, not printed page numbers. Resolve 
 
 | Data | Present | Audit result |
 | --- | ---: | --- |
-| [Affiliations](./src/rules/affiliations.json) | 9 primary; 57 subaffiliation identities | Capellan, Combine, FedSuns, FRR, Dominion, Lyran, Raven Alliance and two Clan parents; many era transitions and source affiliations remain unverified or absent. |
+| [Affiliations](./src/rules/affiliations.json) | 10 primary; 64 subaffiliation identities | Capellan, Combine, FedSuns, FRR, Dominion, Independent, Lyran, Raven Alliance and two Clan parents; many era transitions and source affiliations remain unverified or absent. |
 | [Modules](./src/rules/modules.json) | 48 | 11 Stage 1, 12 Stage 2, 25 Stage 4, including DOME. Naming coverage is much better than mechanical fidelity. Branches/conditional awards are present but incomplete. |
 | [Fields](./src/rules/fields.json) | 56 | Includes Clan Basic Training, Cavalry, Aerospace Warrior, ProtoMech Warrior, Elemental and MechWarrior. Presence does not verify skill lists or prerequisites. |
 | [Schools](./src/rules/schools.json) | 10; 3 training levels | All ten named core schools exist. Several awards, durations, and field offerings differ. |
@@ -30,7 +30,7 @@ References below use transcript line numbers, not printed page numbers. Resolve 
 | [Life events](./src/rules/life-events.json) | 11 outcomes; 10 modifier rules | Dice, points-only percentages and all four stage XP columns match the supplied table. Allocation restrictions match Companion p. 77 (S02). |
 | [Books](./src/rules/books.json) | 12 | Era Digest: Dark Age, Companion, House Arano and Best Guess are registered. Registration is not coverage. |
 | [Archetypes](./src/rules/archetypes.json) | 20 | Labels exist; complete archetype packages/scoring cannot be certified from the supplied excerpts. Treat scores as application guidance unless independently sourced. |
-| [Tags](./src/rules/tags.json) | 15 planned; 1 exclusive group | Caste choices now grant caste identity and category tags; planned identifiers still do not grant selectable affiliations, fields, or residence. |
+| [Tags](./src/rules/tags.json) | 14 planned; 1 exclusive group | Caste choices now grant caste identity and category tags; planned identifiers still do not grant selectable affiliations, fields, or residence. |
 | [Schemas](./src/rules/schema/) | All 11 supplied schemas | Current generator output matches committed schemas; every bundled file passes schema validation. Semantic/source defects below still pass. |
 
 ### Specific verified portions
@@ -190,7 +190,7 @@ F01 phenotype restriction: a Ghost Bear birth affiliation excludes the Aerospace
 
 | ID | Missing work | Existing capability / qualification |
 | --- | --- | --- |
-| N01 | Remaining core affiliations/subaffiliations: FWL; Major/Minor/Deep Periphery; Invading/Homeworld Clans; Terran; Independent; ComStar/WoB. [Core Lyran](../atow-transcripts/rules/atimeofwar/affiliations.md#lyran-alliance-house-steiner) and five provinces implemented for 3076. | Core FRR and both subaffiliations implemented for 3076. Retest the mercenary penalty when Independent is selectable; historical variants remain N04. Ordinary timelines, costs, XP choices, tags and prerequisites fit. Full lists are in the [inventory](./RULES-AUDIT-INVENTORY.md). Do not omit their special notes. |
+| N01 | Remaining core affiliations/subaffiliations: FWL; Major/Minor/Deep Periphery; Invading/Homeworld Clans; Terran; ComStar/WoB. [Core Lyran](../atow-transcripts/rules/atimeofwar/affiliations.md#lyran-alliance-house-steiner) and five provinces implemented for 3076. | Core FRR and both subaffiliations implemented for 3076. [Independent](../atow-transcripts/rules/atimeofwar/affiliations.md#independent) and all seven origins round-trip. Core p. 63 makes Mercenary birth-only; later service applies the FRR/Dominion penalty separately. Check nearest-state languages manually; historical variants remain N04. Ordinary timelines, costs, XP choices, tags and prerequisites fit. Full lists are in the [inventory](./RULES-AUDIT-INVENTORY.md). Do not omit their special notes. |
 | N02 | 2750: FWL/Stewart; Lyran provinces; Terran Hegemony/Hegemony Citizen, Belter, Lunar, Terraformer; Rim Worlds/Apollo, Erdvynn, Finmark, Timbuktu; era Periphery packages. | Flat packages fit. DOME is **already present**, not a missing module; its placeholder field-level predicates are not implemented. [2750](../atow-transcripts/rules/erareport2750.md). |
 | N03 | Golden Century Homeworld base and Clan subpackages, including Burrock, Mongoose, Smoke Jaguar, Sea Fox and other named Clans. | Most flat XP packages fit. Castes, trueborn restrictions, early phenotypes and mandatory transitions do not become complete by entering affiliations. [Golden Century](../atow-transcripts/rules/eradigestgoldencentury.md). |
 | N04 | 3052/3062: Federated Commonwealth parent-state overlays, early Periphery states, full Clan era packages, FRR variants, ComStar/WoB, Second Star League. | Explicit flattened variants can fit. “Birth affiliation plus order membership” and cross-parent access need separate design. [3052](../atow-transcripts/rules/erareport3052.md), [3062](../atow-transcripts/rules/erareport3062.md). |

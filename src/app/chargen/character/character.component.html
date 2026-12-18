@@ -8,8 +8,8 @@
     <div id="character-summary-panel" class="summary-panel" [hidden]="!summaryExpanded">
       <div class="character-summary">
         @for (problem of ledger.phenotype.problems; track $index) { <p class="incomplete">{{ problem }}</p> }
-        @if (modernDominion) {
-          <label><input type="checkbox" [(ngModel)]="dominionMilitaryService"> Joined a mercenary force or another military power (−100 Reputation XP)</label>
+        @if (serviceDescription; as service) {
+          <label><input id="external-service" type="checkbox" [(ngModel)]="joinedExternalService"> Joined {{ service.label }} (−100 Reputation XP)</label>
         }
         @if (ghostBearPilotSkills; as skills) {
           <label for="pilot-aptitude">Fighter Pilot aptitude (required)</label>

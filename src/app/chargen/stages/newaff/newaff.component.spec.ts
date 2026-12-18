@@ -76,6 +76,33 @@ describe('NewaffComponent', () => {
 });
 
 describe('NewaffComponent campaign context', () => {
+  it('limits Independent/Mercenary to Stage 0 and restores its other Skill (core p. 63)', async () => {
+    const fixture = TestBed.createComponent(NewaffComponent);
+    fixture.componentRef.setInput('currentYear', 3076);
+    fixture.detectChanges();
+    await chooseText(fixture, '#aff', 'Independent');
+    await chooseText(fixture, '#subaff', 'Mercenary');
+    const skills = one<HTMLSelectElement>(fixture, 'app-pick-exp select');
+    expect(optionTexts(skills)).not.toContain('Negotiation');
+    expect(optionTexts(skills)).not.toContain('Protocol');
+    await chooseText(fixture, skills, 'Acting');
+    const component = fixture.componentInstance;
+    expect(component.isComplete).toBe(true);
+    expect(component.experience).toContainEqual({ Stat: 'skill:acting', Quantity: 10 });
+    expect(affiliationTags(component.currentAffiliation)).toContain('affiliation:independent-mercenary');
+    const saved = component.snapshot();
+    const loaded = TestBed.createComponent(NewaffComponent);
+    loaded.componentRef.setInput('currentYear', 3076);
+    loaded.detectChanges();
+    loaded.componentInstance.restore(saved, message => { throw Error(message); });
+    loaded.detectChanges();
+    expect(loaded.componentInstance.experience).toEqual(component.experience);
+    fixture.componentRef.setInput('excludedAffiliations', ['affiliation:free-rasalhague']);
+    fixture.detectChanges();
+    expect(optionTexts(one(fixture, '#subaff'))).not.toContain('Mercenary');
+    expect(component.currentAffiliation?.subaffiliation).toBeUndefined();
+  });
+
   it('restores Snow Raven naval caste XP and unlocks Clan training without the Sea Fox condition', async () => {
     const make = () => {
       const fixture = TestBed.createComponent(NewaffComponent);

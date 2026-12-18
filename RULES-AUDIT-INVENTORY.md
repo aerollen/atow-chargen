@@ -97,14 +97,14 @@ This identifies the earlier audit snapshot; after the verified Ice Hellion, Star
 | 1380 | Outer System Citizen | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 1388 | Terran Citizen | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 1396 | Venusian Citizen | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1418 | **Independent** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 1438 | Antallos | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1448 | Astroskaszy | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1458 | Generic | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1467 | Mercenary | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1477 | Pirate | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1487 | Spacer | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1497 | Tortuga | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 1418 | **Independent** | Core p. 63: 50 XP, no flexible exchange. All seven origins selectable from the 3076 snapshot. |
+| 1438 | Antallos | Two skills; Title, Nobility and school restrictions. |
+| 1448 | Astrokaszy | Arabic plus three secondary languages. Printed Streetwise +10 CP interpreted as XP. |
+| 1458 | Generic | Four other skills. Check nearest-state secondary language manually. |
+| 1467 | Mercenary | Birth only; one other skill, no Title. Later service is a separate choice. |
+| 1477 | Pirate | Three skills; Title and school restrictions. Nearest-state language check manual. |
+| 1487 | Spacer | Zero-G aptitude and skill; no TDS or Title. Nearest-state language check manual. |
+| 1497 | Tortuga | Taurian/FedSuns language union; −50 Reputation, no Title, Nobility or named schools. |
 | 1522 | **ComStar/Word of Blake** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 1543 | ComStar Acolyte | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 1551 | ComStar Adept | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |

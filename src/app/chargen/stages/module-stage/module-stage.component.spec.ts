@@ -452,8 +452,9 @@ describe('ModuleStageComponent campaign restrictions', () => {
       view.componentRef.setInput('startingYear', new BehaviorSubject(year));
       view.componentRef.setInput('birthYear', year);
       view.componentRef.setInput('campaignYear', 3101);
-      // Independent/Mercenary is still a planned affiliation.
-      view.componentRef.setInput('priorTags', ['affiliation:independent-mercenary']);
+      const primary = rules.affiliations(year).find(a => a.Id === 'affiliation:independent')!;
+      const subaffiliation = primary.Subaffiliations.find(s => s.Id === 'subaffiliation:independent-mercenary')!;
+      view.componentRef.setInput('affiliation', { primary, subaffiliation });
       await settle(view);
       return view;
     };

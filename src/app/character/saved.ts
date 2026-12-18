@@ -100,7 +100,7 @@ export type SavedCharacter = {
   stage0: SavedStage0,
   /** General Rank Table column, not a second XP balance. Optional for unranked characters and drafts. */
   ghostBearPilotSkill?: string,
-  dominionMilitaryService?: boolean,
+  joinedExternalService?: boolean,
   rankTrack?: 'enlisted' | 'officer',
   /** Stages 1 and 2, then any real-life stages, oldest first. */
   adjustments?: { Stat: `${string}:${string}`, Params?: Record<string, string>, Quantity: number, source: string }[],
@@ -233,7 +233,7 @@ const schema = {
     format: { const: SAVED_FORMAT },
     version: { const: SAVED_VERSION },
     ghostBearPilotSkill: { type: 'string' },
-    dominionMilitaryService: { type: 'boolean' },
+    joinedExternalService: { type: 'boolean' },
     rankTrack: { enum: ['enlisted', 'officer'] },
     vitals: {
       type: 'object',

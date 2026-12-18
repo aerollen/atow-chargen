@@ -15,6 +15,11 @@
     {"Id":"caste:aerospace-naval","Label":"Aerospace (Naval)","Tags":["caste:aerospace"],"Prereq":{"Stat":"trait:phenotype","Params":{"phenotype":"aerospace"},"Present":true},"Experience":[{"Stat":"attribute:body","Quantity":-50},{"Stat":"attribute:strength","Quantity":-50},{"Stat":"attribute:dexterity","Quantity":125},{"Stat":"attribute:reflexes","Quantity":125},{"Stat":"attribute:intelligence","Quantity":50},{"Stat":"attribute:charisma","Quantity":-25},{"Stat":"attribute:edge","Quantity":-100},{"Stat":"trait:compulsion","Params":{"trigger":"Arrogance"},"Quantity":-100},{"Stat":"trait:patient","Quantity":75},{"Stat":"trait:reputation","Quantity":75}],"Citation":{"Book":"book:a-time-of-war","Page":61}}
   ]}],
   "Affiliations": [
+    {"Id":"affiliation:independent","Timeline":[{"From":3076,"Add":{
+      "Label":"Independent","Cost":50,"Experience":[
+        {"Stat":"attribute:willpower","Quantity":20},{"Stat":"attribute:edge","Quantity":20},{"Stat":"trait:equipped","Quantity":-20},{"Stat":"trait:reputation","Quantity":-10},{"Stat":"trait:wealth","Quantity":-10}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":63}
+    }}]},
     {"Id":"affiliation:ghost-bear-dominion","CampaignProfiles":[
       {"From":3100,"Through":3145,"MinAge":0,"MaxAge":34,"RulesYear":3145},
       {"From":3100,"Through":3145,"MinAge":35,"RulesYear":3085}
@@ -503,6 +508,136 @@
     }
   ],
   "Subaffiliations": [
+    {"Id":"subaffiliation:independent-antallos","Parent":"affiliation:independent","Timeline":[{"From":3076,"Add":{
+      "Label":"Antallos","Tags":["rule:independent-school-exclusions"],
+      "Bindings":{"affiliation":"Antallos"},
+      "Prereq":{"Strict":true,"And":[{"Stat":"trait:title","Op":"=","Level":0}]},
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"English"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}}],
+      "Experience":[
+        {"Stat":"attribute:body","Quantity":20},
+        {"Stat":"attribute:willpower","Quantity":10},
+        {"Stat":"attribute:charisma","Quantity":-10},
+        {"Stat":"trait:illiterate","Quantity":-20},
+        {"Stat":"trait:pain-resistance","Quantity":10},
+        {"Stat":"trait:reputation","Quantity":-20},
+        {"Stat":"trait:toughness","Quantity":10},
+        {"Stat":"skill:language","Params":{"subskill":"Japanese"},"Quantity":10},
+        {"Stat":"skill:perception","Quantity":10},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Periphery"},"Quantity":10},
+        {"Pick":{"Count":2,"Options":[{"Stat":"skill:acting"},{"Stat":"skill:escape-artist"},{"Stat":"skill:martial-arts"},{"Stat":"skill:melee-weapons"},{"Stat":"skill:small-arms"},{"Stat":"skill:survival","Params":{"subskill":"Desert"}}]},"Quantity":10}
+      ],
+      "Citation":{"Book":"book:a-time-of-war","Page":63}
+    }}]},
+    {"Id":"subaffiliation:independent-astrokaszy","Parent":"affiliation:independent","Timeline":[{"From":3076,"Add":{
+      "Label":"Astrokaszy",
+      "Bindings":{"affiliation":"Astrokaszy"},
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"Arabic"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"English"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"German"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Greek"}}}],
+      "Experience":[
+        {"Stat":"attribute:body","Quantity":15},
+        {"Stat":"attribute:willpower","Quantity":10},
+        {"Stat":"attribute:charisma","Quantity":-10},
+        {"Stat":"attribute:edge","Quantity":-10},
+        {"Stat":"trait:fit","Quantity":20},
+        {"Stat":"trait:compulsion","Quantity":-20,"Params":{"trigger":"Xenophobic"}},
+        {"Stat":"trait:illiterate","Quantity":-20},
+        {"Stat":"trait:reputation","Quantity":-10},
+        {"Stat":"trait:thick-skinned","Quantity":15},
+        {"Stat":"skill:perception","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Astrokaszy"},"Quantity":10},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Periphery"},"Quantity":10},
+        {"Pick":{"Count":2,"Options":[{"Stat":"skill:acting"},{"Stat":"skill:martial-arts"},{"Stat":"skill:melee-weapons"},{"Stat":"skill:small-arms"},{"Stat":"skill:survival","Params":{"subskill":"Desert"}},{"Stat":"skill:thrown-weapons","Params":{"subskill":{"Choose":true}}}]},"Quantity":15}
+      ],
+      "Citation":{"Book":"book:a-time-of-war","Page":63,"Notes":["Streetwise/Periphery prints +10 CP in the XP table; treated as XP."]}
+    }}]},
+    {"Id":"subaffiliation:independent-generic","Parent":"affiliation:independent","Timeline":[{"From":3076,"Add":{
+      "Label":"Generic",
+      "Bindings":{"affiliation":"Generic"},
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}}],
+      "Experience":[
+        {"Stat":"trait:introvert","Quantity":-10},
+        {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Pick":{"Count":4,"Options":[{"AnyOf":"skill","Exclude":["skill:interest","skill:negotiation"]}]},"Quantity":10}
+      ],
+      "Citation":{"Book":"book:a-time-of-war","Page":63,"Notes":["Check secondary languages against the nearest state."]}
+    }}]},
+    {"Id":"subaffiliation:independent-mercenary","Parent":"affiliation:independent","Timeline":[{"From":3076,"Add":{
+      "Label":"Mercenary",
+      "Bindings":{"affiliation":"Mercenary"},
+      "Tags":["affiliation:independent-mercenary"],
+      "Prereq":{"Strict":true,"And":[{"Stat":"trait:title","Op":"=","Level":0}]},
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"English"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}}],
+      "Experience":[
+        {"Stat":"attribute:charisma","Quantity":-20},
+        {"Stat":"trait:equipped","Quantity":20},
+        {"Stat":"trait:rank","Quantity":20},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Mercenary"},"Quantity":10},
+        {"Pick":{"Count":1,"Options":[{"AnyOf":"skill","Exclude":["skill:negotiation","skill:protocol"]}]},"Quantity":10}
+      ],
+      "Citation":{"Book":"book:a-time-of-war","Page":63}
+    }}]},
+    {"Id":"subaffiliation:independent-pirate","Parent":"affiliation:independent","Timeline":[{"From":3076,"Add":{
+      "Label":"Pirate","Tags":["rule:independent-school-exclusions"],
+      "Bindings":{"affiliation":"Pirate"},
+      "Prereq":{"Strict":true,"And":[{"Stat":"trait:title","Op":"=","Level":0}]},
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}}],
+      "Experience":[
+        {"Stat":"attribute:body","Quantity":20},
+        {"Stat":"attribute:willpower","Quantity":10},
+        {"Stat":"attribute:charisma","Quantity":-30},
+        {"Stat":"trait:pain-resistance","Quantity":10},
+        {"Stat":"trait:reputation","Quantity":-30},
+        {"Stat":"trait:toughness","Quantity":10},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:negotiation","Quantity":5},
+        {"Stat":"skill:perception","Quantity":15},
+        {"Pick":{"Count":3,"Options":[{"Stat":"skill:acting"},{"Stat":"skill:escape-artist"},{"Stat":"skill:martial-arts"},{"Stat":"skill:melee-weapons"},{"Stat":"skill:small-arms"},{"Stat":"skill:survival","Params":{"subskill":{"Choose":true}}}]},"Quantity":10}
+      ],
+      "Citation":{"Book":"book:a-time-of-war","Page":63,"Notes":["Check secondary languages against the nearest state."]}
+    }}]},
+    {"Id":"subaffiliation:independent-spacer","Parent":"affiliation:independent","Timeline":[{"From":3076,"Add":{
+      "Label":"Spacer",
+      "Bindings":{"affiliation":"Spacer"},
+      "Prereq":{"Strict":true,"And":[{"Stat":"trait:title","Op":"=","Level":0},{"Stat":"trait:tds","Op":"=","Level":0}]},
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"English"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}}],
+      "Experience":[
+        {"Stat":"attribute:body","Quantity":-20},
+        {"Stat":"attribute:strength","Quantity":-10},
+        {"Stat":"attribute:dexterity","Quantity":10},
+        {"Stat":"attribute:reflexes","Quantity":10},
+        {"Stat":"trait:equipped","Quantity":10},
+        {"Stat":"trait:g-tolerance","Quantity":20},
+        {"Stat":"trait:introvert","Quantity":-20},
+        {"Stat":"trait:natural-aptitude","Quantity":20,"Params":{"skill":"skill:zero-g-operations"}},
+        {"Stat":"skill:career","Params":{"subskill":"Ship's Crew"},"Quantity":10},
+        {"Stat":"skill:zero-g-operations","Quantity":10},
+        {"Or":[{"Stat":"skill:appraisal"},{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:navigation","Params":{"subskill":"space"}},{"Stat":"skill:negotiation"},{"Stat":"skill:sensor-operations"}],"Quantity":10}
+      ],
+      "Citation":{"Book":"book:a-time-of-war","Page":63,"Notes":["Check secondary languages against the nearest state."]}
+    }}]},
+    {"Id":"subaffiliation:independent-tortuga","Parent":"affiliation:independent","Timeline":[{"From":3076,"Add":{
+      "Label":"Tortuga","Tags":["rule:independent-school-exclusions"],
+      "Bindings":{"affiliation":"Tortuga"},
+      "Prereq":{"Strict":true,"And":[{"Stat":"trait:title","Op":"=","Level":0}]},
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"English"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"French"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"German"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Hindi"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Russian"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}}],
+      "Experience":[
+        {"Stat":"attribute:body","Quantity":10},
+        {"Stat":"attribute:strength","Quantity":10},
+        {"Stat":"attribute:willpower","Quantity":20},
+        {"Stat":"attribute:charisma","Quantity":-40},
+        {"Stat":"trait:pain-resistance","Quantity":10},
+        {"Stat":"trait:reputation","Quantity":-50},
+        {"Stat":"trait:toughness","Quantity":10},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:martial-arts","Quantity":10},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:perception","Quantity":10},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Periphery"},"Quantity":10},
+        {"Pick":{"Count":3,"Options":[{"Stat":"skill:acting"},{"Stat":"skill:escape-artist"},{"Stat":"skill:melee-weapons"},{"Stat":"skill:small-arms"},{"Stat":"skill:survival","Params":{"subskill":{"Choose":true}}}]},"Quantity":10}
+      ],
+      "Citation":{"Book":"book:a-time-of-war","Page":63}
+    }}]},
     {"Id":"subaffiliation:ghost-bear-clansman","Parent":"affiliation:ghost-bear-dominion","Timeline":[{"From":3081,"Add":{
       "Label":"Ghost Bear Clansman","Tags":["location:clan","affiliation:clan-ghost-bear"],
       "OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior","historical-clan-advanced-elemental"],

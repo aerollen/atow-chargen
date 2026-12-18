@@ -189,7 +189,9 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 **F10:** [Companion pp. 76–77](../atow-transcripts/rules/atimeofwar/character-creation.md#random-life-events-table) uses starting XP, named affiliations and tags through the rolling stage. Event XP changes stats, not the spending pool. Vitals includes a separate single-roll points-only calculator. Full points-only creation is F12.
 
-**Next blocker: Independent / Mercenary (N01).** Implement the core origin and test actual changes into mercenary service from FRR and Dominion origins. ComStar is also still a planned destination.
+**Next blocker: ComStar/Word of Blake (N01).** Implement the core origins and exercise the real ComStar destination for FM Rasalhague natives and expatriates, checking that declared service cannot double the penalty.
+
+**Independent (N01):** [Core p. 63](../atow-transcripts/rules/atimeofwar/affiliations.md#independent) supersedes the erroneous transcript exchanges and Clan ban. All seven origins round-trip from the 3076 snapshot. Mercenary is Stage 0 only; later service is recorded separately for FRR and Dominion. Spacer has Natural Aptitude/Zero-G Operations and a separate skill award. Tortuga uses Taurian/FedSuns languages and −50 Reputation. Check nearest-state secondary languages manually for Generic, Pirate and Spacer. Astrokaszy Streetwise prints +10 CP, interpreted as XP.
 
 **Dominion (F01/N05/N06):** [FM:3085](../atow-transcripts/rules/fieldmanual3085/role-playing.md#hybrid-factions) permits selection from 3072, not the 3052 replacement listing. Clansman moves from Invading Clans in 3081; the core FRR option stays distinct. [3145](../atow-transcripts/rules/erareport3145/affiliations.md#rasalhague-dominion) replaces FM below age 35 in Dark Age campaigns and drops Expatriate. Both profiles provide English and Swedish, native Freeborn access and trait limits. Aerospace Sibko uses MechWarrior and one saved Fighter Pilot aptitude skill. The 3145 military-service checkbox records membership independently of affiliation changes; the Reputation penalty applies only once.
 
@@ -219,7 +221,7 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 **E16 / F08:** The summary stores an optional enlisted/officer track separately from pooled Rank XP. General grades are E1–E12 and O1–O12. Stage 3 defers the officer tag so the qualifying field can be selected and restored. Wrap-up requires the correct track; Rank TP can be increased there. Faction titles, organizational identities, multiple simultaneous ranks and special grade exceptions remain F08 work.
 
-**N01/M13/M15 — core Free Rasalhague Republic:** [Core transcript](../atow-transcripts/rules/atimeofwar/affiliations.md#free-rasalhague-republic) packages, languages and both subaffiliations are selectable at 3076. Ghost Bear Dominion natives use Clan eligibility only in childhood. Both origins round-trip with Guerilla Insurgent (ten faction awards plus shared awards and 180 flexible XP). Restored tags also select Covert awards when the test supplies Police Academy training. The one-time −100 Reputation on joining a mercenary command uses a simulated destination until Independent/Mercenary is selectable. The Combine district remains separate.
+**N01/M13/M15 — core Free Rasalhague Republic:** [Core transcript](../atow-transcripts/rules/atimeofwar/affiliations.md#free-rasalhague-republic) packages, languages and both subaffiliations are selectable at 3076. Ghost Bear Dominion natives use Clan eligibility only in childhood. Both origins round-trip with Guerilla Insurgent (ten faction awards plus shared awards and 180 flexible XP). Restored tags also select Covert awards when the test supplies Police Academy training. The one-time −100 Reputation on joining a mercenary command uses the service declaration, not an affiliation change. The Combine district remains separate.
 
 **FRR dates (N04):** 3076 is a core snapshot, not a historical start/end claim. Enter the 3052 and 3062 variants separately. Reconcile the [FM:3085 replacement note](../atow-transcripts/rules/fieldmanual3085/role-playing.md#fallen-factions) naming 3052 with the later FRR packages before extending availability.
 
@@ -227,7 +229,7 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 **Dark Age campaign prerequisites (M10, M06, E05) implemented.** Born Mercenary Brat uses campaign years 3101–3131 (EDG 4+, cost 245, Reputation −75); absent campaign uses core and 2750 remains distinct. Adolescent Warfare exclusions end before 3132; border guidance includes 3132. Family Training is a military-only school; Republic Splinters need Connections 1+ in 3133–3135. No civilian schools changed.
 
-**Origin coverage (N01/N06):** Crucis March is selectable. Independent/Mercenary, Terran, Core Republican, Republic and Splinter tags are planned, not selectable bundled packages. Tests supply these facts directly. Wire them when adding the missing affiliations, including Outer Prefecture ancestry for Splinters, and retest actual selections.
+**Origin coverage (N01/N06):** Crucis March is selectable. Independent/Mercenary unlocks Born Mercenary Brat. Terran, Core Republican, Republic and Splinter tags are planned, not selectable bundled packages. Tests supply these facts directly. Wire them when adding the missing affiliations, including Outer Prefecture ancestry for Splinters, and retest actual selections.
 
 Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives apply EDG −25 **or** Reputation −25, never both. Tour duration (S04), Cloister cost (S05) and the Aerospace Warrior mapping (S10) are resolved. The ComStar 3101/3102 discrepancy is separate; retain 3102 pending evidence.
 

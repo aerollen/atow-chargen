@@ -12,6 +12,42 @@ const affiliation = (id: string, year: number) => rules.affiliations(rules.year(
 const sub = (id: string, year: number) => affiliation('federated-suns', year).Subaffiliations.find(item => item.Id === `subaffiliation:${id}`)!;
 
 describe('affiliation source boundaries', () => {
+  // Core p. 63: Independent, including the Spacer trait rather than a second skill award.
+  it('offers the seven Independent origins in the core snapshot', () => {
+    expect(affiliation('independent', 3075)).toBeUndefined();
+    for (const year of [3076, 3077]) {
+      const parent = affiliation('independent', year);
+      expect(parent.Cost).toBe(50);
+      expect(parent.Experience.map(e => e.Quantity)).toEqual([20, 20, -20, -10, -10]);
+      expect(parent.Subaffiliations.map(s => s.Label)).toEqual(['Antallos', 'Astrokaszy', 'Generic', 'Mercenary', 'Pirate', 'Spacer', 'Tortuga']);
+      const [antallos, astro, generic, merc, pirate, spacer, tortuga] = parent.Subaffiliations;
+      expect([antallos, astro, generic, merc, pirate, tortuga].map(s => s.Experience.at(-1))).toMatchObject(
+        [2, 2, 4, 1, 3, 3].map((Count, i) => ({ Pick: { Count }, Quantity: i === 1 ? 15 : 10 })));
+      expect(merc.Tags).toContain('affiliation:independent-mercenary');
+      expect(merc.Experience).toContainEqual({ Stat: 'trait:rank', Quantity: 20 });
+      expect(spacer.Experience).toContainEqual({ Stat: 'trait:natural-aptitude', Params: { skill: 'skill:zero-g-operations' }, Quantity: 20 });
+      expect(spacer.Experience.filter(e => 'Stat' in e && e.Stat === 'skill:zero-g-operations')).toEqual([{ Stat: 'skill:zero-g-operations', Quantity: 10 }]);
+      expect(tortuga.Experience).toContainEqual({ Stat: 'trait:reputation', Quantity: -50 });
+    }
+  });
+
+  it('enforces Independent school and trait exclusions (core p. 63)', () => {
+    const year = rules.year(3076)!;
+    const modules = [...rules.modules(year, 1), ...rules.modules(year, 2)];
+    for (const sub of affiliation('independent', year).Subaffiliations) {
+      const context = { registry: rules.tags, tags: [sub.Id, ...(sub.Tags ?? [])], known: 'all' as const };
+      for (const id of ['module-1:nobility', 'module-2:preparatory-school', 'module-2:military-school']) {
+        const module = modules.find(m => m.Id === id)!;
+        expect(evaluate(module.Prereq!, context) === false).toBe(['Antallos', 'Pirate', 'Tortuga'].includes(sub.Label));
+      }
+      for (const [Stat, xp] of [['trait:title', 300], ['trait:tds', -100]] as const) {
+        const totals = new XpLedger(rules.catalog).add({ Stat }, xp).totals;
+        const allowed = !sub.Prereq || evaluate(sub.Prereq, { ...context, stats: { catalog: rules.catalog, totals } });
+        expect(allowed).toBe(Stat === 'trait:title' ? ['Generic', 'Astrokaszy'].includes(sub.Label) : sub.Label !== 'Spacer');
+      }
+    }
+  });
+
   it('uses the 3072 hybrid formation date and keeps the FRR sub-affiliation distinct', () => {
     expect(affiliation('ghost-bear-dominion', 3071)).toBeUndefined();
     for (const year of [3072, 3073, 3076, 3079, 3080, 3081, 3082, 3085]) {

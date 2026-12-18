@@ -53,8 +53,8 @@ export class NewaffComponent {
       this.cache = {
         key,
         affiliations: year === undefined ? [] : this.rules.affiliations(year,
-          this.birthYear !== undefined && this.campaignYear !== undefined ? { birthYear: this.birthYear, campaignYear: this.campaignYear } : undefined)
-          .filter(affiliation => !this.excludedAffiliations.includes(affiliation.Id))
+          this.birthYear !== undefined && this.campaignYear !== undefined ? { birthYear: this.birthYear, campaignYear: this.campaignYear } : undefined,
+          this.excludedAffiliations)
       };
     }
     return this.cache.affiliations;

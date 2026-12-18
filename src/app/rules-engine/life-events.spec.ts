@@ -22,6 +22,7 @@ it('uses only named affiliation categories, not geography, for event modifiers',
     lifeEventModifiers(world.lifeEventModifiers(year), { registry: world.tags, tags, known: 'all' }, 5000).map(m => m.value);
   const origins = world.affiliations(year);
   expect(origins.map(a => [a.Id, modifiers([a.Id, ...(a.Tags ?? [])])])).toEqual([
+    ['affiliation:independent', []],
     ['affiliation:ghost-bear-dominion', []],
     ['affiliation:raven-alliance', []],
     ['affiliation:lyran-alliance', [1]], ['affiliation:free-rasalhague', []],

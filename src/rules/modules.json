@@ -628,6 +628,7 @@
             "Tags": ["upbringing:privileged"],
             "Prereq": {
               "And": [
+                {"Not":{"Tag":"rule:independent-school-exclusions"}},
                 {"Not":{"Tag":"location:clan"}},
                 {
                   "Sum": [{"Stat":"trait:title"},{"Stat":"trait:wealth"},{"Stat":"trait:property"}],
@@ -1990,7 +1991,7 @@
             "Cost": 500,
             "Duration": 6,
             "Tags": ["class:warrior"],
-            "Prereq": {"Stat":"attribute:willpower","Op":">=","Level":3},
+            "Prereq": {"And":[{"Not":{"Tag":"rule:independent-school-exclusions"}},{"Stat":"attribute:willpower","Op":">=","Level":3}]},
             "Experience": [
               {"Stat":"attribute:charisma","Quantity":50},
               {"Stat":"trait:connections","Quantity":15},
@@ -2032,6 +2033,7 @@
             "Duration": 6,
             "Prereq": {
               "And": [
+                {"Not":{"Tag":"rule:independent-school-exclusions"}},
                 {"Not":{"Tag":"module-1:back-woods"}},
                 {"Not":{"Tag":"module-1:fugitives"}},
                 {"Stat":"trait:illiterate","Op":"=","Level":0}

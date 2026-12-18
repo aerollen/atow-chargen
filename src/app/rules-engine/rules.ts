@@ -14,6 +14,16 @@ export type Subaffiliation = SubaffiliationInfo & { Id: TagId, Parent: TagId };
 export type PrimaryAffiliation = AffiliationInfo & { Id: TagId, Subaffiliations: Subaffiliation[] };
 export type AffiliationContext = { birthYear: number, campaignYear: number };
 
+/** Core FRR and Dominion notes: later service is not a Mercenary birth affiliation (core p. 63). */
+export function externalService(primary: PrimaryAffiliation, sub?: Subaffiliation) {
+  if (primary.Id === 'affiliation:free-rasalhague') return { label: 'a mercenary command', comStar: false };
+  if (primary.Id !== 'affiliation:ghost-bear-dominion') return undefined;
+  if (primary.Citation?.Book === 'book:era-report-3145') return { label: 'a mercenary force or another military power', comStar: false };
+  if (sub?.Id === 'subaffiliation:rasalhague-native' || sub?.Id === 'subaffiliation:rasalhague-expatriate')
+    return { label: 'a mercenary force or ComStar', comStar: true };
+  return undefined;
+}
+
 /** Core pp. 59–61. Service entry is not the birth, training or campaign date. */
 export function protoMechCaste(parent: TagId, clan: TagId, campaign: number, registry: TagRegistry) {
   if (campaign < 3062) return undefined;
@@ -172,19 +182,21 @@ export class Rules {
     return this.archetypeIds.find(known => known === id);
   }
 
-  affiliations(year: Year, context?: AffiliationContext): PrimaryAffiliation[] {
+  affiliations(year: Year, context?: AffiliationContext, excluded: readonly TagId[] = []): PrimaryAffiliation[] {
     return this.files.affiliations.Affiliations.flatMap(entity => {
       const age = context && context.campaignYear - context.birthYear;
       const profile = context && age !== undefined && age >= 0 ? entity.CampaignProfiles?.find(p =>
         context.campaignYear >= p.From && context.campaignYear <= p.Through && age >= p.MinAge && (p.MaxAge === undefined || age <= p.MaxAge)) : undefined;
       const rulesYear = profile ? this.year(profile.RulesYear) ?? year : year;
       const affiliation = present(entity, rulesYear);
-      if (!affiliation) return [];
+      if (!affiliation || excluded.includes(affiliation.Id)) return [];
       const subaffiliations = this.files.affiliations.Subaffiliations
         .filter(sub => sub.Parent === entity.Id)
         .flatMap(sub => {
           if (profile?.ExcludeBefore?.some(exclusion => exclusion.Id === sub.Id && context!.campaignYear < exclusion.Year)) return [];
           const subYear = profile?.SubaffiliationCampaignYears?.includes(sub.Id) && context ? this.year(context.campaignYear) ?? rulesYear : rulesYear;
+          // Core p. 63: late recruits choose another affiliation.
+          if (excluded.length && sub.Id === 'subaffiliation:independent-mercenary') return [];
           const info = present(sub, subYear);
           const shared = [info?.OverlaySet, ...(info?.AdditionalOverlaySets ?? [])].flatMap(ref => {
             if (!ref) return [];

@@ -7,6 +7,7 @@ import { SuggestedModifier, lifeEventModifiers } from '../../rules-engine/life-e
 import { BirthContext, fieldAptitudeModifier, selectedPhenotype } from '../../rules-engine/phenotypes';
 import { naturalAptitudeApplies } from '../../rules-engine/natural-aptitude';
 import { Requirement } from '../../rules-engine/rules-data';
+import { externalService } from '../../rules-engine/rules';
 import { RulesService } from '../../rules-engine/rules.service';
 import { TagId } from '../../rules-engine/tags/tags';
 import { XpLedger } from '../../rules-engine/xp';
@@ -52,7 +53,7 @@ export class CharacterComponent implements AfterViewInit {
   /** Stages 3 and 4, oldest first. */
   RealLife: RealLifeStage[] = [];
   ghostBearPilotSkill?: string;
-  dominionMilitaryService = false;
+  joinedExternalService = false;
   rankTrack: SavedCharacter['rankTrack'];
   private wrapupOpened = false;
   private selectedRiverTab: 'stages' | 'wrapup' = 'stages';
@@ -139,15 +140,7 @@ export class CharacterComponent implements AfterViewInit {
       if (share && changed) held = [...scale(held, share.Held), ...scale(stage.affiliationExperience, share.New)];
     }
     // Birth-origin penalties apply once, outside subsequent affiliation scaling.
-    const birth = this.stageZero.currentAffiliation;
-    const rasalhague = birth.subaffiliation?.Id === 'subaffiliation:rasalhague-native' ||
-      birth.subaffiliation?.Id === 'subaffiliation:rasalhague-expatriate';
-    const mercenaryOrigin = birth.primary.Id === 'affiliation:free-rasalhague' || rasalhague || this.modernDominion;
-    if ((this.modernDominion && this.dominionMilitaryService) || this.stages.some(stage => {
-      const tags = affiliationTags(stage.currentAffiliation);
-      return (mercenaryOrigin && tags.includes('affiliation:independent-mercenary')) ||
-        (rasalhague && !this.modernDominion && tags.includes('affiliation:comstar'));
-    }))
+    if (this.serviceDescription && (this.joinedExternalService || this.joinedComStar))
       return [...held, { Stat: 'trait:reputation', Quantity: -100 }];
     return held;
   }
@@ -212,9 +205,14 @@ export class CharacterComponent implements AfterViewInit {
     return this.ledger.total;
   }
 
-  get modernDominion(): boolean {
-    const origin = this.stageZero?.currentAffiliation?.primary;
-    return origin?.Id === 'affiliation:ghost-bear-dominion' && origin.Citation?.Book === 'book:era-report-3145';
+  get serviceDescription() {
+    const birth = this.stageZero?.currentAffiliation;
+    return birth && externalService(birth.primary, birth.subaffiliation);
+  }
+
+  private get joinedComStar(): boolean {
+    return !!this.serviceDescription?.comStar &&
+      this.stages.some(stage => affiliationTags(stage.currentAffiliation).includes('affiliation:comstar'));
   }
 
   get ghostBearPilotSkills() {
@@ -417,7 +415,7 @@ export class CharacterComponent implements AfterViewInit {
       vitals: this.vitals.snapshot(),
       stage0: this.stageZero.snapshot(),
       ...(this.ghostBearPilotSkills && this.ghostBearPilotSkill ? { ghostBearPilotSkill: this.ghostBearPilotSkill } : {}),
-      ...(this.modernDominion && this.dominionMilitaryService ? { dominionMilitaryService: true } : {}),
+      ...(this.serviceDescription && this.joinedExternalService ? { joinedExternalService: true } : {}),
       ...(this.rankTrack ? { rankTrack: this.rankTrack } : {}),
       stages: this.stages.map(stage => stage.snapshot()),
       ...(this.wrapUpAdjustments.length ? { adjustments: this.wrapUpAdjustments } : {})
@@ -434,7 +432,7 @@ export class CharacterComponent implements AfterViewInit {
     const report = (problem: string) => problems.push(problem);
     if (!this.vitals || !this.stageZero) return ['The character form isn’t ready.'];
     this.ghostBearPilotSkill = saved.ghostBearPilotSkill;
-    this.dominionMilitaryService = !!saved.dominionMilitaryService;
+    this.joinedExternalService = !!saved.joinedExternalService;
     this.rankTrack = saved.rankTrack;
     this.vitals.restore(saved.vitals, within(report, 'Vitals'));
     this.ref.detectChanges();
