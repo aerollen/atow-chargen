@@ -792,6 +792,8 @@ describe('ModuleStageComponent campaign restrictions', () => {
     view.componentInstance.restore(saved, issue => reports.push(issue));
     expect(reports).toEqual([]);
     expect(view.componentInstance.exp!.pickChoices.last.snapshot()).toEqual(savedPicks);
+    view.componentInstance.exp!.pickChoices.last.restore([{ option: 'skill:artillery' }, ...savedPicks.slice(1)], () => {});
+    expect(view.componentInstance.policeFieldPicksSatisfied).toBe(false);
     const awarded = police.map(skill => ({ ...skill, Quantity: 25 }));
     const spy = vi.spyOn(view.componentInstance.exp!.pickChoices.last, 'experience', 'get').mockReturnValue(awarded);
     expect(view.componentInstance.policeFieldPicksSatisfied).toBe(true);
@@ -800,6 +802,8 @@ describe('ModuleStageComponent campaign restrictions', () => {
     view.componentRef.setInput('priorTags', ['field:police-officer', 'field:detective', 'field:doctor']);
     await settle(view);
     expect(view.componentInstance.exp!.pickChoices.last.pickers.first.options.length).toBeGreaterThan(4);
+    expect(view.componentInstance.exp!.pickChoices.last.snapshot()[0]).toEqual({});
+    expect(view.componentInstance.modulePickFields).toBeUndefined();
     expect(view.componentInstance.policeFieldProvenanceComplete).toBe(false);
     expect(view.componentInstance.policeFieldPicksSatisfied).toBe(true);
     spy.mockReturnValue([awarded[0], awarded[0], ...awarded.slice(2)]);
@@ -860,6 +864,9 @@ describe('ModuleStageComponent campaign restrictions', () => {
     const awarded = ['acting', 'administration', 'leadership', 'negotiation', 'training', 'sensor-operations'].map(id => ({ Stat: `skill:${id}` as const, Quantity: 25 }));
     const picker = () => view.componentInstance.exp!.pickChoices.last;
     expect(view.componentInstance.insiderFieldPicksSatisfied).toBe(true);
+    picker().restore([{ option: 'skill:small-arms' }, ...savedPicks.slice(1)], () => {});
+    expect(view.componentInstance.insiderFieldPicksSatisfied).toBe(false);
+    picker().restore(savedPicks, issue => reports.push(issue));
     view.componentRef.setInput('priorTags', ['school:solaris-internship']);
     view.componentRef.setInput('internshipSkills', awarded);
     await settle(view);
@@ -887,6 +894,31 @@ describe('ModuleStageComponent campaign restrictions', () => {
     expect(view.componentInstance.moduleExperience).toContainEqual({ Stat: 'trait:in-for-life', Quantity: -100 });
   });
 
+  it('rejects a stale Civilian Job pick outside the acquired Field', async () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const rules = TestBed.inject(RulesService);
+    const view = TestBed.createComponent(ModuleStageComponent);
+    view.componentRef.setInput('stage', 4);
+    view.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(3076)));
+    view.componentRef.setInput('birthYear', rules.year(3050));
+    view.componentRef.setInput('campaignYear', 3100);
+    const primary = rules.affiliations(rules.year(3076)!).find(item => item.Id === 'affiliation:invading-clan')!;
+    view.componentRef.setInput('affiliation', { primary });
+    view.componentRef.setInput('priorTags', ['field:clan-cavalry']);
+    view.componentRef.setInput('careerFieldIds', ['field:clan-cavalry']);
+    const skills = ['artillery', 'martial-arts', 'melee-weapons', 'sensor-operations'].map(id => ({ Stat: `skill:${id}` as const }));
+    view.componentRef.setInput('careerFieldSkills', [skills]);
+    await settle(view);
+    await chooseText(view, '#bkg4', 'Civilian Job');
+    const picks = view.componentInstance.exp!.pickChoices.last;
+    const reports: string[] = [];
+    picks.restore([{ option: 'skill:small-arms' }, ...skills.slice(1).map(skill => ({ option: skill.Stat }))], issue => reports.push(issue));
+    await settle(view);
+    expect(reports).toEqual([expect.stringContaining('no longer offered')]);
+    expect(view.componentInstance.civilianJobFieldSatisfied).toBe(false);
+    expect(view.componentInstance.isComplete).toBe(false);
+  });
+
   it('checks Solaris picks from Military Fields, excluding Officer Training and deferring ambiguous Tech Fields', async () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const rules = TestBed.inject(RulesService);
@@ -905,6 +937,9 @@ describe('ModuleStageComponent campaign restrictions', () => {
     await chooseText(view, '#bkg4', 'Solaris VII Games');
     const picks = view.componentInstance.exp!.pickChoices.last;
     expect(picks.pickers.first.options).toEqual(cavalry);
+    expect(view.componentInstance.solarisFieldProvenanceComplete).toBe(true);
+    picks.restore([{ option: 'skill:leadership' }, ...cavalry.slice(1).map(skill => ({ option: skill.Stat }))], () => {});
+    expect(view.componentInstance.solarisFieldPicksSatisfied).toBe(false);
     const awarded = cavalry.map(ref => ({ ...ref, Quantity: 45 }));
     const spy = vi.spyOn(picks, 'experience', 'get').mockReturnValue(awarded);
     expect(view.componentInstance.solarisFieldPicksSatisfied).toBe(true);
@@ -915,6 +950,10 @@ describe('ModuleStageComponent campaign restrictions', () => {
     expect(picks.pickers.first.options.length).toBeGreaterThan(6);
     expect(view.componentInstance.solarisFieldProvenanceComplete).toBe(false);
     expect(view.componentInstance.solarisFieldPicksSatisfied).toBe(true);
+    spy.mockRestore();
+    expect(picks.snapshot()[0]).toEqual({});
+    expect(view.componentInstance.modulePickFields).toBeUndefined();
+    expect(view.componentInstance.solarisFieldPicksSatisfied).toBe(false);
   });
 
   it('persists a Tour of Duty choice of fewer than the maximum skill awards', async () => {
@@ -942,7 +981,10 @@ describe('ModuleStageComponent campaign restrictions', () => {
     first.componentInstance.changeTourSkillCount(1);
     await settle(first);
     const picks = first.componentInstance.optionalexp!.pickChoices.last;
-    picks.restore([{ option: 'skill:small-arms' }], () => { });
+    const staleIssues: string[] = [];
+    picks.restore([{ option: 'skill:negotiation' }], issue => staleIssues.push(issue));
+    expect(staleIssues).toEqual([expect.stringContaining('skill:negotiation')]);
+    expect(first.componentInstance.isComplete).toBe(false);
     expect(first.componentInstance.tourSkillPicksSatisfied).toBe(false);
     picks.restore([{ option: 'skill:artillery' }], () => { });
     expect(first.componentInstance.tourSkillPicksSatisfied).toBe(true);

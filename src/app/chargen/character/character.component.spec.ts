@@ -38,9 +38,11 @@ describe('Dominion origins', () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const view = TestBed.createComponent(CharacterComponent);
     view.componentRef.setInput('character', new Character({ Option: Option.Create }));
+    view.detectChanges();
+    const component = view.componentInstance;
+    component.vitals!.startingYear = 3145;
+    component.vitals!.startingAge = 24;
     await settle(view);
-    await type(view, '#startingYear', '3145', 'change');
-    await type(view, '#startingAge', '24', 'change');
     await chooseText(view, 'app-stage0 #aff', 'Rasalhague Dominion');
     await chooseText(view, 'app-stage0 #subaff', 'Ghost Bear Clansman');
     await chooseText(view, 'app-stage0 #caste', 'Aerospace');
@@ -50,12 +52,10 @@ describe('Dominion origins', () => {
     await choose(view, phenotype, 3);
     await chooseText(view, '#bkg2', 'Trueborn Sibko');
     await chooseText(view, '#bkgopt2', 'Aerospace');
-    const component = view.componentInstance;
     const reqs = JSON.stringify(component.stageTwo!.reqs);
     expect(reqs).toContain('mechwarrior');
     expect(JSON.stringify(component.stageTwo!.optionReq)).toContain('mechwarrior');
     expect(component.ledger.phenotype.id).toBe('phenotype:mechwarrior');
-    await settle(view);
     expect(component.ghostBearPilotSkills).toHaveLength(5);
     await choose(view, one(view, '#pilot-aptitude'), 1);
     expect(component.aptitudeModifier({ Stat: 'skill:gunnery', Params: { subskill: 'aerospace' }, Quantity: 80 })).toBe(-1);
@@ -63,6 +63,7 @@ describe('Dominion origins', () => {
     expect(component.aptitudeModifier({ Stat: 'skill:gunnery', Params: { subskill: 'mech' }, Quantity: 80 })).toBe(0);
     expect(component.snapshot()?.ghostBearPilotSkill).toBe(component.ghostBearPilotSkills![0].key);
   });
+  
   it('restores a Rasalhague native with both primary languages and no caste', async () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules), { provide: RngService, useValue: { Roll: () => 3 } }] });
     const create = async () => {
@@ -221,8 +222,6 @@ describe('bundled Sibko career character persistence', () => {
     // TODO: if other specs need these helpers, move them (newCharacter, roundTrip,
     // chooseModule, acceptModule, addModule, addSchool, solarisRules) to a shared testing
     // file next to ../../testing/dom. Kept here for now so the whole flow is in one place.
-    // TODO: the 'provenance' tests set component internals directly; they would be
-    // better as small unit tests on the *ProvenanceComplete getters.
 
     type Fixture = ComponentFixture<CharacterComponent>;
     type Pick = { option: string; params?: Record<string, string> };
@@ -281,7 +280,10 @@ describe('bundled Sibko career character persistence', () => {
 
     // Save -> JSON -> parse -> restore into a fresh component; nothing may change.
     async function roundTrip(fixture: Fixture) {
-      const saved = fixture.componentInstance.snapshot()!;
+      return restoreSnapshot(fixture.componentInstance.snapshot()!);
+    }
+
+    async function restoreSnapshot(saved: SavedCharacter) {
       const parsed = parseSavedCharacter(JSON.stringify(saved));
       if (!('character' in parsed)) throw new Error(parsed.problems.join());
       const loaded = await newCharacter();
@@ -337,7 +339,7 @@ describe('bundled Sibko career character persistence', () => {
       });
     });
 
-    it('Civilian Job: only offers skills the Sibko Field grants; restores picks; rejects a stale pick', async () => {
+    it('Civilian Job: only offers skills the Sibko Field grants; restores picks', async () => {
       const fixture = await startMerchant();
       const host = lastHost(fixture);
       await chooseModule(fixture, host, 'Civilian Job');
@@ -349,19 +351,12 @@ describe('bundled Sibko career character persistence', () => {
       expect(job.civilianJobFieldSatisfied).toBe(true);
       expect(job.isComplete).toBe(true);
 
-      const { loaded, last } = await roundTrip(fixture);
+      const { last } = await roundTrip(fixture);
       expect(last.isComplete).toBe(true);
       expect(last.civilianJobFieldSatisfied).toBe(true);
       expect(last.careerFieldSkills).toEqual(job.careerFieldSkills);
       expect(last.previousTags).toContain('module-2:freeborn-sibko');
       expect(last.exp!.pickChoices.last.snapshot()).toEqual(validPicks);
-
-      const reports: string[] = [];
-      last.exp!.pickChoices.last.restore([{ option: 'skill:small-arms' }, ...validPicks.slice(1)], m => reports.push(m));
-      await settle(loaded);
-      expect(reports).toContainEqual(expect.stringContaining('no longer offered'));
-      expect(last.civilianJobFieldSatisfied).toBe(false);
-      expect(last.isComplete).toBe(false);
     }, SLOW);
 
     it('Clan Warrior Washout: restores skill losses and hides skills the Field blocks', async () => {
@@ -398,18 +393,11 @@ describe('bundled Sibko career character persistence', () => {
         return fixture;
       }
 
-      it('restores the skill count and picks; rejects a skill the tour does not offer', async () => {
+      it('restores the skill count and picks', async () => {
         const fixture = await buildTour();
-        const { loaded, last } = await roundTrip(fixture);
+        const { last } = await roundTrip(fixture);
         expect(last.effectiveTourSkillCount).toBe(2);
         expect(last.tourSkillPicksSatisfied).toBe(true);
-
-        const reports: string[] = [];
-        last.optionalexp!.pickChoices.last.restore([{ option: 'skill:negotiation' }, tourPicks[1]], m => reports.push(m));
-        await settle(loaded);
-        expect(reports).toEqual([expect.stringContaining('skill:negotiation')]);
-        expect(last.tourSkillPicksSatisfied).toBe(false);
-        expect(last.isComplete).toBe(false);
       }, SLOW);
 
       it('a legacy save without tourSkillCount asks for 10 picks and is incomplete', async () => {
@@ -430,7 +418,7 @@ describe('bundled Sibko career character persistence', () => {
     });
 
     describe('Solaris VII Games taken twice', () => {
-      async function buildRepeat() {
+      it('charges In For Life on the repeat and persists it', async () => {
         const fixture = await startMerchant();
         const host = lastHost(fixture);
         await chooseModule(fixture, host, 'Solaris VII Games');
@@ -444,47 +432,18 @@ describe('bundled Sibko career character persistence', () => {
         const repeat = await acceptModule(fixture, await addModule(fixture, 'Solaris VII Games'));
         repeat.exp!.pickChoices.last.restore(solarisPicks, throwIssue);
         await settle(fixture);
-        return { fixture, repeat };
-      }
-
-      it('charges In For Life on the repeat, persists it, and rejects a stale pick', async () => {
-        const { fixture, repeat } = await buildRepeat();
         expect(repeat.moduleExperience).toContainEqual({ Stat: 'trait:in-for-life', Quantity: -150 });
         expect(repeat.isComplete).toBe(true);
-
-        const { loaded, last } = await roundTrip(fixture);
+        const { last } = await roundTrip(fixture);
         expect(last.moduleExperience).toContainEqual({ Stat: 'trait:in-for-life', Quantity: -150 });
         expect(last.moduleExperience).toContainEqual({
           Set: { Options: [{ AnyOf: 'attribute' }, { AnyOf: 'trait' }, { AnyOf: 'skill' }] }, Quantity: 125
         });
         expect(last.solarisFieldPicksSatisfied).toBe(true);
-
-        last.exp!.pickChoices.last.restore([{ option: 'skill:negotiation' }, ...solarisPicks.slice(1)], () => {});
-        await settle(loaded);
-        expect(last.solarisFieldPicksSatisfied).toBe(false);
-      }, SLOW);
-
-      // Sets internals directly because the UI cannot produce inconsistent provenance.
-      it('stops offering picks when the career-field provenance is ambiguous', async () => {
-        const { fixture } = await buildRepeat();
-        const { loaded, last } = await roundTrip(fixture);
-        last.exp!.pickChoices.last.restore([{ option: 'skill:negotiation' }, ...solarisPicks.slice(1)], () => {});
-        await settle(loaded);
-        last.priorTags = [...last.priorTags, 'field:officer-training'];
-        last.careerFieldIds = [...last.careerFieldIds, 'field:officer-training'];
-        last.careerFieldSkills = [...last.careerFieldSkills, [{ Stat: 'skill:negotiation' }]];
-        expect(last.solarisFieldProvenanceComplete).toBe(true);
-        expect(last.solarisFieldPicksSatisfied).toBe(false);
-
-        last.priorTags = [...last.priorTags, 'field:engineer'];
-        expect(last.solarisFieldProvenanceComplete).toBe(false);
-        expect(last.exp!.pickChoices.last.snapshot()[0]).toEqual({});
-        expect(last.modulePickFields).toBeUndefined();
-        expect(last.solarisFieldPicksSatisfied).toBe(false);
       }, SLOW);
     });
 
-    it('Solaris Insider: restores picks; rejects a stale pick', async () => {
+    it('Solaris Insider: restores picks', async () => {
       const fixture = await startMerchant();
       const host = lastHost(fixture);
       await chooseModule(fixture, host, 'Solaris Insider');
@@ -494,16 +453,15 @@ describe('bundled Sibko career character persistence', () => {
       expect(insider.insiderFieldPicksSatisfied).toBe(true);
       expect(insider.isComplete).toBe(true);
 
-      const { loaded, last } = await roundTrip(fixture);
+      const { last } = await roundTrip(fixture);
       expect(last.insiderFieldPicksSatisfied).toBe(true);
       expect(last.exp!.pickChoices.last.experience[0]).toEqual({
         Stat: 'skill:protocol', Params: { subskill: 'Solaris VII' }, Quantity: 25
       });
-      last.exp!.pickChoices.last.restore([{ option: 'skill:small-arms' }, ...insiderPicks.slice(1)], () => {});
-      await settle(loaded);
-      expect(last.insiderFieldPicksSatisfied).toBe(false);
     }, SLOW);
 
+    // TODO(performance): assess whether the school-to-career variants can share a shorter
+    // setup without losing their distinct field sources, awards, and restored choices.
     it('Solaris Insider after a Stage 3 Internship: picks come from the Internship skills', async () => {
       const fixture = await startMerchant();
       const host = lastHost(fixture);
@@ -531,9 +489,6 @@ describe('bundled Sibko career character persistence', () => {
       expect(last.insiderFieldPicksSatisfied).toBe(true);
       expect(last.exp!.pickChoices.last.experience).toEqual(
         school.internshipFieldSkills.map(skill => ({ ...skill, Quantity: 25 })));
-      last.internshipSkills = [];
-      expect(last.insiderFieldProvenanceComplete).toBe(false);
-      expect(last.insiderFieldPicksSatisfied).toBe(true);
     }, SLOW);
 
     it('To Serve and Protect after Police Academy: picks come from the Academy Field', async () => {
@@ -570,15 +525,8 @@ describe('bundled Sibko career character persistence', () => {
       expect(serve.policeFieldPicksSatisfied).toBe(true);
       expect(serve.isComplete).toBe(true);
 
-      const { loaded, last } = await roundTrip(fixture);
+      const { last } = await roundTrip(fixture);
       expect(last.policeFieldPicksSatisfied).toBe(true);
-      last.exp!.pickChoices.last.restore([{ option: 'skill:artillery' }, ...picks.slice(1)], () => {});
-      await settle(loaded);
-      expect(last.policeFieldPicksSatisfied).toBe(false);
-      last.careerFieldIds = [];
-      expect(last.policeFieldProvenanceComplete).toBe(false);
-      expect(last.exp!.pickChoices.last.snapshot()[0]).toEqual({});
-      expect(last.modulePickFields).toBeUndefined();
     }, SLOW);
 
     it('Merchant (Free Trader): restores optional skill picks at 20 XP each', async () => {
