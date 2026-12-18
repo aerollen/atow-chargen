@@ -4,6 +4,7 @@ import { Character } from '../../../character/character';
 import { ArchetypeId, Vitals } from '../../../rules-engine/rules-data';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { Year } from '../../../rules-engine/year';
+import { pointsOnlyEvent } from '../../../rules-engine/life-events';
 import { Report, SavedVitals } from '../../../character/saved';
 
 @Component({
@@ -33,6 +34,11 @@ export class VitalsComponent implements OnInit {
 
   private readonly ref = inject(ChangeDetectorRef);
   private readonly rules = inject(RulesService);
+  readonly hasPointsOnlyEvents = this.rules.files.lifeEvents.Outcomes.some(o => o.PointsOnlyPercent !== undefined);
+  pointsRoll?: number;
+  get pointsResult() {
+    return this.pointsRoll == null ? undefined : pointsOnlyEvent(this.rules.files.lifeEvents.Outcomes, this.pointsRoll, this.targetExperience);
+  }
 
   constructor() {
     this.limits = this.rules.vitals;

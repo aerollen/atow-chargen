@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output, ViewChild, inject } from '@angular/core';
 import { Award } from '../../../rules-engine/experience';
 import { Requirement } from '../../../rules-engine/rules-data';
-import { PrimaryAffiliation } from '../../../rules-engine/rules';
+import { PrimaryAffiliation, protoMechCaste } from '../../../rules-engine/rules';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId } from '../../../rules-engine/tags/tags';
 import { Year } from '../../../rules-engine/year';
@@ -77,8 +77,25 @@ export class NewaffComponent {
     return affiliationBindings(this.currentAffiliation);
   }
 
+  serviceYear?: number;
+  private get serviceWindow() {
+    const choice = this.currentAffiliation;
+    const campaign = this.campaignYear ?? this.currentYear;
+    if (choice?.overlay?.Id !== 'caste:protomech' || !choice.subaffiliation || campaign === undefined) return undefined;
+    return protoMechCaste(choice.primary.Id, choice.subaffiliation.Id, campaign, this.rules.tags);
+  }
+
+  get serviceThrough(): number | undefined { return this.serviceWindow?.serviceThrough; }
+  get serviceFrom(): number { return Math.max(this.serviceWindow?.serviceFrom ?? 0, this.birthYear ?? this.currentYear ?? 0); }
+
+  get serviceYearValid(): boolean {
+    const end = this.serviceThrough;
+    return end === undefined || (this.serviceYear != null && Number.isInteger(this.serviceYear) &&
+      this.serviceYear >= this.serviceFrom && this.serviceYear <= end);
+  }
+
   get isComplete(): boolean {
-    return (this.aff?.isComplete ?? false) && (this.subaff?.isComplete ?? false) && (this.overlay?.isComplete ?? false);
+    return this.serviceYearValid && (this.aff?.isComplete ?? false) && (this.subaff?.isComplete ?? false) && (this.overlay?.isComplete ?? false);
   }
 
   get experience(): Award[] {
@@ -96,6 +113,7 @@ export class NewaffComponent {
       ...(affiliation ? { affiliation } : {}),
       ...(subaffiliation ? { subaffiliation } : {}),
       ...(this.overlay?.currentSubaffiliation ? { overlay: this.overlay.currentSubaffiliation.Id, overlayExperience: this.overlay.exp?.snapshot() ?? EMPTY_EXPERIENCE } : {}),
+      ...(this.serviceThrough !== undefined && this.serviceYear != null ? { serviceYear: this.serviceYear } : {}),
       experience: this.aff?.exp?.snapshot() ?? EMPTY_EXPERIENCE,
       subaffiliationExperience: this.subaff?.exp?.snapshot() ?? EMPTY_EXPERIENCE
     };
@@ -128,6 +146,7 @@ export class NewaffComponent {
       if (index < 0) report(`the caste '${saved.overlay}' isn't offered`);
       else {
         this.overlay.currentSubaffiliationIndex = index;
+        if (this.serviceThrough !== undefined) this.serviceYear = saved.serviceYear;
         this.ref.detectChanges();
         if (saved.overlayExperience) this.overlay.exp?.restore(saved.overlayExperience, report);
       }
@@ -136,18 +155,21 @@ export class NewaffComponent {
   }
 
   onAffiliationChanged(): void {
+    this.serviceYear = undefined;
     if (this.subaff) this.subaff.currentSubaffiliationIndex = undefined;
     this.affiliationChanged.emit(this.currentAffiliation);
     this.checkForComplete();
   }
 
   onSubaffiliationChanged(): void {
+    this.serviceYear = undefined;
     if (this.overlay) this.overlay.currentSubaffiliationIndex = undefined;
     this.affiliationChanged.emit(this.currentAffiliation);
     this.checkForComplete();
   }
 
   onOverlayChanged(): void {
+    this.serviceYear = undefined;
     this.affiliationChanged.emit(this.currentAffiliation);
     this.checkForComplete();
   }

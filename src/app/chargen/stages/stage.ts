@@ -5,6 +5,7 @@ import { Award, Bindings, applicable, bindExperience, bindRequirement } from '..
 import { SuggestedModifier } from '../../rules-engine/life-events';
 import { Citation, Experience, Requirement, StageText } from '../../rules-engine/rules-data';
 import { RulesService } from '../../rules-engine/rules.service';
+import { protoMechTrainingRequirement } from '../../rules-engine/rules';
 import { TagId } from '../../rules-engine/tags/tags';
 import { Year } from '../../rules-engine/year';
 import { Report, SavedAffiliation, SavedLifeEvent, SavedStage } from '../../character/saved';
@@ -17,8 +18,23 @@ export function stageTitle(stage: number, text: StageText | undefined): string {
   return text ? `Stage ${stage} - ${text.Title}` : `Stage ${stage}`;
 }
 
+export function hybridNative(tags: readonly TagId[]): boolean {
+  return tags.includes('subaffiliation:outworlds-native') || tags.includes('subaffiliation:rasalhague-native');
+}
+
 export function stageContext(rules: RulesService, affiliation: Affiliation, priorTags: readonly TagId[]): EvaluationContext {
-  return { registry: rules.tags, tags: [...priorTags, ...affiliationTags(affiliation)], known: 'all' };
+  const tags = [...priorTags, ...affiliationTags(affiliation)];
+  // Hybrid natives follow Freeborn module rules without receiving a Clan caste or phenotype.
+  if (tags.includes('rule:freeborn-modules') ||
+      (hybridNative(tags) && tags.includes('module-2:freeborn-sibko')))
+    tags.push('location:clan');
+  return { registry: rules.tags, tags, known: 'all' };
+}
+
+export function invalidProtoMechTraining(awards: readonly Award[], context: EvaluationContext): boolean {
+  const requirement = protoMechTrainingRequirement(context.years?.module);
+  return !!requirement && awards.some(a => a.Quantity > 0 && (a.Stat === 'skill:gunnery' || a.Stat === 'skill:piloting')
+    && a.Params?.['subskill'] === 'protomech') && evaluate(requirement, context) === false;
 }
 
 export function availableChoices<T extends { Prereq?: Requirement }>(
@@ -160,8 +176,15 @@ export abstract class StageComponent {
     return [...this.remainingPrereqs, ...(this.changeAffState === 'on' ? this.newaff?.reqs ?? [] : [])];
   }
 
+  get trainingProblem(): string | undefined {
+    if (!protoMechTrainingRequirement(this.currentStartingYear)) return undefined;
+    return invalidProtoMechTraining(this.selectionExperience, this.context)
+      ? "After 3080, only Hell's Horses, Nova Cat and Snow Raven may train in ProtoMech Gunnery or Piloting. Choose another specialty."
+      : undefined;
+  }
+
   get isComplete(): boolean {
-    const check = this.selectionComplete && (this.rle?.isComplete ?? false);
+    const check = this.selectionComplete && !this.trainingProblem && (this.rle?.isComplete ?? false);
     return this.changeAffState === 'off' ? check : check && (this.newaff?.isComplete ?? false);
   }
 

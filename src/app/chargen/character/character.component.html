@@ -8,7 +8,16 @@
     <div id="character-summary-panel" class="summary-panel" [hidden]="!summaryExpanded">
       <div class="character-summary">
         @for (problem of ledger.phenotype.problems; track $index) { <p class="incomplete">{{ problem }}</p> }
-        @if (ledger.phenotype.fieldAptitude; as aptitude) {
+        @if (modernDominion) {
+          <label><input type="checkbox" [(ngModel)]="dominionMilitaryService"> Joined a mercenary force or another military power (−100 Reputation XP)</label>
+        }
+        @if (ghostBearPilotSkills; as skills) {
+          <label for="pilot-aptitude">Fighter Pilot aptitude (required)</label>
+          <select id="pilot-aptitude" [(ngModel)]="ghostBearPilotSkill">
+            <option [ngValue]="undefined">Choose one skill</option>
+            @for (skill of skills; track skill.key) { <option [ngValue]="skill.key">{{ skill.label }}</option> }
+          </select>
+        } @else if (ledger.phenotype.fieldAptitude; as aptitude) {
           <p>Field Aptitude: {{ aptitude }}@if (aptitudeUnresolved) { (field mapping unresolved for this year) }</p>
         }
         <app-vitals #vitals [character]="character" />
@@ -64,11 +73,11 @@
         <app-module-stage #stageOne data-reveal-section [stage]="1" [startingYear]="vitals.birthYearChanged" [birthYear]="vitals.yearOfBirth"
           [campaignYear]="vitals.startingYear"
           [hidden]="!stageZero.isComplete" [affiliation]="affiliation"
-          [lifeEventModifiers]="modifiersFor(vitals.yearOfBirth, affiliation)" />
+          [lifeEventModifiers]="modifiersFor(vitals.yearOfBirth, affiliation, stageOne)" />
         <app-module-stage #stageTwo data-reveal-section [stage]="2" [startingYear]="stageOne.affYearChanged" [birthYear]="vitals.yearOfBirth"
           [campaignYear]="vitals.startingYear"
           [hidden]="!stageOne.isComplete" [affiliation]="stageOne.currentAffiliation" [priorTags]="tagsThrough(stageOne)"
-          [lifeEventModifiers]="modifiersFor(stageOne.changeYear, stageOne.currentAffiliation)"
+          [lifeEventModifiers]="modifiersFor(stageOne.changeYear, stageOne.currentAffiliation, stageTwo)"
           (selectionChanged)="resetRealLife()" />
         @if (stageTwo.isComplete || RealLife.length > 0) {
           <div class="real-life" [hidden]="!stageTwo.isComplete">
@@ -77,7 +86,7 @@
               <app-stage3 #realLife data-reveal-section [startingYear]="rl.previous.affYearChanged" [campaignYear]="vitals.startingYear"
                 [birthYear]="vitals.yearOfBirth" [affiliation]="rl.previous.currentAffiliation"
                 [priorTags]="tagsThrough(rl.previous)"
-                [lifeEventModifiers]="modifiersFor(rl.previous.changeYear, rl.previous.currentAffiliation)" />
+                [lifeEventModifiers]="modifiersFor(rl.previous.changeYear, rl.previous.currentAffiliation, realLife)" />
               } @else {
               <app-module-stage #realLife data-reveal-section [stage]="4" [startingYear]="rl.previous.affYearChanged"
                 [previousTags]="rl.previous.grantedTags"
@@ -88,7 +97,7 @@
                 [campaignYear]="vitals.startingYear"
                 [birthYear]="vitals.yearOfBirth" [affiliation]="rl.previous.currentAffiliation"
                 [priorTags]="tagsThrough(rl.previous)"
-                [lifeEventModifiers]="modifiersFor(rl.previous.changeYear, rl.previous.currentAffiliation)" />
+                [lifeEventModifiers]="modifiersFor(rl.previous.changeYear, rl.previous.currentAffiliation, realLife)" />
               }
             }
             <span class="real-life-controls" data-reveal-section>

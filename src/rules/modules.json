@@ -2351,7 +2351,7 @@
             "Duration": 6,
             "Prereq": {
               "And": [
-                {"Tag":"location:clan"},
+                {"Or":[{"Tag":"location:clan"},{"Tag":"subaffiliation:outworlds-native"}]},
                 {"Stat":"attribute:body","Op":">=","Level":3},
                 {"Stat":"attribute:dexterity","Op":">=","Level":4},
                 {"Stat":"attribute:reflexes","Op":">=","Level":3},
@@ -5801,6 +5801,8 @@
           "From": 3060,
           "Add": {
             "Label": "ProtoMech Pilot Training",
+            "Tags": ["field:clan-protomech-warrior"],
+            "FieldAwards": [{"Field":"field:clan-protomech-warrior","Quantity":25,"InsertAt":14,"RulesYear":3076}],
             "Cost": 600,
             "Duration": 2,
             "Prereq": {"And":[{
@@ -5842,15 +5844,11 @@
               {"Stat":"skill:melee-weapons","Quantity":15},
               {"Stat":"skill:tactics","Params":{"subskill":"infantry"},"Quantity":50},
               {"Stat":"skill:tactics","Params":{"subskill":"land"},"Quantity":50},
-              {"Pick":{"Count":5,"Options":[{"AnyOf":"skill"}]},"Quantity":25},
               {"Set":{"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":30}
             ],
             "Citation": {
               "Book": "book:a-time-of-war",
-              "Page": 79,
-              "Notes": [
-                "The 125 XP ProtoMech Warrior Field allotment is represented as five generic 25 XP Skill picks."
-              ]
+              "Page": 79
             }
           }
         }

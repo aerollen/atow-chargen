@@ -12,13 +12,97 @@ const affiliation = (id: string, year: number) => rules.affiliations(rules.year(
 const sub = (id: string, year: number) => affiliation('federated-suns', year).Subaffiliations.find(item => item.Id === `subaffiliation:${id}`)!;
 
 describe('affiliation source boundaries', () => {
+  it('uses the 3072 hybrid formation date and keeps the FRR sub-affiliation distinct', () => {
+    expect(affiliation('ghost-bear-dominion', 3071)).toBeUndefined();
+    for (const year of [3072, 3073, 3076, 3079, 3080, 3081, 3082, 3085]) {
+      const dominion = affiliation('ghost-bear-dominion', year);
+      expect(dominion.Label).toBe('Ghost Bear Dominion');
+      expect(dominion.Cost).toBe(100);
+      expect(dominion.Experience).toEqual([]);
+      expect(dominion.Subaffiliations.map(s => s.Label)).toEqual([...(year >= 3081 ? ['Ghost Bear Clansman'] : []), 'Rasalhague Native', 'Rasalhague Expatriate']);
+      expect(dominion.Subaffiliations.find(s => s.Id === 'subaffiliation:rasalhague-expatriate')!.Experience).toContainEqual({ Stat: 'skill:streetwise', Params: { subskill: 'Lyran Combine' }, Quantity: 10 });
+    }
+    expect(affiliation('free-rasalhague', 3076).Subaffiliations.some(s => s.Id === 'subaffiliation:ghost-bear-dominion')).toBe(true);
+  });
+  it.each([34, 35, 36])('uses Dominion awards and caste restrictions at age %i', age => {
+    const birthYear = 3145 - age;
+    const d = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear: 3145 }).find(a => a.Id === 'affiliation:ghost-bear-dominion')!;
+    expect(d.Label).toBe(age < 35 ? 'Rasalhague Dominion' : 'Ghost Bear Dominion');
+    expect(d.Cost).toBe(age < 35 ? 150 : 100);
+    expect(d.Experience.map(e => e.Quantity)).toEqual(age < 35 ? [50, -50, 10, 10, 15, 10] : []);
+    expect(d.Subaffiliations).toHaveLength(age < 35 ? 2 : 3);
+    const [bear, native] = d.Subaffiliations;
+    expect(bear.Tags).toEqual(expect.arrayContaining(['location:clan', 'affiliation:clan-ghost-bear']));
+    expect(bear.Overlays!.map(o => o.Id)).toContain('caste:elemental-advanced');
+    expect(bear.Overlays!.map(o => o.Id)).not.toContain('caste:protomech');
+    expect(bear.Experience).toContainEqual({ Stat: 'trait:slow-learner', Quantity: age < 35 ? -75 : -50 });
+    expect(native.Overlays).toBeUndefined();
+    expect(native.Tags).not.toContain('location:clan');
+    for (const Stat of ['trait:wealth', 'trait:extra-income', 'trait:property'] as const) {
+      for (const xp of [499, 500, 501]) {
+        const totals = new XpLedger(rules.catalog).add({ Stat }, xp).totals;
+        expect(evaluate(native.Prereq!, { registry: rules.tags, tags: [], known: 'all', stats: { catalog: rules.catalog, totals } })).toBe(xp <= 500);
+      }
+    }
+  });
+  it('checks Raven Alliance trait limits independently for Clansmen and natives', () => {
+    const origins = affiliation('raven-alliance', 3085).Subaffiliations;
+    const allowed = (label: string, ledger: XpLedger) => evaluate(origins.find(s => s.Label === label)!.Prereq!, {
+      registry: rules.tags, tags: [], known: 'all', stats: { catalog: rules.catalog, totals: ledger.totals }
+    });
+    const clan = 'Snow Raven Clansman', native = 'Outworlds Native';
+    const title = new XpLedger(rules.catalog).add({ Stat: 'trait:title' }, 300);
+    expect(allowed(clan, title)).toBe(false);
+    title.add({ Stat: 'trait:trueborn' }, 200);
+    expect(allowed(clan, title)).toBe(true);
+    expect(allowed(native, title)).toBe(false);
+    for (const Stat of ['trait:extra-income', 'trait:property', 'trait:wealth'] as const) {
+      for (const xp of [299, 300, 301]) {
+        const ledger = new XpLedger(rules.catalog).add({ Stat }, xp);
+        expect(allowed(native, ledger)).toBe(xp <= 300);
+        expect(allowed(clan, ledger)).toBe(Stat === 'trait:wealth');
+      }
+    }
+  });
+  it('opens Raven Alliance at formation and routes Snow Raven after 3080', () => {
+    const raven = (year: number) => affiliation('raven-alliance', year);
+    expect(raven(3074)).toBeUndefined();
+    for (const year of [3075, 3076, 3079, 3080, 3081, 3082]) {
+      const alliance = raven(year);
+      expect(alliance.Cost).toBe(100);
+      expect(alliance.Experience).toEqual([]);
+      expect([alliance.PrimaryLanguage, ...alliance.SecondaryLanguages!].map(r => r?.Params?.['subskill'])).toEqual(['English', 'French', 'Japanese']);
+      expect(alliance.Subaffiliations.some(s => s.Label === 'Snow Raven Clansman')).toBe(year > 3080);
+    }
+    const clan = raven(3085).Subaffiliations.find(s => s.Label === 'Snow Raven Clansman')!;
+    expect(clan.Tags).toEqual(expect.arrayContaining(['location:clan', 'affiliation:clan-snow-raven']));
+    expect(clan.Overlays!.map(o => o.Id)).toEqual(expect.arrayContaining(['caste:aerospace-naval', 'caste:protomech', 'caste:merchant']));
+    expect(clan.Overlays!.map(o => o.Id)).not.toContain('caste:elemental-advanced');
+    expect(clan.Experience).toContainEqual({ Stat: 'skill:protocol', Params: { subskill: 'Snow Raven Clan' }, Quantity: 30 });
+    const native = raven(3085).Subaffiliations.find(s => s.Label === 'Outworlds Native')!;
+    expect(native.Experience.filter(e => 'Stat' in e && e.Stat === 'skill:protocol')).toHaveLength(2);
+    expect(native.Overlays).toBeUndefined();
+  });
+  it.each([34, 35, 36])('selects the Raven Alliance profile by age %i', age => {
+    const birthYear = 3145 - age;
+    const alliance = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear: 3145 }).find(a => a.Id === 'affiliation:raven-alliance')!;
+    expect(alliance.Subaffiliations.some(s => s.Label === 'Outworlds Expatriate')).toBe(age >= 35);
+    expect(alliance.Experience.map(x => x.Quantity)).toEqual(age < 35 ? [5, 10, 10] : []);
+    const native = alliance.Subaffiliations.find(s => s.Label === 'Outworlds Native')!;
+    expect(native.Experience.filter(e => 'Stat' in e && e.Stat === 'trait:inexperienced'))
+      .toEqual(age < 35 ? [{ Stat: 'trait:inexperienced', Quantity: 100 }] : []);
+    const raven = alliance.Subaffiliations.find(s => s.Label === 'Snow Raven Clansman')!;
+    expect(raven.Experience).toContainEqual({ Stat: 'trait:connections', Quantity: age < 35 ? 65 : 50 });
+    expect(raven.Overlays!.map(o => o.Id)).toContain('caste:protomech');
+  });
   it.each([3048, 3052, 3053, 3062, 3076, 3077])('requires Trueborn only for Steel Viper warrior castes in %i', year => {
     const parent = affiliation(year < 3076 ? 'invading-clan' : 'homeworld-clan', year);
     const castes = parent.Subaffiliations.find(s => s.Label === 'Steel Viper')!.Overlays!;
     const ledger = new XpLedger(rules.catalog);
     const ctx = { registry: rules.tags, tags: [], known: 'all' as const, stats: { catalog: rules.catalog, totals: ledger.totals } };
     const warriors = castes.filter(c => rules.tags.closure(c.Id).has('caste:warrior'));
-    expect(warriors).toHaveLength(4);
+    expect(warriors).toHaveLength(year >= 3076 ? 5 : 4);
+    expect(warriors.some(c => c.Id === 'caste:protomech')).toBe(year >= 3076);
     expect(castes.find(c => c.Id === 'caste:merchant')?.Prereq).toBeUndefined();
     for (const caste of warriors) expect(caste.Prereq && evaluate(caste.Prereq, ctx)).toBe(false);
     ledger.add({ Stat: 'trait:trueborn' }, 200);

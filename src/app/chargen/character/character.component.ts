@@ -14,8 +14,8 @@ import { requirementsForDisplay } from '../../utils/reqs/requirements';
 import { Affiliation, affiliationBindings, affiliationTags } from '../stages/affiliation';
 import { availableModules, moduleFits, ModuleStageComponent } from '../stages/module-stage/module-stage.component';
 import { Year } from '../../rules-engine/year';
-import { availableChoices, stageContext, StageComponent } from '../stages/stage';
-import { schoolCanStart, Stage3Component } from '../stages/stage3/stage3.component';
+import { stageContext, StageComponent } from '../stages/stage';
+import { availableSchools, schoolCanStart, Stage3Component } from '../stages/stage3/stage3.component';
 import { Stage0Component } from '../stages/stage0/stage0.component';
 import { VitalsComponent } from './vitals/vitals.component';
 import { SAVED_FORMAT, SAVED_VERSION, SavedCharacter, within } from '../../character/saved';
@@ -51,6 +51,8 @@ export class CharacterComponent implements AfterViewInit {
 
   /** Stages 3 and 4, oldest first. */
   RealLife: RealLifeStage[] = [];
+  ghostBearPilotSkill?: string;
+  dominionMilitaryService = false;
   rankTrack: SavedCharacter['rankTrack'];
   private wrapupOpened = false;
   private selectedRiverTab: 'stages' | 'wrapup' = 'stages';
@@ -136,10 +138,16 @@ export class CharacterComponent implements AfterViewInit {
       const changed = stage.currentAffiliation.primary.Id !== stage.affiliation.primary.Id;
       if (share && changed) held = [...scale(held, share.Held), ...scale(stage.affiliationExperience, share.New)];
     }
-    // Core FRR: joining a mercenary command is a one-time birth-origin penalty,
-    // not part of the affiliation awards scaled on subsequent changes.
-    if (this.stageZero.currentAffiliation.primary.Id === 'affiliation:free-rasalhague' &&
-        this.stages.some(stage => affiliationTags(stage.currentAffiliation).includes('affiliation:independent-mercenary')))
+    // Birth-origin penalties apply once, outside subsequent affiliation scaling.
+    const birth = this.stageZero.currentAffiliation;
+    const rasalhague = birth.subaffiliation?.Id === 'subaffiliation:rasalhague-native' ||
+      birth.subaffiliation?.Id === 'subaffiliation:rasalhague-expatriate';
+    const mercenaryOrigin = birth.primary.Id === 'affiliation:free-rasalhague' || rasalhague || this.modernDominion;
+    if ((this.modernDominion && this.dominionMilitaryService) || this.stages.some(stage => {
+      const tags = affiliationTags(stage.currentAffiliation);
+      return (mercenaryOrigin && tags.includes('affiliation:independent-mercenary')) ||
+        (rasalhague && !this.modernDominion && tags.includes('affiliation:comstar'));
+    }))
       return [...held, { Stat: 'trait:reputation', Quantity: -100 }];
     return held;
   }
@@ -204,7 +212,22 @@ export class CharacterComponent implements AfterViewInit {
     return this.ledger.total;
   }
 
+  get modernDominion(): boolean {
+    const origin = this.stageZero?.currentAffiliation?.primary;
+    return origin?.Id === 'affiliation:ghost-bear-dominion' && origin.Citation?.Book === 'book:era-report-3145';
+  }
+
+  get ghostBearPilotSkills() {
+    if (!this.stageTwo?.grantedTags.includes('field:clan-aerospace-warrior') ||
+        !affiliationTags(this.stageZero?.currentAffiliation).includes('affiliation:clan-ghost-bear') ||
+        this.ledger.phenotype.id !== 'phenotype:mechwarrior' || !this.vitals?.startingYear) return undefined;
+    const field = this.rules.fields(this.vitals.startingYear).find(f => f.Id === 'field:clan-aerospace-warrior');
+    return field?.Skills.flatMap(s => 'Stat' in s ? [{ key: this.rules.catalog.key(s), label: this.rules.catalog.label(s) }] : []);
+  }
+
   aptitudeModifier(award: Award): number | undefined {
+    const skills = this.ghostBearPilotSkills;
+    if (skills) return skills.some(s => s.key === this.ghostBearPilotSkill && s.key === this.rules.catalog.key(award)) ? -1 : 0;
     const year = this.vitals?.startingYear;
     return year === undefined ? 0 : fieldAptitudeModifier(this.ledger.phenotype, this.rules.fields(year), award);
   }
@@ -238,7 +261,7 @@ export class CharacterComponent implements AfterViewInit {
     return this.experienceCache.experience;
   }
 
-  /** XP from random life events, which doesn't count towards the life-event XP modifier. */
+  /** Signed event XP is included in the ledger but must not consume or replenish the pool. */
   private get lifeEventExperience(): number {
     return this.stages.flatMap(stage => stage.rle?.experience ?? []).reduce((total, award) => total + award.Quantity, 0);
   }
@@ -280,15 +303,15 @@ export class CharacterComponent implements AfterViewInit {
   }
 
   /** The life-event roll modifiers for a stage starting in a year with an affiliation. */
-  modifiersFor(year: Year | undefined, affiliation: Affiliation | undefined): SuggestedModifier[] {
+  modifiersFor(year: Year | undefined, affiliation: Affiliation | undefined, stage: StageComponent): SuggestedModifier[] {
     if (year === undefined) return [];
     const context: EvaluationContext = {
       registry: this.rules.tags,
-      tags: [...this.grantedTags, ...affiliationTags(affiliation)],
+      tags: [...this.tagsThrough(stage), ...affiliationTags(affiliation)],
       known: 'all',
       years: { birth: this.vitals?.yearOfBirth, module: year, campaign: this.vitals?.startingYear }
     };
-    return lifeEventModifiers(this.rules.lifeEventModifiers(year), context, this.TotalExp - this.lifeEventExperience);
+    return lifeEventModifiers(this.rules.lifeEventModifiers(year), context, this.vitals?.targetExperience ?? this.rules.vitals.TargetExperience);
   }
 
   /* ---------- requirements ---------- */
@@ -342,7 +365,7 @@ export class CharacterComponent implements AfterViewInit {
     const bindings = affiliationBindings(affiliation);
     if (stage === 3) {
       const first = this.rules.levels.find(level => level.First);
-      return availableChoices(this.rules.schools(year), context, bindings)
+      return availableSchools(this.rules.schools(year), context, bindings)
         .some(school => schoolCanStart(school, first, cutoff - year, context, bindings));
     }
     return availableModules(this.rules, year, stage, context, bindings, previous.grantedTags)
@@ -393,6 +416,8 @@ export class CharacterComponent implements AfterViewInit {
       version: SAVED_VERSION,
       vitals: this.vitals.snapshot(),
       stage0: this.stageZero.snapshot(),
+      ...(this.ghostBearPilotSkills && this.ghostBearPilotSkill ? { ghostBearPilotSkill: this.ghostBearPilotSkill } : {}),
+      ...(this.modernDominion && this.dominionMilitaryService ? { dominionMilitaryService: true } : {}),
       ...(this.rankTrack ? { rankTrack: this.rankTrack } : {}),
       stages: this.stages.map(stage => stage.snapshot()),
       ...(this.wrapUpAdjustments.length ? { adjustments: this.wrapUpAdjustments } : {})
@@ -408,6 +433,8 @@ export class CharacterComponent implements AfterViewInit {
     const problems: string[] = [];
     const report = (problem: string) => problems.push(problem);
     if (!this.vitals || !this.stageZero) return ['The character form isn’t ready.'];
+    this.ghostBearPilotSkill = saved.ghostBearPilotSkill;
+    this.dominionMilitaryService = !!saved.dominionMilitaryService;
     this.rankTrack = saved.rankTrack;
     this.vitals.restore(saved.vitals, within(report, 'Vitals'));
     this.ref.detectChanges();
@@ -468,6 +495,7 @@ export class CharacterComponent implements AfterViewInit {
     const cutoff = this.vitals.startingYear;
     if (!this.stages.every(stage => stage.isComplete && !this.stageOverruns(stage, cutoff))) return false;
     if (this.latestStage?.nextStage !== undefined || this.rankProblem) return false;
+    if (this.ghostBearPilotSkills?.every(s => s.key !== this.ghostBearPilotSkill)) return false;
     if (this.canAddRealLifeStage) return false;
     // In Theory a character could be ready to start at the end of stage 2
     //  For example, a capellan could take civilian job stage 2 and start at age 18.
@@ -497,7 +525,7 @@ export class CharacterComponent implements AfterViewInit {
     // The resolved ledger already excludes refunded XP; do not add it again.
     const fieldRebates = this.stages.reduce((total, stage) =>
       total + (stage instanceof Stage3Component || stage instanceof ModuleStageComponent ? stage.fieldRebate : 0), 0);
-    const xpPool = startingXp - this.ledger.total + fieldRebates;
+    const xpPool = startingXp - this.ledger.total + fieldRebates + this.lifeEventExperience;
     // Preserve raw inputs so removing an adjustment can restore canceled traits.
     return { baseAwards: this.baseAwards, adjustments: this.wrapUpAdjustments, xpPool };
   }

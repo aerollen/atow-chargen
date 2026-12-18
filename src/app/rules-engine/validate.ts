@@ -231,7 +231,7 @@ export function validateRules(rules: Rules): string[] {
       const where = `${entity.Id} (${from})`;
       choice(set, where);
       set.FlexibleExperience?.Options.forEach(ref => stat(ref, where));
-      [set.PrimaryLanguage, set.Protocol, ...(set.SecondaryLanguages ?? [])].forEach(ref => ref && stat(ref, where));
+      [set.PrimaryLanguage, ...(set.AdditionalPrimaryLanguages ?? []), set.Protocol, ...(set.SecondaryLanguages ?? [])].forEach(ref => ref && stat(ref, where));
     }
   }
   for (const entity of files.affiliations.Subaffiliations) {

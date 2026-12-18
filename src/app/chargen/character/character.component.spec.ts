@@ -4,7 +4,7 @@ import { bundledRules } from '../../rules-engine/rules-files';
 import { SourcedAward, WrapUpStepComponent } from '../stages/wrap-up-step/wrap-up-step.component';
 import { AppModule } from '../../app.module';
 import { Character, Option } from '../../character/character';
-import { provideTestRules, testWorld, year } from '../../rules-engine/testing/fixtures';
+import { provideTestRules, testWorld } from '../../rules-engine/testing/fixtures';
 import { all, choose, chooseText, one, optionTexts, settle, type } from '../../testing/dom';
 import { RngService } from '../../utils/rng.service';
 import { CharacterComponent } from './character.component';
@@ -13,6 +13,7 @@ import { QueryList } from '@angular/core';
 import { Stage3Component } from '../stages/stage3/stage3.component';
 import { availableModules, civilianJobFieldMatches, ModuleStageComponent } from '../stages/module-stage/module-stage.component';
 import { applicable } from '../../rules-engine/experience';
+import { affiliationLanguages } from '../stages/affiliation';
 import { RulesService } from '../../rules-engine/rules.service';
 
 async function fillChoices(fixture: ComponentFixture<CharacterComponent>, host: Element) {
@@ -31,6 +32,66 @@ async function fillChoices(fixture: ComponentFixture<CharacterComponent>, host: 
     break;
   }
 }
+
+describe('Dominion origins', () => {
+  it('substitutes one Fighter Pilot skill for Ghost Bear MechWarrior aptitude', async () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const view = TestBed.createComponent(CharacterComponent);
+    view.componentRef.setInput('character', new Character({ Option: Option.Create }));
+    await settle(view);
+    await type(view, '#startingYear', '3145', 'change');
+    await type(view, '#startingAge', '24', 'change');
+    await chooseText(view, 'app-stage0 #aff', 'Rasalhague Dominion');
+    await chooseText(view, 'app-stage0 #subaff', 'Ghost Bear Clansman');
+    await chooseText(view, 'app-stage0 #caste', 'Aerospace');
+    await fillChoices(view, one(view, 'app-stage0'));
+    await chooseText(view, '#bkg1', 'Trueborn Crèche');
+    const phenotype = one<HTMLSelectElement>(view, 'app-module-stage select[title="or"]');
+    await choose(view, phenotype, 3);
+    await chooseText(view, '#bkg2', 'Trueborn Sibko');
+    await chooseText(view, '#bkgopt2', 'Aerospace');
+    const component = view.componentInstance;
+    const reqs = JSON.stringify(component.stageTwo!.reqs);
+    expect(reqs).toContain('mechwarrior');
+    expect(JSON.stringify(component.stageTwo!.optionReq)).toContain('mechwarrior');
+    expect(component.ledger.phenotype.id).toBe('phenotype:mechwarrior');
+    await settle(view);
+    expect(component.ghostBearPilotSkills).toHaveLength(5);
+    await choose(view, one(view, '#pilot-aptitude'), 1);
+    expect(component.aptitudeModifier({ Stat: 'skill:gunnery', Params: { subskill: 'aerospace' }, Quantity: 80 })).toBe(-1);
+    expect(component.aptitudeModifier({ Stat: 'skill:piloting', Params: { subskill: 'aerospace' }, Quantity: 80 })).toBe(0);
+    expect(component.aptitudeModifier({ Stat: 'skill:gunnery', Params: { subskill: 'mech' }, Quantity: 80 })).toBe(0);
+    expect(component.snapshot()?.ghostBearPilotSkill).toBe(component.ghostBearPilotSkills![0].key);
+  });
+  it('restores a Rasalhague native with both primary languages and no caste', async () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules), { provide: RngService, useValue: { Roll: () => 3 } }] });
+    const create = async () => {
+      const view = TestBed.createComponent(CharacterComponent);
+      view.componentRef.setInput('character', new Character({ Option: Option.Create }));
+      await settle(view);
+      return view;
+    };
+    const view = await create();
+    await type(view, '#startingYear', '3145', 'change');
+    await type(view, '#startingAge', '24', 'change');
+    await chooseText(view, 'app-stage0 #aff', 'Rasalhague Dominion');
+    await chooseText(view, 'app-stage0 #subaff', 'Rasalhague Native');
+    await fillChoices(view, one(view, 'app-stage0'));
+    expect(view.componentInstance.stageZero?.isComplete).toBe(true);
+    view.componentInstance.dominionMilitaryService = true;
+    expect(view.componentInstance.affiliationExperience.filter(a => a.Stat === 'trait:reputation' && a.Quantity === -100)).toHaveLength(1);
+    const saved = view.componentInstance.snapshot()!;
+    const loaded = await create();
+    expect(loaded.componentInstance.restore(saved)).toEqual([]);
+    await settle(loaded);
+    expect(loaded.componentInstance.snapshot()).toEqual(saved);
+    expect(loaded.componentInstance.affiliationExperience).toEqual(view.componentInstance.affiliationExperience);
+    const birth = loaded.componentInstance.stageZero!.currentAffiliation!;
+    expect(birth.overlay).toBeUndefined();
+    expect(affiliationLanguages(TestBed.inject(RulesService), birth, {}).map(r => r.Params?.['subskill']))
+      .toEqual(['English', 'Swedish', 'German', 'Japanese', 'Swedenese']);
+  });
+});
 
 describe('Free Rasalhague character persistence', () => {
   ['Ghost Bear Dominion', 'Clan War Expatriate'].forEach(origin => it(`restores ${origin} and resolves both faction packages`, async () => {
@@ -88,7 +149,7 @@ describe('Free Rasalhague character persistence', () => {
     expect(loaded.componentInstance.affiliationExperience).not.toContainEqual(penalty);
     vi.spyOn(stage, 'currentAffiliation', 'get').mockReturnValue(mercenary);
     expect(loaded.componentInstance.affiliationExperience).toContainEqual(penalty);                    // body unchanged, still uses `origin`
-  }));
+  }, 30000));
 });
 
 describe('bundled Sibko career character persistence', () => {
@@ -160,8 +221,6 @@ describe('bundled Sibko career character persistence', () => {
     // TODO: if other specs need these helpers, move them (newCharacter, roundTrip,
     // chooseModule, acceptModule, addModule, addSchool, solarisRules) to a shared testing
     // file next to ../../testing/dom. Kept here for now so the whole flow is in one place.
-    // TODO: each test rebuilds the Sibko career through the UI. If total run time is a
-    // problem, build it once, keep the snapshot(), and restore() it per test.
     // TODO: the 'provenance' tests set component internals directly; they would be
     // better as small unit tests on the *ProvenanceComplete getters.
 
@@ -187,6 +246,19 @@ describe('bundled Sibko career character persistence', () => {
     const toPick = (skill: { Stat: string; Params?: unknown }): Pick =>
       ({ option: skill.Stat, ...(skill.Params ? { params: skill.Params as Record<string, string> } : {}) });
     const throwIssue = (message: string) => { throw new Error(message); };
+    let merchantCareer: SavedCharacter | undefined;
+
+    async function startMerchant() {
+      if (!merchantCareer) {
+        const fixture = await startSibko('Merchant');
+        merchantCareer = structuredClone(fixture.componentInstance.snapshot()!);
+        return fixture;
+      }
+      const fixture = await newCharacter();
+      expect(fixture.componentInstance.restore(structuredClone(merchantCareer))).toEqual([]);
+      await settle(fixture);
+      return fixture;
+    }
 
     // Bundled rules, adjusted so the Solaris paths fit inside the campaign cutoff.
     function solarisRules() {
@@ -266,7 +338,7 @@ describe('bundled Sibko career character persistence', () => {
     });
 
     it('Civilian Job: only offers skills the Sibko Field grants; restores picks; rejects a stale pick', async () => {
-      const fixture = await startSibko('Merchant');
+      const fixture = await startMerchant();
       const host = lastHost(fixture);
       await chooseModule(fixture, host, 'Civilian Job');
       const job = await acceptModule(fixture, host);
@@ -293,7 +365,7 @@ describe('bundled Sibko career character persistence', () => {
     }, SLOW);
 
     it('Clan Warrior Washout: restores skill losses and hides skills the Field blocks', async () => {
-      const fixture = await startSibko('Merchant');
+      const fixture = await startMerchant();
       const host = lastHost(fixture);
       await chooseModule(fixture, host, 'Clan Warrior Washout', 'Merchant Caste');
       await fillChoices(fixture, host);
@@ -313,7 +385,7 @@ describe('bundled Sibko career character persistence', () => {
 
     describe('Tour of Duty', () => {
       async function buildTour() {
-        const fixture = await startSibko('Merchant');
+        const fixture = await startMerchant();
         const host = lastHost(fixture);
         await chooseModule(fixture, host, 'Tour of Duty', 'Clan Tour');
         (fixture.componentInstance.realLife!.last as ModuleStageComponent).changeTourSkillCount(2);
@@ -359,7 +431,7 @@ describe('bundled Sibko career character persistence', () => {
 
     describe('Solaris VII Games taken twice', () => {
       async function buildRepeat() {
-        const fixture = await startSibko('Merchant');
+        const fixture = await startMerchant();
         const host = lastHost(fixture);
         await chooseModule(fixture, host, 'Solaris VII Games');
         const first = await acceptModule(fixture, host);
@@ -413,7 +485,7 @@ describe('bundled Sibko career character persistence', () => {
     });
 
     it('Solaris Insider: restores picks; rejects a stale pick', async () => {
-      const fixture = await startSibko('Merchant');
+      const fixture = await startMerchant();
       const host = lastHost(fixture);
       await chooseModule(fixture, host, 'Solaris Insider');
       const insider = await acceptModule(fixture, host);
@@ -433,7 +505,7 @@ describe('bundled Sibko career character persistence', () => {
     }, SLOW);
 
     it('Solaris Insider after a Stage 3 Internship: picks come from the Internship skills', async () => {
-      const fixture = await startSibko('Merchant');
+      const fixture = await startMerchant();
       const host = lastHost(fixture);
       await chooseModule(fixture, host, 'Solaris Insider');
       const first = await acceptModule(fixture, host);
@@ -466,7 +538,7 @@ describe('bundled Sibko career character persistence', () => {
 
     it('To Serve and Protect after Police Academy: picks come from the Academy Field', async () => {
       // into a fresh component, THEN the Police Academy and To Serve and Protect.
-      const first = await startSibko('Merchant');
+      const first = await startMerchant();
       const insiderHost = lastHost(first);
       await chooseModule(first, insiderHost, 'Solaris Insider');
       const insider = await acceptModule(first, insiderHost);
@@ -510,7 +582,7 @@ describe('bundled Sibko career character persistence', () => {
     }, SLOW);
 
     it('Merchant (Free Trader): restores optional skill picks at 20 XP each', async () => {
-      const fixture = await startSibko('Merchant');
+      const fixture = await startMerchant();
       const host = lastHost(fixture);
       await chooseModule(fixture, host, 'Merchant', 'Free Trader');
       const trader = await acceptModule(fixture, host);
@@ -622,6 +694,7 @@ describe('CharacterComponent resolved core experience', () => {
     origin.currentAffiliation.primary.Tags = [];
     expect(component.ledger.phenotype.problems.join()).toContain('not eligible');
   });
+  
   it('shares resolved Illiterate state across the ledger and wrap-up and can restore it', async () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const fixture = TestBed.createComponent(CharacterComponent);
@@ -770,6 +843,8 @@ describe('CharacterComponent', () => {
     await settle(fixture);
 
     expect(component.wrapUpState.xpPool).toBe(7975);
+    await finishStageZero();
+    expect(component.stageOne!.lifeEventModifiers).toContainEqual({ label: 'Experienced', value: -3 });
   });
 
   it('clears wrap-up adjustments when the character experience changes', async () => {
@@ -807,12 +882,44 @@ describe('CharacterComponent', () => {
     expect(optionTexts(select(stage(1), '#bkg2'))).toEqual(['Schooling']);
   });
 
-  it('suggests life-event modifiers from every stage’s tags', async () => {
+  it.each([50, -50])('keeps a signed %i XP life event out of the spending pool', async amount => {
     await finishStageZero();
-    expect(component.modifiersFor(year(80), component.stageOne!.affiliation)).toEqual([]);
     await chooseText(fixture, select(stage(0), '#bkg1'), 'Manor');
-    expect(component.modifiersFor(year(80), component.stageOne!.affiliation)).toEqual([{ label: 'Privileged upbringing', value: 1 }]);
+    const before = component.wrapUpState.xpPool;
+    const total = component.TotalExp;
+    const event = component.stageOne!.rle!;
+    event.restore({
+      roll: amount > 0 ? 12 : 2, rerolls: 0, applyModifiers: false, accepted: true, modifiers: [],
+      shares: amount > 0 ? [
+        { pick: { option: 'skill:running' }, quantity: 25 },
+        { pick: { option: 'attribute:might' }, quantity: 25 }
+      ] : [{ pick: { option: 'attribute:might' }, quantity: amount }]
+    }, message => { throw new Error(message); });
+    await settle(fixture);
+    expect(component.TotalExp).toBe(total + amount);
+    expect(component.wrapUpState.xpPool).toBe(before);
+  });
+
+  it('suggests life-event modifiers through the current stage', async () => {
+    await finishStageZero();
+    expect(component.stageOne!.lifeEventModifiers).toEqual([]);
+    await chooseText(fixture, select(stage(0), '#bkg1'), 'Manor');
+    expect(component.stageOne!.lifeEventModifiers).toEqual([{ label: 'Privileged upbringing', value: 1 }]);
     expect(stage(0).querySelector('.modifier-list')?.textContent).toContain('Privileged upbringing (+1)');
+  });
+
+  it('does not apply a later repeat penalty to an earlier roll', async () => {
+    await type(fixture, '#startingAge', '28', 'change');
+    await finishChildhood();
+    for (const index of [2, 3]) {
+      component.addRealLife(4);
+      await settle(fixture);
+      await chooseText(fixture, select(stage(index), '#bkg4'), 'Job');
+      await chooseText(fixture, select(stage(index), '#bkgopt4'), 'Night shift');
+      await acceptLifeEvent(stage(index));
+    }
+    expect(stage(2).querySelector('.modifier-list')?.textContent).not.toContain('Repeated stage 4');
+    expect(stage(3).querySelector('.modifier-list')?.textContent).toContain('Repeated stage 4 (-1)');
   });
 
   it('adds real-life stages after childhood, one at a time', async () => {

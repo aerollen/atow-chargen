@@ -76,6 +76,64 @@ describe('NewaffComponent', () => {
 });
 
 describe('NewaffComponent campaign context', () => {
+  it('restores Snow Raven naval caste XP and unlocks Clan training without the Sea Fox condition', async () => {
+    const make = () => {
+      const fixture = TestBed.createComponent(NewaffComponent);
+      fixture.componentRef.setInput('currentYear', 3085);
+      fixture.componentRef.setInput('birthYear', 3085);
+      fixture.componentRef.setInput('campaignYear', 3120);
+      fixture.detectChanges();
+      return fixture;
+    };
+    const fixture = make();
+    await chooseText(fixture, '#aff', 'Raven Alliance');
+    await chooseText(fixture, '#subaff', 'Snow Raven Clansman');
+    expect(fixture.componentInstance.isComplete).toBe(false);
+    await chooseText(fixture, '#caste', 'Aerospace (Naval)');
+    const restored = make();
+    restored.componentInstance.restore(fixture.componentInstance.snapshot(), message => { throw new Error(message); });
+    restored.detectChanges();
+    const origin = restored.componentInstance;
+    expect(origin.isComplete).toBe(true);
+    expect(affiliationTags(origin.currentAffiliation)).toEqual(expect.arrayContaining(['location:clan', 'affiliation:clan-snow-raven', 'caste:aerospace-naval']));
+    expect(origin.experience).toContainEqual({ Stat: 'trait:connections', Quantity: 50 });
+    expect(origin.experience).toContainEqual({ Stat: 'attribute:dexterity', Quantity: 125 });
+    expect(origin.reqs).toContainEqual({ Stat: 'trait:phenotype', Params: { phenotype: 'aerospace' }, Present: true });
+    expect(JSON.stringify(origin.reqs)).not.toContain('Sum');
+  });
+  it('checks Jade Falcon service entry independently of campaign year and restores it', async () => {
+    const make = () => {
+      const fixture = TestBed.createComponent(NewaffComponent);
+      fixture.componentRef.setInput('currentYear', 3048);
+      fixture.componentRef.setInput('birthYear', 3048);
+      fixture.componentRef.setInput('campaignYear', 3076);
+      fixture.detectChanges();
+      return fixture;
+    };
+    const fixture = make();
+    await chooseText(fixture, '#aff', 'Invading Clan');
+    await chooseText(fixture, '#subaff', 'Jade Falcon');
+    await chooseText(fixture, '#caste', 'ProtoMech');
+    const component = fixture.componentInstance;
+    expect(component.serviceYearValid).toBe(false);
+    for (const year of [3061, 3062, 3063, 3067, 3068, 3069]) {
+      component.serviceYear = year;
+      expect(component.serviceYearValid).toBe(year >= 3062 && year <= 3068);
+    }
+    component.serviceYear = 3068;
+    const restored = make();
+    restored.componentInstance.restore(component.snapshot(), message => { throw new Error(message); });
+    expect(restored.componentInstance.serviceYear).toBe(3068);
+    expect(restored.componentInstance.experience).toContainEqual({ Stat: 'attribute:dexterity', Quantity: 150 });
+    await chooseText(fixture, '#caste', 'Aerospace');
+    expect(component.snapshot().serviceYear).toBeUndefined();
+    await chooseText(fixture, '#subaff', 'Wolf');
+    await chooseText(fixture, '#caste', 'ProtoMech (Wolf-in-Exile only)');
+    for (const year of [3074, 3075, 3076]) {
+      component.serviceYear = year;
+      expect(component.serviceYearValid).toBe(year <= 3075);
+    }
+  });
   beforeEach(() => TestBed.configureTestingModule({ imports: [AppModule] }));
 
   it('carries Steel Viper Trueborn into requirements only for a Warrior selection', async () => {

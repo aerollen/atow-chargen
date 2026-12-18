@@ -76,6 +76,7 @@
 
   @if (currentSchool) {
     <div>
+      @if (trainingProblem) { <p class="incomplete">{{ trainingProblem }}</p> }
       <app-random-life-event #rle [stage]="stage" [suggestedModifiers]="lifeEventModifiers"
         (changed)="checkForComplete()" (complete)="checkForComplete()" />
     </div>

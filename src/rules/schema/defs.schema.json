@@ -9,6 +9,7 @@
         "rank:enlisted",
         "rank:officer",
         "location:clan",
+        "rule:freeborn-modules",
         "location:inner-sphere",
         "location:periphery",
         "policy:child-labor",
@@ -29,6 +30,7 @@
         "caste:mechwarrior",
         "caste:elemental",
         "caste:aerospace",
+        "caste:protomech",
         "caste:warrior-other",
         "caste:scientist",
         "caste:technician",
@@ -94,6 +96,8 @@
         "field:natural-aptitude-in-one-of-the-eligible-fields",
         "field:protomech-warrior",
         "residence:solaris-vii",
+        "affiliation:ghost-bear-dominion",
+        "affiliation:raven-alliance",
         "affiliation:lyran-alliance",
         "affiliation:free-rasalhague",
         "affiliation:invading-clan",
@@ -101,6 +105,12 @@
         "affiliation:capellan-confederation",
         "affiliation:draconis-combine",
         "affiliation:federated-suns",
+        "subaffiliation:ghost-bear-clansman",
+        "subaffiliation:rasalhague-native",
+        "subaffiliation:rasalhague-expatriate",
+        "subaffiliation:snow-raven-clansman",
+        "subaffiliation:outworlds-native",
+        "subaffiliation:outworlds-expatriate",
         "subaffiliation:alarion-province",
         "subaffiliation:bolan-province",
         "subaffiliation:coventry-province",
@@ -256,6 +266,7 @@
         "Enlisted rank",
         "Officer rank",
         "Clan",
+        "Clan Freeborn Life Modules only",
         "Inner Sphere",
         "Periphery",
         "Child labor",
@@ -276,6 +287,7 @@
         "MechWarrior",
         "Elemental",
         "Aerospace",
+        "ProtoMech",
         "Warrior (Other)",
         "Scientist",
         "Technician",
@@ -341,6 +353,8 @@
         "Natural Aptitude in one of the eligible Fields",
         "ProtoMech Warrior",
         "Solaris VII",
+        "Rasalhague Dominion",
+        "affiliation:raven-alliance",
         "affiliation:lyran-alliance",
         "affiliation:free-rasalhague",
         "Inner Sphere Clans",
@@ -348,6 +362,12 @@
         "affiliation:capellan-confederation",
         "affiliation:draconis-combine",
         "affiliation:federated-suns",
+        "subaffiliation:ghost-bear-clansman",
+        "subaffiliation:rasalhague-native",
+        "subaffiliation:rasalhague-expatriate",
+        "subaffiliation:snow-raven-clansman",
+        "subaffiliation:outworlds-native",
+        "subaffiliation:outworlds-expatriate",
         "subaffiliation:alarion-province",
         "subaffiliation:bolan-province",
         "subaffiliation:coventry-province",
@@ -574,6 +594,7 @@
         "trait:fast-learner",
         "trait:fit",
         "trait:g-tolerance",
+        "trait:inexperienced",
         "trait:good-hearing",
         "trait:good-vision",
         "trait:gregarious",
@@ -696,6 +717,7 @@
         "Fast Learner",
         "Fit",
         "G-Tolerance",
+        "Inexperienced",
         "Good Hearing",
         "Good Vision",
         "Gregarious",
@@ -850,6 +872,8 @@
     },
     "AffiliationId": {
       "enum": [
+        "affiliation:ghost-bear-dominion",
+        "affiliation:raven-alliance",
         "affiliation:lyran-alliance",
         "affiliation:free-rasalhague",
         "affiliation:invading-clan",
@@ -859,6 +883,8 @@
         "affiliation:federated-suns"
       ],
       "enumDescriptions": [
+        "Rasalhague Dominion",
+        "affiliation:raven-alliance",
         "affiliation:lyran-alliance",
         "affiliation:free-rasalhague",
         "Inner Sphere Clans",
@@ -1101,6 +1127,7 @@
                   "trait:fast-learner",
                   "trait:fit",
                   "trait:g-tolerance",
+                  "trait:inexperienced",
                   "trait:good-hearing",
                   "trait:good-vision",
                   "trait:gregarious",
@@ -3611,6 +3638,12 @@
         "PrimaryLanguage": {
           "$ref": "#/$defs/StatRef"
         },
+        "AdditionalPrimaryLanguages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StatRef"
+          }
+        },
         "SecondaryLanguages": {
           "type": "array",
           "items": {
@@ -4126,6 +4159,7 @@
                         "Bindings",
                         "FlexibleExperience",
                         "PrimaryLanguage",
+                        "AdditionalPrimaryLanguages",
                         "SecondaryLanguages",
                         "Protocol"
                       ]

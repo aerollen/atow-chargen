@@ -8,7 +8,7 @@ import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId, isTagId } from '../../../rules-engine/tags/tags';
 import { Year } from '../../../rules-engine/year';
 import { ExpComponent } from '../../../utils/exp/exp.component';
-import { availableChoices, StageComponent } from '../stage';
+import { availableChoices, hybridNative, StageComponent } from '../stage';
 import { EMPTY_EXPERIENCE, Report, SavedField, SavedSchoolStage, SavedStage } from '../../../character/saved';
 
 export type FieldSelection = { level: string, fieldId?: TagId };
@@ -18,6 +18,12 @@ function schoolContext(context: EvaluationContext, school: School): EvaluationCo
   // rather than hiding the field that makes the choice possible.
   return { ...context, tags: [...context.tags, school.Id, ...(school.Tags ?? [])],
     deferredTags: [...(context.deferredTags ?? []), 'rank:officer'] };
+}
+
+export function availableSchools(schools: School[], context: EvaluationContext, bindings: Bindings): School[] {
+  const restricted = hybridNative(context.tags) &&
+    (context.years?.campaign ?? context.years?.module ?? 0) > 3080;
+  return availableChoices(restricted ? schools.filter(s => !s.Tags?.includes('class:warrior')) : schools, context, bindings);
 }
 
 export function schoolCanStart(
@@ -64,7 +70,7 @@ export class Stage3Component extends StageComponent implements OnChanges, OnInit
     if (year === undefined) return [];
     const key = JSON.stringify([year, this.context.years, this.context.tags, this.bindings]);
     if (this.cache?.key !== key) {
-      this.cache = { key, schools: this.available(this.rules.schools(year)) };
+      this.cache = { key, schools: availableSchools(this.rules.schools(year), this.context, this.bindings) };
     }
     return this.cache.schools;
   }

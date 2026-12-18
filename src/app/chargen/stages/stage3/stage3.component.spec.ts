@@ -11,6 +11,22 @@ import { bundledRules } from '../../../rules-engine/rules-files';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { evaluate } from '../../../rules-engine/evaluate';
 
+it.each([3080, 3081, 3082])('checks Outworlds military training at campaign year %i', async campaign => {
+  TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+  const rules = TestBed.inject(RulesService);
+  const primary = rules.affiliations(rules.year(3075)!).find(a => a.Id === 'affiliation:raven-alliance')!;
+  const subaffiliation = primary.Subaffiliations.find(s => s.Id === 'subaffiliation:outworlds-native')!;
+  const fixture = TestBed.createComponent(Stage3Component);
+  fixture.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(3076)));
+  fixture.componentRef.setInput('campaignYear', rules.year(campaign));
+  fixture.componentRef.setInput('birthYear', rules.year(3050));
+  fixture.componentRef.setInput('affiliation', { primary, subaffiliation });
+  await settle(fixture);
+  const schools = fixture.componentInstance.schools;
+  expect(schools.some(s => s.Id === 'school:military-academy')).toBe(campaign === 3080);
+  expect(schools.some(s => s.Id === 'school:university')).toBe(true);
+});
+
 it('offers and restores Officer Training before a grade is chosen, retaining the final O1 requirement', async () => {
   TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
   const rules = TestBed.inject(RulesService);

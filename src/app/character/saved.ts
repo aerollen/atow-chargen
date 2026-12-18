@@ -30,6 +30,7 @@ export type SavedAffiliation = {
   affiliation?: TagId,
   subaffiliation?: TagId,
   overlay?: TagId,
+  serviceYear?: number,
   overlayExperience?: SavedExperience,
   experience: SavedExperience,
   subaffiliationExperience: SavedExperience
@@ -98,6 +99,8 @@ export type SavedCharacter = {
   vitals: SavedVitals,
   stage0: SavedStage0,
   /** General Rank Table column, not a second XP balance. Optional for unranked characters and drafts. */
+  ghostBearPilotSkill?: string,
+  dominionMilitaryService?: boolean,
   rankTrack?: 'enlisted' | 'officer',
   /** Stages 1 and 2, then any real-life stages, oldest first. */
   adjustments?: { Stat: `${string}:${string}`, Params?: Record<string, string>, Quantity: number, source: string }[],
@@ -149,6 +152,7 @@ const defs = {
       affiliation: id,
       subaffiliation: id,
       overlay: id,
+      serviceYear: { type: 'number' },
       overlayExperience: { $ref: '#/$defs/experience' },
       experience: { $ref: '#/$defs/experience' },
       subaffiliationExperience: { $ref: '#/$defs/experience' }
@@ -228,6 +232,8 @@ const schema = {
   properties: {
     format: { const: SAVED_FORMAT },
     version: { const: SAVED_VERSION },
+    ghostBearPilotSkill: { type: 'string' },
+    dominionMilitaryService: { type: 'boolean' },
     rankTrack: { enum: ['enlisted', 'officer'] },
     vitals: {
       type: 'object',

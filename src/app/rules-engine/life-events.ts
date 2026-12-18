@@ -6,7 +6,7 @@ export type SuggestedModifier = { label: string, value: number };
 /**
  * The modifiers to a life-event roll that apply to a character: those whose
  * requirement its tags meet, and those that depend on its XP (not counting
- * XP from life events).
+ * XP from life events). Use the starting allotment, not XP spent so far.
  */
 export function lifeEventModifiers(
   rules: readonly LifeEventModifierRule[],
@@ -31,4 +31,11 @@ export function outcomeFor(outcomes: readonly LifeEventOutcome[], roll: number):
   const [lowest, highest] = rollRange(outcomes);
   const kept = Math.min(Math.max(roll, lowest), highest);
   return [...outcomes].sort((a, b) => b.Roll - a.Roll).find(outcome => outcome.Roll <= kept)!;
+}
+
+/** The points-only column has no starred allocation restrictions or rounding rule. */
+export function pointsOnlyEvent(outcomes: readonly LifeEventOutcome[], roll: number, startingXp: number) {
+  if (!outcomes.length || !Number.isInteger(roll)) return undefined;
+  const { Label: label, PointsOnlyPercent: percent } = outcomeFor(outcomes, roll);
+  return percent === undefined ? undefined : { label, percent, xp: startingXp * percent / 100 };
 }

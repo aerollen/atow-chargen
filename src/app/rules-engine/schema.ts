@@ -208,6 +208,7 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
       Experience: experience,
       FlexibleExperience: flexible,
       PrimaryLanguage: def('StatRef'),
+      AdditionalPrimaryLanguages: array(def('StatRef')),
       SecondaryLanguages: array(def('StatRef')),
       Protocol: def('StatRef')
     },
@@ -489,6 +490,7 @@ export function rulesSchemas(files: RulesFiles): Record<string, JsonSchema> {
       Outcomes: array(closed({
         Roll: integer,
         Label: text,
+        PointsOnlyPercent: { ...integer, description: 'Signed percentage of starting XP for a single points-only event.' },
         Experience: {
           type: 'object', propertyNames: { pattern: '^[1-4]$' }, additionalProperties: integer,
           description: 'XP to share out, by stage.'

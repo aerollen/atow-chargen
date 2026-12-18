@@ -11,7 +11,7 @@ import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId } from '../../../rules-engine/tags/tags';
 import { Year } from '../../../rules-engine/year';
 import { ExpComponent } from '../../../utils/exp/exp.component';
-import { availableChoices, StageComponent } from '../stage';
+import { availableChoices, hybridNative, StageComponent } from '../stage';
 import { EMPTY_EXPERIENCE, Report, SavedModuleStage, SavedStage } from '../../../character/saved';
 import { isAffiliationLanguageAward } from '../affiliation';
 
@@ -108,7 +108,12 @@ export function merchantFieldPicksValid(awards: readonly Award[], count: number,
 export function availableModules(
   rules: RulesService, year: Year, stage: number, context: EvaluationContext, bindings: Bindings, previousTags: readonly TagId[] = []
 ): Module[] {
-  const modules = availableChoices(rules.modules(year, stage, context.years?.campaign)
+  let choices = rules.modules(year, stage, context.years?.campaign);
+  if (hybridNative(context.tags)) {
+    choices = choices.filter(m => m.Id !== 'module-1:trueborn-creche' && m.Id !== 'module-2:trueborn-sibko' &&
+      (m.Id !== 'module-2:military-school' || (context.years?.campaign ?? year) <= 3080));
+  }
+  const modules = availableChoices(choices
     .filter(module => (!module.PreviousStageTags || module.PreviousStageTags.some(tag => previousTags.includes(tag))) &&
       (!module.OfferedWhen || evaluate(module.OfferedWhen, context) === true)), context, bindings);
   // Core p. 70: apply once, before checking option cutoffs or advancing the timeline.
@@ -628,7 +633,15 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   }
 
   get optionReq(): Requirement | undefined {
-    return this.remaining(this.currentOption?.Prereq);
+    return this.remaining(this.pilotRequirement(this.currentOption?.Prereq));
+  }
+
+  private pilotRequirement(req: Requirement | undefined): Requirement | undefined {
+    if (!req || !('And' in req) || !this.currentOption?.Tags?.includes('field:clan-aerospace-warrior') ||
+        !this.context.tags.includes('affiliation:clan-ghost-bear')) return req;
+    return { ...req, And: req.And.map(part =>
+      'Stat' in part && part.Stat === 'trait:phenotype' && part.Params?.['phenotype'] === 'aerospace'
+        ? { ...part, Params: { phenotype: 'mechwarrior' } } : part) };
   }
 
   protected get selectionComplete(): boolean {
@@ -671,12 +684,15 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     const fields = grants.map(grant => this.rules.grantedField(grant));
     const granted = [...(this.currentModule?.Tags ?? []), ...(this.currentOption?.Tags ?? [])];
     return [this.currentModule?.Prereq, this.currentOption?.Prereq, ...moduleFieldRequirements(fields, granted, !!this.currentModule?.IgnoreFieldPhenotype, this.currentOption?.navalField)]
+      .map(req => this.pilotRequirement(req))
       .flatMap(prereq => prereq ? [prereq] : []);
   }
 
   protected override get remainingPrereqs(): Requirement[] {
     const context = this.context;
     const fields = [...(this.currentModule?.Tags ?? []), ...(this.currentOption?.Tags ?? [])].filter(tag => tag.startsWith('field:'));
+    if (this.currentModuleId === 'module-2:freeborn-sibko' && hybridNative(context.tags))
+      fields.push('location:clan');
     return this.selectionPrereqs.flatMap(prereq => this.remaining(prereq, { ...context, tags: [...context.tags, ...fields] }) ?? []);
   }
 

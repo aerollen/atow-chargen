@@ -99,11 +99,12 @@ export type AffiliationInfo = Choice & {
   Experience: Experience[],
   FlexibleExperience?: { Quantity: number, Options: StatRef[] },
   PrimaryLanguage?: StatRef,
+  AdditionalPrimaryLanguages?: StatRef[],
   SecondaryLanguages?: StatRef[],
   Protocol?: StatRef
 };
 
-export type SubaffiliationInfo = Omit<AffiliationInfo, 'Cost' | 'PrimaryLanguage' | 'SecondaryLanguages' | 'Protocol'>
+export type SubaffiliationInfo = Omit<AffiliationInfo, 'Cost' | 'PrimaryLanguage' | 'AdditionalPrimaryLanguages' | 'SecondaryLanguages' | 'Protocol'>
   & { Cost?: number, SecondaryLanguages?: { Language: StatRef, Prereq?: Requirement }[], Overlays?: AffiliationOverlay[], OverlaySet?: string,
     AdditionalOverlaySets?: (string | { Id: string, From: number, Through: number, Prereq: Requirement, Citation: Citation })[] };
 
@@ -167,6 +168,7 @@ export type SchoolInfo = Choice & {
 export type LifeEventOutcome = {
   Roll: number,
   Label: string,
+  PointsOnlyPercent?: number,
   /** XP to share out, by stage ('1' to '4'). */
   Experience: Record<string, number>,
   /** At least 1/Fraction of the XP, rounded up, goes to stats of these kinds. */

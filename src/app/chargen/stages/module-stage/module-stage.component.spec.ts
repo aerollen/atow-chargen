@@ -185,9 +185,11 @@ describe('ModuleStageComponent', () => {
     const base = testRules().modules(year(100), 4)[0];
     const field = testRules().fields(year(100)).find(item => item.Id === 'field:woodwork')!;
     const awarded = field.Skills.map(skill => ({ ...skill, Quantity: 30 }));
-    const module = { ...base, Tags: ['field:woodwork' as const], FieldAwards: [{ Field: 'field:woodwork' as const, Quantity: 30, InsertAt: 1, RulesYear: 100 }], Experience: [
-      { Stat: 'attribute:might' as const, Quantity: 10 }, ...awarded, { Stat: 'skill:lore' as const, Quantity: 10 }
-    ] };
+    const module = {
+      ...base, Tags: ['field:woodwork' as const], FieldAwards: [{ Field: 'field:woodwork' as const, Quantity: 30, InsertAt: 1, RulesYear: 100 }], Experience: [
+        { Stat: 'attribute:might' as const, Quantity: 10 }, ...awarded, { Stat: 'skill:lore' as const, Quantity: 10 }
+      ]
+    };
     vi.spyOn(component, 'currentModule', 'get').mockReturnValue(module);
     const rows = [
       [{ Stat: 'attribute:might', Quantity: 10 }],
@@ -485,6 +487,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     expect(reports.join()).toContain('affiliation language');
     expect(view.componentInstance.exp!.orChoices.last.isComplete).toBe(false);
   });
+
   it.each(['ordinary', 'repeat', 'Clan'])('binds both Organized Crime awards to one reviewed syndicate (%s)', async mode => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const rules = TestBed.inject(RulesService);
@@ -576,6 +579,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     view.componentInstance.changeCovertIndependent(false);
     expect(view.componentInstance.covertIndependentSatisfied).toBe(true);
   });
+
   it('round-trips Covert counts and preserves legacy allocations until conversion', async () => {
     const world = structuredClone(bundledRules);
     const entity = world.modules.Modules.find(item => item.Id === 'module-4:covert-operations')!;
@@ -597,7 +601,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     view.componentInstance.changeCovertSkillCount(1);
     await settle(view);
     expect(view.componentInstance.exp!.pickChoices.last.pickers.first.options).toEqual([{ Stat: 'skill:acting' }]);
-    view.componentInstance.exp!.pickChoices.last.restore([{ option: 'skill:acting' }], () => {});
+    view.componentInstance.exp!.pickChoices.last.restore([{ option: 'skill:acting' }], () => { });
     const saved = view.componentInstance.snapshot();
     const reports: string[] = [];
     view.componentInstance.restore(saved, issue => reports.push(issue));
@@ -615,6 +619,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     expect(view.componentInstance.snapshot().covertSkillCount).toBe(0);
     expect(view.componentInstance.covertSkillPicksSatisfied).toBe(true);
   });
+
   it('supports zero through six Covert Field awards and defers unknown Field provenance', () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const component = TestBed.createComponent(ModuleStageComponent).componentInstance;
@@ -637,6 +642,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     expect(component.covertSkillPicksSatisfied).toBe(true);
     expect(component.moduleExperience.some(entry => 'Pick' in entry)).toBe(false);
   });
+
   it.each([['free-trader', 5], ['deep-periphery-trader', 5], ['merchant-master', 6], ['diamond-shark-warrior-merchant', 6], ['sea-fox-warrior-merchant', 6]] as const)('validates %s against its named Field definitions', (id, count) => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const component = TestBed.createComponent(ModuleStageComponent).componentInstance;
@@ -658,6 +664,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     }
     expect(component.merchantFieldPicksSatisfied).toBe(false);
   });
+
   it.each([['module-4:clan-warrior-washout', 2], ['module-4:cloister-training', 3]] as const)('applies Field validation to %s', (id, count) => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const component = TestBed.createComponent(ModuleStageComponent).componentInstance;
@@ -672,6 +679,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     component.careerFieldSkills = [picks];
     expect(component.clanWarriorPicksSatisfied).toBe(true);
   });
+
   it.each([3076, 3101])('pools Cloister skills independently of the previous module in %i', async year => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const rules = TestBed.inject(RulesService);
@@ -694,7 +702,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     const report = (message: string) => { throw new Error(message); };
     const picks = [basic[0], ...branch];
     picker().restore([{ option: 'skill:martial-arts' }, { option: 'skill:artillery' },
-      { option: 'skill:driving', params: { subskill: 'ground' } }], report);
+    { option: 'skill:driving', params: { subskill: 'ground' } }], report);
     stage.restore(stage.snapshot(), report);
     expect(picker().experience).toEqual(picks.map(skill => ({ ...skill, Quantity: 25 })));
     expect(stage.clanWarriorPicksSatisfied).toBe(true);
@@ -707,6 +715,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     expect(stage.modulePickFields).toBeUndefined();
     expect(picker().pickers.first.options.length).toBeGreaterThan(4);
   });
+
   it.each([3076, 3102])('filters and restores Service Field choices in %i', async year => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const rules = TestBed.inject(RulesService);
@@ -757,6 +766,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     component.careerFieldSkills = [picks];
     expect(component.serviceFieldPicksSatisfied).toBe(true);
   });
+
   it('validates To Serve and Protect picks from held Police Fields, deferring missing provenance', async () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const rules = TestBed.inject(RulesService);
@@ -795,6 +805,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     spy.mockReturnValue([awarded[0], awarded[0], ...awarded.slice(2)]);
     expect(view.componentInstance.policeFieldPicksSatisfied).toBe(false);
   });
+
   it('restores Free Trader open and fixed subskills without admitting Manager skills', async () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const rules = TestBed.inject(RulesService);
@@ -824,6 +835,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     expect(picker().experience).toEqual(saved.map(({ option, params }) => ({ Stat: option, Params: params, Quantity: 20 })));
     expect(stage.merchantFieldPicksSatisfied).toBe(true);
   });
+
   it('uses Solaris Insider fallback fields only without an Internship and preserves the source repeat penalty', async () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const rules = TestBed.inject(RulesService);
@@ -874,6 +886,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     await chooseText(view, '#bkg4', 'Solaris Insider');
     expect(view.componentInstance.moduleExperience).toContainEqual({ Stat: 'trait:in-for-life', Quantity: -100 });
   });
+
   it('checks Solaris picks from Military Fields, excluding Officer Training and deferring ambiguous Tech Fields', async () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const rules = TestBed.inject(RulesService);
@@ -903,6 +916,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     expect(view.componentInstance.solarisFieldProvenanceComplete).toBe(false);
     expect(view.componentInstance.solarisFieldPicksSatisfied).toBe(true);
   });
+
   it('persists a Tour of Duty choice of fewer than the maximum skill awards', async () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const rules = TestBed.inject(RulesService);
@@ -928,9 +942,9 @@ describe('ModuleStageComponent campaign restrictions', () => {
     first.componentInstance.changeTourSkillCount(1);
     await settle(first);
     const picks = first.componentInstance.optionalexp!.pickChoices.last;
-    picks.restore([{ option: 'skill:small-arms' }], () => {});
+    picks.restore([{ option: 'skill:small-arms' }], () => { });
     expect(first.componentInstance.tourSkillPicksSatisfied).toBe(false);
-    picks.restore([{ option: 'skill:artillery' }], () => {});
+    picks.restore([{ option: 'skill:artillery' }], () => { });
     expect(first.componentInstance.tourSkillPicksSatisfied).toBe(true);
     first.componentRef.setInput('priorTags', ['field:clan-cavalry', 'field:doctor']);
     first.componentRef.setInput('careerFieldIds', ['field:clan-cavalry', 'field:doctor']);
@@ -943,7 +957,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     first.componentRef.setInput('priorTags', ['field:clan-cavalry', 'field:clan-cavalry']);
     expect(first.componentInstance.tourFieldProvenanceComplete).toBe(false);
     first.componentRef.setInput('priorTags', ['field:clan-cavalry']);
-    picks.restore([{ option: 'skill:negotiation' }], () => {});
+    picks.restore([{ option: 'skill:negotiation' }], () => { });
     expect(first.componentInstance.tourSkillPicksSatisfied).toBe(false);
     first.componentRef.setInput('priorTags', ['field:clan-cavalry', 'field:clan-elemental', 'field:doctor']);
     await settle(first);
@@ -961,10 +975,10 @@ describe('ModuleStageComponent campaign restrictions', () => {
     await settle(first);
     first.componentRef.setInput('priorTags', ['field:clan-cavalry']);
     await settle(first);
-    first.componentInstance.optionalexp!.pickChoices.last.restore([{ option: 'skill:artillery' }], () => {});
+    first.componentInstance.optionalexp!.pickChoices.last.restore([{ option: 'skill:artillery' }], () => { });
     const one = first.componentInstance.snapshot();
     const loadedOne = await make();
-    loadedOne.componentInstance.restore(one, () => {});
+    loadedOne.componentInstance.restore(one, () => { });
     await settle(loadedOne);
     expect(loadedOne.componentInstance.effectiveTourSkillCount).toBe(1);
     expect(loadedOne.componentInstance.tourSkillPicksSatisfied).toBe(true);
@@ -974,16 +988,17 @@ describe('ModuleStageComponent campaign restrictions', () => {
     const saved = first.componentInstance.snapshot();
     expect(saved.tourSkillCount).toBe(0);
     const restored = await make();
-    restored.componentInstance.restore(saved, () => {});
+    restored.componentInstance.restore(saved, () => { });
     await settle(restored);
     expect(restored.componentInstance.effectiveTourSkillCount).toBe(0);
     expect(restored.componentInstance.snapshot().tourSkillCount).toBe(0);
     const { tourSkillCount: _, ...legacy } = saved;
     const old = await make();
-    old.componentInstance.restore(legacy, () => {});
+    old.componentInstance.restore(legacy, () => { });
     await settle(old);
     expect(old.componentInstance.effectiveTourSkillCount).toBe(10);
   });
+
   it('restores naval schooling and adds two years only to the naval branch', async () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const rules = TestBed.inject(RulesService);
@@ -1013,6 +1028,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     await settle(restored);
     expect(restored.componentInstance.selectionEndsTooLate).toBe(true);
   });
+
   it.each([['invading-clan', 3052, 5], ['homeworld-clan', 3076, 5], ['invading-clan', 3076, 6]] as const)(
     'applies the Trueborn Steel Viper year reduction for %s in %i', async (parent, year, duration) => {
       TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
@@ -1036,6 +1052,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
       await settle(view);
       expect(stage.selectionEndsTooLate).toBe(true);
     });
+
   it('requires review for an unclassified first Freeborn follow-up but only offers the Clan tour', async () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const rules = TestBed.inject(RulesService);
@@ -1114,6 +1131,67 @@ describe('ModuleStageComponent campaign restrictions', () => {
       expect(reports.join()).toContain("isn't offered");
     }
   });
+  it.each([3085, 3145].flatMap(year => [
+    { year, parent: 'affiliation:raven-alliance', origin: 'subaffiliation:outworlds-native' },
+    { year, parent: 'affiliation:ghost-bear-dominion', origin: 'subaffiliation:rasalhague-native' }
+  ]))('offers only the Freeborn military path to $origin in $year', async ({ year, parent, origin }) => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const rules = TestBed.inject(RulesService);
+    const primary = rules.affiliations(rules.year(year)!).find(a => a.Id === parent)!;
+    const subaffiliation = primary.Subaffiliations.find(s => s.Id === origin)!;
+    const view = TestBed.createComponent(ModuleStageComponent);
+    view.componentRef.setInput('stage', 2);
+    view.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(year)));
+    view.componentRef.setInput('birthYear', rules.year(year - 10));
+    view.componentRef.setInput('campaignYear', year + 10);
+    view.componentRef.setInput('affiliation', { primary, subaffiliation });
+    await settle(view);
+    const ids = view.componentInstance.modules.map(m => m.Id);
+    expect(ids).toContain('module-2:freeborn-sibko');
+    expect(ids).not.toContain('module-2:trueborn-sibko');
+    expect(ids).not.toContain('module-2:military-school');
+    expect(ids.includes('module-2:high-school')).toBe(year === 3145 && origin === 'subaffiliation:outworlds-native');
+    await chooseText(view, '#bkg2', 'Freeborn Sibko');
+    await chooseText(view, '#bkgopt2', 'Cavalry');
+    expect(JSON.stringify(view.componentInstance.reqs)).not.toContain('location:clan');
+  });
+
+  it.each([
+    ['invading-clan', 'clan-hells-horses', 3076],
+    ['raven-alliance', 'snow-raven-clansman', 3081]
+  ] as const)('restores the five fixed ProtoMech Pilot Training skills for %s', async (parent, clan, birth) => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const rules = TestBed.inject(RulesService);
+    const primary = rules.affiliations(rules.year(birth)!).find(a => a.Id === `affiliation:${parent}`)!;
+    const subaffiliation = primary.Subaffiliations.find(s => s.Id === `subaffiliation:${clan}`)!;
+    const overlay = subaffiliation.Overlays!.find(o => o.Id === 'caste:aerospace')!;
+    const make = async () => {
+      const fixture = TestBed.createComponent(ModuleStageComponent);
+      fixture.componentRef.setInput('stage', 4);
+      fixture.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(birth + 19)));
+      fixture.componentRef.setInput('birthYear', rules.year(birth));
+      fixture.componentRef.setInput('campaignYear', birth + 24);
+      fixture.componentRef.setInput('affiliation', { primary, subaffiliation, overlay });
+      await settle(fixture);
+      return fixture;
+    };
+    const first = await make();
+    await chooseText(first, '#bkg4', 'ProtoMech Pilot Training');
+    const saved = first.componentInstance.snapshot();
+    expect(saved.experience.picks).toEqual([]);
+    const restored = await make();
+    restored.componentInstance.restore(saved, message => { throw new Error(message); });
+    await settle(restored);
+    expect(restored.componentInstance.trainingProblem).toBeUndefined();
+    expect(restored.componentInstance.experience.filter(a => a.Quantity === 25)).toEqual([
+      { Stat: 'skill:gunnery', Params: { subskill: 'protomech' }, Quantity: 25 },
+      { Stat: 'skill:navigation', Params: { subskill: 'ground' }, Quantity: 25 },
+      { Stat: 'skill:piloting', Params: { subskill: 'protomech' }, Quantity: 25 },
+      { Stat: 'skill:sensor-operations', Quantity: 25 },
+      { Stat: 'skill:tactics', Params: { subskill: 'land' }, Quantity: 25 }
+    ]);
+  });
+
   it('keeps legacy Sibko allocations on restore and marks new saves as separate rebates', async () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const rules = TestBed.inject(RulesService);
@@ -1137,7 +1215,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     expect(first.componentInstance.optionExperience.find(e => 'Set' in e)?.Quantity).toBe(200);
     const { separateFieldRebate: _, ...legacy } = fresh;
     const restored = await make();
-    restored.componentInstance.restore(legacy, () => {});
+    restored.componentInstance.restore(legacy, () => { });
     expect(restored.componentInstance.optionExperience.find(e => 'Set' in e)?.Quantity).toBe(286);
     expect(restored.componentInstance.fieldRebate).toBe(0);
     expect(restored.componentInstance.snapshot().separateFieldRebate).toBe(false);
@@ -1154,9 +1232,11 @@ describe('ModuleStageComponent campaign restrictions', () => {
     await settle(fixture);
     await chooseText(fixture, '#bkg2', 'Trueborn Sibko');
     await chooseText(fixture, '#bkgopt2', 'ProtoMech');
-    expect(fixture.componentInstance.reqs).toContainEqual({ And: expect.arrayContaining([
-      { Stat: 'trait:implant', Params: { subtype: 'ei-neural' }, Present: true }
-    ]) });
+    expect(fixture.componentInstance.reqs).toContainEqual({
+      And: expect.arrayContaining([
+        { Stat: 'trait:implant', Params: { subtype: 'ei-neural' }, Present: true }
+      ])
+    });
   });
   it('updates offered options when campaign year changes without changing the module year', async () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });

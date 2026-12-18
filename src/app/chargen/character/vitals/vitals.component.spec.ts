@@ -5,6 +5,20 @@ import { Character, Option } from '../../../character/character';
 import { provideTestRules } from '../../../rules-engine/testing/fixtures';
 import { chooseText, one, optionTexts, settle } from '../../../testing/dom';
 import { VitalsComponent } from './vitals.component';
+import { bundledRules } from '../../../rules-engine/rules-files';
+
+it('shows a points-only result without changing the starting allotment', async () => {
+  TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+  const fixture = TestBed.createComponent(VitalsComponent);
+  fixture.componentRef.setInput('character', new Character({ Option: Option.Create }));
+  await settle(fixture);
+  const roll = one<HTMLInputElement>(fixture, 'details input');
+  roll.value = '11';
+  roll.dispatchEvent(new Event('input'));
+  await settle(fixture);
+  expect(one(fixture, 'details strong').textContent).toBe('+750 XP');
+  expect(fixture.componentInstance.targetExperience).toBe(5000);
+});
 
 /* The test setting's limits: years 1 to 200, starting in 100 at age 20, at least 16. */
 describe('VitalsComponent', () => {

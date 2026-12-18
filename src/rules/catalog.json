@@ -638,6 +638,7 @@
     {"Id":"trait:fast-learner","Label":"Fast Learner","Levels":[3]},
     {"Id":"trait:fit","Label":"Fit","Levels":[2]},
     {"Id":"trait:g-tolerance","Label":"G-Tolerance","Levels":[1]},
+    {"Id":"trait:inexperienced","Label":"Inexperienced","Levels":[1]},
     {"Id":"trait:good-hearing","Label":"Good Hearing","Levels":[1]},
     {"Id":"trait:good-vision","Label":"Good Vision","Levels":[1]},
     {"Id":"trait:gregarious","Label":"Gregarious","Levels":[1]},

@@ -128,6 +128,7 @@
   }
 
   <div data-reveal-section [hidden]="!currentModule">
+    @if (trainingProblem) { <p class="incomplete">{{ trainingProblem }}</p> }
     <app-random-life-event #rle
       [stage]="stage"
       [suggestedModifiers]="lifeEventModifiers"

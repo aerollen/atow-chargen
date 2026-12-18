@@ -19,7 +19,7 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 - M13/F08/E17: In 3076 the bundled Capellan, Combine, FedSuns and FRR origins trigger Covert packages. FWL, ComStar, Word of Blake and Terran Hegemony lack primary packages; no bundled origin grants Periphery. This checks award routing, not training eligibility. Independent remains a replacement.
 - [Core transcript](../atow-transcripts/rules/atimeofwar.md) lines 2324/2331, 2902, 3226, 3373 and 3549–3557: both Trueborn ProtoMech branches and pilot training award EI Neural Implant. The Field and training check that subtype. Covert Implant/Prosthetic (+50) restores from the old generic option key; Lost Limb (−50) and standalone Guerilla Prosthetic remain distinct. Generic implants do not count as EI.
 
-- S02: Companion p. 77 confirms existing half/third allocation rules. Corrected transcript footnotes and roll 8 label; F10 remains open for modifiers and points-only results.
+- S02: Companion p. 77 confirms existing half/third allocation rules. Corrected transcript footnotes and roll 8 label; F10 results and modifier corrections are recorded below.
 - S01: reopened and corrected the page citations and Stage 3 omissions (transcript line 123); verified printed *Era Digest: Age of War* pp. 19–20, 22. Replaced the mislabeled *AToW* core duplicate in `eradigestageofwar.md` with the actual Age of War rules (`2400–2570`): Baseline Human only, Affiliation Restrictions, Principality of Rasalhague, Major Periphery State (including `Rim Worlds Republic`), Stage 1–4 Life Module restrictions (preserving the printed `"page XX"` BattleMech-timeline placeholder), economic adjustments (noting the printed `"GOLDEN CENTURY"` header typo on Price Multipliers), and the Age of War RAT. Application integration remains open (`N02`, `F01`, `F05`, `F13`); the deleted file's garbled `Lyran Alliance` excerpt was not from Age of War, and core Lyran was subsequently verified on printed p. 56.
 
 - S07: verified the Golden Century rules and affiliation pages against printed *Era Digest: Golden Century* pages. Updated `eradigestgoldencentury.md` with the missing `Golden Century Phenotypes (2860 through 2900)` table (including bonus traits and no Field Aptitudes), resolved the `2900` overlap (`2860–2900` vs. `after 2900 through 2950`), split Fire Mandrill's `Natural Aptitude/Any` and `Sixth Sense` trait options, fixed Goliath Scorpion (`Battle Language`, `Necrosia`), Sea Fox wording, and the Freeborn `Normal Human` fallback note, and confirmed Hell's Horses prints `"Ghost Bear hatred of Clan Hell's Horses begins after 2921..."` verbatim alongside `Compulsion/Hate Ghost Bears (−200 XP)*` as an upstream copy-paste error. Application data/engine integration remains tracked under F06/F07/N03.
@@ -187,13 +187,23 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 ## Recommended next work
 
-**Next: Sibko branch and caste eligibility (M19/F01).** Compare the two Aerospace branches with Snow Raven's naval caste and check the ProtoMech training and entry dates separately.
+**F10:** [Companion pp. 76–77](../atow-transcripts/rules/atimeofwar/character-creation.md#random-life-events-table) uses starting XP, named affiliations and tags through the rolling stage. Event XP changes stats, not the spending pool. Vitals includes a separate single-roll points-only calculator. Full points-only creation is F12.
+
+**Next blocker: Independent / Mercenary (N01).** Implement the core origin and test actual changes into mercenary service from FRR and Dominion origins. ComStar is also still a planned destination.
+
+**Dominion (F01/N05/N06):** [FM:3085](../atow-transcripts/rules/fieldmanual3085/role-playing.md#hybrid-factions) permits selection from 3072, not the 3052 replacement listing. Clansman moves from Invading Clans in 3081; the core FRR option stays distinct. [3145](../atow-transcripts/rules/erareport3145/affiliations.md#rasalhague-dominion) replaces FM below age 35 in Dark Age campaigns and drops Expatriate. Both profiles provide English and Swedish, native Freeborn access and trait limits. Aerospace Sibko uses MechWarrior and one saved Fighter Pilot aptitude skill. The 3145 military-service checkbox records membership independently of affiliation changes; the Reputation penalty applies only once.
+
+**Raven Alliance (F01/N05/N06):** [FM:3085](../atow-transcripts/rules/fieldmanual3085/role-playing.md#raven-alliance) uses 3075 for selectable formation, not the 3073 replacement listing. Snow Raven Clansman follows the 3080 Invading Clan cutoff. [Dark Age](../atow-transcripts/rules/eradigestdarkage.md#inner-sphere-clans) uses [3145](../atow-transcripts/rules/erareport3145/affiliations.md#raven-alliance) below age 35 and FM otherwise. Shared castes include naval and ProtoMech; S11's extra condition is Sea Fox only. Outworlds Native uses Freeborn module eligibility throughout FM, only after Sibko in 3145. Military School and military/Officer schools are barred after 3080. Retain both FM Protocol awards; POV is unresolved and Inexperienced has no supplied trait mechanics.
+
+**FM:3085 F01/M19:** [After 3080](../atow-transcripts/rules/fieldmanual3085/role-playing.md#additional-clan-character-notes), check the training stage start, not the campaign or the fixed Field source year. The three-Clan limit applies to Sibko, Pilot Training, the Warrior Field and positive stage Gunnery/Piloting awards. Both Nova Cat origins count; the narrower [Pilot Training prerequisites](../atow-transcripts/rules/atimeofwar/real-life.md#protomech-pilot-training) and Dark Age campaign rules still apply. S09 preserves advanced Blood Spirit training through 3080. Pilot Training grants five named Field skills rather than arbitrary picks. Nova Cat uses the FM snapshot from 3085; an earlier transition is unverified.
+
+**M19/F01:** [Core Clan castes](../atow-transcripts/rules/atimeofwar/affiliations.md#clan-castes) give ProtoMech its own Warrior identity with standard Aerospace XP. Training opens in 3060; entry into play starts in 3062. Core Invading Clan service entry is recorded separately (through 3075, Jade Falcon 3062–3068); the combined Wolf choice identifies Wolf-in-Exile only. Both Snow Raven Aerospace castes retain optional schooling on both Sibkos. Neither branch note requires an exact origin caste match, so no general lock was added.
 
 **M19 naval schooling:** [Freeborn](../atow-transcripts/rules/atimeofwar/childhood.md#freeborn-sibko) and [Trueborn](../atow-transcripts/rules/atimeofwar/childhood.md#trueborn-sibko) Aerospace can spend 20 flexible XP per Pilot Field skill, with no extra rebate, two extra years and a final 300 Rank XP minimum. Ordinary Trueborn Aerospace no longer adds two years. We interpret the exception as waiving prior DropShip training for JumpShip/WarShip, not attribute or TDS checks. This is separate from the Snow Raven caste.
 
 **Steel Viper:** Both historical and Homeworld Steel Viper origins finish [Trueborn Sibko](../atow-transcripts/rules/atimeofwar/childhood.md#trueborn-sibko) one year earlier (p. 70). Cutoffs and restoration use the adjusted duration; Freeborn is unchanged.
 
-**M19/F01 partial:** Granted Fields supply their own prerequisites at the award rules year. [Core pp. 59–61](../atow-transcripts/rules/atimeofwar/affiliations.md#invading-clan) restore ordinary 3076 Warrior choices, advanced Elemental for Ghost Bear and Hell's Horses, and Aerospace-Naval for Snow Raven with Aerospace phenotype. Steel Viper Warrior choices require Trueborn. Shared caste XP follows the printed table. Do not equate the 3060 training date with 3062 entry into play or assume service entry equals birth or campaign year. ProtoMech caste windows and branch mapping remain open.
+**M19/F01 partial:** Granted Fields supply their own prerequisites at the award rules year. [Core pp. 59–61](../atow-transcripts/rules/atimeofwar/affiliations.md#invading-clan) restore ordinary 3076 Warrior choices, advanced Elemental for Ghost Bear and Hell's Horses, and Aerospace-Naval for Snow Raven with Aerospace phenotype. Steel Viper Warrior choices require Trueborn. Shared caste XP follows the printed table. Do not equate the 3060 training date with 3062 entry into play or assume service entry equals birth or campaign year. See the later caste and service checks above.
 
 **Named Field pickers (M20/F02):** Without Internship, [Solaris Insider](../atow-transcripts/rules/atimeofwar/real-life.md#solaris-insider) uses Communications, Manager and Politician. [Merchant](../atow-transcripts/rules/atimeofwar/real-life.md#merchant) uses Merchant and Merchant Marine, adding Manager for six-pick options. Resolved Warrior Fields form a separate alternative for Warrior-Merchants; unresolved eligibility remains manual. Character round trips cover fallback Protocol, Free Trader Streetwise and Technician subskills, and XP.
 
@@ -226,7 +236,7 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 - **Trait identities and module packages (M13, F08):** Covert faction availability, individual modification identities, faction-specific ranks and titles. Do not rebuild existing Covert field picks.
 - **Affiliations (A02, A07, A09, A11–A13, A15–A16, F05):** Language options, St. Ives access, Combine profiles, FedSuns prerequisites and Commonwealth overlays. Verify Rasalhague removal and 2750–3076 transitions before assigning dates or awards.
 - **Clans and phenotypes (F01, F06–F07, E17, M19):** Historical castes, Sibko eligibility, Golden Century bonuses and Ghost Bear pilot designation/single-skill substitution. Do not generalize to all Ghost Bears. Preserve S09/S11; TankWarrior's 3106 birth versus campaign cutoff is unresolved.
-- **Character-wide effects (F09–F10):** Era-triggered awards and precise affiliation modifiers for life events. Allocation limits are already verified.
+- **Character-wide effects (F09):** Era-triggered awards. Allocation limits are already verified.
 - **Field follow-up (M20, F02, F04):** Cloister pools resolved Clan Basic Training and Warrior branch skills, clearing invalidated picks. Keep ambiguous Solaris Tech and Clan Warrior Fields, Civilian Job career relevance and Think Tank classifications manual. Core line 3955 concerns optional Field purchases, not a retroactive minimum after Washout.
 - **Source gaps and deferred scope:** F13 needs Age of War BattleMech school dates. Keep F11–F12 (specialties, new trait purchases, aging, points-only and equipment/economy) separate from rules corrections.
 
@@ -270,10 +280,10 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 #### 5. Standalone Items (No Real Batching)
 
 * **Blockers**
-	* `F10`: Life-event modifiers and points-only results
+
 	* `S12`: Post-character-creation advancement modeling
 	* Independent sourcing for archetype packages/scoring
-* `F10`: Life events modifiers and points-only results beyond the base dice, XP, and allocation rules
+
 * `S12`: Post-character-creation advancement modeling (including post-creation Tech Empathy and Gremlins Technician XP modifiers)
 * `archetypes.json`: Independent sourcing for archetype packages and scoring beyond application guidance
 

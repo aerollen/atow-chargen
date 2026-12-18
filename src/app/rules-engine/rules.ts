@@ -13,6 +13,27 @@ import { fieldExperience } from './experience';
 export type Subaffiliation = SubaffiliationInfo & { Id: TagId, Parent: TagId };
 export type PrimaryAffiliation = AffiliationInfo & { Id: TagId, Subaffiliations: Subaffiliation[] };
 export type AffiliationContext = { birthYear: number, campaignYear: number };
+
+/** Core pp. 59–61. Service entry is not the birth, training or campaign date. */
+export function protoMechCaste(parent: TagId, clan: TagId, campaign: number, registry: TagRegistry) {
+  if (campaign < 3062) return undefined;
+  if (parent === 'affiliation:raven-alliance' && clan === 'subaffiliation:snow-raven-clansman') return { label: 'ProtoMech' };
+  const invading = parent === 'affiliation:invading-clan';
+  if (!invading && parent !== 'affiliation:homeworld-clan') return undefined;
+  if (registry.inYear('era:dark-age', campaign)) {
+    if (!['subaffiliation:clan-hells-horses', 'subaffiliation:clan-snow-raven',
+      'subaffiliation:clan-hells-horses-homeworld', 'subaffiliation:clan-snow-raven-homeworld'].includes(clan)) return undefined;
+    return { label: 'ProtoMech' };
+  }
+  if (clan === 'subaffiliation:clan-steel-viper' && campaign <= 3075) return undefined;
+  if (!invading) return { label: 'ProtoMech' };
+  if (['subaffiliation:clan-diamond-shark', 'subaffiliation:clan-ghost-bear', 'subaffiliation:clan-steel-viper-invading'].includes(clan)) return undefined;
+  return {
+    label: clan === 'subaffiliation:clan-wolf' ? 'ProtoMech (Wolf-in-Exile only)' : 'ProtoMech',
+    serviceFrom: clan === 'subaffiliation:clan-jade-falcon' ? 3062 : undefined,
+    serviceThrough: Math.min(campaign, clan === 'subaffiliation:clan-jade-falcon' ? 3068 : 3075)
+  };
+}
 export type ModuleOption = ModuleOptionInfo & { Id: string, navalField?: TagId };
 export type Module = ModuleInfo & {
   Id: TagId,
@@ -24,6 +45,24 @@ export type Module = ModuleInfo & {
   UntilAge?: number
 };
 export type Field = FieldInfo & { Id: TagId };
+
+/** FM:3085, Additional Clan Character Notes. Use the training year, not the Field's source year. */
+const protoMechClans: Requirement = { Or: [
+  { Tag: 'affiliation:clan-hells-horses' },
+  { Tag: 'subaffiliation:clan-nova-cat' },
+  { Tag: 'subaffiliation:nova-cat-district' },
+  { Tag: 'affiliation:clan-snow-raven' }
+] };
+
+export function protoMechTrainingRequirement(year: number | undefined): Requirement | undefined {
+  return year !== undefined && year > 3080 ? protoMechClans : undefined;
+}
+
+function trainingPrereq<T extends { Prereq?: Requirement }>(item: T, year: Year): T {
+  const restriction = protoMechTrainingRequirement(year);
+  if (!restriction) return item;
+  return { ...item, Prereq: item.Prereq ? { And: [item.Prereq, restriction] } : restriction };
+}
 export type SchoolLevelView = { Id: string, Label: string, Duration: number, Fields: Field[] };
 export type School = Omit<SchoolInfo, 'Levels'> & { Id: TagId, Levels: SchoolLevelView[] };
 
@@ -159,6 +198,10 @@ export class Rules {
               Prereq: overlay.Prereq ? { And: [overlay.Prereq, ref.Prereq] } : ref.Prereq
             }));
           });
+          const aerospace = shared.find(item => item.Id === 'caste:aerospace');
+          const proto = aerospace && protoMechCaste(sub.Parent, sub.Id, context?.campaignYear ?? year, this.tags);
+          if (aerospace && proto && (proto.serviceThrough === undefined || !context || context.birthYear <= proto.serviceThrough))
+            shared.push({ ...aerospace, Id: 'caste:protomech', Label: proto.label });
           return info ? [{ ...info, ...(shared.length ? { Overlays: [...shared, ...(info.Overlays ?? [])] } : {}), Parent: sub.Parent }] : [];
         });
       return [{ ...affiliation, Subaffiliations: subaffiliations }];
@@ -204,8 +247,11 @@ export class Rules {
       const aerospace = options.find(option => option.Id === 'aerospace');
       if (aerospace) options.push(...this.navalSchooling(aerospace));
     }
-    return { ...info, Experience: this.moduleExperience(info), Stage: entity.Stage,
-      Options: options.map(option => ({ ...option, Experience: this.moduleExperience(option) })) };
+    const resolve = <T extends ModuleInfo | ModuleOption>(choice: T) => ({
+      ...(choice.FieldAwards?.some(g => g.Field === 'field:clan-protomech-warrior') ? trainingPrereq(choice, year) : choice),
+      Experience: this.moduleExperience(choice)
+    });
+    return { ...resolve(info), Stage: entity.Stage, Options: options.map(resolve) };
   }
 
   /** Core pp. 68, 70: reserve the minimum; extra XP stays discretionary. */
@@ -260,7 +306,10 @@ export class Rules {
   }
 
   fields(year: Year): Field[] {
-    return this.files.fields.Fields.flatMap(entity => present(entity, year) ?? []);
+    return this.files.fields.Fields.flatMap(entity => {
+      const field = present(entity, year);
+      return field?.Id === 'field:clan-protomech-warrior' ? trainingPrereq(field, year) : field ?? [];
+    });
   }
 
   /** Schools in a year, each level listing the fields as they stand that year. */

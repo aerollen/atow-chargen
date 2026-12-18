@@ -79,12 +79,12 @@ This identifies the earlier audit snapshot; after the verified Ice Hellion, Star
 | 1209 | Ice Hellion | **Present, partial** — package corrected against the supplied core PDF page 60; earlier and later era transitions unverified. |
 | 1217 | Star Adder | **Present, partial** — core package corrected against supplied PDF page 60; historical transition gaps remain. |
 | 1225 | Steel Viper | **Present, partial** — core package corrected against supplied PDF page 60; earlier years and transitions remain unmodeled. |
-| 1251 | [Clan Castes](../atow-transcripts/rules/atimeofwar/affiliations.md#clan-castes) | **Partial** — F01; shared caste choices separate from regional subaffiliations. Core awards checked against p. 61; ProtoMech service dates still open. |
+| 1251 | [Clan Castes](../atow-transcripts/rules/atimeofwar/affiliations.md#clan-castes) | **Partial** — F01; shared caste choices separate from regional subaffiliations. Core awards checked against p. 61; Core Invading Clan ProtoMech service dates checked separately from campaign year. |
 | 1253 | MechWarrior | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 1261 | Elemental | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 1269 | Elemental (Advanced) | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1277 | Aerospace or ProtoMech | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1285 | Aerospace (Naval) | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 1277 | Aerospace or ProtoMech | **Partial** — distinct Warrior choices share XP; ProtoMech play starts in 3062. Later training restrictions tracked separately. |
+| 1285 | Aerospace (Naval) | **Present** — Snow Raven with Aerospace phenotype; separate from optional Sibko schooling. |
 | 1293 | Warrior Caste (Other) | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 1301 | Scientist Caste | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 1309 | Technician Caste | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
@@ -353,22 +353,22 @@ SHA-256: `24ee5eb4e7ddcbfb09b3d84355ee78c30a541537bbc47d1bf728f86f4a45fe0b`
 | 2176 | Buena Province | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 2184 | Bolan Province | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 2194 | Skye Province | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2222 | **Inner Sphere Clans** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 2230 | Ghost Bear | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 2222 | **Inner Sphere Clans** | **Partial** — Invading Clan profiles, shared castes and post-3080 ProtoMech training checks; separate successor origins remain open. |
+| 2230 | Ghost Bear | Use the Dominion Clansman origin after 3080. |
 | 2234 | Hell's Horses | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 2244 | Jade Falcon | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2254 | Nova Cat | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2262 | Snow Raven | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 2254 | [Nova Cat](../atow-transcripts/rules/fieldmanual3085/role-playing.md#nova-cat) | **Partial** — 3085 snapshot and post-3080 training eligibility; core Pilot Training still has a narrower affiliation list. |
+| 2262 | Snow Raven | **Present** — Earlier Invading Clan option ends in 3080; see Raven Alliance. |
 | 2266 | Wolf | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 2270 | Wolf (in-Exile) | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2307 | **Ghost Bear Dominion** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 2326 | Ghost Bear Clansman | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2334 | Rasalhague Native | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2342 | Rasalhague Expatriate | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2381 | **Raven Alliance** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 2400 | Snow Raven Clansman | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2408 | Outworlds Native | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2417 | Outworlds Expatriate | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 2307 | **Ghost Bear Dominion** | Selectable from 3072 under Hybrid Factions; distinct from the FRR option. |
+| 2326 | Ghost Bear Clansman | Selectable from 3081 with shared castes, trait limits and pilot substitution. |
+| 2334 | Rasalhague Native | Selectable with Freeborn module eligibility, military restrictions and trait caps. |
+| 2342 | Rasalhague Expatriate | FM profile only; retains the printed Lyran Combine skill. |
+| 2381 | **Raven Alliance** | **Present** — Selectable from formation in 3075; the 3073 replacement listing is distinct. |
+| 2400 | Snow Raven Clansman | **Present** — From 3081; shared castes, naval phenotype and training access. |
+| 2408 | Outworlds Native | **Partial** — Freeborn module eligibility and trait caps. Duplicate Protocol retained; POV unresolved. |
+| 2417 | Outworlds Expatriate | **Present** — FM package only, including three flexible picks. |
 | 2469 | **Major Periphery States** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 2477 | Circinus Federation | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 2481 | Magistracy of Canopus | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
@@ -474,12 +474,12 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | 677 | Sea Fox | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 685 | Wolf | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 693 | Wolf (in-Exile) | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 749 | **Rasalhague Dominion** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 771 | Ghost Bear Clansman | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 779 | Rasalhague Native | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 818 | **Raven Alliance** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 839 | Snow Raven Clansman | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 847 | Outworlds Native | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 749 | **Rasalhague Dominion** | Selectable below age 35 in Dark Age campaigns; older characters use FM. |
+| 771 | Ghost Bear Clansman | Selectable with shared castes and one Fighter Pilot aptitude skill. |
+| 779 | Rasalhague Native | Selectable with Freeborn module eligibility and trait limits. |
+| 818 | **Raven Alliance** | **Present** — Dark Age profile below age 35; FM:3085 at age 35 and above. |
+| 839 | Snow Raven Clansman | **Present** — Shared Clan castes and revised 3145 awards. |
+| 847 | Outworlds Native | **Partial** — Revised picks, caps and post-Sibko restrictions. Inexperienced mechanics unresolved. |
 | 884 | **Major Periphery States** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 905 | Magistracy of Canopus | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 913 | Marian Hegemony | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
@@ -505,6 +505,7 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 
 | Source area | Disposition |
 | --- | --- |
+| [Companion life events](../atow-transcripts/rules/atimeofwar/character-creation.md#random-life-events-table) | F10: eleven points-only rates, named affiliation modifiers, stage history and starting XP. Full points-only creation remains F12. |
 | Core Stage 1, lines 1608–1899 | All 11 named modules present. Corrections M01–M05/M10; exact whole-package verification still required. |
 | Core Stage 2, lines 1900–2380 | All 12 named modules present. Corrections M06–M09; Clan branches are partially flattened, not proper field grants. |
 | Core Stage 3, lines 2381–2903 | All ten schools and 50 non-Clan fields present; six Clan fields missing. E01–E18 and F01–F04. |

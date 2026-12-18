@@ -38,7 +38,7 @@ export function affiliationLanguages(rules: Rules, choice: Affiliation, bindings
   const { primary, subaffiliation } = choice;
   const context = { registry: rules.tags, tags: affiliationTags(choice), known: 'all' as const };
   const extras = (subaffiliation?.SecondaryLanguages ?? []).filter(option => !option.Prereq || evaluate(option.Prereq, context) === true).map(option => option.Language);
-  const refs = [primary.PrimaryLanguage, ...(primary.SecondaryLanguages ?? []), ...extras].flatMap(ref => ref ? [resolveBindings(ref, bindings)] : []);
+  const refs = [primary.PrimaryLanguage, ...(primary.AdditionalPrimaryLanguages ?? []), ...(primary.SecondaryLanguages ?? []), ...extras].flatMap(ref => ref ? [resolveBindings(ref, bindings)] : []);
   return refs.filter((ref, index) => refs.findIndex(other => rules.catalog.key(other) === rules.catalog.key(ref)) === index);
 }
 

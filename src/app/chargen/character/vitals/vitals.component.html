@@ -13,3 +13,13 @@
   </select>
 </span>
 </form>
+@if (hasPointsOnlyEvents) {
+  <details>
+    <summary>Points-only life event calculator</summary>
+    <p>For points-only characters, enter one modified 2D6 roll. Apply the result after spending the starting XP. This does not change the module character.</p>
+    <label>Modified roll <input type="number" class="num" [(ngModel)]="pointsRoll" /></label>
+    @if (pointsResult; as result) {
+      <p>{{ result.label }} {{ result.percent }}% of {{ targetExperience }} XP: <strong>{{ result.xp > 0 ? '+' : '' }}{{ result.xp }} XP</strong></p>
+    }
+  </details>
+}
