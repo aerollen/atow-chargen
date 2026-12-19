@@ -4,9 +4,17 @@ import { AppModule } from '../../app.module';
 import { AwardChange, StatOption } from '../../rules-engine/experience';
 import { provideTestRules } from '../../rules-engine/testing/fixtures';
 import { all, choose, one } from '../../testing/dom';
+import { withinGroupLimits } from '../../rules-engine/xp-allocation';
 import { SetExpComponent } from './set-exp.component';
 
 describe('SetExpComponent', () => {
+  it('applies a shared cap across different traits without limiting other kinds', () => {
+    const limits = [{ Kind: 'trait', Limit: 80 }];
+    const awards = [{ Stat: 'trait:wealth' as const, Quantity: 50 }, { Stat: 'trait:rank' as const, Quantity: 30 }, { Stat: 'skill:running' as const, Quantity: 80 }];
+    expect(withinGroupLimits(awards, limits)).toBe(true);
+    expect(withinGroupLimits([{ ...awards[0], Quantity: 51 }, ...awards.slice(1)], limits)).toBe(false);
+    expect(withinGroupLimits(awards, [])).toBe(true);
+  });
   let fixture: ComponentFixture<SetExpComponent>;
   let component: SetExpComponent;
   let changes: AwardChange[];
@@ -34,6 +42,41 @@ describe('SetExpComponent', () => {
     expect(component.isComplete).toBe(true);
     expect(component.experience).toEqual([{ Stat: 'attribute:wit', Quantity: 50 }]);
     expect(changes.at(-1)).toEqual({ add: [{ Stat: 'attribute:wit', Quantity: 50 }], remove: [] });
+  });
+
+  it('keeps the allocation model synchronized when inputs and selection change', async () => {
+    create(50, [{ Stat: 'attribute:might', Limit: 30 }, { Stat: 'attribute:wit' }]);
+    expect(component.allocation.limit).toBe(50);
+    await choose(fixture, selects()[0], 1);
+    expect(component.allocation.selectedOption).toBe(0);
+    expect(component.allocation.quantity).toBe(30);
+    fixture.componentRef.setInput('limit', 20);
+    fixture.detectChanges();
+    expect(component.allocation.limit).toBe(20);
+    expect(component.allocation.quantity).toBe(20);
+  });
+
+  it('blocks and restores a complete allocation when a category exceeds its shared cap', async () => {
+    create(100, [{ Stat: 'skill:running' }, { Stat: 'attribute:might' }]);
+    fixture.componentRef.setInput('groupLimits', [{ Kind: 'skill', Limit: 40 }]);
+    fixture.detectChanges();
+    await choose(fixture, selects()[0], 1);
+    expect(component.isComplete).toBe(false);
+    expect(component.groupLimitsExceeded).toBe(true);
+    counters()[0].valueAsNumber = 40;
+    counters()[0].dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    await choose(fixture, selects()[1], 2);
+    expect(component.isComplete).toBe(true);
+    const saved = component.snapshot();
+    create(100, [{ Stat: 'skill:running' }, { Stat: 'attribute:might' }]);
+    fixture.componentRef.setInput('groupLimits', [{ Kind: 'skill', Limit: 40 }]);
+    fixture.detectChanges();
+    const problems: string[] = [];
+    component.restore(saved, problem => problems.push(problem));
+    expect(problems).toEqual([]);
+    expect(component.isComplete).toBe(true);
+    expect(component.snapshot()).toEqual(saved);
   });
 
   it('caps a stat at its limit and offers the rest to another stat', async () => {

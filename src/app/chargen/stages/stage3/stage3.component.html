@@ -29,6 +29,7 @@
   @if (currentSchool) {
     <div data-reveal-section>
       {{ currentSchool.Citation | citation }}
+      @if (currentSchool.trainingNote) { <p>{{ currentSchool.trainingNote }}</p> }
       <app-requirement-display [requirement]="schoolReq" />
       <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{ subtotal }}</span></h4>
       <app-exp #exp [values]="schoolExperience" (choice)="checkForComplete()" (completed)="checkForComplete()" />
@@ -76,6 +77,7 @@
 
   @if (currentSchool) {
     <div>
+      @if (trainingProblem) { <p class="incomplete">{{ trainingProblem }}</p> }
       <app-random-life-event #rle [stage]="stage" [suggestedModifiers]="lifeEventModifiers"
         (changed)="checkForComplete()" (complete)="checkForComplete()" />
     </div>
@@ -90,6 +92,7 @@
       </p>
       @if (changeAffState === 'on') {
         <app-newaff #newaff data-reveal-section [excludedAffiliations]="excludedAffiliations" [currentYear]="changeYear"
+          [birthYear]="birthYear" [campaignYear]="campaignYear"
           (changed)="checkForComplete()" (complete)="onNewaffComplete()" (affiliationChanged)="checkForComplete()" />
       }
     </section>

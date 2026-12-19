@@ -95,6 +95,11 @@ function knownTags(files: RulesFiles): { Id: string, Label?: string }[] {
     ...files.tags.Tags,
     ...labelled(files.affiliations.Affiliations),
     ...labelled(files.affiliations.Subaffiliations),
+    ...(files.affiliations.OverlaySets ?? []).flatMap(set => set.Overlays.map(overlay => ({ Id: overlay.Id, Label: overlay.Label }))),
+    ...files.affiliations.Subaffiliations.flatMap(entity => entity.Timeline.flatMap(event => {
+      const info = 'Add' in event ? event.Add : 'Set' in event ? event.Set : undefined;
+      return (info?.Overlays ?? []).map(overlay => ({ Id: overlay.Id, Label: overlay.Label }));
+    })),
     ...labelled(files.modules.Modules),
     ...labelled(files.fields.Fields),
     ...labelled(files.schools.Schools),
@@ -203,6 +208,7 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
       Experience: experience,
       FlexibleExperience: flexible,
       PrimaryLanguage: def('StatRef'),
+      AdditionalPrimaryLanguages: array(def('StatRef')),
       SecondaryLanguages: array(def('StatRef')),
       Protocol: def('StatRef')
     },
@@ -211,10 +217,20 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
       Cost: integer,
       Bindings: { type: 'object', propertyNames: def('BindingId'), additionalProperties: text },
       Experience: experience,
-      FlexibleExperience: flexible
+      FlexibleExperience: flexible,
+      SecondaryLanguages: array(closed({ Language: def('StatRef'), Prereq: def('Requirement') }, ['Language'])),
+      Overlays: array(def('AffiliationOverlay'), { minItems: 1 }),
+      OverlaySet: text,
+      AdditionalOverlaySets: array({ anyOf: [text, closed({
+        Id: text, From: integer, Through: integer, Prereq: def('Requirement'), Citation: def('Citation')
+      }, ['Id', 'From', 'Through', 'Prereq', 'Citation'])] })
     },
-    ModuleInfo: { ...choice, Cost: integer, Duration: { ...integer, description: 'Years.' }, Experience: experience },
-    ModuleOptionInfo: { ...choice, Experience: experience, Cost: integer, DurationModifier: integer },
+    ModuleInfo: { ...choice, Cost: integer, Duration: { ...integer, description: 'Years.' },
+      CampaignAdjustment: closed({ Tag: def('TagId'), Cost: integer, Prereq: def('Requirement'), Experience: experience, Citation: def('Citation') },
+        ['Tag', 'Cost', 'Prereq', 'Experience', 'Citation']),
+      CampaignDuration: closed({ From: integer, Through: integer, Years: { ...integer, minimum: 1 }, Citation: def('Citation') }, ['From', 'Through', 'Years', 'Citation']),
+      NextStage: { enum: [3, 4] }, PreviousStageTags: array(def('TagId'), { minItems: 1 }), IgnoreFieldPhenotype: { type: 'boolean' }, FieldAwards: array(def('ModuleFieldAward')), Experience: experience },
+    ModuleOptionInfo: { ...choice, Experience: experience, Cost: integer, DurationModifier: integer, FieldAwards: array(def('ModuleFieldAward')), FieldRebate: { type: 'integer', minimum: 0 } },
     FieldInfo: { ...choice, Skills: array(def('FieldSkill')) },
     SchoolInfo: {
       ...choice,
@@ -244,8 +260,8 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
 
     Choose: { ...closed({ Choose: { const: true } }, ['Choose']), description: 'The player picks the value.' },
     ChooseText: {
-      ...closed({ Choose: { anyOf: [{ const: true }, { type: 'string', pattern: '^[^{}]*\\{\\}[^{}]*$' }] } }, ['Choose']),
-      description: 'The player picks the value, or the part of a template where {} stands.'
+      ...closed({ Choose: { anyOf: [{ const: true }, { type: 'string', pattern: '^[^{}]*\\{\\}[^{}]*$' }, array(text, { minItems: 1, uniqueItems: true })] } }, ['Choose']),
+      description: 'The player picks a free value, a template part, or one of the listed values.'
     },
     Bind: { ...closed({ Bind: def('BindingId') }, ['Bind']), description: 'Filled from a value the character\'s choices supply.' },
     StatRefBase: {
@@ -258,8 +274,8 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
 
     AttributeBounds: closed({ Modifier: integer, Minimum: integer, Maximum: integer, PurchasedMinimum: integer }, ['Modifier', 'Minimum', 'Maximum']),
     PhenotypeAttributes: { type: 'object', propertyNames: { enum: files.catalog.Stats.filter(stat => stat.Id.startsWith('attribute:')).map(stat => stat.Id) }, additionalProperties: def('AttributeBounds') },
-    PhenotypeInfo: closed({ Label: text, Citation: def('Citation'), Eligibility: def('Requirement'), Attributes: def('PhenotypeAttributes'), Variants: array(closed({ When: def('Requirement'), Attributes: def('PhenotypeAttributes') }, ['When', 'Attributes'])) }),
-    PhenotypeEntity: closed({ Id: { type: 'string', pattern: '^phenotype:' }, Timeline: timeline('PhenotypeInfo', ['Label','Citation','Eligibility','Attributes','Variants'], ['Label','Attributes']) }, ['Id','Timeline']),
+    PhenotypeInfo: closed({ Label: text, Citation: def('Citation'), Eligibility: def('Requirement'), Attributes: def('PhenotypeAttributes'), BonusTraits: array(def('StatRef')), FieldAptitude: text, FieldAptitudeField: text, BonusRulesUnverified: { type: 'boolean' }, Variants: array(closed({ When: def('Requirement'), Attributes: def('PhenotypeAttributes') }, ['When', 'Attributes'])) }),
+    PhenotypeEntity: closed({ Id: { type: 'string', pattern: '^phenotype:' }, Timeline: timeline('PhenotypeInfo', ['Label','Citation','Eligibility','Attributes','BonusTraits','FieldAptitude','FieldAptitudeField','BonusRulesUnverified','Variants'], ['Label','Attributes']) }, ['Id','Timeline']),
     AttributeEffect: closed({ Citation: def('Citation'), Attribute: { anyOf: [text, closed({ Param: text }, ['Param'])] }, Modifier: integer, MaximumAdjustment: integer, When: def('Requirement') }, ['Attribute','When']),
     Requirement: {
       anyOf: ['PresenceRequirement', 'StatRequirement', 'SumRequirement', 'TagRequirement', 'And', 'Or', 'Not', 'If'].map(def)
@@ -272,12 +288,13 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
       ...strict
     }, ['Op'], { oneOf: [{ required: ['Level'] }, { required: ['Exp'] }] }),
     SumRequirement: closed({
-      Sum: array(def('StatRef'), { minItems: 2, description: 'The levels of these stats, added together.' }),
+      Sum: array(def('StatRef'), { minItems: 2, uniqueItems: true, description: 'Add the levels or XP of these stats.' }),
       Op: def('Comparison'),
       Level: integer,
+      Exp: integer,
       ...strict
-    }, ['Sum', 'Op', 'Level']),
-    TagRequirement: closed({ Tag: def('TagId'), Count: { type: 'integer', minimum: 1 }, ...strict }, ['Tag']),
+    }, ['Sum', 'Op'], { oneOf: [{ required: ['Level'] }, { required: ['Exp'] }] }),
+    TagRequirement: closed({ Tag: def('TagId'), Count: { type: 'integer', minimum: 1 }, Year: { enum: ['birth', 'module', 'campaign'] }, ...strict }, ['Tag'], { not: { required: ['Year', 'Count'] } }),
     And: closed({ And: array(def('Requirement')), ...strict }, ['And']),
     Or: closed({
       Or: array(def('Requirement'), { minItems: 1 }),
@@ -290,15 +307,15 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
     OptionEntry: {
       anyOf: [
         extending('StatRefBase', limit),
-        closed({ AnyOf: { ...def('Kind'), description: 'Every stat of this kind.' }, ...limit }, ['AnyOf'])
+        closed({ AnyOf: { ...def('Kind'), description: 'Every stat of this kind.' }, Exclude: array(def('StatId'), { minItems: 1, uniqueItems: true }), ...limit }, ['AnyOf'])
       ]
     },
     Experience: {
       anyOf: [
         extending('StatRefBase', award, ['Quantity']),
-        closed({ Or: array(def('StatRef'), { minItems: 2 }), ...award }, ['Or', 'Quantity']),
+        closed({ Or: array(extending('StatRefBase', { Quantity: integer }), { minItems: 2 }), ...award }, ['Or', 'Quantity']),
         closed({ Pick: pick, ...award }, ['Pick', 'Quantity']),
-        closed({ Set: closed({ Options: array(def('OptionEntry'), { minItems: 1 }) }, ['Options']), ...award }, ['Set', 'Quantity'])
+        closed({ Set: closed({ Options: array(def('OptionEntry'), { minItems: 1 }), GroupLimits: array(closed({ Kind: text, Limit: { type: 'integer', minimum: 0 } }, ['Kind', 'Limit']), { minItems: 1 }) }, ['Options']), ...award }, ['Set', 'Quantity'])
       ]
     },
     FieldSkill: {
@@ -309,11 +326,19 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
       ]
     },
     Citation: closed({ Book: def('BookId'), Page: { type: 'integer', minimum: 0 }, Notes: array({ type: 'string' }) }, ['Book', 'Page']),
+    ModuleFieldAward: closed({ Field: def('TagId'), Quantity: integer, RebatePerSkill: { type: 'integer', minimum: 0 }, InsertAt: { type: 'integer', minimum: 0 }, RulesYear: integer }, ['Field', 'Quantity', 'InsertAt', 'RulesYear']),
+
+    AffiliationOverlay: closed({ Id: tagId, ...choice, Experience: experience }, ['Id', 'Label', 'Experience']),
 
     ...Object.fromEntries(Object.entries(info).map(([name, properties]) => [name, closed(properties)])),
     AffiliationEntity: closed({
       Id: tagId,
-      Timeline: timeline('AffiliationInfo', keys('AffiliationInfo'), REQUIRED_KEYS.affiliation)
+      Timeline: timeline('AffiliationInfo', keys('AffiliationInfo'), REQUIRED_KEYS.affiliation),
+      CampaignProfiles: array(closed({
+        From: integer, Through: integer, MinAge: integer, MaxAge: integer, RulesYear: integer,
+        ExcludeBefore: array(closed({ Id: tagId, Year: integer }, ['Id', 'Year'])),
+        SubaffiliationCampaignYears: array(tagId)
+      }, ['From', 'Through', 'MinAge', 'RulesYear']))
     }, ['Id', 'Timeline']),
     SubaffiliationEntity: closed({
       Id: tagId,
@@ -401,13 +426,15 @@ export function rulesSchemas(files: RulesFiles): Record<string, JsonSchema> {
         Id: { type: 'string', pattern: NAMESPACED },
         Label: text,
         Implies: array(shared('TagId'), { uniqueItems: true, description: 'Tags a character also holds whenever it holds this one.' }),
-        Planned: { type: 'boolean', description: 'Named by requirements, but nothing in the rule data grants it yet.' }
+        Planned: { type: 'boolean', description: 'Named by requirements, but nothing in the rule data grants it yet.' },
+        Years: array(closed({ From: integer, Through: integer }, ['From', 'Through']), { minItems: 1, description: 'Inclusive year ranges defining this era.' })
       }, ['Id', 'Label'])),
       Exclusive: array(closed({ Name: text, Tags: array(shared('TagId'), { minItems: 2, uniqueItems: true }) }, ['Name', 'Tags']), {
         description: 'Sets of tags of which a character may hold at most one.'
       })
     }, ['Tags']),
     [RULE_FILES.affiliations]: file('Affiliations', {
+      OverlaySets: array(closed({ Id: text, Overlays: array(shared('AffiliationOverlay'), { minItems: 1 }) }, ['Id', 'Overlays'])),
       Affiliations: array(shared('AffiliationEntity')),
       Subaffiliations: array(shared('SubaffiliationEntity')),
       Language: { ...closed({ Quantity: integer }, ['Quantity']), description: 'XP in one language the affiliation offers.' },
@@ -432,6 +459,7 @@ export function rulesSchemas(files: RulesFiles): Record<string, JsonSchema> {
     [RULE_FILES.schools]: file('Schools', {
       Citation: shared('Citation'),
       FieldSkillXp: { ...integer, description: 'XP each skill of a field gives.' },
+      FieldSkillRebate: { type: 'integer', minimum: 0, description: 'XP returned to the pool per purchased field skill.' },
       MaxFields: { type: 'integer', minimum: 1, description: 'The most fields one school can teach a character.' },
       Levels: array(closed({
         Id: { type: 'string', pattern: `^${SLUG}$` },
@@ -440,7 +468,7 @@ export function rulesSchemas(files: RulesFiles): Record<string, JsonSchema> {
         Requires: { type: 'string', pattern: `^${SLUG}$`, description: 'A level of field that must be taken first.' }
       }, ['Id', 'Label'])),
       Schools: array(shared('SchoolEntity'))
-    }, ['Citation', 'FieldSkillXp', 'MaxFields', 'Levels', 'Schools']),
+    }, ['Citation', 'FieldSkillXp', 'FieldSkillRebate', 'MaxFields', 'Levels', 'Schools']),
     [RULE_FILES.defaults]: file('What every character starts with', {
       Citation: shared('Citation'),
       Experience: array(shared('Experience')),
@@ -462,6 +490,7 @@ export function rulesSchemas(files: RulesFiles): Record<string, JsonSchema> {
       Outcomes: array(closed({
         Roll: integer,
         Label: text,
+        PointsOnlyPercent: { ...integer, description: 'Signed percentage of starting XP for a single points-only event.' },
         Experience: {
           type: 'object', propertyNames: { pattern: '^[1-4]$' }, additionalProperties: integer,
           description: 'XP to share out, by stage.'

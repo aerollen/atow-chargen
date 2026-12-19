@@ -1,5 +1,5 @@
-import { TimelineChange, TimelineEvent } from './rules-data';
-import { Year } from './year';
+import type { TimelineChange, TimelineEvent } from './rules-data';
+import type { Year } from './year';
 
 /**
  * An entity as it stands in a given year: its events up to that year, applied

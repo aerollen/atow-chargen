@@ -2,11 +2,11 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "rootDir": "..",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
+    "module": "ES2022",
+    "moduleResolution": "bundler",
     "types": ["node"],
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "include": ["rules-schema.mts"]
+  "include": ["*.mts", "rules-inventory.test.ts"]
 }

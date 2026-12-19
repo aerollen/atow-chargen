@@ -9,7 +9,7 @@
     <p>Start year: {{ currentStartingYear }} - End year: {{ stageEndYear ?? 'Not selected' }}</p>
     <p>Age at completion: {{ stageCompletionAge ?? 'Not selected' }}</p>
     @if (selectionEndsTooLate) {
-      <p>This background or option cannot finish by the campaign start year ({{ endingYear }}).</p>
+      <p>This background or option cannot finish by the campaign start year ({{ campaignYear }}).</p>
     }
   </section>
   @if (!currentModule) {
@@ -34,11 +34,75 @@
     <div data-reveal-section>
       {{ currentModule.Citation | citation }}
       <app-requirement-display [requirement]="moduleReq" />
+      @if (needsClanServiceReview) {
+        <label><input class="clan-service" type="checkbox" #clanService [checked]="clanServiceConfirmed"
+          (change)="clanServiceConfirmed = clanService.checked; checkForComplete()" />
+          I confirm this module is Clan-affiliated, as required immediately after Freeborn Sibko (p. 67).</label>
+      }
       @if (currentCost !== undefined) {
         <p>Module Cost: {{ currentCost }} XP</p>
       }
+      @if (currentModule.Id === 'module-4:organized-crime') {
+        <fieldset>
+          <legend>Syndicate — {{ affiliation.primary.Label }}@if (affiliation.subaffiliation) { / {{ affiliation.subaffiliation.Label }} }</legend>
+          <label>Career: syndicate (+100 XP)
+            <input #organization title="Syndicate" type="text" required [value]="syndicate.name"
+              (input)="setSyndicate(organization.value, syndicate.language)" />
+          </label>
+          <label>Language (+50 XP)
+            <input #language title="Syndicate language" type="text" required [value]="syndicate.language"
+              (input)="setSyndicate(syndicate.name, language.value)" />
+          </label>
+          <label [class.incomplete]="!syndicateConfirmed">
+            <input #review title="Confirm syndicate" type="checkbox" [disabled]="!syndicateFilled" [checked]="syndicateConfirmed"
+              (change)="setSyndicate(syndicate.name, syndicate.language, review.checked)" />
+            I confirm this syndicate fits the affiliation and uses this language.
+          </label>
+        </fieldset>
+      }
+      @if (currentModule.Id === 'module-4:covert-operations') {
+        <label><input type="checkbox" [checked]="covertIndependent" [disabled]="!covertIndependentAllowed && !covertIndependent" #covertIndependentChoice (change)="changeCovertIndependent(covertIndependentChoice.checked)" /> Use Independent Affiliations package</label>
+        @if (covertIndependent && !covertIndependentSatisfied) { <p class="incomplete">Independent Affiliations requires an Inner Sphere or Periphery affiliation and cannot be repeated.</p> }
+        @if (legacyCovertAllocation) {
+          <p class="incomplete">This saved allocation uses the old unrestricted 150 XP. Convert it to Field awards to complete this module; converting removes the old allocation.</p>
+          <button type="button" (click)="changeCovertSkillCount(6)">Convert to Field awards</button>
+        } @else {
+          <label>Number of Field skill awards (0–6) <input type="number" title="Covert Field skill awards" min="0" max="6" [value]="covertSkillCount" #covertCount (change)="changeCovertSkillCount(covertCount.valueAsNumber)" /></label>
+          <p [class.incomplete]="!covertSkillPicksSatisfied">Choose distinct skills from your Military or Intelligence/Police Fields. @if (!covertFieldProvenanceComplete) { Some Field choices require manual review. }</p>
+        }
+      }
       <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{ subtotal }}</span></h4>
-      <app-exp #exp [values]="moduleExperience" (choice)="checkForComplete()" (completed)="checkForComplete()" />
+      <app-exp #exp [values]="moduleExperience" [lastPickFields]="modulePickFields" (choice)="checkForComplete()" (completed)="checkForComplete()" />
+      @if (currentModule.Id === 'module-4:postgraduate-studies') {
+        <p [class.incomplete]="!postgraduateMinimumSatisfied">At least 100 flexible XP must go to no more than four skills selected in your University fields.</p>
+      }
+      @if (currentModule.Id === 'module-4:think-tank') {
+        <p>Flexible XP is restricted to non-military, non-combat traits and skills. Check this restriction manually; it is not validated automatically.</p>
+      }
+      @if (currentModule.Id === 'module-4:civilian-job') {
+        <p [class.incomplete]="!civilianJobFieldSatisfied">The four 20-XP skill awards must come from one chosen Career Field. Career relevance is not validated automatically. @if (!heldFieldProvenanceComplete) { Field records are incomplete; verify membership manually. } If the character has no Field, the 80 XP is flexible.</p>
+      }
+      @if (currentModule.Id === 'module-4:tour-of-duty') {
+        <p [class.incomplete]="!tourSkillPicksSatisfied">Bonus skill awards must go to distinct skills you possess from Military Fields. @if (!tourFieldProvenanceComplete) { Some Field skills are unavailable for automatic validation; check them manually. }</p>
+      }
+      @if (currentModule.Id === 'module-4:solaris-vii-games') {
+        <p [class.incomplete]="!solarisFieldPicksSatisfied">Choose six distinct bonus skills from your Tech or Military Fields, excluding Officer Training. @if (!solarisFieldProvenanceComplete) { Tech Field classification or Field provenance requires manual review. }</p>
+      }
+      @if (currentModule.Id === 'module-4:solaris-insider') {
+        <p [class.incomplete]="!insiderFieldPicksSatisfied">Choose six distinct skills from your Solaris Internship Fields, or Communications, Manager, and Politician Fields if you have none. @if (!insiderFieldProvenanceComplete) { Field choices require manual review. }</p>
+      }
+      @if (currentModule.Id === 'module-4:to-serve-and-protect') {
+        <p [class.incomplete]="!policeFieldPicksSatisfied">Choose four distinct skills from your Police Officer, Police Tactical Officer, or Detective Fields. @if (!policeFieldProvenanceComplete) { Some Field choices require manual review. }</p>
+      }
+      @if (currentModule.Id === 'module-4:comstar-word-of-blake-service') {
+        <p [class.incomplete]="!serviceFieldPicksSatisfied">Choose four distinct skills from your Fields, or any four skills if you have no Field. @if (!heldFieldProvenanceComplete) { Some Field choices require manual review. }</p>
+      }
+      @if (currentModule.Id === 'module-4:clan-warrior-washout' || currentModule.Id === 'module-4:cloister-training') {
+        <p [class.incomplete]="!clanWarriorPicksSatisfied">@if (currentModule.Id === 'module-4:clan-warrior-washout') { Choose two distinct skills from your Clan Warrior Field. } @else { The book says three Clan Warrior Fields (p. 75). We interpret this as three distinct skills from those Fields, +25 XP each. } @if (!modulePickFields) { Field eligibility or choices require manual review. }</p>
+      }
+      @if (currentModule.Id === 'module-4:merchant' && currentOption) {
+        <p [class.incomplete]="!merchantFieldPicksSatisfied">Choose distinct skills from the Merchant or Merchant Marine Fields@if (currentOptionId !== 'free-trader' && currentOptionId !== 'deep-periphery-trader') { or the Manager Field }. @if (merchantWarriorOption) { Alternatively, choose all six from your Warrior Fields. } @if (!merchantFieldDefinitions || (merchantWarriorOption && !merchantWarriorProvenanceComplete)) { Some Field eligibility requires manual review. }</p>
+      }
 
       @if (currentOptions.length > 0) {
         <span data-reveal-section [class.incomplete]="!currentOption"><form>
@@ -53,14 +117,18 @@
         @if (currentOption) {
           {{ currentOption.Citation | citation }}
           <app-requirement-display [requirement]="optionReq" />
+          @if (currentModule.Id === 'module-4:tour-of-duty') {
+            <label>Number of Military Field skill awards (0–{{ tourMaxSkills }}) <input type="number" title="Military Field skill awards" min="0" [max]="tourMaxSkills" [value]="effectiveTourSkillCount" #tourCount (change)="changeTourSkillCount(tourCount.valueAsNumber)" /></label>
+          }
           <h4 class="river-exp-total"><span>{{ currentOption.Label }} Subtotal: </span><span class="river-exp-value">{{ optionSubtotal }}</span></h4>
-          <app-exp #optionalexp [values]="optionExperience" (choice)="checkForComplete()" (completed)="checkForComplete()" />
+          <app-exp #optionalexp [values]="optionExperience" [lastPickFields]="optionPickFields" (choice)="checkForComplete()" (completed)="checkForComplete()" />
         }
       }
     </div>
   }
 
   <div data-reveal-section [hidden]="!currentModule">
+    @if (trainingProblem) { <p class="incomplete">{{ trainingProblem }}</p> }
     <app-random-life-event #rle
       [stage]="stage"
       [suggestedModifiers]="lifeEventModifiers"
@@ -76,6 +144,7 @@
         <app-newaff #newaff data-reveal-section
           [excludedAffiliations]="excludedAffiliations"
           [currentYear]="changeYear"
+          [birthYear]="birthYear" [campaignYear]="campaignYear"
           (changed)="checkForComplete()"
           (complete)="onNewaffComplete()"
           (affiliationChanged)="checkForComplete()" />

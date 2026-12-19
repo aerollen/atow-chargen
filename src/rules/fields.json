@@ -1,5 +1,29 @@
 {
   "Fields": [
+    {"Id":"field:clan-basic-training","Timeline":[{"From":3076,"Add":{
+      "Label":"Clan Basic Training","Prereq":{"Tag":"location:clan"},
+      "Skills":[{"Stat":"skill:martial-arts"},{"Stat":"skill:medtech","Params":{"subskill":"general"}},{"Stat":"skill:melee-weapons"},{"Stat":"skill:navigation","Params":{"subskill":"ground"}},{"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}}},{"Stat":"skill:small-arms"}],"Citation":{"Book":"book:a-time-of-war","Page":85}
+    }}]},
+    {"Id":"field:clan-cavalry","Timeline":[{"From":3076,"Add":{
+      "Label":"Clan Cavalry","Prereq":{"And":[{"Tag":"location:clan"},{"Tag":"field:clan-basic-training"}]},
+      "Skills":[{"Stat":"skill:artillery"},{"Or":[{"Stat":"skill:driving","Params":{"subskill":"ground"}},{"Stat":"skill:driving","Params":{"subskill":"rail"}},{"Stat":"skill:driving","Params":{"subskill":"sea"}},{"Stat":"skill:piloting","Params":{"subskill":"aircraft"}}]},{"Or":[{"Stat":"skill:gunnery","Params":{"subskill":"ground"}},{"Stat":"skill:gunnery","Params":{"subskill":"air"}},{"Stat":"skill:gunnery","Params":{"subskill":"sea"}}]},{"Stat":"skill:sensor-operations"},{"Or":[{"Stat":"skill:tactics","Params":{"subskill":"land"}},{"Stat":"skill:tactics","Params":{"subskill":"air"}}]}],"Citation":{"Book":"book:a-time-of-war","Page":85}
+    }}]},
+    {"Id":"field:clan-aerospace-warrior","Timeline":[{"From":3076,"Add":{
+      "Label":"Clan Aerospace Warrior","Prereq":{"And":[{"Tag":"location:clan"},{"Stat":"trait:phenotype","Params":{"phenotype":"aerospace"},"Present":true},{"Stat":"attribute:dexterity","Op":">=","Level":5},{"Stat":"attribute:reflexes","Op":">=","Level":5},{"Stat":"attribute:willpower","Op":">=","Level":4}]},
+      "Skills":[{"Stat":"skill:gunnery","Params":{"subskill":"aerospace"}},{"Stat":"skill:navigation","Params":{"subskill":"space"}},{"Stat":"skill:piloting","Params":{"subskill":"aerospace"}},{"Stat":"skill:sensor-operations"},{"Stat":"skill:tactics","Params":{"subskill":"space"}}],"Citation":{"Book":"book:a-time-of-war","Page":85}
+    }}]},
+    {"Id":"field:clan-protomech-warrior","Timeline":[{"From":3076,"Add":{
+      "Label":"Clan ProtoMech Warrior","Prereq":{"And":[{"Tag":"location:clan"},{"Stat":"trait:phenotype","Params":{"phenotype":"aerospace"},"Present":true},{"Stat":"trait:implant","Params":{"subtype":"ei-neural"},"Present":true},{"Stat":"attribute:dexterity","Op":">=","Level":3},{"Stat":"attribute:reflexes","Op":">=","Level":4},{"Stat":"attribute:willpower","Op":">=","Level":4}]},
+      "Skills":[{"Stat":"skill:gunnery","Params":{"subskill":"protomech"}},{"Stat":"skill:navigation","Params":{"subskill":"ground"}},{"Stat":"skill:piloting","Params":{"subskill":"protomech"}},{"Stat":"skill:sensor-operations"},{"Stat":"skill:tactics","Params":{"subskill":"land"}}],"Citation":{"Book":"book:a-time-of-war","Page":85}
+    }}]},
+    {"Id":"field:clan-elemental","Timeline":[{"From":3076,"Add":{
+      "Label":"Clan Elemental","Prereq":{"And":[{"Tag":"location:clan"},{"Stat":"trait:phenotype","Params":{"phenotype":"elemental"},"Present":true},{"Stat":"attribute:body","Op":">=","Level":5},{"Stat":"attribute:dexterity","Op":">=","Level":3},{"Stat":"attribute:reflexes","Op":">=","Level":3},{"Stat":"attribute:willpower","Op":">=","Level":4}]},
+      "Skills":[{"Stat":"skill:climbing"},{"Stat":"skill:gunnery","Params":{"subskill":"battlesuit"}},{"Stat":"skill:melee-weapons"},{"Stat":"skill:piloting","Params":{"subskill":"battlesuit"}},{"Stat":"skill:sensor-operations"},{"Stat":"skill:small-arms"},{"Stat":"skill:tactics","Params":{"subskill":"infantry"}}],"Citation":{"Book":"book:a-time-of-war","Page":84}
+    }}]},
+    {"Id":"field:clan-mechwarrior","Timeline":[{"From":3076,"Add":{
+      "Label":"Clan MechWarrior","Prereq":{"And":[{"Tag":"location:clan"},{"Stat":"trait:phenotype","Params":{"phenotype":"mechwarrior"},"Present":true},{"Stat":"attribute:body","Op":">=","Level":4},{"Stat":"attribute:dexterity","Op":">=","Level":3},{"Stat":"attribute:reflexes","Op":">=","Level":4},{"Stat":"attribute:willpower","Op":">=","Level":5}]},
+      "Skills":[{"Stat":"skill:gunnery","Params":{"subskill":"mech"}},{"Stat":"skill:leadership"},{"Stat":"skill:navigation","Params":{"subskill":"ground"}},{"Stat":"skill:piloting","Params":{"subskill":"mech"}},{"Stat":"skill:sensor-operations"},{"Stat":"skill:tactics","Params":{"subskill":"land"}}],"Citation":{"Book":"book:a-time-of-war","Page":84}
+    }}]},
     {
       "Id": "field:anthropologist",
       "Timeline": [
@@ -750,9 +774,8 @@
               ]
             },
             "Skills": [
-              {"Stat":"skill:communications","Params":{"subskill":"conventional"}},
               {"Stat":"skill:computers"},
-              {"Stat":"skill:cryptography"},
+              {"Stat":"skill:investigation"},
               {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}},
               {"Stat":"skill:sensor-operations"},
               {"Stat":"skill:strategy"},
@@ -796,9 +819,8 @@
               {"Stat":"skill:escape-artist"},
               {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}},
               {"Stat":"skill:perception"},
-              {"Stat":"skill:strategy"},
-              {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}}},
-              {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}}},
+              {"Stat":"skill:protocol","Params":{"subskill":{"Choose":true}}},
+              {"Stat":"skill:streetwise","Params":{"subskill":{"Choose":true}}},
               {
                 "Or": [
                   {"Stat":"skill:tracking","Params":{"subskill":"urban"}},
@@ -878,7 +900,6 @@
               {"Stat":"skill:communications","Params":{"subskill":"conventional"}},
               {"Stat":"skill:computers"},
               {"Stat":"skill:cryptography"},
-              {"Stat":"skill:investigation"},
               {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}},
               {"Stat":"skill:sensor-operations"}
             ],
@@ -991,7 +1012,8 @@
               "And": [
                 {"Stat":"trait:rank","Op":">","Level":0},
                 {"Stat":"attribute:intelligence","Op":">=","Level":4},
-                {"Stat":"trait:tds","Op":"<=","Level":0}
+                {"Stat":"attribute:reflexes","Op":">=","Level":3},
+                {"Stat":"trait:tds","Op":"=","Level":0}
               ]
             },
             "Skills": [
@@ -1038,19 +1060,14 @@
                   {"Stat":"skill:driving","Params":{"subskill":"sea"}}
                 ]
               },
-              {"Stat":"skill:gunnery","Params":{"subskill":"ground"}},
+              {"Or":[{"Stat":"skill:gunnery","Params":{"subskill":"ground"}},{"Stat":"skill:gunnery","Params":{"subskill":"air"}},{"Stat":"skill:gunnery","Params":{"subskill":"sea"}}]},
               {"Stat":"skill:sensor-operations"},
-              {"Stat":"skill:tactics","Params":{"subskill":"land"}},
+              {"Or":[{"Stat":"skill:tactics","Params":{"subskill":"land"}},{"Stat":"skill:tactics","Params":{"subskill":"sea"}}]},
               {"Stat":"skill:technician","Params":{"subskill":"mechanical"}}
             ],
             "Citation": {
               "Book": "book:a-time-of-war",
-              "Page": 84,
-              "Notes": [
-                "Added subskill General for MedTech as none was provided.",
-                "Changed Gunnery subskill from \"Any Vehicle\" to Ground.",
-                "Removed Tactics subskill option of Sea."
-              ]
+              "Page": 84
             }
           }
         }
@@ -1105,7 +1122,7 @@
           "From": 2398,
           "Add": {
             "Label": "Marine",
-            "Prereq": {"And":[{"Tag":"field:basic-training-naval"},{"Stat":"trait:tds","Op":"<=","Level":0}]},
+            "Prereq": {"And":[{"Tag":"field:basic-training-naval"},{"Stat":"trait:tds","Op":"=","Level":0}]},
             "Skills": [
               {"Stat":"skill:acrobatics","Params":{"subskill":"free-fall"}},
               {"Stat":"skill:demolitions"},
@@ -1204,7 +1221,8 @@
             "Prereq": {
               "And": [
                 {"Or":[{"Tag":"field:basic-training"},{"Tag":"field:basic-training-naval"}]},
-                {"Stat":"trait:rank","Op":">=","Level":1}
+                {"Tag":"rank:officer"},
+                {"Stat":"trait:rank","Op":">=","Level":4}
               ]
             },
             "Skills": [
@@ -1214,7 +1232,7 @@
               {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}}},
               {"Stat":"skill:training"}
             ],
-            "Citation": {"Book":"book:a-time-of-war","Page":84}
+            "Citation": {"Book":"book:a-time-of-war","Page":84,"Notes":["Requires officer grade O1+ (General Rank Table: +4 TP or higher)."]}
           }
         }
       ]
@@ -1230,8 +1248,7 @@
               "And": [
                 {"Or":[{"Tag":"field:basic-training"},{"Tag":"field:basic-training-naval"}]},
                 {"Stat":"attribute:dexterity","Op":">=","Level":4},
-                {"Stat":"attribute:reflexes","Op":">=","Level":4},
-                {"Stat":"trait:tds","Op":"<=","Level":0}
+                {"Stat":"attribute:reflexes","Op":">=","Level":4}
               ]
             },
             "Skills": [
@@ -1243,7 +1260,7 @@
               {"Stat":"skill:tactics","Params":{"subskill":"space"}},
               {"Stat":"skill:zero-g-operations"}
             ],
-            "Citation": {"Book":"book:a-time-of-war","Page":84,"Notes":["Add requirement to not have TDS trait."]}
+            "Citation": {"Book":"book:a-time-of-war","Page":84}
           }
         }
       ]
@@ -1265,14 +1282,10 @@
             "Skills": [
               {"Stat":"skill:gunnery","Params":{"subskill":"air"}},
               {"Stat":"skill:navigation","Params":{"subskill":"air"}},
-              {
-                "Or": [
-                  {"Stat":"skill:piloting","Params":{"subskill":"aircraft"}},
-                  {"Stat":"skill:piloting","Params":{"subskill":"vtol"}}
-                ]
-              },
+              {"Stat":"skill:piloting","Params":{"subskill":"aircraft"}},
               {"Stat":"skill:sensor-operations"},
-              {"Stat":"skill:tactics","Params":{"subskill":"air"}}
+              {"Stat":"skill:tactics","Params":{"subskill":"air"}},
+              {"Stat":"skill:tactics","Params":{"subskill":"land"}}
             ],
             "Citation": {"Book":"book:a-time-of-war","Page":84}
           }
@@ -1298,8 +1311,7 @@
               {"Stat":"skill:gunnery","Params":{"subskill":"battlesuit"}},
               {"Stat":"skill:martial-arts"},
               {"Stat":"skill:piloting","Params":{"subskill":"battlesuit"}},
-              {"Stat":"skill:sensor-operations"},
-              {"Stat":"skill:tactics","Params":{"subskill":"land"}}
+              {"Stat":"skill:sensor-operations"}
             ],
             "Citation": {
               "Book": "book:a-time-of-war",
@@ -1322,7 +1334,7 @@
                 {"Tag":"field:pilot-dropship"},
                 {"Stat":"attribute:dexterity","Op":">=","Level":4},
                 {"Stat":"attribute:intelligence","Op":">=","Level":6},
-                {"Stat":"trait:tds","Op":"<=","Level":0}
+                {"Stat":"trait:tds","Op":"=","Level":0}
               ]
             },
             "Skills": [
@@ -1351,7 +1363,7 @@
                 {"Tag":"field:basic-training"},
                 {"Stat":"attribute:intelligence","Op":">=","Level":4},
                 {"Stat":"attribute:willpower","Op":">=","Level":3},
-                {"Stat":"trait:illiterate","Op":"<=","Level":0}
+                {"Stat":"trait:illiterate","Op":"=","Level":0}
               ]
             },
             "Skills": [
@@ -1389,7 +1401,7 @@
               "And": [
                 {"Tag":"field:basic-training-naval"},
                 {"Stat":"attribute:reflexes","Op":">=","Level":3},
-                {"Stat":"trait:tds","Op":"<=","Level":0}
+                {"Stat":"trait:tds","Op":"=","Level":0}
               ]
             },
             "Skills": [

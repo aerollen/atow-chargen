@@ -29,8 +29,9 @@
     [affiliationReqs]="affReqs"
     [affiliationExperience]="affiliationExperience" />
   <app-stage0-default-exp #default
-    [additionalExperience]="languageExperienceQuantity">
-      <li stage0LanguageExperience class="lang" [class.incomplete]="!language">
+    [additionalExperience]="languageExperienceQuantity"
+    [automaticAward]="automaticLanguage">
+      <li stage0LanguageExperience class="lang" [hidden]="!!automaticLanguage" [class.incomplete]="!language">
         <div class="river-exp-row">
           <span class="river-exp-label">
             @if (currentAffiliation) {
@@ -55,7 +56,12 @@
 
   <app-newaff #aff
     [currentYear]="startingYear"
+    [birthYear]="startingYear" [campaignYear]="campaignYear"
     (changed)="checkForComplete()"
     (complete)="checkForComplete()"
     (affiliationChanged)="checkForComplete()" />
+  @if (aff.currentAffiliation && aff.orders.length) {
+    <app-stage0-aff #order [order]="true" [affiliations]="aff.orders"
+      (affiliationChanged)="checkForComplete()" (choice)="checkForComplete()" />
+  }
 </div>

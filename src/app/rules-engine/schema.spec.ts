@@ -47,6 +47,14 @@ describe('rule file schemas', () => {
     const experience = (...entries: unknown[]) => parser.problems('defaults', { Experience: entries, Vitals, Stages });
     const requirement = (prereq: unknown) => parser.problems('defaults', { Experience: [], Prereq: prereq, Vitals, Stages });
 
+    it('permits only nonempty distinct listed choices for open parameters', () => {
+      const entry = (Choose: string[]) => ({ Stat: 'skill:lore', Params: { subskill: { Choose } }, Quantity: 10 });
+      expect(experience(entry(['German', 'Swedish']))).toEqual([]);
+      expect(experience(entry([]))).not.toEqual([]);
+      expect(experience(entry(['German', 'German']))).not.toEqual([]);
+      expect(experience({ Stat: 'skill:craft', Params: { subskill: { Choose: ['wood'] } }, Quantity: 10 })).not.toEqual([]);
+    });
+
     it('nothing when the data is right', () => {
       expect(experience(
         { Stat: 'attribute:might', Quantity: 100 },

@@ -1,5 +1,5 @@
 import { isResolved, StatRef } from './catalog';
-import { ArchetypeId, Citation, Experience, FieldSkill, OptionEntry, Requirement, TimelineEntity } from './rules-data';
+import { ArchetypeId, Citation, Experience, FieldSkill, ModuleFieldAward, OptionEntry, Requirement, TimelineEntity } from './rules-data';
 import { Rules } from './rules';
 import { REQUIRED_KEYS } from './schema';
 import { TagId } from './tags/tags';
@@ -20,6 +20,15 @@ export function validateRules(rules: Rules): string[] {
   const kinds = new Set(files.catalog.Kinds.map(kind => kind.Id));
   const levels = new Set(files.schools.Levels.map(level => level.Id));
   const fieldIds = new Set(files.fields.Fields.map(field => field.Id));
+  const fieldAwards = (awards: ModuleFieldAward[] | undefined, entries: Experience[] | undefined, where: string) => {
+    for (const award of awards ?? []) {
+      const year = rules.year(award.RulesYear);
+      if (year === undefined || !rules.fields(year).some(field => field.Id === award.Field))
+        problems.push(`${where}: field '${award.Field}' is unavailable in ${award.RulesYear}`);
+      if (entries && award.InsertAt > entries.length)
+        problems.push(`${where}: field '${award.Field}' insertion exceeds the experience list`);
+    }
+  };
   const affiliationIds = new Set(files.affiliations.Affiliations.map(affiliation => affiliation.Id));
   const books = new Set(files.books.Books.map(book => book.Id));
 
@@ -30,6 +39,9 @@ export function validateRules(rules: Rules): string[] {
   const option = (entry: OptionEntry, where: string) => {
     if ('AnyOf' in entry) {
       if (!kinds.has(entry.AnyOf)) problems.push(`${where}: AnyOf names unknown kind '${entry.AnyOf}'`);
+      entry.Exclude?.forEach(id => {
+        if (!rules.catalog.stat(id) || !id.startsWith(`${entry.AnyOf}:`)) problems.push(`${where}: excluded stat '${id}' is not a ${entry.AnyOf}`);
+      });
     } else stat(entry, where);
   };
   const requirement = (req: Requirement, where: string): void => {
@@ -44,6 +56,7 @@ export function validateRules(rules: Rules): string[] {
     if ('If' in req) return [...req.If, ...req.Then, ...(req.Else ?? [])].forEach(child => requirement(child, where));
     if ('Tag' in req) {
       if (req.Count !== undefined && req.Count < 1) problems.push(`${where}: tag count must be at least 1`);
+      if (req.Year && rules.tags.inYear(req.Tag, 0) === undefined) problems.push(`${where}: year-based tag '${req.Tag}' has no year ranges`);
       return tag(req.Tag, where);
     }
     if ('Sum' in req) return req.Sum.forEach(ref => stat(ref, where));
@@ -52,7 +65,13 @@ export function validateRules(rules: Rules): string[] {
   const experience = (entries: readonly Experience[], where: string) => entries.forEach(entry => {
     if ('Or' in entry) entry.Or.forEach(ref => stat(ref, where));
     else if ('Pick' in entry) entry.Pick.Options.forEach(o => option(o, where));
-    else if ('Set' in entry) entry.Set.Options.forEach(o => option(o, where));
+    else if ('Set' in entry) {
+      entry.Set.Options.forEach(o => option(o, where));
+      for (const limit of entry.Set.GroupLimits ?? []) {
+        if (!kinds.has(limit.Kind)) problems.push(`${where}: group limit names unknown kind '${limit.Kind}'`);
+        if (limit.Limit < 0) problems.push(`${where}: group limit must be nonnegative`);
+      }
+    }
     else stat(entry, where);
     if (entry.If) requirement(entry.If, where);
   });
@@ -83,6 +102,23 @@ export function validateRules(rules: Rules): string[] {
   const sets = <T extends object>(entity: { Timeline: TimelineEntity<T>['Timeline'] }) =>
     entity.Timeline.flatMap(event => { const set = eventInfo(event); return set ? [{ from: event.From, set }] : []; });
 
+  const overlaySets = files.affiliations.OverlaySets ?? [];
+  for (const set of overlaySets) {
+    if (overlaySets.filter(other => other.Id === set.Id).length > 1) problems.push(`Duplicate overlay set '${set.Id}'`);
+    set.Overlays.forEach(overlay => choice(overlay, `overlay set ${set.Id} / ${overlay.Id}`));
+  }
+  for (const sub of files.affiliations.Subaffiliations) for (const { set } of sets(sub)) {
+    if (set.OverlaySet && !overlaySets.some(entry => entry.Id === set.OverlaySet)) problems.push(`${sub.Id}: unknown overlay set '${set.OverlaySet}'`);
+    for (const ref of set.AdditionalOverlaySets ?? []) {
+      const id = typeof ref === 'string' ? ref : ref.Id;
+      if (!overlaySets.some(entry => entry.Id === id)) problems.push(`${sub.Id}: unknown overlay set '${id}'`);
+      if (typeof ref !== 'string') {
+        if (ref.From > ref.Through) problems.push(`${sub.Id}: invalid campaign range for '${id}'`);
+        requirement(ref.Prereq, sub.Id);
+      }
+    }
+  }
+
   const ids = new Set<string>();
   const unique = (id: string) => {
     if (ids.has(id)) problems.push(`${id}: id is used twice`);
@@ -95,6 +131,7 @@ export function validateRules(rules: Rules): string[] {
     const birthRequirement = (req: Requirement, where: string) => {
       requirement(req, where);
       const inspect = (node: Requirement): void => {
+        if ('Tag' in node && node.Year && node.Year !== 'birth') problems.push(`${where}: birth conditions must use the birth year`);
         if ('Sum' in node || 'Stat' in node && (!node.Stat.startsWith('trait:') || node.Stat === phenotypeRules.Selection.Stat)) problems.push(`${where}: birth conditions must not depend on adjusted stats`);
         if ('Stat' in node && !isResolved(node)) problems.push(where + ': birth conditions need concrete trait instances');
         if ('And' in node) node.And.forEach(inspect);
@@ -109,6 +146,11 @@ export function validateRules(rules: Rules): string[] {
       problems.push(...checkTimeline(entity.Timeline, ['Label', 'Attributes'], entity.Id));
       for (const { from, set } of sets(entity)) {
         citation(set.Citation, entity.Id);
+        for (const bonus of set.BonusTraits ?? []) {
+          stat(bonus, entity.Id);
+          if (!bonus.Stat.startsWith('trait:') || !isResolved(bonus) || rules.catalog.validLevels(bonus)?.length !== 1) problems.push(`${entity.Id}: bonus trait must be a concrete, fixed-level trait`);
+        }
+        if (set.FieldAptitudeField && !fieldIds.has(set.FieldAptitudeField as TagId)) problems.push(`${entity.Id}: unknown aptitude field '${set.FieldAptitudeField}'`);
         if (set.Eligibility) birthRequirement(set.Eligibility, entity.Id);
         const variants = set.Variants ?? [];
         variants.forEach(variant => birthRequirement(variant.When, entity.Id));
@@ -161,7 +203,7 @@ export function validateRules(rules: Rules): string[] {
         };
         inspect(0, []);
         if (overlap) problems.push(`${entity.Id} (${from}): overlapping birth variants`);
-        problems.push(...resolvePhenotype(rules.catalog, entity.Id, { year: from, context: { registry: rules.tags, tags: [], known: 'all' } }).problems.filter(problem => !problem.includes('not eligible') && !problem.includes('eligibility unresolved')));
+        problems.push(...resolvePhenotype(rules.catalog, entity.Id, { year: from, context: { registry: rules.tags, tags: [], known: 'all' } }).problems.filter(problem => !problem.includes('not eligible') && !problem.includes('eligibility unresolved') && !problem.includes('bonus rules unverified')));
         for (const variant of variants) {
           for (const [id, bounds] of Object.entries(variant.Attributes)) {
             if (!rules.catalog.statsOfKind('attribute').some(stat => stat.Id === id)) problems.push(`${entity.Id}: invalid attribute '${id}'`);
@@ -189,7 +231,7 @@ export function validateRules(rules: Rules): string[] {
       const where = `${entity.Id} (${from})`;
       choice(set, where);
       set.FlexibleExperience?.Options.forEach(ref => stat(ref, where));
-      [set.PrimaryLanguage, set.Protocol, ...(set.SecondaryLanguages ?? [])].forEach(ref => ref && stat(ref, where));
+      [set.PrimaryLanguage, ...(set.AdditionalPrimaryLanguages ?? []), set.Protocol, ...(set.SecondaryLanguages ?? [])].forEach(ref => ref && stat(ref, where));
     }
   }
   for (const entity of files.affiliations.Subaffiliations) {
@@ -200,19 +242,32 @@ export function validateRules(rules: Rules): string[] {
       const where = `${entity.Id} (${from})`;
       choice(set, where);
       set.FlexibleExperience?.Options.forEach(ref => stat(ref, where));
+      set.Overlays?.forEach(overlay => choice(overlay, `${where} / ${overlay.Id}`));
+      set.SecondaryLanguages?.forEach(option => { stat(option.Language, where); if (option.Prereq) requirement(option.Prereq, where); });
     }
   }
   for (const entity of files.modules.Modules) {
     unique(entity.Id);
     problems.push(...checkTimeline(entity.Timeline, REQUIRED_KEYS.module, entity.Id));
-    for (const { from, set } of sets(entity)) choice(set, `${entity.Id} (${from})`);
+    for (const { from, set } of sets(entity)) {
+      choice(set, `${entity.Id} (${from})`);
+      if (set.CampaignAdjustment) {
+        const where = `${entity.Id} (${from}) campaign adjustment`;
+        requirement({ Tag: set.CampaignAdjustment.Tag, Year: 'campaign' }, where);
+        choice(set.CampaignAdjustment, where);
+      }
+      fieldAwards(set.FieldAwards, set.Experience, `${entity.Id} (${from})`);
+    }
     const optionIds = new Set<string>();
     for (const option of entity.Options ?? []) {
       const where = `${entity.Id} / ${option.Id}`;
       if (optionIds.has(option.Id)) problems.push(`${where}: option id is used twice`);
       optionIds.add(option.Id);
       problems.push(...checkTimeline(option.Timeline, REQUIRED_KEYS.moduleOption, where));
-      for (const { from, set } of sets(option)) choice(set, `${where} (${from})`);
+      for (const { from, set } of sets(option)) {
+        choice(set, `${where} (${from})`);
+        fieldAwards(set.FieldAwards, set.Experience, `${where} (${from})`);
+      }
     }
     for (const offer of entity.AlsoOffered ?? []) {
       if (offer.When) requirement(offer.When, `${entity.Id} offered in stage ${offer.Stage}`);
@@ -267,7 +322,9 @@ export function validateRules(rules: Rules): string[] {
     });
   }
   for (const definition of files.tags.Tags) {
-    if (ids.has(definition.Id)) problems.push(`${definition.Id}: defined in tags.json and as an entity`);
+    // Field category implications augment an existing field entity; they do not redefine it.
+    const fieldCategory = definition.Id.startsWith('field:') && fieldIds.has(definition.Id) && !!definition.Implies?.length;
+    if (ids.has(definition.Id) && !fieldCategory) problems.push(`${definition.Id}: defined in tags.json and as an entity`);
   }
   return problems;
 }

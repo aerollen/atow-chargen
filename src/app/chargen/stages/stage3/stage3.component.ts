@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, OnInit, QueryList, SimpleChanges, ViewChild, ViewChildren } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 import { EvaluationContext } from '../../../rules-engine/evaluate';
 import { Award, Bindings, experienceTotal, fieldExperience } from '../../../rules-engine/experience';
@@ -8,13 +8,23 @@ import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId, isTagId } from '../../../rules-engine/tags/tags';
 import { Year } from '../../../rules-engine/year';
 import { ExpComponent } from '../../../utils/exp/exp.component';
-import { availableChoices, StageComponent } from '../stage';
+import { affiliationTags } from '../affiliation';
+import { availableChoices, hybridNative, StageComponent } from '../stage';
 import { EMPTY_EXPERIENCE, Report, SavedField, SavedSchoolStage, SavedStage } from '../../../character/saved';
 
 export type FieldSelection = { level: string, fieldId?: TagId };
 
 function schoolContext(context: EvaluationContext, school: School): EvaluationContext {
-  return { ...context, tags: [...context.tags, school.Id, ...(school.Tags ?? [])] };
+  // Officer Training enables officer grades; keep the grade requirement for wrap-up
+  // rather than hiding the field that makes the choice possible.
+  return { ...context, tags: [...context.tags, school.Id, ...(school.Tags ?? [])],
+    deferredTags: [...(context.deferredTags ?? []), 'rank:officer'] };
+}
+
+export function availableSchools(schools: School[], context: EvaluationContext, bindings: Bindings): School[] {
+  const restricted = context.tags.includes('rule:comstar-no-military') || hybridNative(context.tags) &&
+    (context.years?.campaign ?? context.years?.module ?? 0) > 3080;
+  return availableChoices(restricted ? schools.filter(s => !s.Tags?.includes('class:warrior')) : schools, context, bindings);
 }
 
 export function schoolCanStart(
@@ -34,10 +44,8 @@ export function schoolCanStart(
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
-export class Stage3Component extends StageComponent implements OnInit, OnDestroy {
+export class Stage3Component extends StageComponent implements OnChanges, OnInit, OnDestroy {
   @Input({ required: true }) startingYear!: Observable<Year | undefined>;
-  /** The character's starting year, which the school must finish by. */
-  @Input({ required: true }) endingYear!: Observable<Year>;
 
   @ViewChild('exp') exp?: ExpComponent;
   @ViewChildren('fieldExp') fieldExps?: QueryList<ExpComponent>;
@@ -45,8 +53,7 @@ export class Stage3Component extends StageComponent implements OnInit, OnDestroy
   readonly stage = 3;
   currentSchoolId?: TagId;
   fieldSelections: FieldSelection[] = [];
-  currentEndingYear?: Year;
-  private subscriptions: Subscription[] = [];
+  private subscription?: Subscription;
   private cache?: { key: string, schools: School[] };
   private shownCache = new Map<string, Experience[]>();
 
@@ -62,9 +69,9 @@ export class Stage3Component extends StageComponent implements OnInit, OnDestroy
   get schools(): School[] {
     const year = this.currentStartingYear;
     if (year === undefined) return [];
-    const key = JSON.stringify([year, this.context.tags, this.bindings]);
+    const key = JSON.stringify([year, this.context.years, this.context.tags, this.bindings]);
     if (this.cache?.key !== key) {
-      this.cache = { key, schools: this.available(this.rules.schools(year)) };
+      this.cache = { key, schools: availableSchools(this.rules.schools(year, affiliationTags(this.affiliation)), this.context, this.bindings) };
     }
     return this.cache.schools;
   }
@@ -137,7 +144,7 @@ export class Stage3Component extends StageComponent implements OnInit, OnDestroy
   canStartSchool(school: School): boolean {
     const start = this.currentStartingYear;
     return start !== undefined && schoolCanStart(school, this.firstLevel,
-      (this.currentEndingYear ?? Infinity) - start, this.context, this.bindings);
+      (this.campaignYear ?? Infinity) - start, this.context, this.bindings);
   }
 
   get schoolReq(): Requirement | undefined {
@@ -165,6 +172,32 @@ export class Stage3Component extends StageComponent implements OnInit, OnDestroy
     return experienceTotal(this.fieldExperience(selection));
   }
 
+  /** Rebates belong to the pool, not to the purchased skills or the XP ledger. */
+  get fieldRebate(): number {
+    return (this.fieldExps?.toArray() ?? []).reduce((total, experience) =>
+      total + (experience.isComplete ? experience.experience.filter(award => award.Stat.startsWith('skill:')).length : 0) * this.rules.schoolRules.FieldSkillRebate, 0);
+  }
+
+  /** Concrete skills selected for this University's fields, excluding school awards. */
+  get universityFieldSkills(): Award[] {
+    if (this.currentSchool?.Id !== 'school:university' || !this.selectedFieldsComplete) return [];
+    return (this.fieldExps?.toArray() ?? []).flatMap(field => field.experience.filter(award => award.Stat.startsWith('skill:')));
+  }
+
+  get internshipFieldSkills(): Award[] {
+    if (this.currentSchool?.Id !== 'school:solaris-internship' || !this.selectedFieldsComplete) return [];
+    return (this.fieldExps?.toArray() ?? []).flatMap(field => field.experience.filter(award => award.Stat.startsWith('skill:')));
+  }
+
+  get acquiredFieldSkills(): Award[][] {
+    if (!this.selectedFieldsComplete) return [];
+    return (this.fieldExps?.toArray() ?? []).map(field => field.experience.filter(award => award.Stat.startsWith('skill:')));
+  }
+
+  get acquiredFieldIds(): TagId[] {
+    return this.selectedFieldsComplete ? this.fieldSelections.flatMap(selection => selection.fieldId ? [selection.fieldId] : []) : [];
+  }
+
   fieldAlreadySelected(field: Field, selection: FieldSelection): boolean {
     return this.fieldSelections.some(other => other !== selection && other.fieldId === field.Id);
   }
@@ -175,7 +208,7 @@ export class Stage3Component extends StageComponent implements OnInit, OnDestroy
 
   /** Whether a year is no later than the character's starting year. */
   private fits(year: number | undefined): boolean {
-    return year !== undefined && (this.currentEndingYear === undefined || year <= this.currentEndingYear);
+    return year !== undefined && (this.campaignYear === undefined || year <= this.campaignYear);
   }
 
   get selectedFieldsComplete(): boolean {
@@ -314,31 +347,31 @@ export class Stage3Component extends StageComponent implements OnInit, OnDestroy
     this.restoreCommon(saved, report);
   }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['campaignYear'] && !changes['campaignYear'].firstChange) {
+      this.yearChanged();
+      this.checkForComplete();
+    }
+  }
+
   ngOnInit(): void {
-    this.subscriptions.push(
-      this.endingYear.subscribe(year => {
-        this.currentEndingYear = year;
-        this.yearChanged();
-        this.checkForComplete();
-      }),
-      this.startingYear.subscribe(year => {
-        this.currentStartingYear = year;
-        if (this.currentSchoolId && !this.currentSchool) {
-          this.currentSchoolId = undefined;
-          this.fieldSelections = [];
-        }
-        this.yearChanged();
-        this.checkForComplete();
-      })
-    );
+    this.subscription = this.startingYear.subscribe(year => {
+      this.currentStartingYear = year;
+      if (this.currentSchoolId && !this.currentSchool) {
+        this.currentSchoolId = undefined;
+        this.fieldSelections = [];
+      }
+      this.yearChanged();
+      this.checkForComplete();
+    });
   }
 
   ngOnDestroy(): void {
-    this.subscriptions.forEach(subscription => subscription.unsubscribe());
+    this.subscription?.unsubscribe();
   }
 
   private cachedShown(key: string, entries: readonly Experience[]): Experience[] {
-    const full = JSON.stringify([key, this.context.tags, this.bindings]);
+    const full = JSON.stringify([key, this.context.years, this.context.tags, this.bindings]);
     if (!this.shownCache.has(full)) this.shownCache.set(full, this.shown(entries));
     return this.shownCache.get(full)!;
   }

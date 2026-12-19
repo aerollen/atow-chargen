@@ -1,23 +1,24 @@
-<span [class.incomplete]="currentAffiliationIndex === undefined"><form>
-  <label for="aff"><h3>Affiliation</h3></label>
-  <select name="affiliations" id="aff" [(ngModel)]="currentAffiliationIndex" (change)="currentAffiliationChanged()">
-    <option hidden disabled selected value [ngValue]="undefined"> -- select an option -- </option>
+<span [class.incomplete]="!order && currentAffiliationIndex === undefined"><form>
+  <label [for]="order ? 'order' : 'aff'"><h3>{{ order ? 'Additional order (optional)' : 'Affiliation' }}</h3></label>
+  <select name="affiliations" [id]="order ? 'order' : 'aff'" [(ngModel)]="currentAffiliationIndex" (change)="currentAffiliationChanged()">
+    <option [hidden]="!order" [disabled]="!order" [ngValue]="undefined">{{ order ? 'None' : ' -- select an option -- ' }}</option>
     @for (aff of affiliations; track aff.Id) {
       <option class="opt" [ngValue]="$index">{{ aff.Label }}</option>
     }
   </select>
   @if (currentAffiliation) {
     <div>
+      @if (order) { <p>+{{ currentAffiliation.Cost }} XP in addition to the birth affiliation.</p> }
       {{ currentAffiliation.Citation | citation }}
-      <app-requirement-display [requirement]="affiliationReq" />
+      <app-requirement-display [requirement]="benefits?.requirement" />
     </div>
   }
 </form></span>
 
 <div [hidden]="!currentAffiliation">
-  <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{ affSubTotal }}</span></h4>
+  <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{ benefits?.subtotal ?? 0 }}</span></h4>
   <app-exp #exp
-    [values]="currentExperience"
-    [flexible]="currentFlexibleExperience"
+    [values]="benefits?.experience ?? []"
+    [flexible]="benefits?.flexibleExperience"
     (choice)="choice.emit($event)" />
 </div>

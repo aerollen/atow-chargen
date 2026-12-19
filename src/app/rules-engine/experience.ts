@@ -6,7 +6,7 @@
 import { Catalog, ParamDomain, ParamOption, StatId, StatRef, isBinding, isChoice, phenotypeOptions } from './catalog';
 import { EvaluationContext, evaluate } from './evaluate';
 import { Experience, FieldSkill, OptionEntry, Requirement } from './rules-data';
-import { BirthContext } from './phenotypes';
+import { BirthContext, resolvePhenotype, selectedPhenotype } from './phenotypes';
 import { resolveBindings, XpLedger } from './xp';
 
 /** XP the character gets in one stat. Every parameter has a value. */
@@ -52,7 +52,7 @@ export function bindExperience(entries: readonly Experience[], bindings: Binding
     if ('Pick' in entry) {
       return { ...entry, Pick: { ...entry.Pick, Options: entry.Pick.Options.map(option => bindOption(option, bindings)) }, ...condition };
     }
-    if ('Set' in entry) return { ...entry, Set: { Options: entry.Set.Options.map(option => bindOption(option, bindings)) }, ...condition };
+    if ('Set' in entry) return { ...entry, Set: { ...entry.Set, Options: entry.Set.Options.map(option => bindOption(option, bindings)) }, ...condition };
     return { ...entry, ...resolveBindings(entry, bindings), ...condition };
   });
 }
@@ -98,9 +98,15 @@ export type OpenParam = {
 
 /** The parameters of a stat that still need a value: `{ Choose }` ones, and required ones left out. */
 export function openParams(catalog: Catalog, ref: StatRef): OpenParam[] {
-  return catalog.params(ref.Stat).flatMap(([name, domain]) => {
+  return catalog.params(ref.Stat).flatMap(([name, originalDomain]) => {
+    const skill = ref.Stat === 'trait:natural-aptitude' && name === 'subskill' ? ref.Params?.['skill'] : undefined;
+    const domain = typeof skill === 'string' ? catalog.param(skill as StatId, 'subskill') ?? originalDomain : originalDomain;
     const value = ref.Params?.[name];
     if (isChoice(value)) {
+      if (Array.isArray(value.Choose) && 'Open' in domain) {
+        const { Open: _open, ...base } = domain;
+        return [{ name, domain: { ...base, Options: value.Choose.map(option => ({ Id: option, Label: option })) } }];
+      }
       return [{ name, domain, ...(typeof value.Choose === 'string' ? { template: value.Choose } : {}) }];
     }
     return value === undefined && domain.Required ? [{ name, domain }] : [];
@@ -147,7 +153,7 @@ export function expandOptions(catalog: Catalog, entries: readonly OptionEntry[])
   return entries.flatMap(entry => {
     const limit = entry.Limit !== undefined ? { Limit: entry.Limit } : {};
     if (!('AnyOf' in entry)) return [entry];
-    return catalog.statsOfKind(entry.AnyOf).map(stat => ({ Stat: stat.Id, ...limit }));
+    return catalog.statsOfKind(entry.AnyOf).filter(stat => !entry.Exclude?.includes(stat.Id)).map(stat => ({ Stat: stat.Id, ...limit }));
   });
 }
 
@@ -272,12 +278,29 @@ function withAwardTotal<T extends Award>(awards: readonly T[], target: number): 
   return result;
 }
 
-export type ResolvedExperience<T extends Award = Award> = OpposedResolutionResult<T> & { ledger: XpLedger };
+export type AutomaticGrant = Award & { source: string };
+export type ResolvedExperience<T extends Award = Award> = OpposedResolutionResult<T | AutomaticGrant> & { ledger: XpLedger };
 
 /** Canonical resolved state for display, prerequisites, previews and pool accounting. */
 export function resolveExperience<T extends Award>(catalog: Catalog, raw: readonly T[], birth?: BirthContext): ResolvedExperience<T> {
-  const result = resolveOpposedTraits(catalog, raw);
-  return { ...result, ledger: XpLedger.fromAwards(catalog, result.awards, birth) };
+  const phenotype = resolvePhenotype(catalog, selectedPhenotype(catalog, raw), birth);
+  const grants: AutomaticGrant[] = phenotype.bonusTraits.map(ref => {
+    const levels = catalog.validLevels(ref);
+    if (!levels || levels.length !== 1) throw new Error(`Phenotype bonus trait ${ref.Stat} needs exactly one level`);
+    const Quantity = catalog.xpAtLevel(ref, levels[0]);
+    const award = Quantity === undefined ? undefined : toAward(catalog, ref, Quantity);
+    if (!award) throw new Error(`Invalid phenotype bonus trait ${ref.Stat}`);
+    return { ...award, source: phenotype.label };
+  });
+  // Core p. 56: one automatic penalty for possessing Implant/Prosthetic, not per XP award.
+  if (birth?.context.tags.includes('affiliation:free-worlds-league')) {
+    const ledger = XpLedger.fromAwards(catalog, raw);
+    if (ledger.all.some(({ Ref }) => (Ref.Stat === 'trait:implant' || Ref.Stat === 'trait:prosthetic') && (ledger.level(Ref) ?? 0) > 0))
+      grants.push({ Stat: 'trait:reputation', Quantity: -100, source: 'Free Worlds League: Implant/Prosthetic' });
+  }
+  const result = resolveOpposedTraits(catalog, [...raw, ...grants]);
+  const freeXp = grants.reduce((sum, grant) => sum + grant.Quantity, 0);
+  return { ...result, ledger: XpLedger.fromAwards(catalog, result.awards, birth, freeXp) };
 }
 
 export function previewExperience(catalog: Catalog, raw: readonly Award[], change: Award, birth?: BirthContext):

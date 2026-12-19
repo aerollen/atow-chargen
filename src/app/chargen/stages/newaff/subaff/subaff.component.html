@@ -1,7 +1,7 @@
 <div data-reveal-section [hidden]="subaffiliations.length === 0">
   <span [class.incomplete]="currentSubaffiliationIndex === undefined"><form>
-    <label for="subaff"><h3>Subaffiliation</h3></label>
-    <select name="subaffiliations" id="subaff" [(ngModel)]="currentSubaffiliationIndex" (change)="currentSubaffiliationChanged()" required>
+    <label [for]="selectorId"><h3>{{ label }}</h3></label>
+    <select [name]="selectorId" [id]="selectorId" [(ngModel)]="currentSubaffiliationIndex" (change)="currentSubaffiliationChanged()" required>
       <option hidden disabled selected value [ngValue]="undefined"> -- select an option -- </option>
       @for (subaff of subaffiliations; track subaff.Id) {
         <option class="opt" [ngValue]="$index">{{ subaff.Label }}</option>
@@ -10,13 +10,16 @@
     @if (currentSubaffiliation) {
       <div>
         {{ currentSubaffiliation.Citation | citation }}
-        <app-requirement-display [requirement]="subaffiliationReq" />
+        @if (currentSubaffiliation.Tags?.includes('rule:gm-permission')) {
+          <p>{{ { Tag: 'rule:gm-permission' } | requirement }}. You can continue and confirm with your GM later.</p>
+        }
+        <app-requirement-display [requirement]="benefits?.requirement" />
       </div>
     }
   </form></span>
 
   <div [hidden]="!currentSubaffiliation">
-    <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{ subaffSubTotal }}</span></h4>
-    <app-exp #exp [values]="currentExperience" (choice)="choice.emit($event)" />
+    <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{ benefits?.subtotal ?? 0 }}</span></h4>
+    <app-exp #exp [values]="benefits?.experience ?? []" (choice)="choice.emit($event)" />
   </div>
 </div>

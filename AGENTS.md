@@ -1,0 +1,95 @@
+# AGENTS.md
+
+Browser-based life-path character generator for *BattleTech: A Time of War*
+(Angular 22, TypeScript, Vitest). Features, commands and deployment: [README.md](./README.md).
+
+## Layout
+- `src/rules/*.json`: bundled game data. `src/rules/schema/*.schema.json` is generated.
+- `src/app/rules-engine/`: rule evaluation, XP, life events, catalog. Rules logic goes here, not in components.
+- `src/app/character/`: character model and save/load (`saved.ts`).
+- `src/app/chargen/`: stage, module, affiliation and character UI.
+- `src/app/utils/`: pipes, exp components, `RngService` (seedable).
+- `src/app/testing/`: shared test helpers.
+- `tools/`: verification scripts (`*.mts`).
+- `RULES-AUDIT.md`, `RULES-AUDIT-INVENTORY.md`, `RULES-HANDOFF.md`: findings, coverage, current work. `BACKLOG.md`: deferred features.
+- `../atow-transcripts` (sibling repo): source rules transcripts. If it's missing, stop and ask; don't rely on memory of the rules.
+
+## Commands
+- `npm ci`, `npm start`
+- One spec: `npm run ng -- test --watch=false --include=<spec-path>`
+- All tests: `npm run ng -- test --watch=false`
+- Iterating: `npm run rules:verify -- --changed`. Before finishing: `npm run rules:verify` (full).
+- `npm run rules:schema` after schema-relevant data or code changes.
+- `npm run roundtrip-characters` after save/restore changes.
+
+## Rules work
+- Transcripts are supplied evidence, not verified print. Don't guess; keep source conflicts and manual-review flags rather than inventing classifications or dates.
+- For audit or correction work, follow `.agents/skills/rules-audit/SKILL.md`.
+- Test first: write a failing regression from the source before changing behavior. Cover the year or age before, at and after each cutoff; assert actual awards and exclusions, not just totals.
+- A confirmed transcription error is corrected in the transcript Markdown as well as app data. Update `RULES-AUDIT.md` and `RULES-HANDOFF.md`, keeping partial status where gaps remain.
+- Don't paste large verbatim rulebook text into the repo.
+
+## Saves
+Pre-release (`0.0.1`): only the current save/draft format is supported. No migrations, shims, legacy tests, restore handling for removed options, or conversion flows. Don't keep old option keys, indexes or pick formats (or append entries) for old saves; reorder or replace when that gives the better design. `RULES-HANDOFF.md` entries about preserved indexes or legacy handling record past work, not a pattern.
+
+Restoration notices for incomplete characters or unavailable choices are a supported feature; keep them and keep current-format round-trips working. Don't remove existing legacy handling as a side effect of other work. Revisit this policy before leaving `0.x`.
+
+## Design approach
+Fit changes into existing structures; unify and simplify rather than extend.
+- Before adding a type, selector, validator, component or data shape, look in `rules-engine/`, `utils/` and `testing/`. Extend or generalize what exists.
+- Model rules with existing data shapes in `src/rules/` (tags, prerequisites, `Or`/pick, parameters). A new schema concept needs a reason data alone can't express the rule.
+- Similar cases (e.g. another "N distinct picks from held Fields") share one implementation; fold second and third copies together.
+- Prefer removing or merging code to adding it. Don't add options or flexibility the rule doesn't require.
+- Don't abstract a single case; share once a second real use exists.
+- Scope refactors to what the task touches. Propose wider cleanups in `BACKLOG.md`.
+- Display data objects via [pipes](https://angular.dev/guide/templates/pipes).
+- Handle update [reactively](https://rxjs.dev/guide/overview).
+- Follow these principles:
+    - [Test Driven Design](https://en.wikipedia.org/wiki/Test-driven_development)
+    - [Design by Contract](https://en.wikipedia.org/wiki/Design_by_contract)
+    - [Fluent interfaces](https://en.wikipedia.org/wiki/Fluent_interface)
+    - [Offensive programming](https://en.wikipedia.org/wiki/Offensive_programming)
+    - [Uniform access principle](https://en.wikipedia.org/wiki/Uniform_access_principle)
+    - [Composition over inheritance](https://en.wikipedia.org/wiki/Composition_over_inheritance)
+    - [Naked objects](https://en.wikipedia.org/wiki/Naked_objects)
+
+## Comments
+Match existing style: short `/** */` on exported types and functions, sparse line comments.
+- Explain why, not what.
+- Where code or data implements a specific rule, cite the source, e.g. `// Core p. 70: apply once, before option cutoffs.` Cite only pages the source states; never invent one. Otherwise cite the transcript heading, not line numbers (they go stale). Note ambiguous or conflicting sources. In data, use the `Citation` field (`{ Book, Page }`, book ids from `books.json`).
+- Doc comments on exported types, functions and rules-engine helpers: one or two lines, using rulebook terms (XP, Field, Pick). Skip trivial private code.
+- Keep comments true; update or delete them with the code. No commented-out code.
+- Describe the code as it is. No history or task narration ("added for M20", "previously X"); that belongs in the commit or handoff.
+- Test comments say what rule is pinned and its source, not the steps.
+- `TODO` marks deferred judgment: a possible refactor or analysis that isn't backlog work but is worth weighing when someone is in that code. State the question and when it becomes worth acting on. When you touch code with a TODO, check it's still valid: resolve it if your change would otherwise worsen it or the fix is small and in scope, update it if out of date, delete it if it no longer applies. Real follow-up work goes in `BACKLOG.md` or the audit. No `"TODO"` values in `src/rules/` (a test enforces this for affiliations).
+
+## Boundaries
+- Don't run `npm run publish`, `ghpage`, `cleanup` or `copy` (they deploy or delete output; Windows PowerShell).
+- Don't edit generated files: `src/rules/schema/` (use `rules:schema`) or `docs/` (published site build, written by `copy`).
+- Ask before adding dependencies, changing the rules schema shape, or editing CI or `.github/`.
+- Review-only requests (including `.codex/agents/*`): report findings, don't edit.
+
+## Conventions
+- `.editorconfig`: 2-space indent, UTF-8, final newline, single quotes in `.ts`.
+- `tools/*.mts` run via type stripping: no enums, namespaces or parameter properties.
+- Inject randomness via `RngService` so tests are deterministic.
+- Put an empty line between tests, properties function definitions, and class definitions.
+- Prefer the following:
+    - `git mv` for moves and renames; avoid delete-and-recreate. If files were already moved, stage only the affected paths and verify with `git diff --cached --name-status -M`.
+    - preserve immutability where possible.
+    - using algebraic data types to make illegal state unrepresentable.
+    - keep the functions simple; move complexity to the datatypes.
+    - consider [Creating Types from Types](https://www.typescriptlang.org/docs/handbook/2/types-from-types.html).
+    - write code that is easy to change.
+- Avoid the following:
+    - `as` keyword and hard casting types in general, reserve only for very specific boundry conditions.
+    - `any` type should be considered as a bug in waiting.
+    - `object` type; its not much different than `any`, try using an *object literal*.
+    - `string` type when a *string literal* or *template literal*.
+
+## Reporting
+For non-trivial changes (skip typos, formatting, boilerplate, generated code, etc), summarize concisely:
+- Commands run and results.
+- Existing code, types, shapes or fixtures reused; for anything new, one sentence on why an existing one couldn't be extended.
+- Unresolved source evidence or manual-review items.
+- Recommended next batch of work.

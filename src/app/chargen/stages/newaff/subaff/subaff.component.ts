@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
-import { Award, AwardChange, Bindings, bindExperience, bindRequirement, experienceTotal } from '../../../../rules-engine/experience';
-import { Experience, Requirement } from '../../../../rules-engine/rules-data';
+import { Award, AwardChange, Bindings } from '../../../../rules-engine/experience';
+import { AffiliationBenefits } from '../../../../rules-engine/affiliation-benefits';
 import { Subaffiliation } from '../../../../rules-engine/rules';
 import { ExpComponent } from '../../../../utils/exp/exp.component';
 
@@ -12,7 +12,18 @@ import { ExpComponent } from '../../../../utils/exp/exp.component';
   standalone: false
 })
 export class SubaffComponent {
-  @Input({ required: true }) subaffiliations!: Subaffiliation[];
+  @Input() selectorId = 'subaff';
+  @Input() label = 'Subaffiliation';
+  private items: Subaffiliation[] = [];
+  @Input({ required: true }) set subaffiliations(value: Subaffiliation[]) {
+    const id = this.currentSubaffiliation?.Id;
+    this.items = value;
+    if (id) {
+      const index = value.findIndex(item => item.Id === id);
+      this.currentSubaffiliationIndex = index < 0 ? undefined : index;
+    }
+  }
+  get subaffiliations(): Subaffiliation[] { return this.items; }
   /** The values the affiliation supplies to `{ Bind }` parameters. */
   @Input() bindings: Bindings = {};
   @Output() subaffiliationChanged = new EventEmitter<Subaffiliation | undefined>();
@@ -26,10 +37,6 @@ export class SubaffComponent {
     return this.currentSubaffiliationIndex !== undefined ? this.subaffiliations[this.currentSubaffiliationIndex] : undefined;
   }
 
-  private get allBindings(): Bindings {
-    return { ...this.bindings, ...(this.currentSubaffiliation?.Bindings ?? {}) };
-  }
-
   get experience(): Award[] {
     return this.currentSubaffiliation ? this.exp?.experience ?? [] : [];
   }
@@ -40,18 +47,8 @@ export class SubaffComponent {
     return !!this.currentSubaffiliation && (this.exp?.isComplete ?? false);
   }
 
-  /** The chosen subaffiliation's prerequisite, with its bindings filled. */
-  get subaffiliationReq(): Requirement | undefined {
-    const prereq = this.currentSubaffiliation?.Prereq;
-    return prereq && bindRequirement(prereq, this.allBindings);
-  }
-
-  get currentExperience(): Experience[] {
-    return bindExperience(this.currentSubaffiliation?.Experience ?? [], this.allBindings);
-  }
-
-  get subaffSubTotal(): number {
-    return experienceTotal(this.currentSubaffiliation?.Experience ?? []);
+  get benefits(): AffiliationBenefits | undefined {
+    return this.currentSubaffiliation && new AffiliationBenefits(this.currentSubaffiliation, this.bindings);
   }
 
   currentSubaffiliationChanged(): void {

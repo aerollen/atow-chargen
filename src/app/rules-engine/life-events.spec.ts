@@ -1,7 +1,61 @@
 import { describe, expect, it } from 'vitest';
-import { lifeEventModifiers, outcomeFor, rollRange } from './life-events';
+import { LifeEventRoll, lifeEventModifiers, outcomeFor, pointsOnlyEvent, rollRange } from './life-events';
 import { LifeEventModifierRule, LifeEventOutcome } from './rules-data';
 import { TagRegistry } from './tags/tags';
+import { bundledRules } from './rules-files';
+import { Rules } from './rules';
+
+it('exposes the modified life-event outcome and its stage XP', () => {
+  const outcomes = bundledRules.lifeEvents.Outcomes;
+  const roll = new LifeEventRoll(outcomes, 2, -100, []);
+  expect(roll.finalRoll).toBe(2);
+  expect(roll.outcome).toEqual(outcomeFor(outcomes, 2));
+  expect(roll.stageExperience).toBe(roll.outcome.Experience['2']);
+  expect(roll.restrictedExperience).toBe(Math.ceil(roll.stageExperience / roll.outcome.Restricted!.Fraction));
+  expect(roll.freeExperience + roll.restrictedExperience).toBe(roll.stageExperience);
+});
+
+it('applies the points-only column once to starting XP, without inventing fractional rounding', () => {
+  const { Outcomes } = bundledRules.lifeEvents;
+  expect(Outcomes.map(o => o.PointsOnlyPercent)).toEqual([-20, -15, -10, -5, -2, 0, 2, 5, 10, 15, 20]);
+  expect(pointsOnlyEvent(Outcomes, -1, 5000)?.xp).toBe(-1000);
+  expect(pointsOnlyEvent(Outcomes, 6, 5001)?.xp).toBe(-100.02);
+  expect(pointsOnlyEvent(Outcomes, 7, 7000)?.xp).toBe(0);
+  expect(pointsOnlyEvent(Outcomes, 15, 7000)?.xp).toBe(1400);
+  expect(pointsOnlyEvent(Outcomes, 6.5, 5000)).toBeUndefined();
+});
+
+it('uses only named affiliation categories, not geography, for event modifiers', () => {
+  const world = new Rules(bundledRules);
+  const year = world.year(3076)!;
+  const modifiers = (tags: Parameters<typeof lifeEventModifiers>[1]['tags']) =>
+    lifeEventModifiers(world.lifeEventModifiers(year), { registry: world.tags, tags, known: 'all' }, 5000).map(m => m.value);
+  const origins = world.affiliations(year);
+  expect(origins.map(a => [a.Id, modifiers([a.Id, ...(a.Tags ?? [])])])).toEqual([
+    ['affiliation:free-worlds-league', [1]],
+    ['affiliation:comstar', []], ['affiliation:word-of-blake', []],
+    ['affiliation:independent', []],
+    ['affiliation:ghost-bear-dominion', []],
+    ['affiliation:raven-alliance', []],
+    ['affiliation:lyran-alliance', [1]], ['affiliation:free-rasalhague', []],
+    ['affiliation:invading-clan', [1]], ['affiliation:homeworld-clan', [-1]],
+    ['affiliation:capellan-confederation', [1]], ['affiliation:draconis-combine', [1]],
+    ['affiliation:federated-suns', [1]]
+  ]);
+  expect(modifiers(['location:periphery'])).toEqual([]);
+  expect(modifiers(['location:clan'])).toEqual([]);
+  expect(modifiers(['affiliation:minor-periphery'])).toEqual([-1]);
+});
+
+it('matches the Companion p. 77 life-event restrictions and roll 8 label', () => {
+  const { Citation, Outcomes } = bundledRules.lifeEvents;
+  expect(Citation).toEqual({ Book: 'book:a-time-of-war-companion', Page: 77 });
+  expect(Outcomes.filter(o => o.Restricted).map(o => [o.Roll, o.Restricted])).toEqual(
+    [[2, 2], [3, 3], [11, 3], [12, 2]].map(([roll, Fraction]) =>
+      [roll, { Fraction, Kinds: ['attribute', 'trait'] }])
+  );
+  expect(outcomeFor(Outcomes, 8).Label).toBe('Mediocre');
+});
 
 const registry = new TagRegistry([{ Id: 'origin:coast', Label: 'Coast' }, { Id: 'stage:4', Label: 'Stage 4' }]);
 

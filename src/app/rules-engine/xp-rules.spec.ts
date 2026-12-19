@@ -92,10 +92,28 @@ describe('purchased levels and optimization (core rules)', () => {
     const slow = new XpLedger(catalog).add({ Stat: 'trait:slow-learner' }, -300);
     const gremlins = new XpLedger(catalog).add({ Stat: 'trait:gremlins' }, -300);
     expect(slow.skillThresholds('skill:computers')[4]).toBe(144);
-    expect(gremlins.skillThresholds('skill:technician')[4]).toBe(132);
+    expect(gremlins.skillThresholds('skill:technician')[4]).toBe(120);
     expect(gremlins.skillThresholds('skill:computers')[4]).toBe(120);
     expect(new XpLedger(catalog).add({ Stat: 'trait:fast-learner' }, 250)
       .skillThresholds('skill:computers')[4]).toBe(120);
+  });
+
+  it.each([
+    ['trait:tech-empathy', 300], ['trait:gremlins', -300]
+  ] as const)('does not apply %s to Technician costs during character creation', (trait, xp) => {
+    const plain = new XpLedger(catalog).add({ Stat: trait }, xp);
+    expect(plain.skillThresholds('skill:technician')[4]).toBe(120);
+    expect(plain.add({ Stat: 'trait:fast-learner' }, 300).skillThresholds('skill:technician')[4]).toBe(96);
+    const slow = new XpLedger(catalog).add({ Stat: trait }, xp).add({ Stat: 'trait:slow-learner' }, -300);
+    expect(slow.skillThresholds('skill:technician')[4]).toBe(144);
+    const illiterate = new XpLedger(catalog).add({ Stat: trait }, xp).add({ Stat: 'trait:illiterate' }, -100);
+    expect(illiterate.skillThresholds('skill:technician')[4]).toBe(132);
+    illiterate.add({ Stat: 'trait:fast-learner' }, 300);
+    expect(illiterate.skillThresholds('skill:technician')[4]).toBe(106);
+    const technician = { Stat: 'skill:technician' as const, Params: { subskill: 'mechanical' } };
+    slow.add(technician, 144);
+    expect(slow.level(technician)).toBe(4);
+    expect(evaluate({ ...technician, Op: '>=', Level: 4 }, { registry: new TagRegistry([]), tags: [], known: 'all', stats: { catalog, totals: slow.totals } })).toBe(true);
   });
 
   it('uses the catalog skill progression instead of a second hardcoded table', () => {
@@ -238,4 +256,75 @@ describe('purchased levels and optimization (core rules)', () => {
     expect(catalog.statsOfKind('skill').filter(stat => catalog.skillType(stat.Id) === 'Tiered').map(stat => stat.Id))
       .toEqual(['skill:art', 'skill:computers', 'skill:interest', 'skill:martial-arts', 'skill:melee-weapons', 'skill:prestidigitation']);
   });
+});
+
+it('matches the Master Skills List (core p. 142)', () => {
+  const rows = [
+    ['acrobatics', 1, 'RFL', 7, 'SB'],
+    ['acting', 1, 'CHA', 8, 'CB'],
+    ['administration', 1, 'INT+WIL', 8, 'SA'],
+    ['animal-handling', 1, 'WIL', 7, 'SB'],
+    ['appraisal', 1, 'INT', 8, 'CB'],
+    ['archery', 1, 'DEX', 7, 'SB'],
+    ['art', 1, 'DEX', 8, 'CB'],
+    ['art', 4, 'DEX+INT', 9, 'CA'],
+    ['artillery', 1, 'INT+WIL', 8, 'SA'],
+    ['career', 1, 'INT', 7, 'SB'],
+    ['climbing', 1, 'DEX', 7, 'SB'],
+    ['communications', 1, 'INT', 7, 'SB'],
+    ['computers', 1, 'INT', 8, 'CB'],
+    ['computers', 4, 'DEX+INT', 9, 'CA'],
+    ['cryptography', 1, 'INT+WIL', 9, 'CA'],
+    ['demolitions', 1, 'DEX+INT', 9, 'CA'],
+    ['disguise', 1, 'CHA', 7, 'SB'],
+    ['driving', 1, 'RFL+DEX', 8, 'SA'],
+    ['escape-artist', 1, 'STR+DEX', 9, 'CA'],
+    ['forgery', 1, 'DEX+INT', 8, 'SA'],
+    ['gunnery', 1, 'RFL+DEX', 8, 'SA'],
+    ['interest', 1, 'INT', 8, 'CB'],
+    ['interest', 4, 'INT+WIL', 9, 'CA'],
+    ['interrogation', 1, 'WIL+CHA', 9, 'CA'],
+    ['investigation', 1, 'INT+WIL', 9, 'CA'],
+    ['language', 1, 'INT+CHA', 8, 'SA'],
+    ['leadership', 1, 'WIL+CHA', 8, 'SA'],
+    ['martial-arts', 1, 'RFL', 7, 'SB'],
+    ['martial-arts', 4, 'RFL+DEX', 8, 'SA'],
+    ['medtech', 1, 'INT', 7, 'SB'],
+    ['melee-weapons', 1, 'DEX', 7, 'SB'],
+    ['melee-weapons', 4, 'RFL+DEX', 8, 'SA'],
+    ['navigation', 1, 'INT', 7, 'SB'],
+    ['negotiation', 1, 'CHA', 8, 'CB'],
+    ['perception', 1, 'INT', 7, 'SB'],
+    ['piloting', 1, 'RFL+DEX', 8, 'SA'],
+    ['prestidigitation', 1, 'DEX', 7, 'SB'],
+    ['prestidigitation', 4, 'RFL+DEX', 8, 'SA'],
+    ['protocol', 1, 'WIL+CHA', 9, 'CA'],
+    ['running', 1, 'RFL', 7, 'SB'],
+    ['science', 1, 'INT+WIL', 9, 'CA'],
+    ['security-system', 1, 'DEX+INT', 9, 'CA'],
+    ['sensor-operations', 1, 'INT+WIL', 8, 'SA'],
+    ['small-arms', 1, 'DEX', 7, 'SB'],
+    ['stealth', 1, 'RFL+INT', 8, 'SA'],
+    ['strategy', 1, 'INT+WIL', 9, 'CA'],
+    ['streetwise', 1, 'CHA', 8, 'CB'],
+    ['support-weapons', 1, 'DEX', 7, 'SB'],
+    ['surgery', 1, 'DEX+INT', 9, 'CA'],
+    ['survival', 1, 'BOD+INT', 9, 'CA'],
+    ['swimming', 1, 'STR', 7, 'SB'],
+    ['tactics', 1, 'INT+WIL', 9, 'CA'],
+    ['technician', 1, 'DEX+INT', 9, 'CA'],
+    ['thrown-weapons', 1, 'DEX', 7, 'SB'],
+    ['tracking', 1, 'INT+WIL', 8, 'SA'],
+    ['training', 1, 'INT+CHA', 9, 'CA'],
+    ['zero-g-operations', 1, 'RFL', 7, 'SB'],
+  ] as const;
+  const abbrev: Record<string, string> = { strength: 'STR', body: 'BOD', dexterity: 'DEX', reflexes: 'RFL',
+    intelligence: 'INT', willpower: 'WIL', charisma: 'CHA' };
+  for (const [id, level, links, tn, code] of rows) {
+    const stat = `skill:${id}` as const;
+    const rating = catalog.skillRating(stat, level)!;
+    expect(rating.Attributes.map(a => abbrev[a.slice(10)]).join('+'), stat).toBe(links);
+    expect(rating.Complexity.ActionType[0] + rating.Complexity.TrainingLevel[0], stat).toBe(code);
+    expect(catalog.skillTargetNumber(stat, level), stat).toBe(tn);
+  }
 });

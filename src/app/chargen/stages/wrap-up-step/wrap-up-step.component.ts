@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild, inject } from '@angular/core';
 import { StatDefinition, StatId, StatRef, isResolved, StatSummary } from '../../../rules-engine/catalog';
 import { Award, resolveExperience, previewExperience, groupAwardsBySource, toAward } from '../../../rules-engine/experience';
 import { EvaluationContext, decideConditions, evaluate } from '../../../rules-engine/evaluate';
@@ -8,6 +8,7 @@ import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId } from '../../../rules-engine/tags/tags';
 import { XpLedger, matches } from '../../../rules-engine/xp';
 import { requirementsForDisplay } from '../../../utils/reqs/requirements';
+import { StatChoiceComponent } from '../../../utils/stat-choice/stat-choice.component';
 import type { WrapUpStatRow, WrapUpStatRowChange } from './wrap-up-stat-row.component';
 
 type ReqType = 'Stat' | 'Sum' | 'And' | 'Or' | 'Not' | 'If' | 'Tag';
@@ -127,6 +128,24 @@ const optimization: string = 'Optimization';
 })
 /* So this isn't exactly a life stage its more wraping up details about the character to be ready to commit to a game */
 export class WrapUpStepComponent implements OnChanges {
+  @ViewChild('newAptitude') newAptitude?: StatChoiceComponent;
+  readonly aptitudeChoice: StatRef = { Stat: 'trait:natural-aptitude', Params: { skill: { Choose: true } } };
+  showAptitudeChoice = false;
+
+  purchaseNaturalAptitude(ref: StatRef): void {
+    const skill = ref.Params?.['skill'];
+    if (ref.Stat !== 'trait:natural-aptitude' || typeof skill !== 'string' || !skill.startsWith('skill:')) return;
+    const domain = this.rules.catalog.param(skill as StatId, 'subskill');
+    const subskill = ref.Params?.['subskill'];
+    if (domain?.Required && (typeof subskill !== 'string' || !subskill.trim())) return;
+    if (typeof subskill === 'string' && this.rules.catalog.validate({ Stat: skill as StatId, Params: { subskill } }, 'Skill').length) return;
+    if (this.rules.catalog.validate(ref, 'Natural Aptitude').length || this.effectiveLedger.xp(ref) > 0) return;
+    const count = this.effectiveLedger.all.filter(({ Ref }) => Ref.Stat === 'trait:natural-aptitude' && (this.effectiveLedger.level(Ref) ?? 0) > 0).length;
+    if (count >= this.effectiveLedger.attributeState('attribute:intelligence').effective) return;
+    const level = this.rules.catalog.validLevels(ref)?.filter(value => value > 0).sort((a, b) => a - b)[0];
+    if (!level) return;
+    this.applyAdjustment(ref, level * 100, 'Wrap-up adjustment');
+  }
   readonly collapsedSections = new Set<string>();
   toggleSection(key: string): void {
     if (this.collapsedSections.has(key)) this.collapsedSections.delete(key);
@@ -180,7 +199,7 @@ export class WrapUpStepComponent implements OnChanges {
 
   private changeCost(ref: StatRef, quantity: number): number {
     const change = Number.isFinite(quantity) && toAward(this.rules.catalog, ref, quantity);
-    return change ? previewExperience(this.rules.catalog, this.rawSourcedAwards, change).poolCost : Infinity;
+    return change ? previewExperience(this.rules.catalog, this.rawSourcedAwards, change, this.Birth).poolCost : Infinity;
   }
 
   private preservesRequirements(after: XpLedger): boolean {
@@ -261,6 +280,7 @@ export class WrapUpStepComponent implements OnChanges {
     const context = this.evalContext;
     const requirements = this.TraitReqs;
     const refs = new Map(ledger.all.filter(({ Ref }) => Ref.Stat.startsWith('trait:')).map(({ Ref }) => [catalog.key(Ref), Ref]));
+    for (const ref of [...ledger.phenotype.bonusTraits, ...this.normalizedAdjustments.filter(award => award.Stat.startsWith('trait:'))]) refs.set(catalog.key(ref), ref);
     for (const { requirement } of requirements) {
       collectRefs(decideConditions(requirement, context), 'trait:', refs, catalog);
     }
@@ -269,7 +289,9 @@ export class WrapUpStepComponent implements OnChanges {
       if (!trait) return [];
       const relevant = requirements.filter(({ requirement }) => requirementMatches(decideConditions(requirement, context), ref));
       const totalXp = ledger.xp(ref);
-      if (!totalXp && !relevant.length && (!catalog.validLevels(ref)?.includes(0) ||
+      const phenotypeGrant = ledger.phenotype.bonusTraits.some(bonus => catalog.key(bonus) === catalog.key(ref));
+      const adjusted = this.normalizedAdjustments.some(award => catalog.key(award) === catalog.key(ref));
+      if (!totalXp && !relevant.length && !phenotypeGrant && !adjusted && (!catalog.validLevels(ref)?.includes(0) ||
         !this.rawSourcedAwards.some(award => catalog.key(award) === catalog.key(ref)))) return [];
       const baseline = Math.min(0, ...(catalog.validLevels(ref) ?? []));
       const requested = Math.max(baseline, ...requirements.map(({ requirement }) => minimumLevel(decideConditions(requirement, context), ref, baseline)));
@@ -294,8 +316,11 @@ export class WrapUpStepComponent implements OnChanges {
       const purchasedXp = this.normalizedAdjustments
         .filter(award => catalog.key(award) === key && award.source === 'Wrap-up adjustment')
         .reduce((sum, award) => sum + award.Quantity, 0);
-      const previousLevel = Math.max(0, ...(catalog.validLevels(ref) ?? []).filter(value => value < level));
-      const undoTarget = Math.max(totalXp - purchasedXp, catalog.xpAtLevel(ref, previousLevel) ?? 0);
+      const previousLevels = (catalog.validLevels(ref) ?? []).filter(value => value < level);
+      if (level > 0) previousLevels.push(0);
+      const previousLevel = previousLevels.length ? Math.max(...previousLevels) : 0;
+      const undoTarget = totalXp === 0 && level === 0 && purchasedXp > 0
+        ? -purchasedXp : Math.max(totalXp - purchasedXp, catalog.xpAtLevel(ref, previousLevel) ?? 0);
       const afterUndo = this.previewChange(ref, undoTarget - totalXp);
       const preservesOtherLevels = ledger.all.every(({ Ref }) => catalog.key(Ref) === key ||
         (afterUndo.level(Ref) ?? -Infinity) >= (ledger.level(Ref) ?? -Infinity));

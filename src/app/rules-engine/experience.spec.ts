@@ -11,7 +11,23 @@ import { testCatalog } from './testing/fixtures';
 const catalog = new Catalog(testCatalog);
 const registry = new TagRegistry([{ Id: 'origin:coast', Label: 'Coast' }, { Id: 'origin:hills', Label: 'Hills' }]);
 
+describe('restricted open choices', () => {
+  it('offers only the source-specified values for an open parameter', () => {
+    const ref = { Stat: 'skill:lore' as const, Params: { subskill: { Choose: ['German', 'Swedish'] } } };
+    const param = openParams(catalog, ref)[0];
+    expect(paramOptions(catalog, param.domain)).toEqual([{ Id: 'German', Label: 'German' }, { Id: 'Swedish', Label: 'Swedish' }]);
+    expect(catalog.validate(ref, 'test')).toEqual([]);
+    expect(catalog.validate({ Stat: 'skill:lore', Params: { subskill: { Choose: [] } } }, 'test')).not.toEqual([]);
+    expect(catalog.validate({ Stat: 'skill:lore', Params: { subskill: { Choose: ['German', 'German'] } } }, 'test')).not.toEqual([]);
+    expect(catalog.validate({ Stat: 'skill:craft', Params: { subskill: { Choose: ['wood'] } } }, 'test')).not.toEqual([]);
+  });
+});
+
 describe('bindings', () => {
+  it('preserves aggregate limits when binding flexible experience', () => {
+    const entry: Experience = { Set: { Options: [{ AnyOf: 'trait' }], GroupLimits: [{ Kind: 'trait', Limit: 80 }] }, Quantity: 160 };
+    expect(bindExperience([entry], {})).toEqual([entry]);
+  });
   it('fills Bind parameters in requirements, at any depth', () => {
     const bound = bindRequirement({
       And: [
@@ -99,6 +115,12 @@ describe('parameters', () => {
   it('fills a free-text value into its template', () => {
     expect(fillTemplate({ name: 'trigger', domain: { Open: true }, template: 'Oath to {}' }, 'the crown')).toBe('Oath to the crown');
     expect(fillTemplate({ name: 'trigger', domain: { Open: true } }, 'the crown')).toBe('the crown');
+  });
+
+  it('excludes named skills from a kind-wide option', () => {
+    const options = expandOptions(catalog, [{ AnyOf: 'skill', Exclude: ['skill:craft'] }]);
+    expect(options.some(option => option.Stat === 'skill:craft')).toBe(false);
+    expect(options.some(option => option.Stat === 'skill:running')).toBe(true);
   });
 
   it('makes an award only once every parameter has a value', () => {

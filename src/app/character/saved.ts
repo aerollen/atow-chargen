@@ -29,6 +29,9 @@ export type SavedExperience = {
 export type SavedAffiliation = {
   affiliation?: TagId,
   subaffiliation?: TagId,
+  overlay?: TagId,
+  serviceYear?: number,
+  overlayExperience?: SavedExperience,
   experience: SavedExperience,
   subaffiliationExperience: SavedExperience
 };
@@ -53,6 +56,12 @@ type SavedStageCommon = { lifeEvent: SavedLifeEvent, newAffiliation?: SavedAffil
 /** Stages 1, 2 and 4: a life module and one of its options. */
 export type SavedModuleStage = SavedStageCommon & {
   stage: 1 | 2 | 4,
+  separateFieldRebate?: boolean,
+  tourSkillCount?: number,
+  covertSkillCount?: number,
+  covertIndependent?: boolean,
+  clanServiceConfirmed?: boolean,
+  syndicate?: { name: string, language: string, affiliation?: TagId, subaffiliation?: TagId },
   module?: TagId,
   option?: string,
   experience: SavedExperience,
@@ -79,7 +88,7 @@ export type SavedVitals = {
   archetype?: ArchetypeId
 };
 
-export type SavedStage0 = { affiliation: SavedAffiliation, language: SavedPick, phenotype?: string };
+export type SavedStage0 = { affiliation: SavedAffiliation, order?: SavedAffiliation, language: SavedPick, phenotype?: string };
 
 export const SAVED_FORMAT = 'atow-chargen/character';
 export const SAVED_VERSION = 1;
@@ -89,6 +98,10 @@ export type SavedCharacter = {
   version: typeof SAVED_VERSION,
   vitals: SavedVitals,
   stage0: SavedStage0,
+  /** General Rank Table column, not a second XP balance. Optional for unranked characters and drafts. */
+  ghostBearPilotSkill?: string,
+  joinedExternalService?: boolean,
+  rankTrack?: 'enlisted' | 'officer',
   /** Stages 1 and 2, then any real-life stages, oldest first. */
   adjustments?: { Stat: `${string}:${string}`, Params?: Record<string, string>, Quantity: number, source: string }[],
   stages: SavedStage[]
@@ -138,6 +151,9 @@ const defs = {
     properties: {
       affiliation: id,
       subaffiliation: id,
+      overlay: id,
+      serviceYear: { type: 'number' },
+      overlayExperience: { $ref: '#/$defs/experience' },
       experience: { $ref: '#/$defs/experience' },
       subaffiliationExperience: { $ref: '#/$defs/experience' }
     },
@@ -168,6 +184,15 @@ const defs = {
     required: ['stage', 'lifeEvent', 'experience'],
     properties: {
       stage: { enum: [1, 2, 4] },
+      separateFieldRebate: { type: 'boolean' },
+      tourSkillCount: { type: 'integer', minimum: 0, maximum: 10 },
+      covertSkillCount: { type: 'integer', minimum: 0, maximum: 6 },
+      covertIndependent: { type: 'boolean' },
+      clanServiceConfirmed: { type: 'boolean' },
+      syndicate: {
+        type: 'object', required: ['name', 'language'], additionalProperties: false,
+        properties: { name: { type: 'string' }, language: { type: 'string' }, affiliation: id, subaffiliation: id }
+      },
       module: id,
       option: { type: 'string' },
       experience: { $ref: '#/$defs/experience' },
@@ -207,6 +232,9 @@ const schema = {
   properties: {
     format: { const: SAVED_FORMAT },
     version: { const: SAVED_VERSION },
+    ghostBearPilotSkill: { type: 'string' },
+    joinedExternalService: { type: 'boolean' },
+    rankTrack: { enum: ['enlisted', 'officer'] },
     vitals: {
       type: 'object',
       required: ['name', 'startingYear', 'startingAge', 'targetExperience'],
@@ -222,7 +250,7 @@ const schema = {
     stage0: {
       type: 'object',
       required: ['affiliation', 'language'],
-      properties: { affiliation: { $ref: '#/$defs/affiliation' }, language: { $ref: '#/$defs/pick' }, phenotype: { type: 'string' } },
+      properties: { affiliation: { $ref: '#/$defs/affiliation' }, order: { $ref: '#/$defs/affiliation' }, language: { $ref: '#/$defs/pick' }, phenotype: { type: 'string' } },
       additionalProperties: false
     },
     adjustments: { type: 'array', items: { type: 'object', required: ['Stat', 'Quantity', 'source'], properties: { Stat: id, Params: { $ref: '#/$defs/params' }, Quantity: { type: 'integer' }, source: { type: 'string' } }, additionalProperties: false } },

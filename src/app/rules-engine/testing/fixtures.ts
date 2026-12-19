@@ -46,6 +46,7 @@ export const testRulesFiles: RulesFiles = {
   schools: {
     Citation: { Book: 'book:core', Page: 3 },
     FieldSkillXp: 30,
+    FieldSkillRebate: 6,
     MaxFields: 3,
     Levels: [{ Id: 'basic', Label: 'Basic', First: true }, { Id: 'advanced', Label: 'Advanced' }],
     Schools: []
@@ -249,7 +250,7 @@ export const testWorld: RulesFiles = {
       Rules: [
         { Label: 'Privileged upbringing', Value: 1, When: { Tag: 'upbringing:privileged' } },
         { Label: 'Repeated stage 4', Value: -1, When: { Tag: 'stage:4', Count: 2 } },
-        { Label: 'Experienced', Value: -1, PerXp: { Minimum: 700, Over: 600, Step: 100 } }
+        { Label: 'Experienced', Value: -1, PerXp: { Minimum: 7000, Over: 6500, Step: 500 } }
       ]
     }]
   }

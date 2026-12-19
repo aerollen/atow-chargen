@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, signal } from '@angular/core';
 import type { Requirement } from '../../../rules-engine/rules-data';
 
 export interface WrapUpStatRow {
@@ -28,7 +28,7 @@ export interface WrapUpStatRowChange {
 })
 export class WrapUpStatRowComponent {
   @Input({ required: true }) row!: WrapUpStatRow;
-  readonly adjustment = output<WrapUpStatRowChange>();
+  @Output() readonly adjustment = new EventEmitter<WrapUpStatRowChange>();
   protected readonly collapsed = signal(false);
 
   protected labelParts(label: string): string[] {

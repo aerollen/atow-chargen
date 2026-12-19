@@ -24,6 +24,10 @@
             "type": "string",
             "minLength": 1
           },
+          "PointsOnlyPercent": {
+            "type": "integer",
+            "description": "Signed percentage of starting XP for a single points-only event."
+          },
           "Experience": {
             "type": "object",
             "propertyNames": {

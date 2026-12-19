@@ -7,8 +7,56 @@ import { Award } from '../../../rules-engine/experience';
 import { WrapUpStepComponent } from './wrap-up-step.component';
 import { WrapUpStatRowComponent } from './wrap-up-stat-row.component';
 import { bundledRules } from '../../../rules-engine/rules-files';
+import { TagRegistry } from '../../../rules-engine/tags/tags';
 
 describe('WrapUpStepComponent with core trait rules', () => {
+  it('protects a stage requirement satisfied by a free phenotype trait', async () => {
+    await TestBed.configureTestingModule({ declarations: [WrapUpStepComponent, WrapUpStatRowComponent, ReqDisplayComponent, ReqPipe], providers: [provideTestRules(bundledRules)] }).compileComponents();
+    const fixture = TestBed.createComponent(WrapUpStepComponent);
+    fixture.componentRef.setInput('Reqs', [{ requirement: { Stat: 'trait:glass-jaw', Op: '<=', Level: -3 }, source: 'Stage 2' }]);
+    fixture.componentRef.setInput('Birth', { year: 3076, context: { registry: new TagRegistry([]), tags: [], known: 'all' } });
+    fixture.componentRef.setInput('BaseAwards', [{ Stat: 'trait:phenotype', Params: { phenotype: 'aerospace' }, Quantity: 0, source: 'Birth' }]);
+    fixture.componentRef.setInput('XpPool', 300);
+    fixture.detectChanges();
+    const glass = fixture.componentInstance.TraitSummaries.find(item => item.ref.Stat === 'trait:glass-jaw')!;
+    expect(glass.level).toBe(-3);
+    expect(glass.canIncrease).toBe(false);
+    expect(fixture.componentInstance.remainingXpPool).toBe(300);
+  });
+  it('charges once to remove a free phenotype drawback and restores it on undo', async () => {
+    await TestBed.configureTestingModule({ declarations: [WrapUpStepComponent, WrapUpStatRowComponent, ReqDisplayComponent, ReqPipe], providers: [provideTestRules(bundledRules)] }).compileComponents();
+    const fixture = TestBed.createComponent(WrapUpStepComponent);
+    fixture.componentRef.setInput('Reqs', []);
+    fixture.componentRef.setInput('Birth', { year: 3076, context: { registry: new TagRegistry([]), tags: [], known: 'all' } });
+    fixture.componentRef.setInput('BaseAwards', [{ Stat: 'trait:phenotype', Params: { phenotype: 'aerospace' }, Quantity: 0, source: 'Birth' }]);
+    fixture.componentRef.setInput('XpPool', 300);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    const glass = () => component.TraitSummaries.find(item => item.ref.Stat === 'trait:glass-jaw')!;
+    expect(glass()).toMatchObject({ level: -3, increaseCost: 300, canIncrease: true });
+    component.increaseTrait(glass());
+    expect(component.remainingXpPool).toBe(0);
+    expect(glass().level).toBe(0);
+    component.decreaseTrait(glass());
+    expect(component.remainingXpPool).toBe(300);
+    expect(glass().level).toBe(-3);
+  });
+  it('allows undoing a purchase that cancels a phenotype drawback through its opposing trait', async () => {
+    await TestBed.configureTestingModule({ declarations: [WrapUpStepComponent, WrapUpStatRowComponent, ReqDisplayComponent, ReqPipe], providers: [provideTestRules(bundledRules)] }).compileComponents();
+    const fixture = TestBed.createComponent(WrapUpStepComponent);
+    fixture.componentRef.setInput('Reqs', []);
+    fixture.componentRef.setInput('Birth', { year: 3076, context: { registry: new TagRegistry([]), tags: [], known: 'all' } });
+    fixture.componentRef.setInput('BaseAwards', [{ Stat: 'trait:phenotype', Params: { phenotype: 'aerospace' }, Quantity: 0, source: 'Birth' }]);
+    fixture.componentRef.setInput('Adjustments', [{ Stat: 'trait:toughness', Quantity: 300, source: 'Wrap-up adjustment' }]);
+    fixture.componentRef.setInput('XpPool', 0);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    const toughness = component.TraitSummaries.find(item => item.ref.Stat === 'trait:toughness')!;
+    expect(toughness.canDecrease).toBe(true);
+    component.decreaseTrait(toughness);
+    expect(component.remainingXpPool).toBe(300);
+    expect(component.TraitSummaries.find(item => item.ref.Stat === 'trait:glass-jaw')?.level).toBe(-3);
+  });
   it('uses effective requirements, translated ceilings and a visible birth-source breakdown', async () => {
     await TestBed.configureTestingModule({ declarations: [WrapUpStepComponent, WrapUpStatRowComponent, ReqDisplayComponent, ReqPipe], providers: [provideTestRules(bundledRules)] }).compileComponents();
     const fixture = TestBed.createComponent(WrapUpStepComponent);
@@ -353,8 +401,8 @@ describe('WrapUpStepComponent', () => {
   it.each([
     ['trait:fast-learner', 'skill:running', 16],
     ['trait:slow-learner', 'skill:running', 24],
-    ['trait:tech-empathy', 'skill:technician', 18],
-    ['trait:gremlins', 'skill:technician', 22]
+    ['trait:tech-empathy', 'skill:technician', 20],
+    ['trait:gremlins', 'skill:technician', 20]
   ] as const)('uses %s when matching skill requirements', (trait, skill, threshold) => {
     fixture.componentRef.setInput('BaseAwards', [
       { Stat: trait, Quantity: 100, source: 'Stage 1' },

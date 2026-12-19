@@ -33,12 +33,12 @@ describe('AffComponent', () => {
 
   it('fills the affiliation’s own bindings into its experience', async () => {
     await chooseText(fixture, '#aff', 'North');
-    expect(component.currentExperience).toContainEqual({ Stat: 'skill:lore', Params: { subskill: 'north' }, Quantity: 20 });
+    expect(component.benefits?.experience).toContainEqual({ Stat: 'skill:lore', Params: { subskill: 'north' }, Quantity: 20 });
   });
 
   it('asks how to share out flexible XP', async () => {
     await chooseText(fixture, '#aff', 'South');
-    expect(component.currentFlexibleExperience?.Quantity).toBe(40);
+    expect(component.benefits?.flexibleExperience?.Quantity).toBe(40);
     expect(component.isComplete).toBe(false);
   });
 });

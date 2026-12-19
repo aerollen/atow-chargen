@@ -85,6 +85,7 @@
           "From": 2819,
           "Add": {
             "Label": "Aerospace",
+            "BonusRulesUnverified": true,
             "Citation": {
               "Book": "book:a-time-of-war",
               "Page": 122
@@ -94,6 +95,7 @@
                 {
                   "Tag": "location:clan"
                 },
+                {"Not":{"Tag":"affiliation:clan-ghost-bear"}},
                 {
                   "Stat": "trait:trueborn",
                   "Op": ">=",
@@ -152,7 +154,8 @@
               }
             }
           }
-        }
+        },
+        {"From":2951,"Set":{"BonusTraits":[{"Stat":"trait:g-tolerance"},{"Stat":"trait:glass-jaw"}],"FieldAptitude":"Clan Fighter Pilot","FieldAptitudeField":"field:clan-aerospace-warrior"},"Unset":["BonusRulesUnverified"]}
       ]
     },
     {
@@ -162,6 +165,7 @@
           "From": 2819,
           "Add": {
             "Label": "Elemental",
+            "BonusRulesUnverified": true,
             "Citation": {
               "Book": "book:a-time-of-war",
               "Page": 122
@@ -229,7 +233,8 @@
               }
             }
           }
-        }
+        },
+        {"From":2951,"Set":{"BonusTraits":[{"Stat":"trait:toughness"}],"FieldAptitude":"Elemental","FieldAptitudeField":"field:clan-elemental"},"Unset":["BonusRulesUnverified"]}
       ]
     },
     {
@@ -239,6 +244,7 @@
           "From": 2819,
           "Add": {
             "Label": "MechWarrior",
+            "BonusRulesUnverified": true,
             "Citation": {
               "Book": "book:a-time-of-war",
               "Page": 122
@@ -306,7 +312,8 @@
               }
             }
           }
-        }
+        },
+        {"From":2951,"Set":{"FieldAptitude":"Clan MechWarrior","FieldAptitudeField":"field:clan-mechwarrior"},"Unset":["BonusRulesUnverified"]}
       ]
     }
   ]
@@ -475,7 +482,7 @@
           "Required": true,
           "Options": [
             {"Id":"aerospace","Label":"Aerospace"},
-            {"Id":"aircraft","Label":"Aircraft"},
+            {"Id":"aircraft","Label":"Air Vehicle"},
             {"Id":"battlesuit","Label":"Battlesuit"},
             {"Id":"ground","Label":"Ground"},
             {"Id":"mech","Label":"Mech"},
@@ -631,15 +638,16 @@
     {"Id":"trait:fast-learner","Label":"Fast Learner","Levels":[3]},
     {"Id":"trait:fit","Label":"Fit","Levels":[2]},
     {"Id":"trait:g-tolerance","Label":"G-Tolerance","Levels":[1]},
+    {"Id":"trait:inexperienced","Label":"Inexperienced","Levels":[1]},
     {"Id":"trait:good-hearing","Label":"Good Hearing","Levels":[1]},
     {"Id":"trait:good-vision","Label":"Good Vision","Levels":[1]},
     {"Id":"trait:gregarious","Label":"Gregarious","Levels":[1]},
-    {"Id":"trait:implant","Label":"Implant","Levels":[1,2,3,4,5,6,7,8,9,10]},
+    {"Id":"trait:implant","Label":"Implant","Params":{"subtype":{"Label":"Modification","Options":[{"Id":"prosthetic","Label":"Prosthetic"},{"Id":"ei-neural","Label":"EI Neural Implant"}]}},"Levels":[1,2,3,4,5,6,7,8,9,10]},
     {"Id":"trait:prosthetic","Label":"Prosthetic","Levels":[1,2,3,4,5,6,7,8,9,10]},
     {
       "Id": "trait:natural-aptitude",
       "Label": "Natural Aptitude","Levels":[3,5],"LevelsBySkill":{"Basic":[3],"Advanced":[5],"Tiered":[5]},
-      "Params": {"skill":{"Label":"Skill","Required":true,"Ref":"skill"}}
+      "Params": {"skill":{"Label":"Skill","Required":true,"Ref":"skill"},"subskill":{"Label":"Sub-skill","Open":true}}
     },
     {"Id":"trait:pain-resistance","Label":"Pain Resistance","Levels":[3]},
     {"Id":"trait:patient","Label":"Patient","Levels":[1]},
@@ -700,5 +708,10 @@
     {"Id":"trait:mutation","Label":"Mutation","Levels":[-5,-4,-3,-2,-1,1,2,3]},
     {"Id":"trait:dependent","Label":"Dependent","Levels":[-2,-1]}
   ],
-  "Bindings": [{"Id":"attribute","Label":"Selected effect attribute"},{"Id":"affiliation","Label":"The affiliation's sub-skill"}]
+  "Bindings": [
+    {"Id":"attribute","Label":"Selected effect attribute"},
+    {"Id":"affiliation","Label":"The affiliation's sub-skill"},
+    {"Id":"syndicate","Label":"Criminal organization"},
+    {"Id":"syndicate-language","Label":"Criminal organization's language"}
+  ]
 }

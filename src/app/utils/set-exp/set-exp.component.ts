@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild, inject } from '@angular/core';
 import { Award, AwardChange, StatOption, negate } from '../../rules-engine/experience';
 import { Report, SavedShare } from '../../character/saved';
-import { clamp } from '../numbers';
+import { XpAllocationRow } from '../../rules-engine/xp-allocation';
 import { PickExpComponent } from '../pick-exp/pick-exp.component';
+import { GroupLimit } from '../../rules-engine/rules-data';
 
 /**
  * Shares `limit` XP out among stats from a list: one stat and an amount, then
@@ -17,13 +18,24 @@ import { PickExpComponent } from '../pick-exp/pick-exp.component';
   standalone: false
 })
 export class SetExpComponent implements OnChanges {
-  @Input({ required: true }) limit!: number;
-  @Input({ required: true }) options!: readonly StatOption[];
+  readonly allocation = new XpAllocationRow();
+
+  @Input({ required: true }) set limit(value: number) { this.allocation.limit = value; }
+  get limit(): number { return this.allocation.limit; }
+
+  @Input({ required: true }) set options(value: readonly StatOption[]) { this.allocation.options = value; }
+  get options(): readonly StatOption[] { return this.allocation.options; }
+
   @Input() enlist = true;
   @Input() showProgress = true;
   /** The whole pool's signed budget, shared by all rows. */
-  @Input() poolLimit?: number;
-  @Input() disabledOptionIndexes: readonly number[] = [];
+  @Input() set poolLimit(value: number | undefined) { this.allocation.poolLimit = value; }
+  get poolLimit(): number | undefined { return this.allocation.poolLimit; }
+
+  @Input() set disabledOptionIndexes(value: readonly number[]) { this.allocation.disabledOptionIndexes = value; }
+  get disabledOptionIndexes(): readonly number[] { return this.allocation.disabledOptionIndexes; }
+
+  @Input() groupLimits: readonly GroupLimit[] = [];
 
   @Output() choice = new EventEmitter<AwardChange>();
 
@@ -31,51 +43,48 @@ export class SetExpComponent implements OnChanges {
   @ViewChild('counter') counter?: ElementRef<HTMLInputElement>;
   @ViewChild('recSetExp') recSetExp?: SetExpComponent;
 
-  /** The option picked here, or -1. */
-  selectedOption = -1;
-  private _quantity = 0;
   private reported: Award[] = [];
   private restoringNext = false;
 
   private readonly ref = inject(ChangeDetectorRef);
 
+  private get assessment(): ReturnType<XpAllocationRow['evaluate']> {
+    const next = this.recSetExp?.assessment;
+    return this.allocation.evaluate(this.picker?.isComplete ?? false,
+      next,
+      this.experience, this.groupLimits, this.restoringNext);
+  }
+
   get budget(): number {
-    return this.poolLimit ?? this.limit;
+    return this.allocation.budget;
   }
 
   /** Each row is capped by the pool and the chosen option, not by other rows. */
   get properLimit(): number {
-    const budget = Math.abs(this.budget);
-    const selected = this.options[this.selectedOption];
-    if (selected) return Math.sign(this.budget) * Math.min(budget, selected.Limit ?? budget);
-
-    // Before a pick, show the largest cap among the choices still offered.
-    const eligible = this.options.filter((_, index) => !this.disabledOptionIndexes.includes(index));
-    const cap = eligible.length ? Math.max(...eligible.map(option => option.Limit ?? budget)) : budget;
-    return Math.sign(this.budget) * Math.min(budget, cap);
+    return this.allocation.properLimit;
   }
 
   get min(): number {
-    return Math.min(this.properLimit, Math.sign(this.properLimit));
+    return this.allocation.min;
   }
 
   get max(): number {
-    return Math.max(this.properLimit, Math.sign(this.properLimit));
+    return this.allocation.max;
   }
 
   get quantity(): number {
-    return this._quantity;
+    return this.allocation.quantity;
   }
   set quantity(value: number) {
-    this._quantity = clamp(value, this.min, this.max);
+    this.allocation.quantity = value;
   }
 
   get remaining(): number {
-    return this.limit - this.quantity;
+    return this.allocation.remaining;
   }
 
   get assigned(): number {
-    return this.selfComplete ? this.quantity + (this.recSetExp?.assigned ?? 0) : 0;
+    return this.assessment.assigned;
   }
 
   get assignmentSummary(): string {
@@ -83,21 +92,16 @@ export class SetExpComponent implements OnChanges {
   }
 
   get exceedsBudget(): boolean {
-    return Math.abs(this.assigned) > Math.abs(this.limit);
+    return this.assessment.exceedsBudget;
   }
 
   get canSplit(): boolean {
-    return this.selfComplete &&
-      (this.remaining * Math.sign(this.budget) > 0 || !!this.recSetExp?.assigned || this.restoringNext);
+    return this.assessment.canSplit;
   }
 
   /** Options the next entry can't take: those already disabled and the one picked here. */
   get nextDisabledOptions(): readonly number[] {
-    const picked = this.picker?.isDirectFreeformOption
-      ? this.options.findIndex((_, index) => !this.disabledOptionIndexes.includes(index))
-      : this.selectedOption;
-    if (picked < 0) return this.disabledOptionIndexes;
-    return [...new Set([...this.disabledOptionIndexes, picked])];
+    return this.allocation.nextDisabledOptions(this.picker?.isDirectFreeformOption ?? false);
   }
 
   get hasRemainingOptions(): boolean {
@@ -106,13 +110,14 @@ export class SetExpComponent implements OnChanges {
   }
 
   get selfComplete(): boolean {
-    return this.quantity >= this.min && this.quantity <= this.max && (this.picker?.isComplete ?? false);
+    return this.assessment.selfComplete;
   }
 
   get isComplete(): boolean {
-    const rest = this.recSetExp ? this.recSetExp.isComplete : this.remaining === 0;
-    return this.selfComplete && rest;
+    return this.assessment.complete;
   }
+
+  get groupLimitsExceeded(): boolean { return this.assessment.groupLimitsExceeded; }
 
   get experience(): Award[] {
     const own = (this.picker?.experience ?? []).map(award => ({ ...award, Quantity: this.quantity }));
@@ -151,9 +156,7 @@ export class SetExpComponent implements OnChanges {
   }
 
   onPicked(selections: number[]): void {
-    this.selectedOption = selections[0] ?? -1;
-    // Keep the amount, within what the picked option may take.
-    this.quantity = this._quantity;
+    this.allocation.select(selections[0] ?? -1);
     this.onChange();
   }
 

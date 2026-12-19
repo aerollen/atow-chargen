@@ -5,32 +5,32 @@
     {
       "Roll": 2,
       "Label": "Catastrophic!",
-      "Experience": {"1":-100,"2":-200,"3":-400,"4":-500},
+      "PointsOnlyPercent":-20,"Experience": {"1":-100,"2":-200,"3":-400,"4":-500},
       "Restricted": {"Fraction":2,"Kinds":["attribute","trait"]}
     },
     {
       "Roll": 3,
       "Label": "Horrific!",
-      "Experience": {"1":-75,"2":-150,"3":-300,"4":-375},
+      "PointsOnlyPercent":-15,"Experience": {"1":-75,"2":-150,"3":-300,"4":-375},
       "Restricted": {"Fraction":3,"Kinds":["attribute","trait"]}
     },
-    {"Roll":4,"Label":"Terrible!","Experience":{"1":-50,"2":-100,"3":-200,"4":-250}},
-    {"Roll":5,"Label":"Bad","Experience":{"1":-25,"2":-50,"3":-100,"4":-125}},
-    {"Roll":6,"Label":"Not So Bad","Experience":{"1":-10,"2":-20,"3":-50,"4":-60}},
-    {"Roll":7,"Label":"Mundane","Experience":{"1":0,"2":0,"3":0,"4":0}},
-    {"Roll":8,"Label":"Medicore","Experience":{"1":10,"2":20,"3":50,"4":60}},
-    {"Roll":9,"Label":"Pretty Good","Experience":{"1":25,"2":50,"3":100,"4":125}},
-    {"Roll":10,"Label":"Great!","Experience":{"1":50,"2":100,"3":200,"4":250}},
+    {"Roll":4,"Label":"Terrible!","PointsOnlyPercent":-10,"Experience":{"1":-50,"2":-100,"3":-200,"4":-250}},
+    {"Roll":5,"Label":"Bad","PointsOnlyPercent":-5,"Experience":{"1":-25,"2":-50,"3":-100,"4":-125}},
+    {"Roll":6,"Label":"Not So Bad","PointsOnlyPercent":-2,"Experience":{"1":-10,"2":-20,"3":-50,"4":-60}},
+    {"Roll":7,"Label":"Mundane","PointsOnlyPercent":0,"Experience":{"1":0,"2":0,"3":0,"4":0}},
+    {"Roll":8,"Label":"Mediocre","PointsOnlyPercent":2,"Experience":{"1":10,"2":20,"3":50,"4":60}},
+    {"Roll":9,"Label":"Pretty Good","PointsOnlyPercent":5,"Experience":{"1":25,"2":50,"3":100,"4":125}},
+    {"Roll":10,"Label":"Great!","PointsOnlyPercent":10,"Experience":{"1":50,"2":100,"3":200,"4":250}},
     {
       "Roll": 11,
       "Label": "Awesome!",
-      "Experience": {"1":75,"2":150,"3":300,"4":375},
+      "PointsOnlyPercent":15,"Experience": {"1":75,"2":150,"3":300,"4":375},
       "Restricted": {"Fraction":3,"Kinds":["attribute","trait"]}
     },
     {
       "Roll": 12,
       "Label": "Blessed!",
-      "Experience": {"1":100,"2":200,"3":400,"4":500},
+      "PointsOnlyPercent":20,"Experience": {"1":100,"2":200,"3":400,"4":500},
       "Restricted": {"Fraction":2,"Kinds":["attribute","trait"]}
     }
   ],
@@ -42,14 +42,18 @@
         {"Label":"Low-Class Life","Value":-1,"When":{"Tag":"upbringing:low-class"}},
         {"Label":"Hard-Knock Life","Value":-2,"When":{"Tag":"upbringing:hard-knock"}},
         {"Label":"Warrior Class","Value":1,"When":{"Tag":"class:warrior"}},
-        {"Label":"Great House or Inner Sphere Clan","Value":1,"When":{"Tag":"location:inner-sphere"}},
+        {"Label":"Great House or Inner Sphere Clan","Value":1,"When":{"Or":[
+          {"Tag":"affiliation:capellan-confederation"},{"Tag":"affiliation:draconis-combine"},
+          {"Tag":"affiliation:federated-suns"},{"Tag":"affiliation:free-worlds-league"},
+          {"Tag":"affiliation:lyran-alliance"},{"Tag":"affiliation:invading-clan"}
+        ]}},
         {
           "Label": "Minor Periphery State or Homeworld Clan",
           "Value": -1,
           "When": {
             "Or": [
-              {"Tag":"location:periphery"},
-              {"And":[{"Tag":"location:clan"},{"Not":{"Tag":"location:inner-sphere"}}]}
+              {"Tag":"affiliation:minor-periphery"},
+              {"Tag":"affiliation:homeworld-clan"}
             ]
           }
         },

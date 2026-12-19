@@ -13,6 +13,7 @@ import { RulesService } from '../../../../rules-engine/rules.service';
 })
 export class DefaultExpComponent {
   @Input() additionalExperience = 0;
+  @Input() automaticAward?: Award;
 
   readonly defaultExperienceCitation?: Citation;
   readonly defaultExperience: Award[];
@@ -31,5 +32,14 @@ export class DefaultExpComponent {
 
   get subtotal(): number {
     return this.defaultExperience.reduce((total, experience) => total + experience.Quantity, this.additionalExperience);
+  }
+
+  get displayedExperience(): Award[] {
+    const award = this.automaticAward;
+    if (!award) return this.defaultExperience;
+    const key = this.rules.catalog.key(award);
+    const index = this.defaultExperience.findIndex(item => this.rules.catalog.key(item) === key);
+    if (index < 0) return [...this.defaultExperience, award];
+    return this.defaultExperience.map((item, i) => i === index ? { ...item, Quantity: item.Quantity + award.Quantity } : item);
   }
 }

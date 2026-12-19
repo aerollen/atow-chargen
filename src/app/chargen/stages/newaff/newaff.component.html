@@ -9,4 +9,16 @@
     [bindings]="aff.currentAffiliation?.Bindings ?? {}"
     (subaffiliationChanged)="onSubaffiliationChanged()"
     (choice)="checkForComplete()" />
+
+  <app-stage0-subaff #overlay selectorId="caste" label="Caste"
+    [subaffiliations]="overlays"
+    [bindings]="bindings"
+    (subaffiliationChanged)="onOverlayChanged()"
+    (choice)="checkForComplete()" />
+  @if (serviceThrough; as end) {
+    <label [class.incomplete]="!serviceYearValid">ProtoMech service entry ({{ serviceFrom }}–{{ end }})
+      <input type="number" [min]="serviceFrom" [max]="end" required
+        [(ngModel)]="serviceYear" (ngModelChange)="checkForComplete()" />
+    </label>
+  }
 </div>

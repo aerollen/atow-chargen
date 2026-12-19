@@ -5,10 +5,11 @@ import { Award, Bindings, applicable, bindExperience, bindRequirement } from '..
 import { SuggestedModifier } from '../../rules-engine/life-events';
 import { Citation, Experience, Requirement, StageText } from '../../rules-engine/rules-data';
 import { RulesService } from '../../rules-engine/rules.service';
+import { protoMechTrainingRequirement } from '../../rules-engine/rules';
 import { TagId } from '../../rules-engine/tags/tags';
 import { Year } from '../../rules-engine/year';
 import { Report, SavedAffiliation, SavedLifeEvent, SavedStage } from '../../character/saved';
-import { Affiliation, affiliationBindings, affiliationTags } from './affiliation';
+import { Affiliation, affiliationBindings, affiliationTags, affiliationLanguages, affiliationLanguageAwards } from './affiliation';
 import { NewaffComponent } from './newaff/newaff.component';
 import { RandomLifeEventComponent } from './random-life-event/random-life-event.component';
 
@@ -17,8 +18,23 @@ export function stageTitle(stage: number, text: StageText | undefined): string {
   return text ? `Stage ${stage} - ${text.Title}` : `Stage ${stage}`;
 }
 
+export function hybridNative(tags: readonly TagId[]): boolean {
+  return tags.includes('subaffiliation:outworlds-native') || tags.includes('subaffiliation:rasalhague-native');
+}
+
 export function stageContext(rules: RulesService, affiliation: Affiliation, priorTags: readonly TagId[]): EvaluationContext {
-  return { registry: rules.tags, tags: [...priorTags, ...affiliationTags(affiliation)], known: 'all' };
+  const tags = [...priorTags, ...affiliationTags(affiliation)];
+  // Hybrid natives follow Freeborn module rules without receiving a Clan caste or phenotype.
+  if (tags.includes('rule:freeborn-modules') ||
+      (hybridNative(tags) && tags.includes('module-2:freeborn-sibko')))
+    tags.push('location:clan');
+  return { registry: rules.tags, tags, known: 'all' };
+}
+
+export function invalidProtoMechTraining(awards: readonly Award[], context: EvaluationContext): boolean {
+  const requirement = protoMechTrainingRequirement(context.years?.module);
+  return !!requirement && awards.some(a => a.Quantity > 0 && (a.Stat === 'skill:gunnery' || a.Stat === 'skill:piloting')
+    && a.Params?.['subskill'] === 'protomech') && evaluate(requirement, context) === false;
 }
 
 export function availableChoices<T extends { Prereq?: Requirement }>(
@@ -44,6 +60,8 @@ export abstract class StageComponent {
   /** Tags the character's earlier stages granted, besides its affiliation's. */
   @Input() priorTags: readonly TagId[] = [];
   @Input({ required: true }) birthYear!: Year;
+  /** The year play begins and life-path stages must finish by. */
+  @Input() campaignYear?: Year;
 
   @Output() complete = new EventEmitter<Award[]>();
   @Output() changed = new EventEmitter<void>();
@@ -75,6 +93,9 @@ export abstract class StageComponent {
   abstract get grantedTags(): TagId[];
   /** Whether anything is chosen yet. */
   abstract get hasSelection(): boolean;
+
+  /** Required type of the immediately following stage, if any. */
+  get nextStage(): 3 | 4 | undefined { return undefined; }
 
   get stageEndYear(): number | undefined {
     return this.hasSelection ? this.affYear : undefined;
@@ -115,7 +136,7 @@ export abstract class StageComponent {
 
   /** What the stage's choices are judged against: every tag the character holds so far. */
   get context(): EvaluationContext {
-    return stageContext(this.rules, this.affiliation, this.priorTags);
+    return { ...stageContext(this.rules, this.affiliation, this.priorTags), years: { birth: this.birthYear, module: this.currentStartingYear, campaign: this.campaignYear } };
   }
 
   /** The choices whose prerequisite the character's tags don't rule out. */
@@ -133,7 +154,8 @@ export abstract class StageComponent {
   /** Experience as the stage shows it: bindings filled, and only entries whose condition holds. */
   shown(entries: readonly Experience[]): Experience[] {
     const context = this.context;
-    return applicable(bindExperience(entries, this.bindings), context);
+    const languages = this.affiliation ? affiliationLanguages(this.rules, this.affiliation, this.bindings) : [];
+    return applicable(bindExperience(affiliationLanguageAwards(entries, languages), this.bindings), context);
   }
 
   get experience(): Award[] {
@@ -154,8 +176,15 @@ export abstract class StageComponent {
     return [...this.remainingPrereqs, ...(this.changeAffState === 'on' ? this.newaff?.reqs ?? [] : [])];
   }
 
+  get trainingProblem(): string | undefined {
+    if (!protoMechTrainingRequirement(this.currentStartingYear)) return undefined;
+    return invalidProtoMechTraining(this.selectionExperience, this.context)
+      ? "After 3080, only Hell's Horses, Nova Cat and Snow Raven may train in ProtoMech Gunnery or Piloting. Choose another specialty."
+      : undefined;
+  }
+
   get isComplete(): boolean {
-    const check = this.selectionComplete && (this.rle?.isComplete ?? false);
+    const check = this.selectionComplete && !this.trainingProblem && (this.rle?.isComplete ?? false);
     return this.changeAffState === 'off' ? check : check && (this.newaff?.isComplete ?? false);
   }
 

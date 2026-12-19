@@ -1,9 +1,9 @@
-import { Catalog } from './catalog';
+import { Catalog, StatRef } from './catalog';
 import { bundledRules } from './rules-files';
 import { XpLedger } from './xp';
 import { evaluate } from './evaluate';
 import { TagRegistry } from './tags/tags';
-import { resolvePhenotype } from './phenotypes';
+import { fieldAptitudeModifier, resolvePhenotype } from './phenotypes';
 import { validateRules } from './validate';
 import { Rules } from './rules';
 import { groupAwardsBySource, previewExperience, resolveExperience } from './experience';
@@ -11,6 +11,88 @@ import { groupAwardsBySource, previewExperience, resolveExperience } from './exp
 describe('birth-bound phenotypes', () => {
   const catalog = new Catalog(bundledRules.catalog);
   const str = { Stat: 'attribute:strength' as const };
+  const coreBirth = { year: 3076, context: { registry: new TagRegistry([]), tags: [], known: 'all' as const } };
+  it('does not apply standard bonus traits to unverified Golden Century births', () => {
+    const early = resolvePhenotype(catalog, 'aerospace', { ...coreBirth, year: 2859 });
+    expect(early.bonusTraits).toEqual([]);
+    expect(early.problems.join()).toContain('bonus rules unverified');
+    expect(fieldAptitudeModifier(early, [], { Stat: 'skill:small-arms' })).toBeUndefined();
+    expect(resolvePhenotype(catalog, 'aerospace', { ...coreBirth, year: 2951 }).bonusTraits).toHaveLength(2);
+  });
+  it('applies aptitude only to matching field skill instances', () => {
+    const rules = new Rules(bundledRules);
+    const fields = rules.fields(rules.year(3076)!);
+    const elemental = resolvePhenotype(catalog, 'elemental', coreBirth);
+    expect(fieldAptitudeModifier(elemental, fields, { Stat: 'skill:small-arms' })).toBe(-1);
+    expect(fieldAptitudeModifier(elemental, fields, { Stat: 'skill:gunnery', Params: { subskill: 'battlesuit' } })).toBe(-1);
+    expect(fieldAptitudeModifier(elemental, fields, { Stat: 'skill:gunnery', Params: { subskill: 'mech' } })).toBe(0);
+    expect(fieldAptitudeModifier(resolvePhenotype(catalog, 'normal-human'), fields, { Stat: 'skill:small-arms' })).toBe(0);
+    const mixed = [{ Id: 'field:example' as const, Label: 'Example', Skills: [
+      { Or: [{ Stat: 'skill:gunnery' as const, Params: { subskill: 'air' } }, { Stat: 'skill:small-arms' as const }] },
+      { Pick: { Count: 1, Options: [{ Stat: 'skill:language' as const, Params: { subskill: { Choose: true as const } } }] } }
+    ] }];
+    const custom = { ...elemental, fieldAptitudeField: 'field:example' };
+    const gun = { Stat: 'skill:gunnery' as const, Params: { subskill: 'air' } };
+    const language = { Stat: 'skill:language' as const, Params: { subskill: 'Japanese' } };
+    expect(fieldAptitudeModifier(custom, mixed, gun)).toBeUndefined();
+    expect(fieldAptitudeModifier(custom, mixed, language, [gun])).toBe(0);
+    expect(fieldAptitudeModifier(custom, mixed, language, [language])).toBe(-1);
+  });
+  it('applies Clan Fighter Pilot only to the five Aerospace Warrior training skills', () => {
+    const rules = new Rules(bundledRules);
+    const fields = rules.fields(rules.year(3076)!);
+    const aerospace = resolvePhenotype(catalog, 'aerospace', coreBirth);
+    for (const skill of [
+      { Stat: 'skill:gunnery' as const, Params: { subskill: 'aerospace' } },
+      { Stat: 'skill:navigation' as const, Params: { subskill: 'space' } },
+      { Stat: 'skill:piloting' as const, Params: { subskill: 'aerospace' } },
+      { Stat: 'skill:sensor-operations' as const },
+      { Stat: 'skill:tactics' as const, Params: { subskill: 'space' } }
+    ]) expect(fieldAptitudeModifier(aerospace, fields, skill)).toBe(-1);
+    expect(fieldAptitudeModifier(aerospace, fields, { Stat: 'skill:small-arms' })).toBe(0);
+    expect(fieldAptitudeModifier(aerospace, fields, { Stat: 'skill:piloting', Params: { subskill: 'spacecraft' } })).toBe(0);
+    expect(fieldAptitudeModifier(aerospace, [], { Stat: 'skill:sensor-operations' })).toBeUndefined();
+  });
+  it('applies free phenotype traits, including opposing-trait cancellation, without granting XP', () => {
+    const raw = [{ Stat: 'trait:phenotype' as const, Params: { phenotype: 'aerospace' }, Quantity: 0 }];
+    const base = resolveExperience(catalog, raw, coreBirth);
+    expect(base.ledger.level({ Stat: 'trait:g-tolerance' })).toBe(1);
+    expect(base.ledger.level({ Stat: 'trait:glass-jaw' })).toBe(-3);
+    expect(base.ledger.total).toBe(0);
+    const context = { registry: new TagRegistry([]), tags: [], known: 'all' as const,
+      stats: { catalog, totals: base.ledger.totals, level: (ref: StatRef) => base.ledger.level(ref) } };
+    expect(evaluate({ Stat: 'trait:glass-jaw', Op: '=', Level: 0 }, context)).toBe(false);
+    expect(resolveExperience(catalog, JSON.parse(JSON.stringify(raw)), coreBirth).ledger.total).toBe(0);
+    const again = resolveExperience(catalog, base.awards, coreBirth);
+    expect(again.ledger.total).toBe(0);
+    expect(again.ledger.level({ Stat: 'trait:glass-jaw' })).toBe(-3);
+    const changed = previewExperience(catalog, raw, { Stat: 'trait:toughness', Quantity: 300 }, coreBirth);
+    expect(changed.state.ledger.level({ Stat: 'trait:glass-jaw' })).toBe(0);
+    expect(changed.poolCost).toBe(300);
+    expect(changed.state.ledger.total).toBe(300);
+    const elemental = resolveExperience(catalog, [{ Stat: 'trait:phenotype', Params: { phenotype: 'elemental' }, Quantity: 0 }], coreBirth);
+    expect(elemental.ledger.level({ Stat: 'trait:toughness' })).toBe(3);
+    expect(elemental.ledger.total).toBe(0);
+  });
+  it('resolves the core phenotype bonus traits and field aptitudes', () => {
+    expect(resolvePhenotype(catalog, 'normal-human')).toMatchObject({ bonusTraits: [], fieldAptitude: undefined });
+    expect(resolvePhenotype(catalog, 'aerospace', coreBirth)).toMatchObject({ bonusTraits: [
+      { Stat: 'trait:g-tolerance' }, { Stat: 'trait:glass-jaw' }
+    ], fieldAptitude: 'Clan Fighter Pilot' });
+    expect(resolvePhenotype(catalog, 'elemental', coreBirth)).toMatchObject({ bonusTraits: [{ Stat: 'trait:toughness' }], fieldAptitude: 'Elemental' });
+    expect(resolvePhenotype(catalog, 'mechwarrior', coreBirth)).toMatchObject({ bonusTraits: [], fieldAptitude: 'Clan MechWarrior' });
+  });
+  it('evaluates era eligibility using the actual birth year', () => {
+    const data = structuredClone(bundledRules.catalog);
+    const first = data.Phenotypes!.Entities[0].Timeline[0];
+    if (!('Add' in first)) throw new Error('fixture');
+    first.Add.Eligibility = { Tag: 'era:dark-age', Year: 'birth' };
+    const registry = new TagRegistry([{ Id: 'era:dark-age', Label: 'Dark Age', Years: [{ From: 3101, Through: 3145 }] }]);
+    const custom = new Catalog(data);
+    const context = { registry, tags: [], known: 'all' as const, years: { campaign: 3140 } };
+    expect(resolvePhenotype(custom, 'normal-human', { year: 3100, context }).problems.join()).toContain('not eligible');
+    expect(resolvePhenotype(custom, 'normal-human', { year: 3101, context }).problems).toEqual([]);
+  });
   it('treats the data-defined default as present and restricts core Clan phenotypes to trueborn births', () => {
     const rules = new Rules(bundledRules);
     const human = new XpLedger(catalog);
@@ -20,6 +102,24 @@ describe('birth-bound phenotypes', () => {
     const trueborn = new XpLedger(catalog).add({ Stat: 'trait:trueborn' }, 200);
     expect(resolvePhenotype(catalog, 'elemental', { year: 3059, context: { ...context, stats: { catalog, totals: trueborn.totals } } }).problems).toEqual([]);
     expect(resolvePhenotype(catalog, 'normal-human', { year: 3059, context: { ...context, stats: { catalog, totals: trueborn.totals } } }).problems.join()).toContain('not eligible');
+  });
+  it('excludes the Aerospace phenotype for a trueborn Ghost Bear without banning freeborn origins', () => {
+    const rules = new Rules(bundledRules);
+    const trueborn = new XpLedger(catalog).add({ Stat: 'trait:trueborn' }, 200);
+    const birth = { year: 3076, context: { registry: rules.tags, tags: ['location:clan', 'affiliation:clan-ghost-bear'] as const, known: 'all' as const, stats: { catalog, totals: trueborn.totals } } };
+    expect(resolvePhenotype(catalog, 'aerospace', birth).problems.join()).toContain('not eligible');
+    expect(resolvePhenotype(catalog, 'mechwarrior', birth).problems).toEqual([]);
+    const freeborn = new XpLedger(catalog);
+    expect(resolvePhenotype(catalog, 'normal-human', { ...birth, context: { ...birth.context, stats: { catalog, totals: freeborn.totals } } }).problems).toEqual([]);
+  });
+  it('retains the ordinary MechWarrior aptitude for Ghost Bears without a pilot designation', () => {
+    const rules = new Rules(bundledRules);
+    const trueborn = new XpLedger(catalog).add({ Stat: 'trait:trueborn' }, 200);
+    const birth = { year: 3076, context: { registry: rules.tags, tags: ['location:clan', 'affiliation:clan-ghost-bear'] as const, known: 'all' as const, stats: { catalog, totals: trueborn.totals } } };
+    const phenotype = resolvePhenotype(catalog, 'mechwarrior', birth);
+    const fields = rules.fields(rules.year(3076)!);
+    expect(phenotype.fieldAptitude).toBe('Clan MechWarrior');
+    expect(fieldAptitudeModifier(phenotype, fields, { Stat: 'skill:gunnery', Params: { subskill: 'mech' } })).toBe(-1);
   });
   it('separates purchased scores, modifiers and selected fully paid maximum adjustments', () => {
     const ledger = new XpLedger(catalog).add({ Stat: 'trait:phenotype', Params: { phenotype: 'elemental' } }, 0).add(str, 600);
@@ -60,6 +160,16 @@ describe('birth-bound phenotypes', () => {
     expect(problems).toContain('overlap');
     expect(problems).toContain('impossible');
     expect(problems).toContain('invalid attribute');
+  });
+  it('validates phenotype bonus trait and aptitude field references', () => {
+    const files = structuredClone(bundledRules);
+    const info = files.catalog.Phenotypes!.Entities[1].Timeline[0];
+    if (!('Add' in info)) throw new Error('fixture');
+    info.Add.BonusTraits = [{ Stat: 'skill:small-arms' }];
+    info.Add.FieldAptitudeField = 'field:missing';
+    const problems = validateRules(new Rules(files)).join();
+    expect(problems).toContain('bonus trait must be');
+    expect(problems).toContain('unknown aptitude field');
   });
   it('detects overlapping birth-trait variants using the existing requirement evaluator', () => {
     const files = structuredClone(bundledRules);

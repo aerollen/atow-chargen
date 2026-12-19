@@ -12,11 +12,11 @@ export type Comparison = '>' | '>=' | '<' | '<=' | '=';
 /** A stat at some level or with some amount of XP. */
 export type StatRequirement = StatRef & { Op: Comparison } & ({ Level: number } | { Exp: number });
 
-/** The levels of several stats added together. */
-export type SumRequirement = { Sum: StatRef[], Op: Comparison, Level: number };
+/** Compare the sum of levels or the combined XP of several stats. */
+export type SumRequirement = { Sum: StatRef[], Op: Comparison } & ({ Level: number } | { Exp: number });
 
 /** The character holds a tag, at least `Count` times (default 1). */
-export type TagRequirement = { Tag: TagId, Count?: number };
+export type TagRequirement = { Tag: TagId, Count?: number, Year?: 'birth' | 'module' | 'campaign' };
 
 type RequirementNode =
   | (StatRef & { Present: boolean })
@@ -34,13 +34,15 @@ export type Requirement = RequirementNode & { Strict?: boolean };
 /* ---------- experience ---------- */
 
 /** One entry of a list to pick from: a stat, or every stat of a kind. */
-export type OptionEntry = (StatRef | { AnyOf: string }) & { Limit?: number };
+export type OptionEntry = (StatRef | { AnyOf: string, Exclude?: import('./catalog').StatId[] }) & { Limit?: number };
+export type GroupLimit = { Kind: string, Limit: number };
+export type OrAwardOption = StatRef & { Quantity?: number };
 
 export type Experience = (
   | StatRef
-  | { Or: StatRef[] }
+  | { Or: OrAwardOption[] }
   | { Pick: { Count: number, Options: OptionEntry[] } }
-  | { Set: { Options: OptionEntry[] } }
+  | { Set: { Options: OptionEntry[], GroupLimits?: GroupLimit[] } }
 ) & { Quantity: number, If?: Requirement };
 
 export type FieldSkill =
@@ -69,6 +71,9 @@ export type TimelineRemove = { From: number, Remove: true };
 export type TimelineEvent<T> = TimelineAdd<T> | TimelineChange<T> | TimelineRemove;
 
 export type TimelineEntity<T> = { Id: TagId, Timeline: TimelineEvent<T>[] };
+export type AffiliationEntity = TimelineEntity<AffiliationInfo> & {
+  CampaignProfiles?: { From: number, Through: number, MinAge: number, MaxAge?: number, RulesYear: number, ExcludeBefore?: { Id: TagId, Year: number }[], SubaffiliationCampaignYears?: TagId[] }[]
+};
 
 /* ---------- entities ---------- */
 
@@ -94,21 +99,39 @@ export type AffiliationInfo = Choice & {
   Experience: Experience[],
   FlexibleExperience?: { Quantity: number, Options: StatRef[] },
   PrimaryLanguage?: StatRef,
+  AdditionalPrimaryLanguages?: StatRef[],
   SecondaryLanguages?: StatRef[],
   Protocol?: StatRef
 };
 
-export type SubaffiliationInfo = Omit<AffiliationInfo, 'Cost' | 'PrimaryLanguage' | 'SecondaryLanguages' | 'Protocol'>
-  & { Cost?: number };
+export type SubaffiliationInfo = Omit<AffiliationInfo, 'Cost' | 'PrimaryLanguage' | 'AdditionalPrimaryLanguages' | 'SecondaryLanguages' | 'Protocol'>
+  & { Cost?: number, SecondaryLanguages?: { Language: StatRef, Prereq?: Requirement }[], Overlays?: AffiliationOverlay[], OverlaySet?: string,
+    AdditionalOverlaySets?: (string | { Id: string, From: number, Through: number, Prereq: Requirement, Citation: Citation })[] };
+
+export type AffiliationOverlay = Choice & { Id: TagId, Experience: Experience[] };
+
+export type ModuleFieldAward = { Field: TagId, Quantity: number, RebatePerSkill?: number, InsertAt: number, RulesYear: number };
 
 export type ModuleInfo = Choice & {
   Cost: number,
   Duration: number,
+  CampaignAdjustment?: { Tag: TagId, Cost: number, Prereq: Requirement, Experience: Experience[], Citation: Citation },
+  CampaignDuration?: { From: number, Through: number, Years: number, Citation: Citation },
+  /** The stage that must immediately follow this module, if specified. */
+  NextStage?: 3 | 4,
+  /** One of these tags must be granted by the immediately preceding stage. */
+  PreviousStageTags?: TagId[],
+  /** Field phenotype prerequisites waived by this module. */
+  IgnoreFieldPhenotype?: boolean,
+  FieldAwards?: ModuleFieldAward[],
   Experience: Experience[]
 };
 
 export type ModuleOptionInfo = Choice & {
   Experience: Experience[],
+  FieldAwards?: ModuleFieldAward[],
+  /** Field rebate included in the legacy flexible XP amount. */
+  FieldRebate?: number,
   Cost?: number,
   DurationModifier?: number
 };
@@ -145,6 +168,7 @@ export type SchoolInfo = Choice & {
 export type LifeEventOutcome = {
   Roll: number,
   Label: string,
+  PointsOnlyPercent?: number,
   /** XP to share out, by stage ('1' to '4'). */
   Experience: Record<string, number>,
   /** At least 1/Fraction of the XP, rounded up, goes to stats of these kinds. */
@@ -188,7 +212,8 @@ export type RulesFiles = {
   archetypes: { Archetypes: Archetype[] },
   tags: { Tags: TagDefinition[], Exclusive?: ExclusiveTagGroup[] },
   affiliations: {
-    Affiliations: TimelineEntity<AffiliationInfo>[],
+    OverlaySets?: { Id: string, Overlays: AffiliationOverlay[] }[],
+    Affiliations: AffiliationEntity[],
     Subaffiliations: (TimelineEntity<SubaffiliationInfo> & { Parent: TagId })[],
     /** XP in one language the affiliation offers. */
     Language: { Quantity: number },
@@ -204,6 +229,8 @@ export type RulesFiles = {
     Citation: Citation,
     /** XP each skill of a field gives. */
     FieldSkillXp: number,
+    /** XP returned to the pool for each purchased field skill. */
+    FieldSkillRebate: number,
     /** The most fields one school can teach a character. */
     MaxFields: number,
     Levels: SchoolLevelDefinition[],

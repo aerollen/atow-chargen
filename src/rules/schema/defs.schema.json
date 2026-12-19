@@ -6,10 +6,38 @@
     "TagId": {
       "description": "A tag: one defined in tags.json, or the id of an affiliation, module, field or school.",
       "enum": [
+        "rank:enlisted",
+        "rank:officer",
         "location:clan",
+        "rule:independent-school-exclusions",
+        "rule:freeborn-modules",
         "location:inner-sphere",
         "location:periphery",
         "policy:child-labor",
+        "rule:gm-permission",
+        "choice:covert-independent-current",
+        "choice:syndicate-confirmed",
+        "module-choice:covert-independent",
+        "era:dark-age",
+        "era:dark-age-before-3132",
+        "era:republic-splinter-training",
+        "affiliation:republic-of-the-sphere",
+        "origin:republic-splinter",
+        "origin:terran",
+        "subaffiliation:core-republican",
+        "caste:warrior",
+        "caste:warrior-or-merchant",
+        "caste:warrior-scientist-or-technician",
+        "caste:tankwarrior",
+        "rule:early-tankwarrior",
+        "caste:mechwarrior",
+        "caste:elemental",
+        "caste:aerospace",
+        "caste:protomech",
+        "caste:warrior-other",
+        "caste:scientist",
+        "caste:technician",
+        "caste:merchant",
         "upbringing:privileged",
         "upbringing:low-class",
         "upbringing:hard-knock",
@@ -34,31 +62,104 @@
         "affiliation:clan-hells-horses",
         "affiliation:clan-sea-fox",
         "affiliation:clan-snow-raven",
-        "affiliation:comstar",
-        "affiliation:free-rasalhague",
+        "affiliation:clan-smoke-jaguar",
+        "rule:comstar-no-military",
         "affiliation:independent-mercenary",
         "affiliation:minor-periphery",
         "affiliation:star-league-defense-force",
         "affiliation:terran-hegemony",
-        "affiliation:word-of-blake",
-        "field:clan-warrior",
-        "field:clan-warrior-caste",
-        "field:clan-warrior-scientist-or-technician-caste",
+        "rule:comstar-military-secret",
         "field:level-2-in-analysis-engineer-planetary-surveyor-or-scientist",
         "field:mechwarrior-cavalry-or-battle-armor-training",
         "field:military-skill-field",
+        "field:basic-training",
+        "field:basic-training-naval",
+        "field:cavalry",
+        "field:infantry",
+        "field:infantry-anti-mech",
+        "field:marine",
+        "field:mechwarrior",
+        "field:military-scientist",
+        "field:officer-training",
+        "field:pilot-aerospace-combat",
+        "field:pilot-aircraft-combat",
+        "field:pilot-battle-armor",
+        "field:pilot-warship",
+        "field:scout",
+        "field:ships-crew",
+        "field:special-forces",
+        "field:technician-military",
+        "field:clan-aerospace-warrior",
+        "field:clan-basic-training",
+        "field:clan-cavalry",
+        "field:clan-elemental",
+        "field:clan-mechwarrior",
+        "field:clan-protomech-warrior",
         "field:natural-aptitude-in-one-of-the-eligible-fields",
         "field:protomech-warrior",
-        "field:scientist-caste",
-        "field:warrior-or-merchant-caste",
         "residence:solaris-vii",
-        "school:solaris-stable-internship",
-        "affiliation:capellan-confideration",
+        "affiliation:free-worlds-league",
+        "affiliation:comstar",
+        "affiliation:word-of-blake",
+        "affiliation:independent",
+        "affiliation:ghost-bear-dominion",
+        "affiliation:raven-alliance",
+        "affiliation:lyran-alliance",
+        "affiliation:free-rasalhague",
+        "affiliation:invading-clan",
+        "affiliation:homeworld-clan",
+        "affiliation:capellan-confederation",
         "affiliation:draconis-combine",
         "affiliation:federated-suns",
+        "subaffiliation:marik-commonwealth",
+        "subaffiliation:principality-of-regulus",
+        "subaffiliation:duchy-of-oriente",
+        "subaffiliation:duchy-of-andurien",
+        "subaffiliation:other-fwl-worlds",
+        "subaffiliation:independent-antallos",
+        "subaffiliation:independent-astrokaszy",
+        "subaffiliation:independent-generic",
+        "subaffiliation:independent-mercenary",
+        "subaffiliation:independent-pirate",
+        "subaffiliation:independent-spacer",
+        "subaffiliation:independent-tortuga",
+        "subaffiliation:ghost-bear-clansman",
+        "subaffiliation:rasalhague-native",
+        "subaffiliation:rasalhague-expatriate",
+        "subaffiliation:snow-raven-clansman",
+        "subaffiliation:outworlds-native",
+        "subaffiliation:outworlds-expatriate",
+        "subaffiliation:alarion-province",
+        "subaffiliation:bolan-province",
+        "subaffiliation:coventry-province",
+        "subaffiliation:donegal-province",
+        "subaffiliation:skye-province",
+        "subaffiliation:clan-war-expatriate",
+        "subaffiliation:ghost-bear-dominion",
+        "subaffiliation:clan-smoke-jaguar",
+        "subaffiliation:clan-hells-horses-homeworld",
+        "subaffiliation:clan-snow-raven-homeworld",
+        "subaffiliation:clan-fire-mandrill",
+        "subaffiliation:clan-goliath-scorpion",
+        "subaffiliation:clan-coyote",
+        "subaffiliation:clan-cloud-cobra",
+        "subaffiliation:clan-ice-hellion",
+        "subaffiliation:clan-burrock",
+        "subaffiliation:clan-sea-fox",
+        "subaffiliation:clan-star-adder",
+        "subaffiliation:clan-steel-viper-invading",
+        "subaffiliation:clan-steel-viper",
+        "subaffiliation:clan-nova-cat",
+        "subaffiliation:clan-wolf",
+        "subaffiliation:clan-jade-falcon",
+        "subaffiliation:clan-diamond-shark",
+        "subaffiliation:clan-ghost-bear",
+        "subaffiliation:clan-snow-raven",
+        "subaffiliation:clan-hells-horses",
+        "subaffiliation:clan-blood-spirit",
         "subaffiliation:andurien-commonality",
         "subaffiliation:capella-commonality",
-        "subaffiliation:chesterson-commonality",
+        "subaffiliation:chesterton-commonality",
         "subaffiliation:st-ives-commonality",
         "subaffiliation:sarna-commonality",
         "subaffiliation:sian-commonality",
@@ -66,7 +167,6 @@
         "subaffiliation:st-ives-compact",
         "subaffiliation:liao-commonality",
         "subaffiliation:victoria-commonality",
-        "subaffiliation:chesterton-commonality",
         "subaffiliation:azami",
         "subaffiliation:benjamin-district",
         "subaffiliation:galedon-district",
@@ -80,6 +180,10 @@
         "subaffiliation:draconis-march",
         "subaffiliation:outback",
         "subaffiliation:periphery-march",
+        "caste:laborer",
+        "caste:elemental-advanced",
+        "caste:aerospace-naval",
+        "caste:mystic",
         "module-1:back-woods",
         "module-1:blue-collar",
         "module-1:born-mercenary-brat",
@@ -161,23 +265,6 @@
         "field:intelligence",
         "field:police-officer",
         "field:police-tactical-officer",
-        "field:basic-training",
-        "field:basic-training-naval",
-        "field:cavalry",
-        "field:infantry",
-        "field:infantry-anti-mech",
-        "field:marine",
-        "field:mechwarrior",
-        "field:military-scientist",
-        "field:officer-training",
-        "field:pilot-aerospace-combat",
-        "field:pilot-aircraft-combat",
-        "field:pilot-battle-armor",
-        "field:pilot-warship",
-        "field:scout",
-        "field:ships-crew",
-        "field:special-forces",
-        "field:technician-military",
         "school:technical-college",
         "school:trade-school",
         "school:university",
@@ -194,10 +281,38 @@
         "phenotype:mechwarrior"
       ],
       "enumDescriptions": [
+        "Enlisted rank",
+        "Officer rank",
         "Clan",
+        "No Nobility, Preparatory School or Military School",
+        "Clan Freeborn Life Modules only",
         "Inner Sphere",
         "Periphery",
         "Child labor",
+        "Requires GM permission",
+        "Independent Covert Operations selected",
+        "Syndicate and language confirmed for this affiliation",
+        "Independent Covert Operations completed",
+        "Dark Age",
+        "Dark Age before 3132",
+        "Republic Splinter training exception",
+        "Republic of the Sphere",
+        "Republic Splinter",
+        "Terran affiliation origin",
+        "Core Republican",
+        "Warrior Caste",
+        "Warrior or Merchant Caste",
+        "Warrior, Scientist, or Technician Caste",
+        "TankWarrior",
+        "TankWarrior before 3135",
+        "MechWarrior",
+        "Elemental",
+        "Aerospace",
+        "ProtoMech",
+        "Warrior (Other)",
+        "Scientist",
+        "Technician",
+        "Merchant",
         "Privileged life",
         "Low-class life",
         "Hard-knock life",
@@ -222,31 +337,104 @@
         "Clan Hell's Horses",
         "Clan Sea Fox",
         "Clan Snow Raven",
-        "ComStar",
-        "Free Rasalhague",
+        "Clan Smoke Jaguar",
+        "ComStar military training prohibited",
         "Independent/Mercenary",
         "Minor Periphery",
         "Star League Defense Force",
         "Terran Hegemony",
-        "Word of Blake",
-        "Clan Warrior",
-        "Clan Warrior Caste",
-        "Clan Warrior, Scientist, or Technician Caste",
+        "ComStar military service penalties",
         "Level 2+ in Analysis, Engineer, Planetary Surveyor, or Scientist",
         "MechWarrior, Cavalry, or Battle Armor training",
         "Military Skill Field",
+        "Basic Training",
+        "Basic Training (Naval)",
+        "Cavalry",
+        "Infantry",
+        "Infantry/Anti-Mech",
+        "Marine",
+        "MechWarrior",
+        "Military Scientist",
+        "Officer Training",
+        "Pilot/Aerospace (Combat)",
+        "Pilot/Aircraft (Combat)",
+        "Pilot/Battle Armor",
+        "Pilot/WarShip",
+        "Scout",
+        "Ship's Crew",
+        "Special Forces",
+        "Technician/Military",
+        "Clan Aerospace Warrior",
+        "Clan Basic Training",
+        "Clan Cavalry",
+        "Clan Elemental",
+        "Clan MechWarrior",
+        "Clan ProtoMech Warrior",
         "Natural Aptitude in one of the eligible Fields",
         "ProtoMech Warrior",
-        "Scientist Caste",
-        "Warrior or Merchant Caste",
         "Solaris VII",
-        "Solaris Stable Internship",
-        "affiliation:capellan-confideration",
+        "affiliation:free-worlds-league",
+        "affiliation:comstar",
+        "affiliation:word-of-blake",
+        "affiliation:independent",
+        "Rasalhague Dominion",
+        "affiliation:raven-alliance",
+        "affiliation:lyran-alliance",
+        "affiliation:free-rasalhague",
+        "Inner Sphere Clans",
+        "affiliation:homeworld-clan",
+        "affiliation:capellan-confederation",
         "affiliation:draconis-combine",
         "affiliation:federated-suns",
+        "subaffiliation:marik-commonwealth",
+        "subaffiliation:principality-of-regulus",
+        "subaffiliation:duchy-of-oriente",
+        "subaffiliation:duchy-of-andurien",
+        "subaffiliation:other-fwl-worlds",
+        "subaffiliation:independent-antallos",
+        "subaffiliation:independent-astrokaszy",
+        "subaffiliation:independent-generic",
+        "subaffiliation:independent-mercenary",
+        "subaffiliation:independent-pirate",
+        "subaffiliation:independent-spacer",
+        "subaffiliation:independent-tortuga",
+        "subaffiliation:ghost-bear-clansman",
+        "subaffiliation:rasalhague-native",
+        "subaffiliation:rasalhague-expatriate",
+        "subaffiliation:snow-raven-clansman",
+        "subaffiliation:outworlds-native",
+        "subaffiliation:outworlds-expatriate",
+        "subaffiliation:alarion-province",
+        "subaffiliation:bolan-province",
+        "subaffiliation:coventry-province",
+        "subaffiliation:donegal-province",
+        "subaffiliation:skye-province",
+        "subaffiliation:clan-war-expatriate",
+        "subaffiliation:ghost-bear-dominion",
+        "subaffiliation:clan-smoke-jaguar",
+        "subaffiliation:clan-hells-horses-homeworld",
+        "subaffiliation:clan-snow-raven-homeworld",
+        "subaffiliation:clan-fire-mandrill",
+        "subaffiliation:clan-goliath-scorpion",
+        "subaffiliation:clan-coyote",
+        "subaffiliation:clan-cloud-cobra",
+        "subaffiliation:clan-ice-hellion",
+        "subaffiliation:clan-burrock",
+        "subaffiliation:clan-sea-fox",
+        "subaffiliation:clan-star-adder",
+        "subaffiliation:clan-steel-viper-invading",
+        "subaffiliation:clan-steel-viper",
+        "subaffiliation:clan-nova-cat",
+        "subaffiliation:clan-wolf",
+        "subaffiliation:clan-jade-falcon",
+        "subaffiliation:clan-diamond-shark",
+        "subaffiliation:clan-ghost-bear",
+        "subaffiliation:clan-snow-raven",
+        "subaffiliation:clan-hells-horses",
+        "subaffiliation:clan-blood-spirit",
         "subaffiliation:andurien-commonality",
         "subaffiliation:capella-commonality",
-        "subaffiliation:chesterson-commonality",
+        "subaffiliation:chesterton-commonality",
         "subaffiliation:st-ives-commonality",
         "subaffiliation:sarna-commonality",
         "subaffiliation:sian-commonality",
@@ -254,7 +442,6 @@
         "subaffiliation:st-ives-compact",
         "subaffiliation:liao-commonality",
         "subaffiliation:victoria-commonality",
-        "subaffiliation:chesterton-commonality",
         "subaffiliation:azami",
         "subaffiliation:benjamin-district",
         "subaffiliation:galedon-district",
@@ -268,9 +455,13 @@
         "subaffiliation:draconis-march",
         "subaffiliation:outback",
         "subaffiliation:periphery-march",
+        "Laborer",
+        "Elemental (Advanced)",
+        "Aerospace (Naval)",
+        "Mystic",
         "module-1:back-woods",
         "module-1:blue-collar",
-        "module-1:born-mercenary-brat",
+        "Born Mercenary Brat",
         "module-1:farm",
         "module-1:fugitives",
         "module-1:nobility",
@@ -283,7 +474,7 @@
         "module-2:back-woods",
         "module-2:farm",
         "module-2:high-school",
-        "module-2:mercenary-brat",
+        "Mercenary Brat",
         "module-2:military-school",
         "module-2:preparatory-school",
         "module-2:spacer-family",
@@ -349,23 +540,6 @@
         "field:intelligence",
         "field:police-officer",
         "field:police-tactical-officer",
-        "field:basic-training",
-        "field:basic-training-naval",
-        "field:cavalry",
-        "field:infantry",
-        "field:infantry-anti-mech",
-        "field:marine",
-        "field:mechwarrior",
-        "field:military-scientist",
-        "field:officer-training",
-        "field:pilot-aerospace-combat",
-        "field:pilot-aircraft-combat",
-        "field:pilot-battle-armor",
-        "field:pilot-warship",
-        "field:scout",
-        "field:ships-crew",
-        "field:special-forces",
-        "field:technician-military",
         "school:technical-college",
         "school:trade-school",
         "school:university",
@@ -456,6 +630,7 @@
         "trait:fast-learner",
         "trait:fit",
         "trait:g-tolerance",
+        "trait:inexperienced",
         "trait:good-hearing",
         "trait:good-vision",
         "trait:gregarious",
@@ -578,6 +753,7 @@
         "Fast Learner",
         "Fit",
         "G-Tolerance",
+        "Inexperienced",
         "Good Hearing",
         "Good Vision",
         "Gregarious",
@@ -643,11 +819,15 @@
     "BindingId": {
       "enum": [
         "attribute",
-        "affiliation"
+        "affiliation",
+        "syndicate",
+        "syndicate-language"
       ],
       "enumDescriptions": [
         "Selected effect attribute",
-        "The affiliation's sub-skill"
+        "The affiliation's sub-skill",
+        "Criminal organization",
+        "Criminal organization's language"
       ]
     },
     "BookId": {
@@ -655,6 +835,7 @@
         "book:a-time-of-war",
         "book:a-time-of-war-companion",
         "book:era-digest-age-of-war",
+        "book:era-digest-dark-age",
         "book:era-digest-golden-century",
         "book:era-report-2750",
         "book:era-report-3052",
@@ -668,6 +849,7 @@
         "A Time of War",
         "A Time of War Companion",
         "Era Digest: Age of War",
+        "Era Digest: Dark Age",
         "Era Digest: Golden Century",
         "Era Report: 2750",
         "Era Report: 3052",
@@ -726,18 +908,44 @@
     },
     "AffiliationId": {
       "enum": [
-        "affiliation:capellan-confideration",
+        "affiliation:free-worlds-league",
+        "affiliation:comstar",
+        "affiliation:word-of-blake",
+        "affiliation:independent",
+        "affiliation:ghost-bear-dominion",
+        "affiliation:raven-alliance",
+        "affiliation:lyran-alliance",
+        "affiliation:free-rasalhague",
+        "affiliation:invading-clan",
+        "affiliation:homeworld-clan",
+        "affiliation:capellan-confederation",
         "affiliation:draconis-combine",
         "affiliation:federated-suns"
       ],
       "enumDescriptions": [
-        "affiliation:capellan-confideration",
+        "affiliation:free-worlds-league",
+        "affiliation:comstar",
+        "affiliation:word-of-blake",
+        "affiliation:independent",
+        "Rasalhague Dominion",
+        "affiliation:raven-alliance",
+        "affiliation:lyran-alliance",
+        "affiliation:free-rasalhague",
+        "Inner Sphere Clans",
+        "affiliation:homeworld-clan",
+        "affiliation:capellan-confederation",
         "affiliation:draconis-combine",
         "affiliation:federated-suns"
       ]
     },
     "FieldId": {
       "enum": [
+        "field:clan-basic-training",
+        "field:clan-cavalry",
+        "field:clan-aerospace-warrior",
+        "field:clan-protomech-warrior",
+        "field:clan-elemental",
+        "field:clan-mechwarrior",
         "field:anthropologist",
         "field:archaeologist",
         "field:cartographer",
@@ -790,6 +998,12 @@
         "field:technician-military"
       ],
       "enumDescriptions": [
+        "field:clan-basic-training",
+        "field:clan-cavalry",
+        "field:clan-aerospace-warrior",
+        "field:clan-protomech-warrior",
+        "field:clan-elemental",
+        "field:clan-mechwarrior",
         "field:anthropologist",
         "field:archaeologist",
         "field:cartographer",
@@ -887,6 +1101,15 @@
             {
               "type": "string",
               "pattern": "^[^{}]*\\{\\}[^{}]*$"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
             }
           ]
         }
@@ -895,7 +1118,7 @@
         "Choose"
       ],
       "additionalProperties": false,
-      "description": "The player picks the value, or the part of a template where {} stands."
+      "description": "The player picks a free value, a template part, or one of the listed values."
     },
     "Bind": {
       "type": "object",
@@ -948,10 +1171,10 @@
                   "trait:fast-learner",
                   "trait:fit",
                   "trait:g-tolerance",
+                  "trait:inexperienced",
                   "trait:good-hearing",
                   "trait:good-vision",
                   "trait:gregarious",
-                  "trait:implant",
                   "trait:prosthetic",
                   "trait:pain-resistance",
                   "trait:patient",
@@ -1654,7 +1877,7 @@
                         ],
                         "enumDescriptions": [
                           "Aerospace",
-                          "Aircraft",
+                          "Air Vehicle",
                           "Battlesuit",
                           "Ground",
                           "Mech",
@@ -2171,6 +2394,49 @@
           "if": {
             "properties": {
               "Stat": {
+                "const": "trait:implant"
+              }
+            },
+            "required": [
+              "Stat"
+            ]
+          },
+          "then": {
+            "properties": {
+              "Params": {
+                "type": "object",
+                "properties": {
+                  "subtype": {
+                    "description": "Modification",
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "prosthetic",
+                          "ei-neural"
+                        ],
+                        "enumDescriptions": [
+                          "Prosthetic",
+                          "EI Neural Implant"
+                        ]
+                      },
+                      {
+                        "$ref": "#/$defs/Choose"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "Stat": {
                 "const": "trait:natural-aptitude"
               }
             },
@@ -2298,6 +2564,21 @@
                       },
                       {
                         "$ref": "#/$defs/Choose"
+                      },
+                      {
+                        "$ref": "#/$defs/Bind"
+                      }
+                    ]
+                  },
+                  "subskill": {
+                    "description": "Sub-skill",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      {
+                        "$ref": "#/$defs/ChooseText"
                       },
                       {
                         "$ref": "#/$defs/Bind"
@@ -2512,6 +2793,23 @@
         "Attributes": {
           "$ref": "#/$defs/PhenotypeAttributes"
         },
+        "BonusTraits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StatRef"
+          }
+        },
+        "FieldAptitude": {
+          "type": "string",
+          "minLength": 1
+        },
+        "FieldAptitudeField": {
+          "type": "string",
+          "minLength": 1
+        },
+        "BonusRulesUnverified": {
+          "type": "boolean"
+        },
         "Variants": {
           "type": "array",
           "items": {
@@ -2602,6 +2900,10 @@
                       "enum": [
                         "Citation",
                         "Eligibility",
+                        "BonusTraits",
+                        "FieldAptitude",
+                        "FieldAptitudeField",
+                        "BonusRulesUnverified",
                         "Variants"
                       ]
                     },
@@ -2791,12 +3093,16 @@
             "$ref": "#/$defs/StatRef"
           },
           "minItems": 2,
-          "description": "The levels of these stats, added together."
+          "uniqueItems": true,
+          "description": "Add the levels or XP of these stats."
         },
         "Op": {
           "$ref": "#/$defs/Comparison"
         },
         "Level": {
+          "type": "integer"
+        },
+        "Exp": {
           "type": "integer"
         },
         "Strict": {
@@ -2806,10 +3112,21 @@
       },
       "required": [
         "Sum",
-        "Op",
-        "Level"
+        "Op"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "Level"
+          ]
+        },
+        {
+          "required": [
+            "Exp"
+          ]
+        }
+      ]
     },
     "TagRequirement": {
       "type": "object",
@@ -2821,6 +3138,13 @@
           "type": "integer",
           "minimum": 1
         },
+        "Year": {
+          "enum": [
+            "birth",
+            "module",
+            "campaign"
+          ]
+        },
         "Strict": {
           "type": "boolean",
           "description": "Must still hold at the end of character creation, not only when chosen."
@@ -2829,7 +3153,13 @@
       "required": [
         "Tag"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "not": {
+        "required": [
+          "Year",
+          "Count"
+        ]
+      }
     },
     "And": {
       "type": "object",
@@ -2948,6 +3278,14 @@
               "$ref": "#/$defs/Kind",
               "description": "Every stat of this kind."
             },
+            "Exclude": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/StatId"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
             "Limit": {
               "type": "integer",
               "minimum": 1,
@@ -2991,7 +3329,18 @@
             "Or": {
               "type": "array",
               "items": {
-                "$ref": "#/$defs/StatRef"
+                "type": "object",
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/StatRefBase"
+                  }
+                ],
+                "properties": {
+                  "Quantity": {
+                    "type": "integer"
+                  }
+                },
+                "unevaluatedProperties": false
               },
               "minItems": 2
             },
@@ -3059,6 +3408,28 @@
                   "type": "array",
                   "items": {
                     "$ref": "#/$defs/OptionEntry"
+                  },
+                  "minItems": 1
+                },
+                "GroupLimits": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "Kind": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "Limit": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "Kind",
+                      "Limit"
+                    ],
+                    "additionalProperties": false
                   },
                   "minItems": 1
                 }
@@ -3161,6 +3532,83 @@
       ],
       "additionalProperties": false
     },
+    "ModuleFieldAward": {
+      "type": "object",
+      "properties": {
+        "Field": {
+          "$ref": "#/$defs/TagId"
+        },
+        "Quantity": {
+          "type": "integer"
+        },
+        "RebatePerSkill": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "InsertAt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "RulesYear": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "Field",
+        "Quantity",
+        "InsertAt",
+        "RulesYear"
+      ],
+      "additionalProperties": false
+    },
+    "AffiliationOverlay": {
+      "type": "object",
+      "properties": {
+        "Id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "Label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "Tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TagId"
+          },
+          "uniqueItems": true,
+          "description": "Tags a character gets from this choice, besides the choice's own id."
+        },
+        "Prereq": {
+          "$ref": "#/$defs/Requirement"
+        },
+        "Citation": {
+          "$ref": "#/$defs/Citation"
+        },
+        "ArchetypeScore": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/ArchetypeId"
+          },
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "Experience": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Experience"
+          }
+        }
+      },
+      "required": [
+        "Id",
+        "Label",
+        "Experience"
+      ],
+      "additionalProperties": false
+    },
     "AffiliationInfo": {
       "type": "object",
       "properties": {
@@ -3233,6 +3681,12 @@
         },
         "PrimaryLanguage": {
           "$ref": "#/$defs/StatRef"
+        },
+        "AdditionalPrimaryLanguages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StatRef"
+          }
         },
         "SecondaryLanguages": {
           "type": "array",
@@ -3314,6 +3768,75 @@
             "Options"
           ],
           "additionalProperties": false
+        },
+        "SecondaryLanguages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "Language": {
+                "$ref": "#/$defs/StatRef"
+              },
+              "Prereq": {
+                "$ref": "#/$defs/Requirement"
+              }
+            },
+            "required": [
+              "Language"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "Overlays": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AffiliationOverlay"
+          },
+          "minItems": 1
+        },
+        "OverlaySet": {
+          "type": "string",
+          "minLength": 1
+        },
+        "AdditionalOverlaySets": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "Id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "From": {
+                    "type": "integer"
+                  },
+                  "Through": {
+                    "type": "integer"
+                  },
+                  "Prereq": {
+                    "$ref": "#/$defs/Requirement"
+                  },
+                  "Citation": {
+                    "$ref": "#/$defs/Citation"
+                  }
+                },
+                "required": [
+                  "Id",
+                  "From",
+                  "Through",
+                  "Prereq",
+                  "Citation"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
         }
       },
       "additionalProperties": false
@@ -3354,6 +3877,84 @@
         "Duration": {
           "type": "integer",
           "description": "Years."
+        },
+        "CampaignAdjustment": {
+          "type": "object",
+          "properties": {
+            "Tag": {
+              "$ref": "#/$defs/TagId"
+            },
+            "Cost": {
+              "type": "integer"
+            },
+            "Prereq": {
+              "$ref": "#/$defs/Requirement"
+            },
+            "Experience": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Experience"
+              }
+            },
+            "Citation": {
+              "$ref": "#/$defs/Citation"
+            }
+          },
+          "required": [
+            "Tag",
+            "Cost",
+            "Prereq",
+            "Experience",
+            "Citation"
+          ],
+          "additionalProperties": false
+        },
+        "CampaignDuration": {
+          "type": "object",
+          "properties": {
+            "From": {
+              "type": "integer"
+            },
+            "Through": {
+              "type": "integer"
+            },
+            "Years": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "Citation": {
+              "$ref": "#/$defs/Citation"
+            }
+          },
+          "required": [
+            "From",
+            "Through",
+            "Years",
+            "Citation"
+          ],
+          "additionalProperties": false
+        },
+        "NextStage": {
+          "enum": [
+            3,
+            4
+          ]
+        },
+        "PreviousStageTags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TagId"
+          },
+          "minItems": 1
+        },
+        "IgnoreFieldPhenotype": {
+          "type": "boolean"
+        },
+        "FieldAwards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ModuleFieldAward"
+          }
         },
         "Experience": {
           "type": "array",
@@ -3405,6 +4006,16 @@
         },
         "DurationModifier": {
           "type": "integer"
+        },
+        "FieldAwards": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ModuleFieldAward"
+          }
+        },
+        "FieldRebate": {
+          "type": "integer",
+          "minimum": 0
         }
       },
       "additionalProperties": false
@@ -3592,6 +4203,7 @@
                         "Bindings",
                         "FlexibleExperience",
                         "PrimaryLanguage",
+                        "AdditionalPrimaryLanguages",
                         "SecondaryLanguages",
                         "Protocol"
                       ]
@@ -3634,6 +4246,63 @@
             }
           ],
           "description": "Changes by year. The first event is an Add."
+        },
+        "CampaignProfiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "From": {
+                "type": "integer"
+              },
+              "Through": {
+                "type": "integer"
+              },
+              "MinAge": {
+                "type": "integer"
+              },
+              "MaxAge": {
+                "type": "integer"
+              },
+              "RulesYear": {
+                "type": "integer"
+              },
+              "ExcludeBefore": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "Id": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*$"
+                    },
+                    "Year": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "Id",
+                    "Year"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "SubaffiliationCampaignYears": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*$"
+                }
+              }
+            },
+            "required": [
+              "From",
+              "Through",
+              "MinAge",
+              "RulesYear"
+            ],
+            "additionalProperties": false
+          }
         }
       },
       "required": [
@@ -3717,7 +4386,11 @@
                         "ArchetypeScore",
                         "Cost",
                         "Bindings",
-                        "FlexibleExperience"
+                        "FlexibleExperience",
+                        "SecondaryLanguages",
+                        "Overlays",
+                        "OverlaySet",
+                        "AdditionalOverlaySets"
                       ]
                     },
                     "uniqueItems": true,
@@ -3841,7 +4514,13 @@
                         "Tags",
                         "Prereq",
                         "Citation",
-                        "ArchetypeScore"
+                        "ArchetypeScore",
+                        "CampaignAdjustment",
+                        "CampaignDuration",
+                        "NextStage",
+                        "PreviousStageTags",
+                        "IgnoreFieldPhenotype",
+                        "FieldAwards"
                       ]
                     },
                     "uniqueItems": true,
@@ -3957,7 +4636,9 @@
                               "Citation",
                               "ArchetypeScore",
                               "Cost",
-                              "DurationModifier"
+                              "DurationModifier",
+                              "FieldAwards",
+                              "FieldRebate"
                             ]
                           },
                           "uniqueItems": true,

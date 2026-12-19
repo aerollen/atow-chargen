@@ -17,12 +17,12 @@
       }
       @case ('pick') {
         @if (row.kind === 'pick') {
-          <app-pick-exp [count]="row.count" [options]="row.options" [quantity]="row.quantity" (choice)="onChoice($event)" />
+          <app-pick-exp [fieldGroups]="row === lastPick ? lastPickFields : undefined" [count]="row.count" [options]="row.options" [quantity]="row.quantity" (choice)="onChoice($event)" />
         }
       }
       @case ('set') {
         @if (row.kind === 'set') {
-          <app-set-exp [limit]="row.quantity" [options]="row.options" [enlist]="true" (choice)="onChoice($event)" />
+          <app-set-exp [limit]="row.quantity" [options]="row.options" [groupLimits]="row.groupLimits" [enlist]="true" (choice)="onChoice($event)" />
         }
       }
       @case ('award') {
