@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Directive, EventEmitter, Input, Output, ViewChild, inject } from '@angular/core';
 import { ReplaySubject } from 'rxjs';
+import { disclosure } from '../../utils/disclosure';
 import { EvaluationContext, evaluate, isSatisfied, residual } from '../../rules-engine/evaluate';
 import { Award, Bindings, applicable, bindExperience, bindRequirement } from '../../rules-engine/experience';
 import { SuggestedModifier } from '../../rules-engine/life-events';
@@ -73,7 +74,7 @@ export abstract class StageComponent {
   @ViewChild('rle') rle?: RandomLifeEventComponent;
 
   changeAffState: 'on' | 'off' = 'off';
-  visible = true;
+  readonly panel = disclosure(true, () => this.isComplete);
   currentStartingYear?: Year;
 
   protected readonly ref = inject(ChangeDetectorRef);
@@ -213,10 +214,6 @@ export abstract class StageComponent {
 
   abstract snapshot(): SavedStage;
   abstract restore(saved: SavedStage, report: Report): void;
-
-  toggleVisibility(visible: boolean): void {
-    this.visible = visible;
-  }
 
   checkForComplete(): void {
     this.ref.detectChanges();

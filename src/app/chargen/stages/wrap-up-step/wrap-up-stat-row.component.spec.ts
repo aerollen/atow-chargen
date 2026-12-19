@@ -7,7 +7,8 @@ import { WrapUpStatRowComponent, type WrapUpStatRow } from './wrap-up-stat-row.c
 
 describe('WrapUpStatRowComponent', () => {
   const row: WrapUpStatRow = {
-    key: 'attribute:might',
+    increase: vi.fn(),
+    decrease: vi.fn(),
     label: 'Might',
     levelText: 'Level 1 (125 XP)',
     reqs: [
@@ -29,6 +30,7 @@ describe('WrapUpStatRowComponent', () => {
   }
 
   beforeEach(() => {
+    vi.clearAllMocks();
     TestBed.configureTestingModule({
       declarations: [WrapUpStatRowComponent, ReqDisplayComponent, ReqPipe],
       providers: [provideTestRules()],
@@ -51,8 +53,6 @@ describe('WrapUpStatRowComponent', () => {
 
   it('collapses and expands the XP details without emitting an adjustment', () => {
     show();
-    const adjustment = vi.fn();
-    fixture.componentInstance.adjustment.subscribe(adjustment);
     const toggle = host.querySelector<HTMLButtonElement>('button[aria-label="Might experience"]')!;
 
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
@@ -64,25 +64,24 @@ describe('WrapUpStatRowComponent', () => {
     fixture.detectChanges();
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(host.querySelector('.collapsed')).toBeNull();
-    expect(adjustment).not.toHaveBeenCalled();
+    expect(row.increase).not.toHaveBeenCalled();
+    expect(row.decrease).not.toHaveBeenCalled();
   });
 
   it.each([['Increase', 'increase'], ['Decrease', 'decrease']] as const)(
-    'emits the row key and direction for %s only when enabled',
+    'calls the row action for %s only when enabled',
     (label, direction) => {
       show();
-      const adjustment = vi.fn();
-      fixture.componentInstance.adjustment.subscribe(adjustment);
       const button = host.querySelector<HTMLButtonElement>(`button[aria-label="${label} Might"]`)!;
 
       expect(button.title).toBe(row[`${direction}Title`]);
       button.click();
-      expect(adjustment).toHaveBeenCalledExactlyOnceWith({ key: row.key, direction });
+      expect(row[direction]).toHaveBeenCalledExactlyOnceWith();
 
       show(direction === 'increase' ? { canIncrease: false } : { canDecrease: false });
       expect(button.disabled).toBe(true);
       button.click();
-      expect(adjustment).toHaveBeenCalledTimes(1);
+      expect(row[direction]).toHaveBeenCalledTimes(1);
     },
   );
 });

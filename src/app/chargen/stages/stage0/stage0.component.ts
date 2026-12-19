@@ -10,6 +10,7 @@ import { Affiliation, affiliationTags, affiliationLanguages } from '../affiliati
 export { affiliationLanguages } from '../affiliation';
 import { AffComponent } from '../newaff/aff/aff.component';
 import { NewaffComponent } from '../newaff/newaff.component';
+import { disclosure } from '../../../utils/disclosure';
 import { stageTitle } from '../stage';
 import { DefaultExpComponent } from './default-exp/default-exp.component';
 import { EMPTY_EXPERIENCE, Report, SavedStage0 } from '../../../character/saved';
@@ -39,7 +40,7 @@ export class Stage0Component {
   private activeOrder?: Affiliation;
   @ViewChild('langsel') langsel?: OrExpComponent;
 
-  visible = true;
+  readonly panel = disclosure(true, () => this.isComplete);
   /** Undefined preserves legacy stage-1 selections; new explicit choices are birth facts. */
   selectedPhenotype?: string;
   @Input() legacyPhenotype?: string;
@@ -168,9 +169,5 @@ export class Stage0Component {
     } else {
       this.changed.emit();
     }
-  }
-
-  toggleVisibility(visible: boolean): void {
-    this.visible = visible;
   }
 }

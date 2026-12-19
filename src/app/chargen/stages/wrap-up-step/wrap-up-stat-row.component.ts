@@ -1,8 +1,11 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { disclosure } from '../../../utils/disclosure';
 import type { Requirement } from '../../../rules-engine/rules-data';
 
+/** Display values and guarded XP actions for one wrap-up stat. */
 export interface WrapUpStatRow {
-  key: string;
+  increase(): void;
+  decrease(): void;
   label: string;
   reqs: readonly { req: Requirement; source: string; met: boolean }[];
   exps: readonly { source: string; Quantity: number }[];
@@ -14,11 +17,6 @@ export interface WrapUpStatRow {
   decreaseTitle: string;
 }
 
-export interface WrapUpStatRowChange {
-  key: string;
-  direction: 'increase' | 'decrease';
-}
-
 @Component({
   selector: 'app-wrap-up-stat-row',
   templateUrl: './wrap-up-stat-row.component.html',
@@ -28,8 +26,7 @@ export interface WrapUpStatRowChange {
 })
 export class WrapUpStatRowComponent {
   @Input({ required: true }) row!: WrapUpStatRow;
-  @Output() readonly adjustment = new EventEmitter<WrapUpStatRowChange>();
-  protected readonly collapsed = signal(false);
+  protected readonly details = disclosure(true);
 
   protected labelParts(label: string): string[] {
     return label.match(/[^/]+\/?|\//g) ?? [label];

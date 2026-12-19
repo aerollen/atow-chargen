@@ -35,18 +35,18 @@ describe('trait instance wrap-up', () => {
     const strength = component.TraitSummaries.find(item => item.totalXp === 150)!;
     expect(strength).toMatchObject({ level: 0, excessXp: 150, canDecrease: true });
     const emit = vi.spyOn(component.adjustmentsChange, 'emit');
-    component.decreaseTrait(strength);
+    component.statRow(strength).decrease();
     expect(component.remainingXpPool).toBe(150);
     expect(emit).toHaveBeenLastCalledWith(expect.arrayContaining([
       { Stat: 'trait:exceptional-attribute', Params: { attribute: 'attribute:strength' }, Quantity: -150, source: 'Optimization' }
     ]));
     const enemy = component.TraitSummaries.find(item => item.totalXp === -125)!;
-    component.decreaseTrait(enemy);
+    component.statRow(enemy).decrease();
     expect(component.remainingXpPool).toBe(225);
     expect(component.TraitSummaries.filter(item => item.trait.Id === 'trait:enemy').map(item => item.totalXp)).toEqual([-200, -100]);
     const aptitude = component.TraitSummaries.find(item => item.trait.Id === 'trait:natural-aptitude')!;
     expect(aptitude).toMatchObject({ level: 0, excessXp: 300 });
-    component.decreaseTrait(aptitude);
+    component.statRow(aptitude).decrease();
     expect(component.remainingXpPool).toBe(525);
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Exceptional Attribute/Dexterity');
@@ -59,14 +59,14 @@ describe('trait instance wrap-up', () => {
     fixture.detectChanges();
     const component = fixture.componentInstance;
     const row = () => component.TraitSummaries.find(item => item.ref.Stat === 'trait:implant')!;
-    component.increaseTrait(row());
+    component.statRow(row()).increase();
     expect(row()).toMatchObject({ level: 2, totalXp: 200 });
-    component.increaseTrait(row());
+    component.statRow(row()).increase();
     expect(row()).toMatchObject({ level: 3, totalXp: 300, canIncrease: false });
     expect(component.remainingXpPool).toBe(0);
-    component.decreaseTrait(row());
+    component.statRow(row()).decrease();
     expect(row().totalXp).toBe(200);
-    component.decreaseTrait(row());
+    component.statRow(row()).decrease();
     expect(row()).toMatchObject({ level: 1, totalXp: 150 });
     expect(component.remainingXpPool).toBe(150);
   });
@@ -78,10 +78,10 @@ describe('trait instance wrap-up', () => {
     const component = fixture.componentInstance;
     const strength = () => component.TraitSummaries.find(item => item.ref.Params?.['attribute'] === 'attribute:strength')!;
     const dexterity = () => component.TraitSummaries.find(item => item.ref.Params?.['attribute'] === 'attribute:dexterity')!;
-    component.increaseTrait(strength());
+    component.statRow(strength()).increase();
     expect(strength()).toMatchObject({ totalXp: 200, undoXp: 50 });
     expect(dexterity()).toMatchObject({ totalXp: 200, undoXp: 0 });
-    component.decreaseTrait(strength());
+    component.statRow(strength()).decrease();
     expect(strength().totalXp).toBe(150);
     expect(dexterity().totalXp).toBe(200);
     expect(component.remainingXpPool).toBe(50);
@@ -97,7 +97,7 @@ describe('trait instance wrap-up', () => {
     const component = fixture.componentInstance;
     const aptitude = component.TraitSummaries.find(item => item.trait.Id === 'trait:natural-aptitude')!;
     expect(aptitude).toMatchObject({ minLevel: 5, canIncrease: true, canDecrease: false });
-    component.increaseTrait(aptitude);
+    component.statRow(aptitude).increase();
     expect(component.TraitSummaries.find(item => item.trait.Id === 'trait:natural-aptitude')).toMatchObject({ level: 5, totalXp: 500 });
     expect(component.remainingXpPool).toBe(0);
   });
@@ -109,9 +109,9 @@ describe('trait instance wrap-up', () => {
     fixture.detectChanges();
     const component = fixture.componentInstance;
     const emit = vi.spyOn(component.adjustmentsChange, 'emit');
-    component.purchaseNaturalAptitude({ Stat: 'trait:natural-aptitude', Params: { skill: 'skill:technician' } });
+    component.naturalAptitude.purchase({ Stat: 'trait:natural-aptitude', Params: { skill: 'skill:technician' } });
     expect(emit).not.toHaveBeenCalled();
-    component.purchaseNaturalAptitude({ Stat: 'trait:natural-aptitude', Params: { skill: 'skill:technician', subskill: 'mechanical' } });
+    component.naturalAptitude.purchase({ Stat: 'trait:natural-aptitude', Params: { skill: 'skill:technician', subskill: 'mechanical' } });
     expect(emit).toHaveBeenCalledWith(expect.arrayContaining([{ Stat: 'trait:natural-aptitude', Params: { skill: 'skill:technician', subskill: 'mechanical' }, Quantity: 500, source: 'Wrap-up adjustment' }]));
     expect(component.remainingXpPool).toBe(0);
   });
@@ -121,7 +121,7 @@ describe('trait instance wrap-up', () => {
     const component = fixture.componentInstance;
     const enemy = component.TraitSummaries.find(item => item.totalXp === -125)!;
     const emit = vi.spyOn(component.adjustmentsChange, 'emit');
-    component.decreaseTrait(enemy);
+    component.statRow(enemy).decrease();
     expect(component.remainingXpPool).toBe(75);
     fixture.componentRef.setInput('Adjustments', emit.mock.calls.at(-1)![0]);
     fixture.componentRef.setInput('XpPool', 75);
@@ -149,7 +149,7 @@ describe('trait instance wrap-up', () => {
     expect(component.SkillSummaries[0].level).toBe(4);
     const trait = component.TraitSummaries[0];
     expect(trait.canDecrease).toBe(false);
-    component.decreaseTrait(trait);
+    component.statRow(trait).decrease();
     expect(component.SkillSummaries[0].level).toBe(4);
     expect(component.remainingXpPool).toBe(0);
   });
@@ -171,7 +171,7 @@ describe('trait instance wrap-up', () => {
     expect(a).toMatchObject({ minLevel: -1, increaseXp: 125, canIncrease: true });
     expect(b.reqs).toHaveLength(0);
     expect(b.canIncrease).toBe(true);
-    component.increaseTrait(a);
+    component.statRow(a).increase();
     expect(component.TraitSummaries.map(item => item.totalXp)).toEqual([-100, -100]);
     expect(component.remainingXpPool).toBe(0);
   });

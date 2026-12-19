@@ -1,11 +1,11 @@
 <div class="row">
-  <div class="leftside column" [class.collapsed]="!summaryExpanded">
+  <div class="leftside column" [class.collapsed]="!summary.expanded()">
     <button type="button" class="panel-toggle" aria-label="Character summary"
-      aria-controls="character-summary-panel" [attr.aria-expanded]="summaryExpanded"
-      (click)="summaryExpanded = !summaryExpanded">
-      <span aria-hidden="true">{{ summaryExpanded ? '▾' : '▸' }}</span>
+      aria-controls="character-summary-panel" [attr.aria-expanded]="summary.expanded()"
+      (click)="summary.toggle()">
+      <span aria-hidden="true">{{ summary.indicator() }}</span>
     </button>
-    <div id="character-summary-panel" class="summary-panel" [hidden]="!summaryExpanded">
+    <div id="character-summary-panel" class="summary-panel" [hidden]="!summary.expanded()">
       <div class="character-summary">
         @for (problem of ledger.phenotype.problems; track $index) { <p class="incomplete">{{ problem }}</p> }
         @if (serviceDescription; as service) {
@@ -35,10 +35,10 @@
         <h4 class="river-exp-total"><span>Total Exp </span><span class="river-exp-value">{{ TotalExp }}</span></h4>
         <div class="summary-toggle experience-toggle">
           <label for="showExp">show exp?</label>
-          <input type="checkbox" id="showExp" name="showExp" checked #itemizedExp
-            (change)="showHideItemizedExp($event)" />
+          <input type="checkbox" id="showExp" name="showExp" [checked]="summary.experience.expanded()"
+            (change)="summary.experience.toggle()" />
         </div>
-        @if (itemizedExp.value === 'on') {
+        @if (summary.experience.expanded()) {
         @for (exp of Experience; track $index) {
         @if (exp.Quantity !== 0) {
         <span class="wrapper itemized experience-item">
@@ -54,10 +54,10 @@
       <div class="reqs">
         <div class="summary-toggle req-toggle">
           <label for="showReqs">show reqs?</label>
-          <input type="checkbox" id="showReqs" name="showReqs" checked #itemizedReqs
-            (change)="showHideItemizedReqs($event)" />
+          <input type="checkbox" id="showReqs" name="showReqs" [checked]="summary.requirements.expanded()"
+            (change)="summary.requirements.toggle()" />
         </div>
-        @if (itemizedReqs.value === 'on') {
+        @if (summary.requirements.expanded()) {
         @for (req of ReqsForDisplay; track $index) {
         <app-requirement-display class="req-item" [requirement]="req" [showHeading]="false" [compact]="true" />
         }
@@ -67,7 +67,7 @@
   </div>
   <!-- Stages are in the order they happen, so each binds to the ones before it; the column shows the latest first. -->
   <div class="main column">
-    <div class="river-stages" appRevealScroll [hidden]="activeRiverTab !== 'stages'">
+    <div class="river-stages" appRevealScroll [hidden]="!tabs.stages.active">
       <app-stage0 #stageZero [legacyPhenotype]="legacyPhenotype" [startingYear]="vitals.age.yearOfBirth" [campaignYear]="vitals.age.startingYear" [archtype]="character.archetype" />
       @if (stageZero.currentAffiliation; as affiliation) {
         <app-module-stage #stageOne data-reveal-section [stage]="1" [startingYear]="vitals.birthYearChanged" [birthYear]="vitals.age.yearOfBirth"
@@ -105,13 +105,13 @@
                 <p>Stage {{ requiredStage }} must follow the selected module. Adjust the starting age or year if it cannot fit.</p>
               }
               @if (readyForWrapupStep) {
-                <input type="button" title="Wrapup" value="Wrapup" [disabled]="hasWrapupTab" (click)="wrapup()"/>
+                <input type="button" title="Wrapup" value="Wrapup" [disabled]="tabs.visible" (click)="tabs.wrapup.select()"/>
               }
-              @if (canOfferRealLifeStage(3)) {
-                <input type="button" title="AddStage3" value="Add Stage 3" [disabled]="latestRealLifeIncomplete" (click)="addRealLife(3)"/>
-              }
-              @if (canOfferRealLifeStage(4)) {
-                <input type="button" title="AddStage4" value="Add Stage 4" [disabled]="latestRealLifeIncomplete" (click)="addRealLife(4)"/>
+              @for (offer of stageOffers; track offer.stage) {
+                @if (offer.available) {
+                  <input type="button" title="AddStage{{ offer.stage }}" value="Add Stage {{ offer.stage }}"
+                    [disabled]="offer.disabled" (click)="offer.add()"/>
+                }
               }
               @if (RealLife.length !== 0) {
                 <input type="button" title="Remove" value="Remove Latest" (click)="removeRealLife()"/>
@@ -122,7 +122,7 @@
       }
     </div>
 
-    @if (hasWrapupTab && activeRiverTab === 'wrapup') {
+    @if (tabs.wrapup.active) {
       <div class="river-wrapup" role="tabpanel">
             @if (wrapUpState; as wrapUp) {
               <app-wrap-up-step [Birth]="birthContext"
@@ -138,16 +138,12 @@
       </div>
     }
 
-    @if (hasWrapupTab) {
+    @if (tabs.visible) {
       <div class="river-tabs" role="tablist">
-        <button type="button" role="tab" class="river-tab" [class.active]="activeRiverTab === 'stages'"
-          [attr.aria-selected]="activeRiverTab === 'stages'" (click)="selectRiverTab('stages')">
-          Life Path
-        </button>
-        <button type="button" role="tab" class="river-tab" [class.active]="activeRiverTab === 'wrapup'"
-          [attr.aria-selected]="activeRiverTab === 'wrapup'" (click)="selectRiverTab('wrapup')">
-          Wrap-up
-        </button>
+        @for (tab of tabs.items; track tab.label) {
+          <button type="button" role="tab" class="river-tab" [class.active]="tab.active"
+            [attr.aria-selected]="tab.active" (click)="tab.select()">{{ tab.label }}</button>
+        }
       </div>
     }
 

@@ -1,29 +1,29 @@
 <div class="underconstruction">
-  @if (character) {
+  @if (characterActions.canToggle()) {
     <button type="button" class="panel-toggle" aria-label="Character actions"
-      aria-controls="character-actions" [attr.aria-expanded]="characterActionsExpanded"
-      (click)="characterActionsExpanded = !characterActionsExpanded">
-      <span aria-hidden="true">{{ characterActionsExpanded ? '▾' : '▸' }}</span>
+      aria-controls="character-actions" [attr.aria-expanded]="characterActions.expanded()"
+      (click)="characterActions.toggle()">
+      <span aria-hidden="true">{{ characterActions.indicator() }}</span>
     </button>
   }
-  <div id="character-actions" [hidden]="!!character && !characterActionsExpanded">
+  <div id="character-actions" [hidden]="!characterActions.expanded()">
     <div>
-      <label for="newchar">New</label><input type="button" value="+" id="newchar" name="newchar" (click)="Start()" />
+      <label for="newchar">New</label><input type="button" value="+" id="newchar" name="newchar" (click)="characterActions.start()" />
     </div>
     @if (character) {
       <div>
-        <label for="savchar">Save</label><input type="button" value="..." id="savchar" name="savchar" (click)="Save()" />
+        <label for="savchar">Save</label><input type="button" value="..." id="savchar" name="savchar" (click)="characterActions.save()" />
       </div>
     }
     <div>
-      <label for="oldchar">Load</label><input type="file" accept=".json,application/json" id="oldchar" name="oldchar" (change)="Load($event)" />
+      <label for="oldchar">Load</label><input type="file" accept=".json,application/json" id="oldchar" name="oldchar" #fileInput (change)="characterActions.pick(fileInput)" />
     </div>
   </div>
-  @if (loadProblems.length) {
+  @if (characterActions.report; as report) {
     <div class="load-problems" role="alert">
-      <p>Some of {{ loadedFile ?? 'the file' }} couldn’t be loaded:</p>
+      <p>Some of {{ report.file }} couldn’t be loaded:</p>
       <ul>
-        @for (problem of loadProblems; track $index) {
+        @for (problem of report.problems; track $index) {
           <li>{{ problem }}</li>
         }
       </ul>

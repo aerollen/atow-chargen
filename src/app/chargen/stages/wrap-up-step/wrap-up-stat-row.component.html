@@ -1,7 +1,7 @@
-<div class="attribute-row" [class.collapsed]="collapsed()">
+<div class="attribute-row" [class.collapsed]="!details.expanded()">
   <button class="panel-toggle row-toggle" type="button"
-    [attr.aria-label]="row.label + ' experience'" [attr.aria-expanded]="!collapsed()"
-    (click)="collapsed.set(!collapsed())">{{ collapsed() ? '▸' : '▾' }}</button>
+    [attr.aria-label]="row.label + ' experience'" [attr.aria-expanded]="details.expanded()"
+    (click)="details.toggle()">{{ details.indicator() }}</button>
   <div class="attribute-header">
     <strong>@for (part of labelParts(row.label); track $index) {<span class="label-part">{{ part }}</span><wbr>}</strong>
     <div class="attribute-details">
@@ -36,10 +36,10 @@
       </div>
       <button type="button" [disabled]="!row.canDecrease" [title]="row.decreaseTitle"
         [attr.aria-label]="'Decrease ' + row.label"
-        (click)="adjustment.emit({ key: row.key, direction: 'decrease' })">-</button>
+        (click)="row.decrease()">-</button>
       <button type="button" [disabled]="!row.canIncrease" [title]="row.increaseTitle"
         [attr.aria-label]="'Increase ' + row.label"
-        (click)="adjustment.emit({ key: row.key, direction: 'increase' })">+</button>
+        (click)="row.increase()">+</button>
     </div>
   </div>
 </div>

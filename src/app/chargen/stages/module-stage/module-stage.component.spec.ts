@@ -277,8 +277,11 @@ describe('ModuleStageComponent', () => {
     expect(completions.at(-1)).toEqual([{ Stat: 'attribute:might', Quantity: 50 }]);
     expect(endYear).toBe(106);
 
-    one<HTMLButtonElement>(fixture, '#toggleVisibilityStage1').click();
+    const toggle = one<HTMLButtonElement>(fixture, '#toggleVisibilityStage1');
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    toggle.click();
     await settle(fixture);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(one(fixture, '.stage-timeline').closest('[hidden]')).not.toBeNull();
 
     fixture.componentRef.setInput('campaignYear', 105);
@@ -286,6 +289,12 @@ describe('ModuleStageComponent', () => {
     expect(component.isComplete).toBe(false);
     expect(all(fixture, '#toggleVisibilityStage1')).toHaveLength(0);
     expect(one(fixture, '.stage-timeline').closest('[hidden]')).toBeNull();
+    component.panel.toggle();
+    expect(component.panel.expanded()).toBe(true);
+
+    fixture.componentRef.setInput('campaignYear', 106);
+    await settle(fixture);
+    expect(one(fixture, '#toggleVisibilityStage1').getAttribute('aria-expanded')).toBe('false');
   });
 
   it('offers a module from another stage when its condition holds, lasting until an age', async () => {

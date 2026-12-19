@@ -294,7 +294,7 @@ describe('Free Rasalhague character persistence', () => {
     await fillChoices(fixture, one(fixture, 'app-stage0'));
     expect(fixture.componentInstance.stageZero!.grantedTags).not.toContain('location:clan');
     await completeChildhood(fixture, origin === 'Ghost Bear Dominion');
-    fixture.componentInstance.addRealLife(4);
+    fixture.componentInstance.stage4Offer.add();
     await settle(fixture);
     await chooseText(fixture, '#bkg4', 'Guerilla Insurgent');
     const saved = fixture.componentInstance.snapshot()!;
@@ -354,7 +354,7 @@ async function startSibko(caste: string) {
   expect(fixture.componentInstance.stageTwo?.isComplete).toBe(true);
   expect(fixture.componentInstance.stageTwo?.fieldRebate).toBe(86);
   expect(fixture.componentInstance.stageTwo?.acquiredFieldGroups.map(group => group.id)).toContain('field:clan-cavalry');
-  fixture.componentInstance.addRealLife(4);
+  fixture.componentInstance.stage4Offer.add();
   await settle(fixture);
   return fixture;
 }
@@ -474,7 +474,7 @@ async function acceptModule(fixture: Fixture, host: Element) {
 
 // Adds ANOTHER stage-4 module after the existing ones.
 async function addModule(fixture: Fixture, background: string, option?: string) {
-  fixture.componentInstance.addRealLife(4);
+  fixture.componentInstance.stage4Offer.add();
   await settle(fixture);
   const host = lastHost(fixture);
   await chooseModule(fixture, host, background, option);
@@ -482,7 +482,7 @@ async function addModule(fixture: Fixture, background: string, option?: string) 
 }
 
 async function addSchool(fixture: Fixture, school: string, field: string) {
-  fixture.componentInstance.addRealLife(3);
+  fixture.componentInstance.stage3Offer.add();
   await settle(fixture);
   const host = one(fixture, 'app-stage3');
   await chooseText(fixture, host.querySelector<HTMLSelectElement>('#bkg3')!, school);
@@ -912,6 +912,28 @@ describe('CharacterComponent biology and trait XP', () => {
       expect(all(fixture, 'app-module-stage').length).toBe(0);
     });
 
+    it('keeps summary visibility independent for XP and requirements across panel toggles', () => {
+      const xp = one<HTMLInputElement>(fixture, '#showExp');
+      xp.click();
+      fixture.detectChanges();
+      expect(all(fixture, '.experience-item')).toHaveLength(0);
+      expect(all(fixture, '.req-item')).toHaveLength(2);
+
+      component.summary.toggle();
+      fixture.detectChanges();
+      expect(one(fixture, '#character-summary-panel').hidden).toBe(true);
+      one(fixture, '[aria-controls="character-summary-panel"]').click();
+      one(fixture, '#showReqs').click();
+      fixture.detectChanges();
+      expect(one(fixture, '#character-summary-panel').hidden).toBe(false);
+      expect(xp.checked).toBe(false);
+      expect(all(fixture, '.req-item')).toHaveLength(0);
+      xp.click();
+      fixture.detectChanges();
+      expect(all(fixture, '.experience-item')).toHaveLength(1);
+      expect(component.TotalExp).toBe(25);
+    });
+
     it('shows the target label and EXP amount without attribute calculations', () => {
       const items = all(fixture, '.experience-item');
       expect(items.length).toBeGreaterThan(0);
@@ -945,7 +967,7 @@ describe('CharacterComponent biology and trait XP', () => {
       bind(component);
       const purchase = vi.fn();
       wrapup.componentInstance.adjustmentsChange.subscribe(purchase);
-      wrapup.componentInstance.increaseTrait(wrapup.componentInstance.TraitSummaries.find(item => item.ref.Stat === 'trait:fortune')!);
+      wrapup.componentInstance.statRow(wrapup.componentInstance.TraitSummaries.find(item => item.ref.Stat === 'trait:fortune')!).increase();
       component.onWrapUpAdjustments(purchase.mock.lastCall![0]);
       await settle(fixture);
       const saved = component.snapshot()!;
@@ -958,7 +980,7 @@ describe('CharacterComponent biology and trait XP', () => {
       await settle(loaded);
       expect(loaded.componentInstance.snapshot()).toEqual(saved);
       bind(loaded.componentInstance);
-      wrapup.componentInstance.decreaseTrait(wrapup.componentInstance.TraitSummaries.find(item => item.ref.Stat === 'trait:fortune')!);
+      wrapup.componentInstance.statRow(wrapup.componentInstance.TraitSummaries.find(item => item.ref.Stat === 'trait:fortune')!).decrease();
       loaded.componentInstance.onWrapUpAdjustments(purchase.mock.lastCall![0]);
       expect(loaded.componentInstance.ledger.xp({ Stat: 'trait:fortune' })).toBe(25);
       expect(loaded.componentInstance.wrapUpState.xpPool).toBe(originalPool - 25);
@@ -1045,7 +1067,7 @@ describe('CharacterComponent biology and trait XP', () => {
       await type(fixture, '#startingAge', '28', 'change');
       await finishChildhood();
       for (const index of [2, 3]) {
-        component.addRealLife(4);
+        component.stage4Offer.add();
         await settle(fixture);
         await chooseText(fixture, select(stage(index), '#bkg4'), 'Job');
         await chooseText(fixture, select(stage(index), '#bkgopt4'), 'Night shift');
@@ -1097,17 +1119,20 @@ describe('CharacterComponent biology and trait XP', () => {
       await setCampaignYear(95);
       expect(all(fixture, 'input[title="AddStage3"]')).toHaveLength(1);
       expect(all(fixture, 'input[title="AddStage4"]')).toHaveLength(0);
-      component.addRealLife(4);
+      component.stage4Offer.add();
       expect(component.RealLife).toHaveLength(0);
     });
 
     it('requires a specified next stage before allowing wrap-up', async () => {
       await finishChildhood();
       vi.spyOn(component.stageTwo!, 'nextStage', 'get').mockReturnValue(4);
-      expect(component.canOfferRealLifeStage(3)).toBe(false);
-      expect(component.canOfferRealLifeStage(4)).toBe(true);
+      expect(component.stage3Offer.available).toBe(false);
+      const offer = component.stage4Offer;
+      expect(offer.available).toBe(true);
       await setCampaignYear(93);
-      expect(component.canOfferRealLifeStage(4)).toBe(false);
+      expect(offer.available).toBe(false);
+      offer.add();
+      expect(component.RealLife).toHaveLength(0);
       expect(component.readyForWrapupStep).toBe(false);
     });
 
@@ -1130,7 +1155,7 @@ describe('CharacterComponent biology and trait XP', () => {
       await finishChildhood();
       const tags = vi.spyOn(component.stageTwo!, 'grantedTags', 'get').mockReturnValue(['field:officer-training']);
       vi.spyOn(component, 'rankLevel', 'get').mockReturnValue(4);
-      component.selectRiverTab('stages');
+      component.tabs.stages.select();
       await settle(fixture);
       expect(component.readyForWrapupStep).toBe(false);
       await chooseText(fixture, '#rank-track', 'Enlisted');
@@ -1163,7 +1188,18 @@ describe('CharacterComponent biology and trait XP', () => {
       expect(all(fixture, 'input[title="AddStage3"], input[title="AddStage4"]')).toHaveLength(0);
       one<HTMLInputElement>(fixture, 'input[title="Wrapup"]').click();
       await settle(fixture);
-      expect(component.activeRiverTab).toBe('wrapup');
+      expect(component.tabs.wrapup.active).toBe(true);
+      const tabs = all(fixture, '.river-tab');
+      tabs[0].click();
+      await settle(fixture);
+      expect(tabs.map(tab => tab.getAttribute('aria-selected'))).toEqual(['true', 'false']);
+      expect(one<HTMLInputElement>(fixture, 'input[title="Wrapup"]').disabled).toBe(true);
+      tabs[1].click();
+      await settle(fixture);
+      expect(tabs.map(tab => tab.getAttribute('aria-selected'))).toEqual(['false', 'true']);
+      component.resetRealLife();
+      expect(all(fixture, '.river-tab')).toHaveLength(0);
+      expect(component.tabs.stages.active).toBe(true);
     });
 
     it('rejects a job ending in 3077, then accepts it when it ends at the 3076 cutoff', async () => {
@@ -1173,7 +1209,7 @@ describe('CharacterComponent biology and trait XP', () => {
       expect(component.stageTwo?.affYear).toBe(3072);
       expect(all(fixture, 'input[title="AddStage3"]')).toHaveLength(1);
       expect(all(fixture, 'input[title="AddStage4"]')).toHaveLength(0);
-      component.addRealLife(4);
+      component.stage4Offer.add();
       expect(component.RealLife).toHaveLength(0);
 
       await type(fixture, '#startingAge', '17', 'change');
@@ -1187,7 +1223,7 @@ describe('CharacterComponent biology and trait XP', () => {
       expect(all(fixture, 'input[title="AddStage3"], input[title="AddStage4"]')).toHaveLength(0);
       one<HTMLInputElement>(fixture, 'input[title="Wrapup"]').click();
       await settle(fixture);
-      expect(component.activeRiverTab).toBe('wrapup');
+      expect(component.tabs.wrapup.active).toBe(true);
       expect(component.Experience).toContainEqual({ Stat: 'trait:fortune', Quantity: 10 });
     });
   });
@@ -1252,7 +1288,7 @@ describe('CharacterComponent biology and trait XP', () => {
 
     it('keeps an overlong saved module editable without allowing Wrap-up', async () => {
       await finishChildhood();
-      component.addRealLife(4);
+      component.stage4Offer.add();
       await settle(fixture);
       await chooseText(fixture, select(stage(2), '#bkg4'), 'Job');
       await chooseText(fixture, select(stage(2), '#bkgopt4'), 'Night shift');

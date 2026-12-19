@@ -1,4 +1,5 @@
-import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Input, QueryList, ViewChild, ViewChildren, inject } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, QueryList, ViewChild, ViewChildren, inject } from '@angular/core';
+import { disclosure } from '../../utils/disclosure';
 import { Character } from '../../character/character';
 import { Rank } from '../../character/rank';
 import { kindOf } from '../../rules-engine/catalog';
@@ -40,7 +41,11 @@ export type RealLifeStage = { id: number, stage: 3 | 4, previous: StageComponent
   standalone: false
 })
 export class CharacterComponent implements AfterViewInit {
-  summaryExpanded = true;
+  readonly summary = {
+    ...disclosure(true),
+    experience: disclosure(true),
+    requirements: disclosure(true),
+  };
   @Input({ required: true }) character!: Character;
 
   @ViewChild('vitals') vitals?: VitalsComponent;
@@ -48,15 +53,11 @@ export class CharacterComponent implements AfterViewInit {
   @ViewChild('stageOne') stageOne?: ModuleStageComponent;
   @ViewChild('stageTwo') stageTwo?: ModuleStageComponent;
   @ViewChildren('realLife') realLife?: QueryList<StageComponent>;
-  @ViewChild('itemizedExp') itemizedExp!: ElementRef<HTMLInputElement>;
-  @ViewChild('itemizedReqs') itemizedReqs!: ElementRef<HTMLInputElement>;
   @ViewChild('wrapUpStep') wrapUpStep?: WrapUpStepComponent;
 
   /** Stages 3 and 4, oldest first. */
   RealLife: RealLifeStage[] = [];
   ghostBearPilotSkill?: string;
-  private wrapupOpened = false;
-  private selectedRiverTab: 'stages' | 'wrapup' = 'stages';
   private nextId = 0;
   private ledgerCache?: { key: string, ledger: XpLedger };
   private experienceCache?: { ledger: XpLedger, experience: Award[] };
@@ -66,16 +67,43 @@ export class CharacterComponent implements AfterViewInit {
   private readonly ref = inject(ChangeDetectorRef);
   private readonly rules = inject(RulesService);
 
-  get hasWrapupTab(): boolean {
-    if (!this.readyForWrapupStep) {
-      this.wrapupOpened = false;
-      this.selectedRiverTab = 'stages';
-    }
-    return this.wrapupOpened;
-  }
+  readonly tabs = this.createTabs();
 
-  get activeRiverTab(): 'stages' | 'wrapup' {
-    return this.hasWrapupTab ? this.selectedRiverTab : 'stages';
+  private createTabs() {
+    // No selection means Life Path alone, before Wrap-up has opened.
+    let selected: 'stages' | 'wrapup' | undefined;
+    const selection = () => {
+      if (selected && !this.readyForWrapupStep) selected = undefined;
+      return selected;
+    };
+
+    const tab = (id: 'stages' | 'wrapup', label: string) => ({
+      label,
+
+      get active() { return (selection() ?? 'stages') === id; },
+
+      select: () => {
+        if (id === 'wrapup' && !this.readyForWrapupStep) return;
+        if (id === 'wrapup' || selection()) selected = id;
+        this.ref.detectChanges();
+      },
+    });
+    const stages = tab('stages', 'Life Path');
+    const wrapup = tab('wrapup', 'Wrap-up');
+
+    return {
+      stages,
+      wrapup,
+      items: [stages, wrapup],
+
+      get visible() { return selection() !== undefined; },
+
+      close() {
+        const wasOpen = selected !== undefined;
+        selected = undefined;
+        return wasOpen;
+      },
+    };
   }
 
   ngAfterViewInit(): void {
@@ -342,12 +370,33 @@ export class CharacterComponent implements AfterViewInit {
 
   /* ---------- real-life stages ---------- */
 
-  /** Whether another stage fits before the character's starting year. */
-  get canAddRealLifeStage(): boolean {
-    return this.canOfferRealLifeStage(3) || this.canOfferRealLifeStage(4);
+  readonly stage3Offer = this.stageOffer(3);
+  readonly stage4Offer = this.stageOffer(4);
+  readonly stageOffers = [this.stage3Offer, this.stage4Offer];
+
+  private stageOffer(stage: 3 | 4) {
+    const available = () => this.canOfferRealLifeStage(stage);
+    const incomplete = () => this.RealLife.length !== 0 && !this.realLife?.last?.isComplete;
+    return {
+      stage,
+
+      get available() { return available(); },
+
+      get disabled() { return incomplete(); },
+
+      add: () => {
+        const previous = this.latestStage;
+        if (previous?.isComplete && !incomplete() && available()) this.appendRealLife(stage, previous);
+      },
+    };
   }
 
-  canOfferRealLifeStage(stage: 3 | 4): boolean {
+  /** Whether another stage fits before the character's starting year. */
+  get canAddRealLifeStage(): boolean {
+    return this.stageOffers.some(offer => offer.available);
+  }
+
+  private canOfferRealLifeStage(stage: 3 | 4): boolean {
     const previous = this.latestStage;
     const vitals = this.vitals;
     if (!previous || !vitals) return false;
@@ -367,37 +416,23 @@ export class CharacterComponent implements AfterViewInit {
       .some(module => moduleFits(module, year, vitals.age.yearOfBirth, cutoff, context, bindings));
   }
 
-  /** Whether the latest real-life stage still has choices to make. */
-  get latestRealLifeIncomplete(): boolean {
-    return this.RealLife.length !== 0 && !(this.realLife?.last?.isComplete ?? false);
-  }
-
-  addRealLife(stage: 3 | 4): void {
-    const previous = this.latestStage;
-    if (!previous?.isComplete || !this.canOfferRealLifeStage(stage)) return;
-    this.appendRealLife(stage, previous);
-  }
-
   private appendRealLife(stage: 3 | 4, previous: StageComponent): void {
     this.RealLife = [...this.RealLife, { id: this.nextId++, stage, previous }];
-    this.wrapupOpened = false;
-    this.selectedRiverTab = 'stages';
+    this.tabs.close();
     this.ref.detectChanges();
   }
 
   removeRealLife(): void {
     this.RealLife = this.RealLife.slice(0, -1);
-    this.wrapupOpened = false;
-    this.selectedRiverTab = 'stages';
+    this.tabs.close();
     this.ref.detectChanges();
   }
 
   /** Drops the real-life stages, which may no longer fit after stage 2. */
   resetRealLife(): void {
-    if (this.RealLife.length === 0 && !this.wrapupOpened) return;
+    const wasOpen = this.tabs.close();
+    if (!this.RealLife.length && !wasOpen) return;
     this.RealLife = [];
-    this.wrapupOpened = false;
-    this.selectedRiverTab = 'stages';
     this.ref.detectChanges();
   }
 
@@ -471,20 +506,6 @@ export class CharacterComponent implements AfterViewInit {
     return problems;
   }
 
-  /* ---------- summary toggles ---------- */
-
-  showHideItemizedExp(_: Event): void {
-    this.toggleItemizedList(this.itemizedExp);
-  }
-
-  showHideItemizedReqs(_: Event): void {
-    this.toggleItemizedList(this.itemizedReqs);
-  }
-
-  private toggleItemizedList(input: ElementRef<HTMLInputElement>): void {
-    input.nativeElement.value = input.nativeElement.value === 'on' ? 'off' : 'on';
-  }
-
   get readyForWrapupStep(): boolean {
     if (!this.vitals || !this.stageZero?.isComplete || !this.stageOne || !this.stageTwo || this.ledger.phenotype.problems.length) return false;
     const cutoff = this.vitals.age.startingYear;
@@ -502,19 +523,6 @@ export class CharacterComponent implements AfterViewInit {
     return end !== undefined && end > cutoff;
   }
   
-  wrapup(): void {
-    if (!this.readyForWrapupStep) return;
-    this.wrapupOpened = true;
-    this.selectedRiverTab = 'wrapup';
-    this.ref.detectChanges();
-  }
-
-  selectRiverTab(tab: 'stages' | 'wrapup'): void {
-    this.selectedRiverTab = tab;
-    this.ref.detectChanges();
-  }
-
-
   get wrapUpState(): { baseAwards: SourcedAward[]; adjustments: SourcedAward[]; xpPool: number } {
     const startingXp = this.vitals?.targetExperience ?? this.rules.vitals.TargetExperience;
     // The resolved ledger already excludes refunded XP; do not add it again.
