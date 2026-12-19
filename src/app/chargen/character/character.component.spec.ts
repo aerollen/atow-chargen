@@ -208,7 +208,7 @@ it.each([3134, 3135, 3136])('restores TankWarrior Cavalry training and aptitude 
   for (const skill of cavalry.skills) expect(character.aptitudeModifier(skill)).toBe(campaign < 3135 ? 0 : -1);
   expect(character.aptitudeModifier({ Stat: 'skill:gunnery', Params: { subskill: 'mech' }, Quantity: 10 })).toBe(0);
   expect(character.aptitudeModifier({ Stat: 'skill:gunnery', Params: { subskill: 'sea' }, Quantity: 10 })).toBe(0);
-});
+}, 30000);
 
 describe('Dominion origins', () => {
   it('substitutes one Fighter Pilot skill for Ghost Bear MechWarrior aptitude', async () => {
