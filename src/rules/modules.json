@@ -2507,7 +2507,7 @@
                 ],
                 "Citation": {
                   "Book": "book:a-time-of-war",
-                  "Page": 71,
+                  "Page": 68,
                   "Notes": [
                     "Legacy saves retain field rebates in flexible XP; new selections return them to the XP pool."
                   ]
@@ -2761,6 +2761,17 @@
         }
       ],
       "Options": [
+        {
+          "Id": "cavalry",
+          "Timeline": [{"From":3107,"Add":{
+            "Label":"Cavalry",
+            "Prereq":{"Tag":"caste:tankwarrior"},
+            "Tags":["field:clan-cavalry"],
+            "FieldAwards":[{"Field":"field:clan-cavalry","Quantity":50,"RebatePerSkill":10,"InsertAt":0,"RulesYear":3076}],
+            "Experience":[],
+            "Citation":{"Book":"book:a-time-of-war","Page":68,"Notes":["Campaign ruling: TankWarriors use the Cavalry Field award in Trueborn Sibko. Era Report: 3145 p. 189 specifies the aptitude, not a training package."]}
+          }}]
+        },
         {
           "Id": "aerospace",
           "Timeline": [

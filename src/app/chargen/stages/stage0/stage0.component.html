@@ -60,4 +60,8 @@
     (changed)="checkForComplete()"
     (complete)="checkForComplete()"
     (affiliationChanged)="checkForComplete()" />
+  @if (aff.currentAffiliation && aff.orders.length) {
+    <app-stage0-aff #order [order]="true" [affiliations]="aff.orders"
+      (affiliationChanged)="checkForComplete()" (choice)="checkForComplete()" />
+  }
 </div>

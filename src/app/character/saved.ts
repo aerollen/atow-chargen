@@ -88,7 +88,7 @@ export type SavedVitals = {
   archetype?: ArchetypeId
 };
 
-export type SavedStage0 = { affiliation: SavedAffiliation, language: SavedPick, phenotype?: string };
+export type SavedStage0 = { affiliation: SavedAffiliation, order?: SavedAffiliation, language: SavedPick, phenotype?: string };
 
 export const SAVED_FORMAT = 'atow-chargen/character';
 export const SAVED_VERSION = 1;
@@ -250,7 +250,7 @@ const schema = {
     stage0: {
       type: 'object',
       required: ['affiliation', 'language'],
-      properties: { affiliation: { $ref: '#/$defs/affiliation' }, language: { $ref: '#/$defs/pick' }, phenotype: { type: 'string' } },
+      properties: { affiliation: { $ref: '#/$defs/affiliation' }, order: { $ref: '#/$defs/affiliation' }, language: { $ref: '#/$defs/pick' }, phenotype: { type: 'string' } },
       additionalProperties: false
     },
     adjustments: { type: 'array', items: { type: 'object', required: ['Stat', 'Quantity', 'source'], properties: { Stat: id, Params: { $ref: '#/$defs/params' }, Quantity: { type: 'integer' }, source: { type: 'string' } }, additionalProperties: false } },

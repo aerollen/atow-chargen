@@ -547,6 +547,28 @@ describe('ModuleStageComponent campaign restrictions', () => {
     expect(pair(loaded.componentInstance)).toEqual([]);
   });
 
+  it('offers the League Covert package after Police Academy and replaces it for Independent work', async () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const rules = TestBed.inject(RulesService);
+    const primary = rules.affiliations(rules.year(3050)!, { birthYear: 3050, campaignYear: 3079 })
+      .find(a => a.Id === 'affiliation:free-worlds-league')!;
+    const view = TestBed.createComponent(ModuleStageComponent);
+    view.componentRef.setInput('stage', 4);
+    view.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(3073)));
+    view.componentRef.setInput('birthYear', rules.year(3050));
+    view.componentRef.setInput('campaignYear', 3079);
+    view.componentRef.setInput('affiliation', { primary, subaffiliation: primary.Subaffiliations[0] });
+    view.componentRef.setInput('priorTags', ['school:police-academy']);
+    await settle(view);
+    await chooseText(view, '#bkg4', 'Covert Operations');
+    const league = { Stat: 'skill:investigation', Quantity: 40 };
+    expect(view.componentInstance.moduleExperience).toContainEqual(league);
+    view.componentInstance.changeCovertIndependent(true);
+    await settle(view);
+    expect(view.componentInstance.moduleExperience).not.toContainEqual(league);
+    expect(view.componentInstance.moduleExperience).toContainEqual({ Stat: 'skill:acting', Quantity: 50 });
+  });
+
   it('saves Independent Covert selection, replaces the normal package, and blocks repeating that selection', async () => {
     const world = structuredClone(bundledRules);
     const entity = world.modules.Modules.find(item => item.Id === 'module-4:covert-operations')!;

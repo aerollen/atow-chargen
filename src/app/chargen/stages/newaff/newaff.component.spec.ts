@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { AppModule } from '../../../app.module';
 import { Award } from '../../../rules-engine/experience';
 import { provideTestRules } from '../../../rules-engine/testing/fixtures';
-import { chooseText, one, optionTexts } from '../../../testing/dom';
+import { chooseText, one, optionTexts, type } from '../../../testing/dom';
 import { NewaffComponent } from './newaff.component';
 import { affiliationTags } from '../affiliation';
 
@@ -128,6 +128,31 @@ describe('NewaffComponent campaign context', () => {
     expect(origin.reqs).toContainEqual({ Stat: 'trait:phenotype', Params: { phenotype: 'aerospace' }, Present: true });
     expect(JSON.stringify(origin.reqs)).not.toContain('Sum');
   });
+
+  it('restores the younger Jade Falcon package with its Survival choice and caste', async () => {
+    const make = () => {
+      const fixture = TestBed.createComponent(NewaffComponent);
+      fixture.componentRef.setInput('currentYear', 3101);
+      fixture.componentRef.setInput('birthYear', 3101);
+      fixture.componentRef.setInput('campaignYear', 3135);
+      fixture.detectChanges();
+      return fixture;
+    };
+    const fixture = make();
+    await chooseText(fixture, '#aff', 'Inner Sphere Clans');
+    await chooseText(fixture, '#subaff', 'Jade Falcon');
+    await type(fixture, 'input[type="text"]', 'Desert');
+    await chooseText(fixture, '#caste', 'MechWarrior');
+    const restored = make();
+    restored.componentInstance.restore(fixture.componentInstance.snapshot(), issue => { throw new Error(issue); });
+    restored.detectChanges();
+    const origin = restored.componentInstance;
+    expect(origin.isComplete).toBe(true);
+    expect(origin.experience).toContainEqual({ Stat: 'skill:survival', Params: { subskill: 'Desert' }, Quantity: 10 });
+    expect(origin.experience).toContainEqual({ Stat: 'attribute:reflexes', Quantity: 50 });
+    expect(origin.currentAffiliation?.overlay?.Id).toBe('caste:mechwarrior');
+  });
+
   it('checks Jade Falcon service entry independently of campaign year and restores it', async () => {
     const make = () => {
       const fixture = TestBed.createComponent(NewaffComponent);
@@ -143,11 +168,12 @@ describe('NewaffComponent campaign context', () => {
     await chooseText(fixture, '#caste', 'ProtoMech');
     const component = fixture.componentInstance;
     expect(component.serviceYearValid).toBe(false);
+    const enterYear = (year: number) => type(fixture, 'input[type="number"][required]', String(year), 'input');
     for (const year of [3061, 3062, 3063, 3067, 3068, 3069]) {
-      component.serviceYear = year;
+      await enterYear(year);
       expect(component.serviceYearValid).toBe(year >= 3062 && year <= 3068);
     }
-    component.serviceYear = 3068;
+    await enterYear(3068);
     const restored = make();
     restored.componentInstance.restore(component.snapshot(), message => { throw new Error(message); });
     expect(restored.componentInstance.serviceYear).toBe(3068);
@@ -157,7 +183,7 @@ describe('NewaffComponent campaign context', () => {
     await chooseText(fixture, '#subaff', 'Wolf');
     await chooseText(fixture, '#caste', 'ProtoMech (Wolf-in-Exile only)');
     for (const year of [3074, 3075, 3076]) {
-      component.serviceYear = year;
+      await enterYear(year);
       expect(component.serviceYearValid).toBe(year <= 3075);
     }
   });
@@ -236,7 +262,22 @@ describe('NewaffComponent campaign context', () => {
     await chooseText(fixture, '#aff', 'Draconis Combine');
     await chooseText(fixture, '#subaff', 'Nova Cat District');
     await chooseText(fixture, '#caste', 'Mystic');
-    expect(affiliationTags(fixture.componentInstance.currentAffiliation)).toContain('rule:gm-permission');
+    const saved = fixture.componentInstance.snapshot();
+    const restored = TestBed.createComponent(NewaffComponent);
+    restored.componentRef.setInput('currentYear', 3090);
+    restored.componentRef.setInput('birthYear', 3090);
+    restored.componentRef.setInput('campaignYear', 3135);
+    restored.detectChanges();
+    const issues: string[] = [];
+    restored.componentInstance.restore(saved, issue => issues.push(issue));
+    restored.detectChanges();
+    expect(issues).toEqual([]);
+    expect(affiliationTags(restored.componentInstance.currentAffiliation)).toContain('rule:gm-permission');
+    expect(restored.componentInstance.experience).toContainEqual({ Stat: 'trait:sixth-sense', Quantity: 300 });
+    expect(restored.nativeElement.textContent).toContain('Requires GM permission');
+    await chooseText(restored, '#caste', 'Merchant');
+    expect(affiliationTags(restored.componentInstance.currentAffiliation)).not.toContain('rule:gm-permission');
+    expect(restored.nativeElement.textContent).not.toContain('Requires GM permission');
   });
 
   it('restores a Capellan selection and updates its package when campaign age changes', async () => {

@@ -278,13 +278,13 @@ function withAwardTotal<T extends Award>(awards: readonly T[], target: number): 
   return result;
 }
 
-export type PhenotypeGrant = Award & { source: string };
-export type ResolvedExperience<T extends Award = Award> = OpposedResolutionResult<T | PhenotypeGrant> & { ledger: XpLedger };
+export type AutomaticGrant = Award & { source: string };
+export type ResolvedExperience<T extends Award = Award> = OpposedResolutionResult<T | AutomaticGrant> & { ledger: XpLedger };
 
 /** Canonical resolved state for display, prerequisites, previews and pool accounting. */
 export function resolveExperience<T extends Award>(catalog: Catalog, raw: readonly T[], birth?: BirthContext): ResolvedExperience<T> {
   const phenotype = resolvePhenotype(catalog, selectedPhenotype(catalog, raw), birth);
-  const grants = phenotype.bonusTraits.map(ref => {
+  const grants: AutomaticGrant[] = phenotype.bonusTraits.map(ref => {
     const levels = catalog.validLevels(ref);
     if (!levels || levels.length !== 1) throw new Error(`Phenotype bonus trait ${ref.Stat} needs exactly one level`);
     const Quantity = catalog.xpAtLevel(ref, levels[0]);
@@ -292,6 +292,12 @@ export function resolveExperience<T extends Award>(catalog: Catalog, raw: readon
     if (!award) throw new Error(`Invalid phenotype bonus trait ${ref.Stat}`);
     return { ...award, source: phenotype.label };
   });
+  // Core p. 56: one automatic penalty for possessing Implant/Prosthetic, not per XP award.
+  if (birth?.context.tags.includes('affiliation:free-worlds-league')) {
+    const ledger = XpLedger.fromAwards(catalog, raw);
+    if (ledger.all.some(({ Ref }) => (Ref.Stat === 'trait:implant' || Ref.Stat === 'trait:prosthetic') && (ledger.level(Ref) ?? 0) > 0))
+      grants.push({ Stat: 'trait:reputation', Quantity: -100, source: 'Free Worlds League: Implant/Prosthetic' });
+  }
   const result = resolveOpposedTraits(catalog, [...raw, ...grants]);
   const freeXp = grants.reduce((sum, grant) => sum + grant.Quantity, 0);
   return { ...result, ledger: XpLedger.fromAwards(catalog, result.awards, birth, freeXp) };

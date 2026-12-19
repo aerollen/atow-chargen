@@ -15,6 +15,119 @@
     {"Id":"caste:aerospace-naval","Label":"Aerospace (Naval)","Tags":["caste:aerospace"],"Prereq":{"Stat":"trait:phenotype","Params":{"phenotype":"aerospace"},"Present":true},"Experience":[{"Stat":"attribute:body","Quantity":-50},{"Stat":"attribute:strength","Quantity":-50},{"Stat":"attribute:dexterity","Quantity":125},{"Stat":"attribute:reflexes","Quantity":125},{"Stat":"attribute:intelligence","Quantity":50},{"Stat":"attribute:charisma","Quantity":-25},{"Stat":"attribute:edge","Quantity":-100},{"Stat":"trait:compulsion","Params":{"trigger":"Arrogance"},"Quantity":-100},{"Stat":"trait:patient","Quantity":75},{"Stat":"trait:reputation","Quantity":75}],"Citation":{"Book":"book:a-time-of-war","Page":61}}
   ]}],
   "Affiliations": [
+    {"Id":"affiliation:free-worlds-league","CampaignProfiles":[
+      {"From":3076,"Through":3079,"MinAge":0,"RulesYear":3076},
+      {"From":3080,"Through":3145,"MinAge":0,"RulesYear":3080}
+    ],"Timeline":[{"From":3076,"Add":{
+      "Label":"Free Worlds League","Cost":150,"Tags":["location:inner-sphere"],"Bindings":{"affiliation":"Free Worlds"},
+      "PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},
+      "SecondaryLanguages":[
+        {"Stat":"skill:language","Params":{"subskill":"Greek"}},
+        {"Stat":"skill:language","Params":{"subskill":"Hindi"}},
+        {"Stat":"skill:language","Params":{"subskill":"Italian"}},
+        {"Stat":"skill:language","Params":{"subskill":"Mandarin"}},
+        {"Stat":"skill:language","Params":{"subskill":"Mongolian"}},
+        {"Stat":"skill:language","Params":{"subskill":"Romanian"}},
+        {"Stat":"skill:language","Params":{"subskill":"Slovak"}},
+        {"Stat":"skill:language","Params":{"subskill":"Spanish"}},
+        {"Stat":"skill:language","Params":{"subskill":"Urdu"}}
+      ],
+      "Protocol":{"Stat":"skill:protocol","Params":{"subskill":"Free Worlds"}},
+      "Experience":[
+        {"Or":[
+          {"Stat":"skill:language","Params":{"subskill":"Greek"}},
+          {"Stat":"skill:language","Params":{"subskill":"Hindi"}},
+          {"Stat":"skill:language","Params":{"subskill":"Italian"}},
+          {"Stat":"skill:language","Params":{"subskill":"Mandarin"}},
+          {"Stat":"skill:language","Params":{"subskill":"Mongolian"}},
+          {"Stat":"skill:language","Params":{"subskill":"Romanian"}},
+          {"Stat":"skill:language","Params":{"subskill":"Slovak"}},
+          {"Stat":"skill:language","Params":{"subskill":"Spanish"}},
+          {"Stat":"skill:language","Params":{"subskill":"Urdu"}}
+        ],"Quantity":15},
+        {"Stat":"skill:art","Params":{"subskill":{"Choose":true}},"Quantity":10}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":56,"Notes":["FM:3085 Fallen Factions excludes the original League after 3079."]}
+    }},{"From":3080,"Remove":true}]},
+    {"Id":"affiliation:comstar","CampaignProfiles":[{"From":3076,"Through":3081,"MinAge":0,"RulesYear":3076},
+      {"From":3082,"Through":3099,"MinAge":0,"RulesYear":3085},
+      {"From":3100,"Through":3145,"MinAge":0,"MaxAge":49,"RulesYear":3145},
+      {"From":3100,"Through":3145,"MinAge":50,"RulesYear":3085}],
+      "Timeline":[{"From":3076,"Add":{"Label":"ComStar","Cost":50,"Bindings":{"affiliation":"ComStar"},"PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},"SecondaryLanguages":[{"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}],"Protocol":{"Stat":"skill:protocol","Params":{"subskill":"ComStar"}},"Prereq":{"Strict":true,"And":[{"Stat":"trait:extra-income","Op":"=","Level":0},
+        {"Stat":"trait:property","Op":"=","Level":0}]},
+      "Experience":[
+        {"Stat":"trait:enemy","Quantity":-100},
+        {"Stat":"trait:equipped","Quantity":100},
+        {"Stat":"trait:rank","Quantity":50},
+        {"Stat":"trait:reputation","Quantity":-50},
+        {"Stat":"skill:communications","Quantity":10,"Params":{"subskill":"conventional"}},
+        {"Stat":"skill:interest","Quantity":10,"Params":{"subskill":"Writings of Jerome Blake"}},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"attribute:intelligence","Quantity":25},
+        {"Stat":"attribute:willpower","Quantity":-15},
+        {"Stat":"trait:connections","Quantity":50},
+        {"Stat":"trait:enemy","Quantity":-100,"Params":{"identity":"Word of Blake"}},
+        {"Stat":"trait:reputation","Quantity":20},
+        {"Stat":"skill:protocol","Quantity":15,"Params":{"subskill":{"Choose":true}}},
+        {"Stat":"skill:protocol","Quantity":15,"Params":{"subskill":"ComStar"}},
+        {"Stat":"skill:technician","Quantity":10,"Params":{"subskill":{"Choose":true}}}],
+      "Citation":{"Book":"book:a-time-of-war","Page":64,"Notes":["Requires a separate birth affiliation. Check secondary languages and open Protocol against the nearest state."]}}},
+      {"From":3082,"Set":{"Tags":["rule:comstar-no-military"],
+      "Experience":[
+        {"Stat":"attribute:intelligence","Quantity":25},
+        {"Stat":"attribute:willpower","Quantity":50},
+        {"Stat":"trait:connections","Quantity":50},
+        {"Stat":"trait:enemy","Quantity":-50},
+        {"Stat":"trait:reputation","Quantity":-250},
+        {"Stat":"skill:communications","Quantity":10,"Params":{"subskill":"conventional"}},
+        {"Stat":"skill:interest","Quantity":15,"Params":{"subskill":"Writings of Jerome Blake"}},
+        {"Stat":"skill:protocol","Quantity":15,"Params":{"subskill":"ComStar"}},
+        {"Stat":"skill:technician","Quantity":10,"Params":{"subskill":{"Choose":true}}}],
+      "Citation":{"Book":"book:field-manual-3085","Page":238,"Notes":["Requires a separate birth affiliation. Check secondary languages and open Protocol against the nearest state."]}}},
+      {"From":3145,"Set":{"Tags":["rule:comstar-military-secret"],
+      "Experience":[
+        {"Stat":"attribute:intelligence","Quantity":30},
+        {"Stat":"attribute:willpower","Quantity":50},
+        {"Stat":"trait:connections","Quantity":50},
+        {"Stat":"trait:enemy","Quantity":-150},
+        {"Stat":"trait:equipped","Quantity":125},
+        {"Stat":"trait:rank","Quantity":100},
+        {"Stat":"trait:reputation","Quantity":-250},
+        {"Stat":"skill:communications","Quantity":10,"Params":{"subskill":"conventional"}},
+        {"Stat":"skill:interest","Quantity":15,"Params":{"subskill":"Writings of Jerome Blake"}},
+        {"Stat":"skill:protocol","Quantity":15,"Params":{"subskill":"ComStar"}},
+        {"Stat":"skill:protocol","Quantity":15,"Params":{"subskill":{"Choose":true}}},
+        {"Stat":"skill:language","Quantity":15,"Params":{"subskill":{"Choose":true}}},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:technician","Quantity":10,"Params":{"subskill":{"Choose":true}}}],
+      "Citation":{"Book":"book:era-report-3145","Page":192,"Notes":["Requires a separate birth affiliation. Check secondary languages and open Protocol against the nearest state."]}}}]},
+    {"Id":"affiliation:word-of-blake","CampaignProfiles":[{"From":3076,"Through":3081,"MinAge":0,"RulesYear":3076},
+      {"From":3082,"Through":3099,"MinAge":0,"RulesYear":3085},
+      {"From":3100,"Through":3145,"MinAge":0,"MaxAge":49,"RulesYear":3145},
+      {"From":3100,"Through":3145,"MinAge":50,"RulesYear":3085}],
+      "Timeline":[{"From":3076,"Add":{"Label":"Word of Blake","Cost":50,"Bindings":{"affiliation":"Word of Blake"},"PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},"SecondaryLanguages":[{"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}],"Protocol":{"Stat":"skill:protocol","Params":{"subskill":"Word of Blake"}},"Prereq":{"Strict":true,"And":[{"Stat":"trait:extra-income","Op":"=","Level":0},
+        {"Stat":"trait:property","Op":"=","Level":0}]},
+      "Experience":[
+        {"Stat":"trait:enemy","Quantity":-100},
+        {"Stat":"trait:equipped","Quantity":100},
+        {"Stat":"trait:rank","Quantity":50},
+        {"Stat":"trait:reputation","Quantity":-50},
+        {"Stat":"skill:communications","Quantity":10,"Params":{"subskill":"conventional"}},
+        {"Stat":"skill:interest","Quantity":10,"Params":{"subskill":"Writings of Jerome Blake"}},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"attribute:willpower","Quantity":50},
+        {"Stat":"attribute:charisma","Quantity":-50},
+        {"Stat":"trait:compulsion","Quantity":-50,"Params":{"trigger":"Paranoid"}},
+        {"Stat":"trait:connections","Quantity":75},
+        {"Stat":"trait:enemy","Quantity":-100,"Params":{"identity":"ComStar"}},
+        {"Stat":"trait:equipped","Quantity":30},
+        {"Stat":"skill:interest","Quantity":15,"Params":{"subskill":"Writings of Jerome Blake"}},
+        {"Stat":"skill:interest","Quantity":15,"Params":{"subskill":"Writings of the Master"}},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:protocol","Quantity":5,"Params":{"subskill":{"Choose":true}}},
+        {"Stat":"skill:protocol","Quantity":10,"Params":{"subskill":"Word of Blake"}},
+        {"Stat":"skill:technician","Quantity":10,"Params":{"subskill":{"Choose":true}}}],
+      "Citation":{"Book":"book:a-time-of-war","Page":64,"Notes":["Requires a separate birth affiliation. Check secondary languages and open Protocol against the nearest state."]}}},
+      {"From":3082,"Remove":true}]},
     {"Id":"affiliation:independent","Timeline":[{"From":3076,"Add":{
       "Label":"Independent","Cost":50,"Experience":[
         {"Stat":"attribute:willpower","Quantity":20},{"Stat":"attribute:edge","Quantity":20},{"Stat":"trait:equipped","Quantity":-20},{"Stat":"trait:reputation","Quantity":-10},{"Stat":"trait:wealth","Quantity":-10}
@@ -508,6 +621,58 @@
     }
   ],
   "Subaffiliations": [
+    {"Id":"subaffiliation:marik-commonwealth","Parent":"affiliation:free-worlds-league","Timeline":[{"From":3076,"Add":{
+      "Label":"Marik Commonwealth","Experience":[
+        {"Stat":"trait:wealth","Quantity":100},
+        {"Stat":"trait:equipped","Quantity":100},
+        {"Stat":"trait:reputation","Quantity":-100},
+        {"Stat":"skill:appraisal","Quantity":5},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Free Worlds"},"Quantity":10}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":56}
+    }},{"From":3080,"Remove":true}]},
+    {"Id":"subaffiliation:principality-of-regulus","Parent":"affiliation:free-worlds-league","Timeline":[{"From":3076,"Add":{
+      "Label":"Principality of Regulus","Experience":[
+        {"Stat":"attribute:willpower","Quantity":75},
+        {"Stat":"trait:gregarious","Quantity":75},
+        {"Stat":"trait:compulsion","Quantity":-50,"Params":{"trigger":"Atrean Opponent"}},
+        {"Stat":"trait:reputation","Quantity":-50},
+        {"Stat":"skill:interest","Params":{"subskill":"Regulan History"},"Quantity":20},
+        {"Stat":"skill:negotiation","Quantity":25},
+        {"Stat":"skill:perception","Quantity":15},
+        {"Stat":"skill:protocol","Params":{"subskill":"Free Worlds"},"Quantity":15}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":56}
+    }},{"From":3080,"Remove":true}]},
+    {"Id":"subaffiliation:duchy-of-oriente","Parent":"affiliation:free-worlds-league","Timeline":[{"From":3076,"Add":{
+      "Label":"Duchy of Oriente","Experience":[
+        {"Stat":"trait:reputation","Quantity":100},
+        {"Stat":"skill:appraisal","Quantity":5},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:technician","Params":{"subskill":{"Choose":true}},"Quantity":5}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":56}
+    }},{"From":3080,"Remove":true}]},
+    {"Id":"subaffiliation:duchy-of-andurien","Parent":"affiliation:free-worlds-league","Timeline":[{"From":3076,"Add":{
+      "Label":"Duchy of Andurien","Experience":[
+        {"Stat":"attribute:willpower","Quantity":50},
+        {"Stat":"trait:combat-sense","Quantity":215},
+        {"Stat":"trait:compulsion","Quantity":-100,"Params":{"trigger":"Hatred of House Liao"}},
+        {"Stat":"trait:compulsion","Quantity":-50,"Params":{"trigger":"Atrean Opponent"}},
+        {"Stat":"trait:reputation","Quantity":-30},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:perception","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Free Worlds"},"Quantity":15}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":56}
+    }},{"From":3080,"Remove":true}]},
+    {"Id":"subaffiliation:other-fwl-worlds","Parent":"affiliation:free-worlds-league","Timeline":[{"From":3076,"Add":{
+      "Label":"Other FWL Worlds","Experience":[
+        {"Pick":{"Count":1,"Options":[{"AnyOf":"trait"}]},"Quantity":35},
+        {"Stat":"skill:appraisal","Quantity":15},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":20},
+        {"Stat":"skill:protocol","Params":{"subskill":"Free Worlds"},"Quantity":10},
+        {"Pick":{"Count":2,"Options":[{"AnyOf":"skill","Exclude":["skill:appraisal","skill:language","skill:protocol"]}]},"Quantity":10},
+        {"Pick":{"Count":1,"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}]},"Quantity":25}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":56}
+    }},{"From":3080,"Remove":true}]},
     {"Id":"subaffiliation:independent-antallos","Parent":"affiliation:independent","Timeline":[{"From":3076,"Add":{
       "Label":"Antallos","Tags":["rule:independent-school-exclusions"],
       "Bindings":{"affiliation":"Antallos"},
@@ -1120,7 +1285,17 @@
       {"Stat":"trait:compulsion","Params":{"trigger":"Hate Homeworld Clans"},"Quantity":-25},{"Stat":"trait:reputation","Quantity":100},
       {"Stat":"skill:acting","Quantity":10},{"Stat":"skill:martial-arts","Quantity":15},
       {"Stat":"skill:protocol","Params":{"subskill":"Jade Falcon"},"Quantity":15},{"Stat":"skill:survival","Params":{"subskill":"Forests"},"Quantity":10}
-    ],"Citation":{"Book":"book:field-manual-3085","Page":235}}},{"From":3145,"Remove":true}]},
+    ],"Citation":{"Book":"book:field-manual-3085","Page":235}}},{"From":3145,"Set":{
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"German"}}}],
+      "Experience":[
+        {"Stat":"attribute:reflexes","Quantity":50},{"Stat":"attribute:willpower","Quantity":100},{"Stat":"attribute:charisma","Quantity":-50},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Falcon Pride"},"Quantity":-100},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Hate Clan Wolf"},"Quantity":-50},{"Stat":"trait:reputation","Quantity":100},
+        {"Stat":"skill:acting","Quantity":10},{"Stat":"skill:interest","Params":{"subskill":"Clan Remembrance"},"Quantity":5},
+        {"Stat":"skill:martial-arts","Quantity":15},{"Stat":"skill:melee-weapons","Quantity":10},{"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Jade Falcon"},"Quantity":15},{"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-3145","Page":188}
+    }}]},
     {"Id":"subaffiliation:clan-diamond-shark","Parent":"affiliation:invading-clan","Timeline":[{"From":3048,"Add":{
       "Label":"Diamond Shark","Tags":["affiliation:clan-diamond-shark"],"OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
         {"Stat":"attribute:strength","Quantity":-45},{"Stat":"attribute:intelligence","Quantity":25},{"Stat":"attribute:edge","Quantity":-50},
@@ -1177,7 +1352,19 @@
         {"Stat":"skill:protocol","Params":{"subskill":"Hell's Horses"},"Quantity":15},
         {"Stat":"skill:survival","Params":{"subskill":"Desert"},"Quantity":15}
       ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation; printed page unverified."]}
-    }},{"From":3081,"Set":{"Experience":[
+    }},{"From":3081,"Set":{"Overlays":[{
+      "Id":"caste:tankwarrior","Label":"TankWarrior",
+      "Prereq":{"And":[{"Stat":"trait:trueborn","Op":">=","Level":2},{"Or":[
+        {"Stat":"trait:phenotype","Params":{"phenotype":"mechwarrior"},"Present":true},
+        {"Stat":"trait:phenotype","Params":{"phenotype":"elemental"},"Present":true}
+      ]}]},
+      "Experience":[
+        {"Stat":"attribute:strength","Quantity":25},{"Stat":"attribute:body","Quantity":75},
+        {"Stat":"attribute:dexterity","Quantity":75},{"Stat":"attribute:reflexes","Quantity":25},
+        {"Stat":"attribute:charisma","Quantity":-50},{"Stat":"attribute:edge","Quantity":-50},
+        {"Stat":"trait:reputation","Quantity":-50},{"Stat":"trait:thick-skinned","Quantity":75}
+      ],"Citation":{"Book":"book:era-report-3145","Page":189,"Notes":["Born after 3106. Clan Cavalry replaces the base Field Aptitude."]}
+    }],"Experience":[
       {"Stat":"attribute:strength","Quantity":25},{"Stat":"attribute:body","Quantity":25},
       {"Stat":"trait:compulsion","Params":{"trigger":"Hate Clan Wolf"},"Quantity":-25},
       {"Stat":"trait:introvert","Quantity":-30},{"Stat":"skill:melee-weapons","Quantity":10},

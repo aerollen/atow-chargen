@@ -1,9 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { lifeEventModifiers, outcomeFor, pointsOnlyEvent, rollRange } from './life-events';
+import { LifeEventRoll, lifeEventModifiers, outcomeFor, pointsOnlyEvent, rollRange } from './life-events';
 import { LifeEventModifierRule, LifeEventOutcome } from './rules-data';
 import { TagRegistry } from './tags/tags';
 import { bundledRules } from './rules-files';
 import { Rules } from './rules';
+
+it('exposes the modified life-event outcome and its stage XP', () => {
+  const outcomes = bundledRules.lifeEvents.Outcomes;
+  const roll = new LifeEventRoll(outcomes, 2, -100, []);
+  expect(roll.finalRoll).toBe(2);
+  expect(roll.outcome).toEqual(outcomeFor(outcomes, 2));
+  expect(roll.stageExperience).toBe(roll.outcome.Experience['2']);
+  expect(roll.restrictedExperience).toBe(Math.ceil(roll.stageExperience / roll.outcome.Restricted!.Fraction));
+  expect(roll.freeExperience + roll.restrictedExperience).toBe(roll.stageExperience);
+});
 
 it('applies the points-only column once to starting XP, without inventing fractional rounding', () => {
   const { Outcomes } = bundledRules.lifeEvents;
@@ -22,6 +32,8 @@ it('uses only named affiliation categories, not geography, for event modifiers',
     lifeEventModifiers(world.lifeEventModifiers(year), { registry: world.tags, tags, known: 'all' }, 5000).map(m => m.value);
   const origins = world.affiliations(year);
   expect(origins.map(a => [a.Id, modifiers([a.Id, ...(a.Tags ?? [])])])).toEqual([
+    ['affiliation:free-worlds-league', [1]],
+    ['affiliation:comstar', []], ['affiliation:word-of-blake', []],
     ['affiliation:independent', []],
     ['affiliation:ghost-bear-dominion', []],
     ['affiliation:raven-alliance', []],
@@ -33,7 +45,6 @@ it('uses only named affiliation categories, not geography, for event modifiers',
   expect(modifiers(['location:periphery'])).toEqual([]);
   expect(modifiers(['location:clan'])).toEqual([]);
   expect(modifiers(['affiliation:minor-periphery'])).toEqual([-1]);
-  expect(modifiers(['affiliation:free-worlds-league'])).toEqual([1]);
 });
 
 it('matches the Companion p. 77 life-event restrictions and roll 8 label', () => {

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output, ViewChild, inject } from '@angular/core';
 import { Award } from '../../../rules-engine/experience';
 import { Requirement } from '../../../rules-engine/rules-data';
-import { PrimaryAffiliation, protoMechCaste } from '../../../rules-engine/rules';
+import { PrimaryAffiliation, isOrder, protoMechCaste } from '../../../rules-engine/rules';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId } from '../../../rules-engine/tags/tags';
 import { Year } from '../../../rules-engine/year';
@@ -46,7 +46,7 @@ export class NewaffComponent {
   private readonly rules = inject(RulesService);
   private readonly ref = inject(ChangeDetectorRef);
 
-  get affiliations(): PrimaryAffiliation[] {
+  private get choices(): PrimaryAffiliation[] {
     const year = this.currentYear;
     const key = JSON.stringify([year, this.birthYear, this.campaignYear, this.excludedAffiliations]);
     if (this.cache?.key !== key) {
@@ -58,6 +58,14 @@ export class NewaffComponent {
       };
     }
     return this.cache.affiliations;
+  }
+
+  get affiliations(): PrimaryAffiliation[] {
+    return this.excludedAffiliations.length ? this.choices : this.choices.filter(a => !isOrder(a));
+  }
+
+  get orders(): PrimaryAffiliation[] {
+    return this.choices.filter(isOrder);
   }
 
   /** The same object while the choice stays the same, so bindings to it don't change on every check. */
@@ -103,7 +111,7 @@ export class NewaffComponent {
   }
 
   get reqs(): Requirement[] {
-    return [this.aff?.affiliationReq, this.subaff?.subaffiliationReq, this.overlay?.subaffiliationReq].flatMap(req => req ? [req] : []);
+    return [this.aff?.benefits?.requirement, this.subaff?.benefits?.requirement, this.overlay?.benefits?.requirement].flatMap(req => req ? [req] : []);
   }
 
   snapshot(): SavedAffiliation {

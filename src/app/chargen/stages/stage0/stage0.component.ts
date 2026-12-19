@@ -8,6 +8,7 @@ import { Year } from '../../../rules-engine/year';
 import { OrExpComponent } from '../../../utils/or-exp/or-exp.component';
 import { Affiliation, affiliationTags, affiliationLanguages } from '../affiliation';
 export { affiliationLanguages } from '../affiliation';
+import { AffComponent } from '../newaff/aff/aff.component';
 import { NewaffComponent } from '../newaff/newaff.component';
 import { stageTitle } from '../stage';
 import { DefaultExpComponent } from './default-exp/default-exp.component';
@@ -32,6 +33,10 @@ export class Stage0Component {
 
   @ViewChild('default') default?: DefaultExpComponent;
   @ViewChild('aff') aff?: NewaffComponent;
+
+  @ViewChild('order') order?: AffComponent;
+
+  private activeOrder?: Affiliation;
   @ViewChild('langsel') langsel?: OrExpComponent;
 
   visible = true;
@@ -75,19 +80,26 @@ export class Stage0Component {
     return this.rules.affiliationLanguageXp;
   }
 
-  get currentAffiliation(): Affiliation | undefined {
+  get birthAffiliation(): Affiliation | undefined {
     return this.aff?.currentAffiliation;
   }
 
+  get currentAffiliation(): Affiliation | undefined {
+    const primary = this.order?.currentAffiliation;
+    if (!primary) return this.birthAffiliation;
+    if (this.activeOrder?.primary !== primary) this.activeOrder = { primary };
+    return this.activeOrder;
+  }
+
   get grantedTags() {
-    return affiliationTags(this.currentAffiliation);
+    return affiliationTags(this.birthAffiliation);
   }
 
   /** The languages the affiliation offers, with its bindings filled. */
   get languages(): StatRef[] {
-    const affiliation = this.currentAffiliation;
+    const affiliation = this.birthAffiliation;
     if (!affiliation) return [];
-    return affiliationLanguages(this.rules, affiliation, this.aff?.bindings ?? {});
+    return affiliationLanguages(this.rules, affiliation, this.aff?.bindings ?? {}, this.order?.currentAffiliation);
   }
 
   get language(): Award | undefined {
@@ -100,7 +112,7 @@ export class Stage0Component {
   }
 
   get isComplete(): boolean {
-    return !!this.language && (this.aff?.isComplete ?? false) && !this.phenotypeProblems.length;
+    return !!this.language && (this.aff?.isComplete ?? false) && (!this.order?.currentAffiliation || this.order.isComplete) && !this.phenotypeProblems.length;
   }
 
   get experience(): Award[] {
@@ -108,7 +120,7 @@ export class Stage0Component {
   }
 
   get affiliationExperience(): Award[] {
-    return this.aff?.experience ?? [];
+    return [...(this.aff?.experience ?? []), ...(this.order?.currentAffiliation ? this.order.experience : [])];
   }
 
   get reqs(): Requirement[] {
@@ -116,12 +128,15 @@ export class Stage0Component {
   }
 
   get affReqs(): Requirement[] {
-    return this.aff?.reqs ?? [];
+    const requirement = this.order?.benefits?.requirement;
+    return [...(this.aff?.reqs ?? []), ...(requirement ? [requirement] : [])];
   }
 
   snapshot(): SavedStage0 {
     return {
       affiliation: this.aff?.snapshot() ?? { experience: EMPTY_EXPERIENCE, subaffiliationExperience: EMPTY_EXPERIENCE },
+      ...(this.order?.currentAffiliation ? { order: { affiliation: this.order.currentAffiliation.Id,
+        experience: this.order.exp?.snapshot() ?? EMPTY_EXPERIENCE, subaffiliationExperience: EMPTY_EXPERIENCE } } : {}),
       language: this.langsel?.snapshot() ?? {},
       ...(this.selectedPhenotype ? { phenotype: this.selectedPhenotype } : {})
     };
@@ -131,6 +146,16 @@ export class Stage0Component {
     this.selectedPhenotype = saved.phenotype;
     this.aff?.restore(saved.affiliation, report);
     this.ref.detectChanges();
+    if (this.order) this.order.currentAffiliationIndex = undefined;
+    if (saved.order?.affiliation) {
+      const index = this.order?.affiliations.findIndex(a => a.Id === saved.order?.affiliation) ?? -1;
+      if (!this.order || index < 0) report('The selected order is unavailable.');
+      else {
+        this.order.currentAffiliationIndex = index;
+        this.ref.detectChanges();
+        this.order.exp?.restore(saved.order.experience, report);
+      }
+    }
     this.langsel?.restore(saved.language, report);
     this.phenotypeProblems.forEach(report);
     this.checkForComplete();

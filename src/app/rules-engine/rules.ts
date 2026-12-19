@@ -1,6 +1,6 @@
 import { Catalog } from './catalog';
 import {
-  AffiliationChangeXp, AffiliationInfo, ArchetypeId, Citation, FieldInfo, LifeEventModifierRule, ModuleEntity, ModuleFieldAward, ModuleInfo, ModuleOptionInfo, Requirement,
+  AffiliationChangeXp, AffiliationInfo, AffiliationOverlay, ArchetypeId, Citation, FieldInfo, LifeEventModifierRule, ModuleEntity, ModuleFieldAward, ModuleInfo, ModuleOptionInfo, Requirement,
   RulesFiles, SchoolInfo, SchoolLevelDefinition, StageText, SubaffiliationInfo, TimelineEntity, Vitals
 } from './rules-data';
 import { TagId, TagRegistry } from './tags/tags';
@@ -13,6 +13,25 @@ import { fieldExperience } from './experience';
 export type Subaffiliation = SubaffiliationInfo & { Id: TagId, Parent: TagId };
 export type PrimaryAffiliation = AffiliationInfo & { Id: TagId, Subaffiliations: Subaffiliation[] };
 export type AffiliationContext = { birthYear: number, campaignYear: number };
+
+/** ER:3145 p. 189 gates birth; Dark Age p. 25 adds a separate early-campaign penalty. */
+function casteAtCreation(overlay: AffiliationOverlay, birth: number, campaign: number): AffiliationOverlay[] {
+  if (overlay.Id !== 'caste:tankwarrior') return [overlay];
+  if (birth <= 3106) return [];
+  if (campaign >= 3135) return [overlay];
+  return [{
+    ...overlay, Tags: [...(overlay.Tags ?? []), 'rule:early-tankwarrior'],
+    Experience: [...overlay.Experience, { Stat: 'trait:reputation', Quantity: -50 }],
+    Citation: { Book: 'book:era-digest-dark-age', Page: 25, Notes: [
+      'Era Report: 3145 p. 189. Before 3135: additional Reputation -50 XP and no Clan Cavalry aptitude TN modifier.'
+    ] }
+  }];
+}
+
+/** Core p. 64: orders supplement rather than replace the birth affiliation. */
+export function isOrder(affiliation: PrimaryAffiliation): boolean {
+  return affiliation.Id === 'affiliation:comstar' || affiliation.Id === 'affiliation:word-of-blake';
+}
 
 /** Core FRR and Dominion notes: later service is not a Mercenary birth affiliation (core p. 63). */
 export function externalService(primary: PrimaryAffiliation, sub?: Subaffiliation) {
@@ -74,7 +93,35 @@ function trainingPrereq<T extends { Prereq?: Requirement }>(item: T, year: Year)
   return { ...item, Prereq: item.Prereq ? { And: [item.Prereq, restriction] } : restriction };
 }
 export type SchoolLevelView = { Id: string, Label: string, Duration: number, Fields: Field[] };
-export type School = Omit<SchoolInfo, 'Levels'> & { Id: TagId, Levels: SchoolLevelView[] };
+export type School = Omit<SchoolInfo, 'Levels'> & { Id: TagId, Levels: SchoolLevelView[], trainingNote?: string };
+
+// XTRO: Primitives volumes and pages. Demonstrated development, not school opening dates.
+const battleMechDevelopment: Partial<Record<TagId, number>> = {
+  'affiliation:terran': 2439, // I p. 8, Mackie
+  'affiliation:terran-hegemony': 2439,
+  'affiliation:lyran-commonwealth': 2459, // I p. 8, Mackie
+  'affiliation:lyran-alliance': 2459,
+  'affiliation:federated-suns': 2459, // II p. 7, BattleAxe
+  'subaffiliation:rim-worlds-republic': 2465, // V p. 4, clones predate Age of War p. 7 acquisition
+  'affiliation:draconis-combine': 2468, // II p. 5, Gladiator
+  'affiliation:free-worlds-league': 2470, // II p. 4, Icarus
+  'affiliation:capellan-confederation': 2472, // III p. 3, Firebee
+  'subaffiliation:taurian-concordat': 2481 // IV p. 3, Toro
+};
+
+/** Age of War p. 19: check both military Fields at school entry; “page XX” gives no dates. */
+function battleMechTraining(year: Year, tags: readonly TagId[]) {
+  if (year < 2400 || year >= 2571) return undefined;
+  const fields = 'MechWarrior and Infantry/Anti-’Mech';
+  // Historical: Reunification War pp. 42, 59–60: organization begins in the early 2570s.
+  if (tags.includes('subaffiliation:outworlds-alliance'))
+    return { blocked: true, note: `${fields} unavailable to the Outworlds Alliance through 2570.` };
+  const from = tags.map(tag => battleMechDevelopment[tag]).find(date => date !== undefined);
+  if (from !== undefined)
+    return { blocked: year < from, note: `${fields}: provisional development year ${from} (Age of War).` };
+  if (year < 2439) return { blocked: true, note: `${fields} unavailable before the first BattleMech in 2439.` };
+  return { blocked: false, note: `GM review: no confirmed BattleMech development year for this affiliation. Check ${fields} eligibility.` };
+}
 
 function present<T extends object>(entity: TimelineEntity<T>, year: Year): (T & { Id: TagId }) | undefined {
   const info = at(entity.Timeline, year);
@@ -214,7 +261,10 @@ export class Rules {
           const proto = aerospace && protoMechCaste(sub.Parent, sub.Id, context?.campaignYear ?? year, this.tags);
           if (aerospace && proto && (proto.serviceThrough === undefined || !context || context.birthYear <= proto.serviceThrough))
             shared.push({ ...aerospace, Id: 'caste:protomech', Label: proto.label });
-          return info ? [{ ...info, ...(shared.length ? { Overlays: [...shared, ...(info.Overlays ?? [])] } : {}), Parent: sub.Parent }] : [];
+          if (!info) return [];
+          const overlays = [...shared, ...(info.Overlays ?? [])].flatMap(overlay =>
+            casteAtCreation(overlay, context?.birthYear ?? year, context?.campaignYear ?? year));
+          return [{ ...info, ...(overlays.length || info.Overlays ? { Overlays: overlays } : {}), Parent: sub.Parent }];
         });
       return [{ ...affiliation, Subaffiliations: subaffiliations }];
     });
@@ -324,12 +374,14 @@ export class Rules {
     });
   }
 
-  /** Schools in a year, each level listing the fields as they stand that year. */
-  schools(year: Year): School[] {
+  /** Schools and Fields at entry, using only the current affiliation's tags. */
+  schools(year: Year, tags: readonly TagId[] = []): School[] {
+    const training = battleMechTraining(year, tags);
     const fields = new Map(this.fields(year).map(field => [field.Id, field]));
     return this.files.schools.Schools.flatMap(entity => {
       const school = present(entity, year);
       if (!school) return [];
+      let trainingNote: string | undefined;
       const levels = this.levels.flatMap(level => {
         const entry = school.Levels[level.Id];
         if (!entry) return [];
@@ -337,10 +389,18 @@ export class Rules {
           Id: level.Id,
           Label: level.Label,
           Duration: entry.Duration,
-          Fields: entry.Fields.flatMap(id => fields.get(id) ?? [])
+          Fields: entry.Fields.flatMap(id => {
+            const field = fields.get(id);
+            if (!field) return [];
+            if (training && (id === 'field:mechwarrior' || id === 'field:infantry-anti-mech')) {
+              trainingNote = training.note;
+              if (training.blocked) return [];
+            }
+            return [field];
+          })
         }];
       });
-      return [{ ...school, Levels: levels }];
+      return [{ ...school, Levels: levels, trainingNote }];
     });
   }
 

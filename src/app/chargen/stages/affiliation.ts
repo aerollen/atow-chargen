@@ -34,11 +34,11 @@ export function affiliationBindings(choice: Affiliation | undefined): Bindings {
   return { ...(choice?.primary.Bindings ?? {}), ...(choice?.subaffiliation?.Bindings ?? {}) };
 }
 
-export function affiliationLanguages(rules: Rules, choice: Affiliation, bindings: Bindings): StatRef[] {
+export function affiliationLanguages(rules: Rules, choice: Affiliation, bindings: Bindings, order?: PrimaryAffiliation): StatRef[] {
   const { primary, subaffiliation } = choice;
   const context = { registry: rules.tags, tags: affiliationTags(choice), known: 'all' as const };
   const extras = (subaffiliation?.SecondaryLanguages ?? []).filter(option => !option.Prereq || evaluate(option.Prereq, context) === true).map(option => option.Language);
-  const refs = [primary.PrimaryLanguage, ...(primary.AdditionalPrimaryLanguages ?? []), ...(primary.SecondaryLanguages ?? []), ...extras].flatMap(ref => ref ? [resolveBindings(ref, bindings)] : []);
+  const refs = [primary.PrimaryLanguage, ...(primary.AdditionalPrimaryLanguages ?? []), ...(primary.SecondaryLanguages ?? []), ...extras, order?.PrimaryLanguage, ...(order?.SecondaryLanguages ?? [])].flatMap(ref => ref ? [resolveBindings(ref, bindings)] : []);
   return refs.filter((ref, index) => refs.findIndex(other => rules.catalog.key(other) === rules.catalog.key(ref)) === index);
 }
 

@@ -10,13 +10,16 @@
     @if (currentSubaffiliation) {
       <div>
         {{ currentSubaffiliation.Citation | citation }}
-        <app-requirement-display [requirement]="subaffiliationReq" />
+        @if (currentSubaffiliation.Tags?.includes('rule:gm-permission')) {
+          <p>{{ { Tag: 'rule:gm-permission' } | requirement }}. You can continue and confirm with your GM later.</p>
+        }
+        <app-requirement-display [requirement]="benefits?.requirement" />
       </div>
     }
   </form></span>
 
   <div [hidden]="!currentSubaffiliation">
-    <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{ subaffSubTotal }}</span></h4>
-    <app-exp #exp [values]="currentExperience" (choice)="choice.emit($event)" />
+    <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{ benefits?.subtotal ?? 0 }}</span></h4>
+    <app-exp #exp [values]="benefits?.experience ?? []" (choice)="choice.emit($event)" />
   </div>
 </div>

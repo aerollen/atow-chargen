@@ -35,12 +35,12 @@ This identifies the earlier audit snapshot; after the verified Ice Hellion, Star
 | 634 | Crucis March | **Present, unverified/partial** — `subaffiliation:crucis-march`; check the source-era revision. |
 | 641 | Draconis March | **Present, unverified/partial** — `subaffiliation:draconis-march`; check the source-era revision. |
 | 649 | Outback | **Present, unverified/partial** — `subaffiliation:outback`; check the source-era revision. |
-| 667 | **Free Worlds League** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 686 | Marik Commonwealth | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 693 | Principality of Regulus | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 701 | Duchy of Oriente | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 708 | Duchy of Andurien | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 716 | Other FWL Worlds | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 667 | **Free Worlds League** | Core p. 56: 150 XP, nine secondary language choices, Art and the Implant/Prosthetic Reputation penalty. Campaigns 3076–3079. |
+| 686 | Marik Commonwealth | Selectable; Wealth, Equipped, Reputation and three skills. |
+| 693 | Principality of Regulus | Selectable; Regulan History and Atrean Opponent. |
+| 701 | Duchy of Oriente | Selectable; Technician choice and +100 Reputation. |
+| 708 | Duchy of Andurien | Selectable; printed +215 Combat Sense and both Compulsions. |
+| 716 | Other FWL Worlds | Selectable; two other skills and a separate Attribute, Trait or Language pick. |
 | 11854 | **Lyran Alliance** | Core p. 56: primary and all five provinces selectable in 3076. Historical variants separate. |
 | 734 | **Free Rasalhague Republic** | Core 3076 selectable; languages and awards tested. Mercenary penalty tested with simulated destination. |
 | 754 | Clan War Expatriate | Core 3076 selectable; language and Protocol choices round-trip. |
@@ -105,13 +105,7 @@ This identifies the earlier audit snapshot; after the verified Ice Hellion, Star
 | 1477 | Pirate | Three skills; Title and school restrictions. Nearest-state language check manual. |
 | 1487 | Spacer | Zero-G aptitude and skill; no TDS or Title. Nearest-state language check manual. |
 | 1497 | Tortuga | Taurian/FedSuns language union; −50 Reputation, no Title, Nobility or named schools. |
-| 1522 | **ComStar/Word of Blake** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 1543 | ComStar Acolyte | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1551 | ComStar Adept | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1559 | ComStar Precentor | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1567 | Word of Blake Acolyte | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1575 | Word of Blake Adept | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1583 | Word of Blake Precentor | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 1522 | **ComStar/Word of Blake** | Core p. 64: ComStar and Word of Blake are two additional orders, not six rank packages. Both require a full birth affiliation; nearest-state choices need review. |
 
 ## Age of War era affiliations and restrictions
 
@@ -127,7 +121,7 @@ SHA-256: `73f329659a1021e75c723b86cfe1bfeee778f76c76e271be0ff23ca803df1f1a`
 | 149 | **Principality of Rasalhague** | **Missing era variant** — modifies `Free Rasalhague Republic`: drops Ghost Bear Dominion and mercenary note; adds `Rasalhague Patriot` and `Draconis Combine (New Samarkand District)` hatred replacements. |
 | 163 | **Major Periphery State (Age of War)** | **Missing era restrictions** — excludes Circinus Federation and Marian Hegemony; Canopus `after 2530`; Outworlds `after 2417`; Taurian throughout. |
 | 173 | Rim Worlds Republic | **Missing sub-affiliation** — new Major Periphery State sub-affiliation available throughout Age of War. |
-| 115 | Life Module Restrictions | **Missing era module restrictions** — excludes Stage 1–4 Clan/ComStar/Solaris/etc. modules; Stage 3 BattleMech military-field unlock cites unprinted timeline (`"page XX"` placeholder). |
+| 125 | [Life Module Restrictions](../atow-transcripts/rules/eradigestageofwar.md#life-module-restrictions) | **Partial** — Stage 3 military BattleMech Fields use provisional development dates (F13); other Stage 1–4 exclusions remain open. |
 
 ## Golden Century Clan packages and restrictions
 
@@ -296,24 +290,24 @@ This identifies the earlier snapshot; after the verified Blood Spirit correction
 | 583 | Marian Hegemony | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 593 | Outworlds Alliance | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 597 | Taurian Concordat | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 613 | **The Clans** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 621 | Diamond Shark | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 625 | Ghost Bear (3053-3062) | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 633 | Jade Falcon | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 637 | Nova Cat (3053-3060) | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 645 | Smoke Jaguar (3060 and Earlier) | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 653 | Steel Viper (3053-3062) | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 661 | Wolf | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 667 | Blood Spirit (3053-3062) | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 675 | Burrock (3059 and Earlier) | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 683 | Cloud Cobra | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 687 | Coyote | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 691 | Fire Mandrill | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 695 | Goliath Scorpion | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 699 | Hell's Horses | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 707 | Ice Hellion | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 711 | Snow Raven (3053-3062) | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 719 | Star Adder (3053-3062) | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 627 | **The Clans** | **Partial** — [The Clans](../atow-transcripts/rules/erareport3062.md#the-clans): p. 154 limits these overrides to 3053–3062. The 3063–3075 gap is not an exclusion. |
+| 635 | Diamond Shark | **Present** — Core package. |
+| 639 | Ghost Bear (3053-3062) | **Present** — Era-specific XP. |
+| 647 | Jade Falcon | **Present** — Core package; check service year separately. |
+| 651 | Nova Cat (3053-3060) | **Present** — Core package resumes in 3061. |
+| 659 | Smoke Jaguar (3060 and Earlier) | **Present** — Not selectable after 3060. |
+| 667 | Steel Viper (3053-3062) | **Present** — Invading through 3062 under this report. |
+| 675 | Wolf | **Present** — Core package; shared Wolf-in-Exile identity. |
+| 681 | Blood Spirit (3053-3062) | **Present** — Era-specific XP. |
+| 689 | Burrock (3059 and Earlier) | **Present** — Use Star Adder after 3059. |
+| 697 | Cloud Cobra | **Present** — Core package. |
+| 701 | Coyote | **Present** — Core package. |
+| 705 | Fire Mandrill | **Present** — Core package. |
+| 709 | Goliath Scorpion | **Present** — Core package. |
+| 713 | Hell's Horses | **Present** — Homeworld package. |
+| 721 | Ice Hellion | **Present** — Core package. |
+| 725 | Snow Raven (3053-3062) | **Present** — Homeworld package. |
+| 733 | Star Adder (3053-3062) | **Present** — Era-specific XP. |
 | 747 | **ComStar / Word of Blake** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 769 | ComStar | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 777 | Word of Blake | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
@@ -382,7 +376,7 @@ SHA-256: `24ee5eb4e7ddcbfb09b3d84355ee78c30a541537bbc47d1bf728f86f4a45fe0b`
 | 2577 | **Terran** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 2595 | Terran Citizen | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 2605 | Venusian Citizen | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2628 | **ComStar** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
+| 2628 | **ComStar** | FM p. 238: replacement after 3081. Military schools and Tour of Duty excluded; check unclassified military modules manually. |
 | 2676 | **Republic of the Sphere (First Generation)** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 2719 | **Homeworld Clans** | **Missing/contextual** — read isolation, origin and campaign exceptions before adding selectable records. |
 | 2732 | **Deep Periphery** | **Missing/contextual** — read isolation, origin and campaign exceptions before adding selectable records. |
@@ -413,7 +407,7 @@ SHA-256: `0167846d2ec0af3cfebe2351d53b0a209160f98eab6d854c29a81e35669b7345`
 | 239 | **Major Periphery** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 251 | **Minor Periphery** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 258 | **Independents** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 265 | **ComStar** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
+| 265 | **ComStar** | Campaign age 50+ uses FM; younger uses 3145. |
 | 272 | **Homeworld Clans and Deep Periphery** | **Missing/contextual** — read isolation, origin and campaign exceptions before adding selectable records. |
 
 ## 3145 affiliations and predecessor-date rules
@@ -469,7 +463,7 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | 620 | **Inner Sphere Clans** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 642 | Ghost Bear | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 651 | Hell's Horses | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 660 | Jade Falcon | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 679 | Jade Falcon | **Present** — ER:3145 p. 188 verified in both PDFs; younger profile package and caste restore tested. |
 | 669 | Nova Cat | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 677 | Sea Fox | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 685 | Wolf | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
@@ -498,7 +492,7 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | 1060 | Rim Territories | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 1069 | The Barrens | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 1118 | **Independents** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 1156 | **ComStar** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
+| 1156 | **ComStar** | 3145 p. 192: full package plus Dark Secret and In For Life for subsequent Military Academy or Tour of Duty. |
 | 1199 | **Homeworld Clans and Deep Periphery** | **Missing/contextual** — read isolation, origin and campaign exceptions before adding selectable records. |
 
 ## Other source coverage / outstanding verification
@@ -510,7 +504,7 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | Core Stage 2, lines 1900–2380 | All 12 named modules present. Corrections M06–M09; Clan branches are partially flattened, not proper field grants. |
 | Core Stage 3, lines 2381–2903 | All ten schools and 50 non-Clan fields present; six Clan fields missing. E01–E18 and F01–F04. |
 | Core Stage 4, lines 2904–3794 | M16 links syndicate awards with manual affiliation/language review. Named core modules present; explicit faction subpackages/choice restrictions/repetition exceptions incomplete. M11–M22. |
-| Age of War Life Modules, lines 115–124 | Excludes Clan/ComStar/Solaris Stage 1–4 modules and HPG Technician/Battle Armor fields; Stage 3 MechWarrior/Anti-'Mech availability cites unprinted `"page XX"` BattleMech timeline (`F13`). |
+| Age of War Life Modules, lines 125–134 | Excludes Clan/ComStar/Solaris Stage 1–4 modules and HPG Technician/Battle Armor fields; Stage 3 MechWarrior/Anti-'Mech availability uses eight provisional thresholds, an Outworlds exclusion and GM review for unknown dates (`F13`). |
 | 2750 Life Modules, lines 582–710 | DOME present, with placeholder field prerequisites; Born Mercenary Brat partly modified; Stage 2 Mercenary Brat modification missing; Slave GM permission, LAM combined training and SLDF prerequisites need work. |
 | Golden Century Life Modules, lines 252–291 | Some module availability timelines exist; affiliations/castes/phenotype history absent or incomplete. Need campaign-specific restrictions, not globally suppressing Inner Sphere modules by calendar year. |
 | 3052 Life Modules/Final Adjustments, lines 746–757 | ProtoMech dates partly represented; anti-faction guidance and pre-3053 Inner Sphere battle-armor rebate exception need explicit disposition. |

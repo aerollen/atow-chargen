@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { comStarMilitaryAwards } from './affiliation-benefits';
 import { Rules } from './rules';
 import { bundledRules } from './rules-files';
 import { evaluate } from './evaluate';
 import { XpLedger } from './xp';
-import { toAward } from './experience';
+import { resolveExperience, toAward } from './experience';
 
 // A Time of War transcript 455–492, 606–655; Era Reports 3052 and 3062 affiliation sections.
 const rules = new Rules(bundledRules);
@@ -12,6 +13,64 @@ const affiliation = (id: string, year: number) => rules.affiliations(rules.year(
 const sub = (id: string, year: number) => affiliation('federated-suns', year).Subaffiliations.find(item => item.Id === `subaffiliation:${id}`)!;
 
 describe('affiliation source boundaries', () => {
+  // Core p. 56; FM:3085 Fallen Factions says unavailable after 3079.
+  it('offers the Free Worlds League only in the core campaign window', () => {
+    for (const campaignYear of [3075, 3076, 3077, 3078, 3079, 3080, 3081]) {
+      const birthYear = campaignYear - 24;
+      const league = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear }).find(a => a.Id === 'affiliation:free-worlds-league');
+      expect(!!league).toBe(campaignYear >= 3076 && campaignYear <= 3079);
+    }
+    expect(rules.affiliations(rules.year(3076)!, { birthYear: 3076, campaignYear: 3100 }).some(a => a.Id === 'affiliation:free-worlds-league')).toBe(false);
+    const league = affiliation('free-worlds-league', 3076);
+    expect(league.Cost).toBe(150);
+    expect(league.Experience).toEqual([{ Or: league.SecondaryLanguages, Quantity: 15 }, { Stat: 'skill:art', Params: choose, Quantity: 10 }]);
+    expect(league.SecondaryLanguages!.map(r => r.Params?.['subskill'])).toEqual(['Greek', 'Hindi', 'Italian', 'Mandarin', 'Mongolian', 'Romanian', 'Slovak', 'Spanish', 'Urdu']);
+    const [marik, regulus, oriente, andurien, other] = league.Subaffiliations;
+    expect(marik.Experience).toContainEqual({ Stat: 'trait:wealth', Quantity: 100 });
+    expect(regulus.Experience).toContainEqual({ Stat: 'skill:interest', Params: { subskill: 'Regulan History' }, Quantity: 20 });
+    expect(oriente.Experience).toContainEqual({ Stat: 'skill:technician', Params: choose, Quantity: 5 });
+    expect(andurien.Experience).toContainEqual({ Stat: 'trait:combat-sense', Quantity: 215 });
+    expect(other.Experience.slice(-2)).toMatchObject([{ Pick: { Count: 2 }, Quantity: 10 }, { Pick: { Count: 1 }, Quantity: 25 }]);
+  });
+
+  it('applies the Free Worlds League implant penalty once at +1 TP, not on partial XP', () => {
+    const birth = { year: 3052, context: { registry: rules.tags, tags: ['affiliation:free-worlds-league'] as const, known: 'all' as const } };
+    for (const Quantity of [99, 100, 101]) {
+      const raw = [{ Stat: 'trait:implant' as const, Params: { subtype: 'prosthetic' }, Quantity }, { Stat: 'trait:prosthetic' as const, Quantity }];
+      expect(resolveExperience(rules.catalog, raw, birth).ledger.xp({ Stat: 'trait:reputation' })).toBe(Quantity < 100 ? 0 : -100);
+      expect(resolveExperience(rules.catalog, raw).ledger.xp({ Stat: 'trait:reputation' })).toBe(0);
+    }
+  });
+
+  it('uses the two core orders through 3081 and FM ComStar thereafter', () => {
+    for (const year of [3075, 3076, 3077, 3080, 3081, 3082, 3083]) {
+      const orders = rules.affiliations(rules.year(year)!, { birthYear: year, campaignYear: year })
+        .filter(a => ['affiliation:comstar', 'affiliation:word-of-blake'].includes(a.Id));
+      expect(orders.map(o => o.Label)).toEqual(year < 3076 ? [] : year <= 3081 ? ['ComStar', 'Word of Blake'] : ['ComStar']);
+      for (const order of orders) {
+        expect(order.Cost).toBe(50);
+        expect(order.Experience).toContainEqual({ Stat: 'skill:communications', Params: { subskill: 'conventional' }, Quantity: 10 });
+        expect(order.Experience).toContainEqual({ Stat: 'trait:reputation', Quantity: year <= 3081 ? -50 : -250 });
+        if (year <= 3081) expect(order.Experience).toContainEqual({ Stat: 'trait:enemy', Params: { identity: order.Label === 'ComStar' ? 'Word of Blake' : 'ComStar' }, Quantity: -100 });
+      }
+    }
+  });
+
+  it.each([49, 50, 51])('resolves Dark Age ComStar by campaign age %i', age => {
+    const birthYear = 3145 - age;
+    const list = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear: 3145 });
+    expect(list.some(a => a.Id === 'affiliation:word-of-blake')).toBe(false);
+    const order = list.find(a => a.Id === 'affiliation:comstar')!;
+    expect(order.Experience).toContainEqual({ Stat: 'trait:enemy', Quantity: age < 50 ? -150 : -50 });
+    expect(order.Experience.some(e => 'Stat' in e && e.Stat === 'trait:rank')).toBe(age < 50);
+    const affiliation = { primary: order };
+    expect(comStarMilitaryAwards([{ affiliation, grantedTags: ['school:university'] }])).toEqual([]);
+    expect(comStarMilitaryAwards([{ affiliation, grantedTags: ['school:military-academy'] },
+      { affiliation, grantedTags: ['module-4:tour-of-duty'] }])).toEqual(age < 50 ? [
+      { Stat: 'trait:dark-secret', Quantity: -300 }, { Stat: 'trait:in-for-life', Quantity: -300 }
+    ] : []);
+  });
+
   // Core p. 63: Independent, including the Spacer trait rather than a second skill award.
   it('offers the seven Independent origins in the core snapshot', () => {
     expect(affiliation('independent', 3075)).toBeUndefined();
@@ -632,7 +691,20 @@ describe('affiliation source boundaries', () => {
     expect(older.Subaffiliations.some(item => item.Id === 'subaffiliation:clan-snow-raven')).toBe(false);
     const oldJade = older.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-jade-falcon')!;
     expect(oldJade.Experience).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Hate Homeworld Clans' }, Quantity: -25 });
-    expect(young.Subaffiliations.some(item => item.Id === 'subaffiliation:clan-jade-falcon')).toBe(false);
+    // Era Report: 3145 p. 188, under age 35.
+    const jade = young.Subaffiliations.find(item => item.Id === oldJade.Id)!;
+    expect(jade.SecondaryLanguages).toEqual([{ Language: { Stat: 'skill:language', Params: { subskill: 'German' } } }]);
+    expect(jade.Experience).toEqual([
+      { Stat: 'attribute:reflexes', Quantity: 50 }, { Stat: 'attribute:willpower', Quantity: 100 },
+      { Stat: 'attribute:charisma', Quantity: -50 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Falcon Pride' }, Quantity: -100 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Hate Clan Wolf' }, Quantity: -50 },
+      { Stat: 'trait:reputation', Quantity: 100 }, { Stat: 'skill:acting', Quantity: 10 },
+      { Stat: 'skill:interest', Params: { subskill: 'Clan Remembrance' }, Quantity: 5 },
+      { Stat: 'skill:martial-arts', Quantity: 15 }, { Stat: 'skill:melee-weapons', Quantity: 10 },
+      { Stat: 'skill:negotiation', Quantity: 10 }, { Stat: 'skill:protocol', Params: { subskill: 'Jade Falcon' }, Quantity: 15 },
+      { Stat: 'skill:survival', Params: { subskill: { Choose: true } }, Quantity: 10 }
+    ]);
     const wolf = young.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-wolf')!;
     expect(wolf.Experience).toContainEqual({ Pick: { Count: 2, Options: [
       { Stat: 'skill:language', Params: { subskill: { Choose: ['German', 'Swedish'] } } },

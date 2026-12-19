@@ -73,7 +73,7 @@ Match existing style: short `/** */` on exported types and functions, sparse lin
 - `.editorconfig`: 2-space indent, UTF-8, final newline, single quotes in `.ts`.
 - `tools/*.mts` run via type stripping: no enums, namespaces or parameter properties.
 - Inject randomness via `RngService` so tests are deterministic.
-- Put an empty line between tests.
+- Put an empty line between tests, properties function definitions, and class definitions.
 - Prefer the following:
     - `git mv` for moves and renames; avoid delete-and-recreate. If files were already moved, stage only the affected paths and verify with `git diff --cached --name-status -M`.
     - preserve immutability where possible.

@@ -109,6 +109,8 @@ export function availableModules(
   rules: RulesService, year: Year, stage: number, context: EvaluationContext, bindings: Bindings, previousTags: readonly TagId[] = []
 ): Module[] {
   let choices = rules.modules(year, stage, context.years?.campaign);
+  if (context.tags.includes('rule:comstar-no-military'))
+    choices = choices.filter(m => m.Id !== 'module-2:military-school' && m.Id !== 'module-4:tour-of-duty');
   if (hybridNative(context.tags)) {
     choices = choices.filter(m => m.Id !== 'module-1:trueborn-creche' && m.Id !== 'module-2:trueborn-sibko' &&
       (m.Id !== 'module-2:military-school' || (context.years?.campaign ?? year) <= 3080));

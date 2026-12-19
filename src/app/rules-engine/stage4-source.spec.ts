@@ -28,8 +28,8 @@ describe('Stage 4 source awards', () => {
     const entries = moduleAt('covert-operations').Experience.filter(entry => entry.If);
     const reachable = rules.affiliations(rules.year(3076)!).filter(primary =>
       applicable(entries, { registry: rules.tags, known: 'all', tags: [primary.Id] }).length);
-    expect(reachable.map(a => a.Id).sort()).toEqual(['affiliation:capellan-confederation',
-      'affiliation:draconis-combine', 'affiliation:federated-suns', 'affiliation:free-rasalhague', 'affiliation:lyran-alliance']);
+    expect(reachable.map(a => a.Id).sort()).toEqual(['affiliation:capellan-confederation', 'affiliation:comstar',
+      'affiliation:draconis-combine', 'affiliation:federated-suns', 'affiliation:free-rasalhague', 'affiliation:free-worlds-league', 'affiliation:lyran-alliance', 'affiliation:word-of-blake']);
   });
 
   it('adds only the matching Guerilla Insurgent package to shared awards (core pp. 77–78)', () => {

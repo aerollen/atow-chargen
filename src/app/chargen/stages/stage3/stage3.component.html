@@ -29,6 +29,7 @@
   @if (currentSchool) {
     <div data-reveal-section>
       {{ currentSchool.Citation | citation }}
+      @if (currentSchool.trainingNote) { <p>{{ currentSchool.trainingNote }}</p> }
       <app-requirement-display [requirement]="schoolReq" />
       <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{ subtotal }}</span></h4>
       <app-exp #exp [values]="schoolExperience" (choice)="checkForComplete()" (completed)="checkForComplete()" />

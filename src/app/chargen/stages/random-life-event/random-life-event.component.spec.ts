@@ -33,8 +33,8 @@ describe('RandomLifeEventComponent', () => {
 
   it('rolls the dice the table asks for and reads the outcome', async () => {
     create(1, [3, 4]);
-    expect(component.currentRoll).toBe(7);
-    expect(component.outcome.Label).toBe('Quiet years');
+    expect(component.draft.roll).toBe(7);
+    expect(component.event.outcome.Label).toBe('Quiet years');
     expect(fixture.nativeElement.textContent).toContain('See Core, pg: 4');
   });
 
@@ -49,18 +49,18 @@ describe('RandomLifeEventComponent', () => {
   it('applies the suggested modifiers unless told not to', async () => {
     create(2, [6, 5], [{ label: 'Privileged upbringing', value: 1 }]);
     expect(one(fixture, '.modifier-list').textContent).toContain('Privileged upbringing (+1)');
-    expect(component.finalRoll).toBe(12);
-    expect(component.outcome.Label).toBe('Windfall');
+    expect(component.event.finalRoll).toBe(12);
+    expect(component.event.outcome.Label).toBe('Windfall');
     one<HTMLInputElement>(fixture, 'input[name="applySuggestedModifiers"]').dispatchEvent(new Event('change'));
     fixture.detectChanges();
-    expect(component.finalRoll).toBe(11);
-    expect(component.outcome.Label).toBe('Quiet years');
+    expect(component.event.finalRoll).toBe(11);
+    expect(component.event.outcome.Label).toBe('Quiet years');
   });
 
   it('keeps rolls within the table', async () => {
     create(1, [1, 1], [{ label: 'Bad luck', value: -3 }]);
-    expect(component.finalRoll).toBe(2);
-    expect(component.outcome.Label).toBe('Disaster');
+    expect(component.event.finalRoll).toBe(2);
+    expect(component.event.outcome.Label).toBe('Disaster');
   });
 
   it('applies only the checked modifiers in manual mode and restores the selection', async () => {
@@ -70,12 +70,12 @@ describe('RandomLifeEventComponent', () => {
     expect(choices()).toHaveLength(0);
     one<HTMLInputElement>(fixture, 'input[name="applySuggestedModifiers"]').click();
     fixture.detectChanges();
-    expect(component.finalRoll).toBe(7);
+    expect(component.event.finalRoll).toBe(7);
     choices()[0].click();
     choices()[1].click();
     choices()[0].click();
     fixture.detectChanges();
-    expect(component.finalRoll).toBe(6);
+    expect(component.event.finalRoll).toBe(6);
 
     const draft = component.snapshot();
     create(2, [1, 1], modifiers);
@@ -100,7 +100,7 @@ describe('RandomLifeEventComponent', () => {
 
     await type(fixture, 'input[aria-label="Custom modifier name"]', 'GM adjustment', 'input');
     await type(fixture, value, '-2', 'input');
-    expect(component.finalRoll).toBe(5);
+    expect(component.event.finalRoll).toBe(5);
     expect(one(fixture, '.custom-modifier').classList.contains('incomplete')).toBe(false);
 
     one<HTMLButtonElement>(fixture, '.modifier-group > button').click();
@@ -123,16 +123,16 @@ describe('RandomLifeEventComponent', () => {
     create(1, [1, 1, 6, 6]);
     one<HTMLInputElement>(fixture, '#reroll').click();
     fixture.detectChanges();
-    expect(component.currentRoll).toBe(12);
-    expect(component.rerollCount).toBe(1);
+    expect(component.draft.roll).toBe(12);
+    expect(component.draft.rerolls).toBe(1);
     await accept();
     expect(one<HTMLInputElement>(fixture, '#reroll').disabled).toBe(true);
   });
 
   it('splits XP an outcome restricts between the restricted kinds and any stat', async () => {
     create(2, [6, 6]);
-    expect(component.stageExperience).toBe(50);
-    expect(component.restrictedExperience).toBe(25);
+    expect(component.event.stageExperience).toBe(50);
+    expect(component.event.restrictedExperience).toBe(25);
     expect(component.restrictedKinds).toBe('Skill');
     await accept();
     expect(all(fixture, 'app-set-exp').length).toBeGreaterThanOrEqual(2);
@@ -142,7 +142,7 @@ describe('RandomLifeEventComponent', () => {
 
   it('takes XP away by stage', async () => {
     create(4, [1, 1]);
-    expect(component.stageExperience).toBe(-100);
+    expect(component.event.stageExperience).toBe(-100);
     await accept();
     expect(one(fixture, 'h4 [role="status"]').textContent).toBe('0 of -100 XP assigned');
     expect(one(fixture, 'h4:has([role="status"])').classList.contains('incomplete')).toBe(false);
@@ -170,7 +170,7 @@ describe('RandomLifeEventComponent', () => {
   it('restores a saved roll without rolling, and shares its XP out as saved', async () => {
     create(1, [6, 6]);
     await accept();
-    expect(component.outcome.Label).toBe('Windfall');
+    expect(component.event.outcome.Label).toBe('Windfall');
     const shares = component.setExp!.toArray();
     shares[0].restore({ pick: { option: 'skill:running' }, quantity: 25 }, () => {});
     shares[1].restore({ pick: { option: 'attribute:might' }, quantity: 25 }, () => {});
@@ -184,7 +184,7 @@ describe('RandomLifeEventComponent', () => {
     component.restore(saved, problem => problems.push(problem));
     fixture.detectChanges();
     expect(problems).toEqual([]);
-    expect(component.currentRoll).toBe(12);
+    expect(component.draft.roll).toBe(12);
     expect(component.isComplete).toBe(true);
     expect(component.experience).toEqual([{ Stat: 'skill:running', Quantity: 25 }, { Stat: 'attribute:might', Quantity: 25 }]);
   });
@@ -192,14 +192,14 @@ describe('RandomLifeEventComponent', () => {
   it('keeps the modifiers a saved roll was accepted with, whatever is suggested on loading', async () => {
     create(2, [6, 5], [{ label: 'Privileged upbringing', value: 1 }]);
     await accept();
-    expect(component.finalRoll).toBe(12);
+    expect(component.event.finalRoll).toBe(12);
     const saved = component.snapshot();
     expect(saved.modifiers).toEqual([{ label: 'Privileged upbringing', value: 1 }]);
 
     create(2, [1, 1], [{ label: 'Hard times', value: -3 }]);
     component.restore(saved, () => {});
     fixture.detectChanges();
-    expect(component.finalRoll).toBe(12);
+    expect(component.event.finalRoll).toBe(12);
     expect(component.appliedModifiers).toEqual([{ label: 'Privileged upbringing', value: 1 }]);
   });
 });

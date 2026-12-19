@@ -16,7 +16,7 @@ export type PhenotypeInfo = {
 };
 export type PhenotypeRules = { Default: string, Selection: { Stat: StatId, Param: string }, Entities: TimelineEntity<PhenotypeInfo>[] };
 export type BirthContext = { year: number, context: EvaluationContext };
-export type PhenotypeResolution = { id: string, label: string, from?: number, birthYear: number, attributes: Partial<Record<StatId, AttributeBounds>>, bonusTraits: StatRef[], bonusRulesUnverified: boolean, fieldAptitude?: string, fieldAptitudeField?: string, problems: string[], citation?: Citation };
+export type PhenotypeResolution = { id: string, label: string, from?: number, birthYear: number, attributes: Partial<Record<StatId, AttributeBounds>>, bonusTraits: StatRef[], bonusRulesUnverified: boolean, fieldAptitude?: string, fieldAptitudeField?: string, aptitudeSuppressed?: boolean, problems: string[], citation?: Citation };
 
 /** Only birth facts enter this path. Current affiliation/campaign year never do. */
 export function resolvePhenotype(catalog: Catalog, selected?: string, birth?: BirthContext): PhenotypeResolution {
@@ -34,6 +34,12 @@ export function resolvePhenotype(catalog: Catalog, selected?: string, birth?: Bi
     from: entity?.Timeline.filter(event => event.From <= year).at(-1)?.From,
     attributes: { ...defaultInfo?.Attributes, ...info?.Attributes }, bonusTraits: info?.BonusTraits ?? [], bonusRulesUnverified: !info || !!info.BonusRulesUnverified, fieldAptitude: info?.FieldAptitude, fieldAptitudeField: info?.FieldAptitudeField, problems: [], citation: info?.Citation
   };
+  // ER:3145 p. 189 and Dark Age p. 25: keep the base phenotype, never its aptitude.
+  if (birth?.context.tags.includes('caste:tankwarrior') && (id === 'phenotype:mechwarrior' || id === 'phenotype:elemental')) {
+    result.fieldAptitude = 'Clan Cavalry';
+    result.fieldAptitudeField = 'field:clan-cavalry';
+    result.aptitudeSuppressed = birth.context.tags.includes('rule:early-tankwarrior');
+  }
   if (!rules) return result;
   if (!info) { result.problems.push(`${id}: unavailable at birth in ${year} (missing historical definition)`); return result; }
   if (info.BonusRulesUnverified) result.problems.push(`${id}: bonus rules unverified for birth in ${year}`);
@@ -58,7 +64,7 @@ export function resolvePhenotype(catalog: Catalog, selected?: string, birth?: Bi
 /** TN modifier for a concrete skill instance; unresolved field identities do not match. */
 export function fieldAptitudeModifier(phenotype: PhenotypeResolution, fields: readonly Field[], skill: StatRef, chosenSkills?: readonly StatRef[]): number | undefined {
   if (phenotype.bonusRulesUnverified) return undefined;
-  if (!phenotype.fieldAptitude) return 0;
+  if (!phenotype.fieldAptitude || phenotype.aptitudeSuppressed) return 0;
   const field = fields.find(item => item.Id === phenotype.fieldAptitudeField);
   if (!field) return undefined;
   let unresolved = false;

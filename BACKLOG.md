@@ -1,5 +1,12 @@
 # Backlog
 
+## TankWarrior eligibility alternatives (F01)
+
+**Status:** Deferred campaign options. Default to birth in 3107 or later ([ER:3145 p. 189](../atow-transcripts/rules/erareport3145/affiliations.md#inner-sphere-clans)). At minimum age 16 this implies 3123 for eligibility, not a blanket campaign unlock or completion of required Stage 4.
+
+- Consider an optional first-cohort exception for births in 3106 (ER:3145 p. 125) and a separate campaign-only reading of [Dark Age p. 25](../atow-transcripts/rules/eradigestdarkage.md#inner-sphere-clans). Warn that the latter permits births before the program.
+- Keep Trueborn, phenotype, Clan and pre-3135 effects independent of the date option. Test 3106/3107 births, 3122/3123 campaigns, older characters, and 3134/3135 effects.
+
 ## Wrap-up purchases and adjustments
 
 **Status:** Deferred.
