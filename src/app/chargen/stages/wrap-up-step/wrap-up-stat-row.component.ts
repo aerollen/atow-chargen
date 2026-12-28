@@ -2,18 +2,26 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { disclosure } from '../../../utils/disclosure';
 import type { Requirement } from '../../../rules-engine/rules-data';
 
+const directions = [
+  { key: 'decrease', label: 'Decrease', symbol: '-' },
+  { key: 'increase', label: 'Increase', symbol: '+' },
+] as const;
+
+/** Controls available on every wrap-up stat. */
+export type StatDirection = typeof directions[number]['key'];
+
+interface StatAction {
+  readonly enabled: boolean;
+  readonly title: string;
+  run(): void;
+}
+
 /** Display values and guarded XP actions for one wrap-up stat. */
-export interface WrapUpStatRow {
-  increase(): void;
-  decrease(): void;
+export interface WrapUpStatRow extends Record<StatDirection, StatAction> {
   label: string;
   reqs: readonly { req: Requirement; source: string; met: boolean }[];
   exps: readonly { source: string; Quantity: number }[];
   levelText: string;
-  canIncrease: boolean;
-  canDecrease: boolean;
-  increaseTitle: string;
-  decreaseTitle: string;
 }
 
 @Component({
@@ -25,6 +33,9 @@ export interface WrapUpStatRow {
 })
 export class WrapUpStatRowComponent {
   @Input({ required: true }) row!: WrapUpStatRow;
+
+  protected readonly directions = directions;
+
   protected readonly details = disclosure(true);
 
   protected labelParts(label: string): string[] {

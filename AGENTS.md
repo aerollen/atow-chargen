@@ -10,6 +10,7 @@ Browser-based life-path character generator for *BattleTech: A Time of War*
 - `src/app/chargen/`: stage, module, affiliation and character UI.
 - `src/app/utils/`: pipes, exp components, `RngService` (seedable).
 - `src/app/testing/`: shared test helpers.
+- [Rules fixtures](src/app/rules-engine/testing/fixtures.ts): shared catalog, invented setting and rules providers.
 - `tools/`: verification scripts (`*.mts`).
 - `RULES-AUDIT.md`, `RULES-AUDIT-INVENTORY.md`, `RULES-HANDOFF.md`: findings, coverage, current work. `BACKLOG.md`: deferred features.
 - `../atow-transcripts` (sibling repo): source rules transcripts. If it's missing, stop and ask; don't rely on memory of the rules.
@@ -21,6 +22,10 @@ Browser-based life-path character generator for *BattleTech: A Time of War*
 - Iterating: `npm run rules:verify -- --changed`. Before finishing: `npm run rules:verify` (full).
 - `npm run rules:schema` after schema-relevant data or code changes.
 - `npm run roundtrip-characters` after save/restore changes.
+
+## Test fixtures
+- Follow [Choosing test fixtures](README.md#choosing-test-fixtures). Default to `testWorld` via `provideTestRules()` in Angular or `testRules()` outside it; use smaller fixtures when sufficient.
+- Override only what a scenario needs. Never mutate shared data. Use `bundledRules` explicitly when the actual definitions are part of the assertion; don't replace source coverage with invented examples.
 
 ## Rules work
 - Transcripts are supplied evidence, not verified print. Don't guess; keep source conflicts and manual-review flags rather than inventing classifications or dates.

@@ -34,12 +34,12 @@
       <div class="level-status">
         {{ row.levelText }}
       </div>
-      <button type="button" [disabled]="!row.canDecrease" [title]="row.decreaseTitle"
-        [attr.aria-label]="'Decrease ' + row.label"
-        (click)="row.decrease()">-</button>
-      <button type="button" [disabled]="!row.canIncrease" [title]="row.increaseTitle"
-        [attr.aria-label]="'Increase ' + row.label"
-        (click)="row.increase()">+</button>
+      @for (direction of directions; track direction.key) {
+        @let action = row[direction.key];
+        <button type="button" [disabled]="!action.enabled" [title]="action.title"
+          [attr.aria-label]="direction.label + ' ' + row.label"
+          (click)="action.run()">{{ direction.symbol }}</button>
+      }
     </div>
   </div>
 </div>

@@ -57,6 +57,19 @@ Use `npm run --silent check-timelines -- --json` or `npm run --silent check-audi
 
 The [transcript checks](https://github.com/BobRollenhagen/atow-transcripts#read-only-checks) also cover source identities, documentation links and shared agent definitions across sibling checkouts.
 
+### Choosing test fixtures
+
+Use the [shared rules fixtures](src/app/rules-engine/testing/fixtures.ts) for behavior tests whenever possible. Choose per test, not per file: **would the assertion still matter if the setting changed?** If so, prefer invented data.
+
+| What the test needs | Use |
+| --- | --- |
+| Angular component or pipe with rules | `providers: [provideTestRules()]`; use `TestBed.inject(RulesService)` when the test needs the same instance. |
+| Rules without Angular | `testRules()`. Both helpers default to `testWorld`, the small invented setting. |
+| Just a catalog or minimal rule files | `testCatalog` or `testRulesFiles`. Pure logic that needs neither can use direct inputs. |
+| A specific published rule, bundled definition, or real character path | `bundledRules` explicitly, e.g. `provideTestRules(bundledRules)`. Keep source and bundled-data regressions tied to the real definitions. |
+
+For a missing scenario, override only the relevant parts of `testWorld` or clone it before editing nested data. Never mutate shared fixtures. Pass the same files to the rules helper and `year(value, files)`. Keep one-off definitions local; share them when another test needs them. See the [wrap-up progression tests](src/app/chargen/stages/wrap-up-step/wrap-up-step.component.spec.ts) for examples.
+
 ### Contributor skills
 
 - [rules-audit](.agents/skills/rules-audit/SKILL.md) — check a finding against source evidence and test corrections. [Audit guide](https://github.com/aerollen/atow-chargen/wiki/Rules-audit-skill)

@@ -69,7 +69,9 @@ export const testRulesFiles: RulesFiles = {
 };
 
 /**
- * A small invented setting on testRulesFiles, for specs that walk through
+ * Default setting for behavior specs. Override or clone it; never mutate shared data.
+ * Use bundledRules when verifying the shipped definitions themselves.
+ * This small invented setting builds on testRulesFiles for specs that walk through
  * character creation: two realms (the northern one with a coastal region),
  * modules for stages 1, 2 and 4, a school with two levels of field, and a
  * life-event table.
@@ -256,12 +258,12 @@ export const testWorld: RulesFiles = {
   }
 };
 
-/** Rules over the test setting, typed as the app's service. */
+/** Rules for non-Angular tests, defaulting to testWorld. */
 export function testRules(files: RulesFiles = testWorld): RulesService {
   return new Rules(files);
 }
 
-/** Provides the test setting in place of the bundled rules. */
+/** Angular provider for testWorld or an explicit setting. Inject RulesService to reuse its instance. */
 export function provideTestRules(files: RulesFiles = testWorld): Provider {
   return { provide: RulesService, useFactory: () => testRules(files) };
 }

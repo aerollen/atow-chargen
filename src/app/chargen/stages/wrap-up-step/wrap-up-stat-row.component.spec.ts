@@ -7,8 +7,8 @@ import { WrapUpStatRowComponent, type WrapUpStatRow } from './wrap-up-stat-row.c
 
 describe('WrapUpStatRowComponent', () => {
   const row: WrapUpStatRow = {
-    increase: vi.fn(),
-    decrease: vi.fn(),
+    increase: { enabled: true, title: 'Raise to Minimum (+75 XP)', run: vi.fn() },
+    decrease: { enabled: true, title: 'Optimize +25 XP', run: vi.fn() },
     label: 'Might',
     levelText: 'Level 1 (125 XP)',
     reqs: [
@@ -16,10 +16,6 @@ describe('WrapUpStatRowComponent', () => {
       { req: { Stat: 'attribute:might', Op: '>=', Level: 1 }, source: 'Stage 1', met: true },
     ],
     exps: [{ source: 'Training', Quantity: 150 }, { source: 'Optimization', Quantity: -25 }],
-    canIncrease: true,
-    canDecrease: true,
-    increaseTitle: 'Raise to Minimum (+75 XP)',
-    decreaseTitle: 'Optimize +25 XP',
   };
   let fixture: ComponentFixture<WrapUpStatRowComponent>;
   let host: HTMLElement;
@@ -64,8 +60,8 @@ describe('WrapUpStatRowComponent', () => {
     fixture.detectChanges();
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(host.querySelector('.collapsed')).toBeNull();
-    expect(row.increase).not.toHaveBeenCalled();
-    expect(row.decrease).not.toHaveBeenCalled();
+    expect(row.increase.run).not.toHaveBeenCalled();
+    expect(row.decrease.run).not.toHaveBeenCalled();
   });
 
   it.each([['Increase', 'increase'], ['Decrease', 'decrease']] as const)(
@@ -74,14 +70,14 @@ describe('WrapUpStatRowComponent', () => {
       show();
       const button = host.querySelector<HTMLButtonElement>(`button[aria-label="${label} Might"]`)!;
 
-      expect(button.title).toBe(row[`${direction}Title`]);
+      expect(button.title).toBe(row[direction].title);
       button.click();
-      expect(row[direction]).toHaveBeenCalledExactlyOnceWith();
+      expect(row[direction].run).toHaveBeenCalledExactlyOnceWith();
 
-      show(direction === 'increase' ? { canIncrease: false } : { canDecrease: false });
+      show({ [direction]: { ...row[direction], enabled: false } });
       expect(button.disabled).toBe(true);
       button.click();
-      expect(row[direction]).toHaveBeenCalledTimes(1);
+      expect(row[direction].run).toHaveBeenCalledTimes(1);
     },
   );
 });
