@@ -97,6 +97,18 @@ describe('AppComponent', () => {
     expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
   });
 
+  it('keeps the current character when the import cannot be read', async () => {
+    const fixture = await create();
+    fixture.componentInstance.characterActions.start();
+    const character = fixture.componentInstance.character;
+    const file = new File([], 'unreadable.json');
+    vi.spyOn(file, 'text').mockRejectedValue(new Error('Read failed'));
+    await fixture.componentInstance.characterActions.load(file);
+    await settle(fixture);
+    expect(one(fixture, '[role="alert"]').textContent).toContain('unreadable.json');
+    expect(fixture.componentInstance.character).toBe(character);
+  });
+
   it('names files after the character, or "character"', () => {
     expect(fileName(' Kai  O\'Neil ')).toBe('Kai-O-Neil');
     expect(fileName('')).toBe('character');

@@ -293,7 +293,7 @@ export function resolveExperience<T extends Award>(catalog: Catalog, raw: readon
     return { ...award, source: phenotype.label };
   });
   // Core p. 56: one automatic penalty for possessing Implant/Prosthetic, not per XP award.
-  if (birth?.context.tags.includes('affiliation:free-worlds-league')) {
+  if (birth?.context.tags.includes('rule:fwl-implant-penalty')) {
     const ledger = XpLedger.fromAwards(catalog, raw);
     if (ledger.all.some(({ Ref }) => (Ref.Stat === 'trait:implant' || Ref.Stat === 'trait:prosthetic') && (ledger.level(Ref) ?? 0) > 0))
       grants.push({ Stat: 'trait:reputation', Quantity: -100, source: 'Free Worlds League: Implant/Prosthetic' });

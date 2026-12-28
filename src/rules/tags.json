@@ -17,7 +17,7 @@
     {"Id":"era:republic-splinter-training","Label":"Republic Splinter training exception","Years":[{"From":3133,"Through":3135}]},
     {"Id":"affiliation:republic-of-the-sphere","Label":"Republic of the Sphere","Planned":true},
     {"Id":"origin:republic-splinter","Label":"Republic Splinter","Planned":true},
-    {"Id":"origin:terran","Label":"Terran affiliation origin","Planned":true},
+    {"Id":"origin:terran","Label":"Terran affiliation origin"},
     {"Id":"subaffiliation:core-republican","Label":"Core Republican","Planned":true},
     {"Id":"caste:warrior","Label":"Warrior Caste","Implies":["caste:warrior-or-merchant","caste:warrior-scientist-or-technician"]},
     {"Id":"caste:warrior-or-merchant","Label":"Warrior or Merchant Caste"},
@@ -60,7 +60,7 @@
     {"Id":"rule:comstar-no-military","Label":"ComStar military training prohibited"},
     {"Id":"affiliation:independent-mercenary","Label":"Independent/Mercenary"},
     {"Id":"affiliation:star-league-defense-force","Label":"Star League Defense Force","Planned":true},
-    {"Id":"affiliation:terran-hegemony","Label":"Terran Hegemony","Planned":true},
+    {"Id":"rule:fwl-implant-penalty","Label":"Free Worlds League Implant/Prosthetic Reputation penalty"},
     {"Id":"rule:comstar-military-secret","Label":"ComStar military service penalties"},
     {
       "Id": "field:level-2-in-analysis-engineer-planetary-surveyor-or-scientist",

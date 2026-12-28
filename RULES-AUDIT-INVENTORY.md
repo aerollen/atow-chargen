@@ -182,32 +182,32 @@ SHA-256: `5827ae6bbc7b46e74a4f7e6d58e4c4dbf26846e64b695aaa247e6679eb3193d1`
 | 230 | Crucis March | **Present, unverified/partial** — `subaffiliation:crucis-march`; check the source-era revision. |
 | 238 | Draconis March | **Present, unverified/partial** — `subaffiliation:draconis-march`; check the source-era revision. |
 | 246 | Outback | **Present, unverified/partial** — `subaffiliation:outback`; check the source-era revision. |
-| 264 | **Free Worlds League** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 283 | Duchy of Oriente | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 291 | Marik Commonwealth | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 299 | Principality of Regulus | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 307 | Stewart Commonwealth | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 315 | Other Free Worlds League Worlds | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 329 | **Lyran Commonwealth** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 350 | Albanir and Furillo Provinces | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 358 | Coventry Province | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 366 | District of Donegal | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 374 | Federation of Skye | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 382 | Tamar Pact | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 396 | **Terran Hegemony** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 417 | Hegemony Citizen | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 425 | Belter | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 433 | Lunar Citizen | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 441 | Terraformer | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 463 | **Rim Worlds Republic** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 484 | Apollo Province | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 492 | Erdvynn Province | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 500 | Finmark Province | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 508 | Timbuktu Province | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 529 | **Other Periphery States / Star League Era** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 548 | Magistracy of Canopus | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 557 | Outworlds Alliance | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 566 | Taurian Concordat | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 276 | [**Free Worlds League**](../atow-transcripts/rules/erareport2750.md#free-worlds-league) | **2750 campaign** — pp. 149, 151 replace the core package. Secondary Language +10, Protocol +25; no core Implant penalty. |
+| 296 | Duchy of Oriente | **Present** — Gregarious or Reputation +30. |
+| 304 | Marik Commonwealth | **Present** — print confirms Equipped and Wealth +50 each, Reputation −40. |
+| 311 | Principality of Regulus | **Present** — WIL +100, Regulan History +15. |
+| 319 | Stewart Commonwealth | **Present** — BOD, CHA and Fit +25 each; not Andurien. |
+| 327 | Other Free Worlds League Worlds | **Present** — two other Skills exclude Appraisal, Language and Survival. |
+| 341 | [**Lyran Commonwealth**](../atow-transcripts/rules/erareport2750.md#lyran-commonwealth) | **2750 campaign** — pp. 151–152, 150 XP; Polish rather than Swedish. |
+| 362 | Alarion and Furillo Provinces | **Present** — Career +15; Natural Aptitude/Survival or Technician +50. |
+| 370 | Coventry Province | **Present** — Lyran language and two picks including Rim Worlds language or Protocol. |
+| 378 | District of Donegal | **Present** — Hatred of House Kurita or Marik −50. |
+| 386 | Federation of Skye | **Present** — Protocol/Lyran Commonwealth −15 and Protocol/Star League +15. |
+| 394 | Tamar Pact | **Present** — Japanese and any Lyran language +15 each. |
+| 408 | [**Terran Hegemony**](../atow-transcripts/rules/erareport2750.md#terran-hegemony) | **Present, partial** — 2750 campaign only (p. 152); manually check non-English second language. |
+| 429 | Hegemony Citizen | **Present** — 2750 snapshot; habitat notes are descriptive. |
+| 437 | Belter | **Present** — 2750 snapshot; habitat notes are descriptive. |
+| 445 | Lunar Citizen | **Present** — 2750 snapshot; habitat notes are descriptive. |
+| 453 | Terraformer | **Present** — 2750 snapshot; habitat notes are descriptive. |
+| 475 | [**Rim Worlds Republic**](../atow-transcripts/rules/erareport2750.md#rim-worlds-republic) | **Present, partial** — p. 153, campaign 2750 only. Age of War and collapse-era coverage separate. |
+| 496 | Apollo Province | **Present** — 2750 package; regional notes are descriptive. |
+| 504 | Erdvynn Province | **Present** — 2750 package; regional notes are descriptive. |
+| 512 | Finmark Province | **Present** — 2750 package; regional notes are descriptive. |
+| 520 | Timbuktu Province | **Present** — 2750 package; regional notes are descriptive. |
+| 541 | [**Other Periphery States / Star League Era**](../atow-transcripts/rules/erareport2750.md#other-periphery-states--star-league-era) | **2750 campaign** — p. 153, Major Periphery timeline, 100 XP, Hatred of the Star League −100 and Equipped −50. No flexible XP. |
+| 560 | Magistracy of Canopus | **Present** — Art, MedTech, Negotiation and Streetwise/Magistracy of Canopus. |
+| 569 | Outworlds Alliance | **Present** — additional Equipped −50; French or Japanese; Piloting/Aerospace or Spacecraft. |
+| 578 | Taurian Concordat | **Present** — additional Equipped +75; French or Spanish; both provincial Compulsions −100 each. |
 
 ## Early Clan Invasion affiliation changes
 

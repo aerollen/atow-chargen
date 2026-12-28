@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild, inject } from '@angular/core';
 import { Award, AwardChange, StatOption, negate } from '../../rules-engine/experience';
 import { Report, SavedShare } from '../../character/saved';
-import { XpAllocationRow } from '../../rules-engine/xp-allocation';
+import { XpAllocation, XpAllocationRow } from '../../rules-engine/xp-allocation';
 import { PickExpComponent } from '../pick-exp/pick-exp.component';
 import { GroupLimit } from '../../rules-engine/rules-data';
 
@@ -18,7 +18,7 @@ import { GroupLimit } from '../../rules-engine/rules-data';
   standalone: false
 })
 export class SetExpComponent implements OnChanges {
-  readonly allocation = new XpAllocationRow();
+  readonly allocation = new XpAllocation();
 
   @Input({ required: true }) set limit(value: number) { this.allocation.limit = value; }
   get limit(): number { return this.allocation.limit; }
@@ -48,11 +48,17 @@ export class SetExpComponent implements OnChanges {
 
   private readonly ref = inject(ChangeDetectorRef);
 
+  private syncAllocation(): XpAllocation {
+    this.allocation.setPick(this.picker?.isComplete ?? false, this.picker?.experience ?? [],
+      this.picker?.snapshot()[0] ?? {}, this.picker?.isDirectFreeformOption ?? false);
+    this.allocation.next = this.recSetExp?.syncAllocation();
+    this.allocation.groupLimits = this.groupLimits;
+    this.allocation.restoringNext = this.restoringNext;
+    return this.allocation;
+  }
+
   private get assessment(): ReturnType<XpAllocationRow['evaluate']> {
-    const next = this.recSetExp?.assessment;
-    return this.allocation.evaluate(this.picker?.isComplete ?? false,
-      next,
-      this.experience, this.groupLimits, this.restoringNext);
+    return this.syncAllocation().assessment;
   }
 
   get budget(): number {
@@ -114,14 +120,13 @@ export class SetExpComponent implements OnChanges {
   }
 
   get isComplete(): boolean {
-    return this.assessment.complete;
+    return this.syncAllocation().isComplete();
   }
 
   get groupLimitsExceeded(): boolean { return this.assessment.groupLimitsExceeded; }
 
   get experience(): Award[] {
-    const own = (this.picker?.experience ?? []).map(award => ({ ...award, Quantity: this.quantity }));
-    return [...own, ...(this.recSetExp?.experience ?? [])];
+    return this.syncAllocation().experience;
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -131,8 +136,7 @@ export class SetExpComponent implements OnChanges {
 
   /** The stat and amount here, and the shares of what is left after. */
   snapshot(): SavedShare {
-    const next = this.recSetExp?.snapshot();
-    return { pick: this.picker?.snapshot()[0] ?? {}, quantity: this.quantity, ...(next ? { next } : {}) };
+    return this.syncAllocation().snapshot();
   }
 
   /** Shares the XP out as saved: this stat and amount, then the rest. */

@@ -9,7 +9,8 @@ import { provideTestRules, testWorld } from '../../rules-engine/testing/fixtures
 import { all, choose, chooseText, one, optionTexts, settle, type } from '../../testing/dom';
 import { RngService } from '../../utils/rng.service';
 import { CharacterComponent } from './character.component';
-import { SavedCharacter, parseSavedCharacter } from '../../character/saved';
+import { SavedCharacter } from '../../character/saved';
+import { parseSavedCharacter } from '../../character/parse-saved';
 import { QueryList } from '@angular/core';
 import { availableSchools, Stage3Component } from '../stages/stage3/stage3.component';
 import { EvaluationContext } from '../../rules-engine/evaluate';
@@ -41,15 +42,15 @@ async function newCharacter() {
   return fixture;
 }
 
-function configurePeriphery() {
+function configureBundledOrigins() {
   TestBed.configureTestingModule({ imports: [AppModule], providers: [
     provideTestRules(bundledRules), { provide: RngService, useValue: { Roll: () => 3 } }
   ] });
 }
 
-async function restoreOrigin(primary: string, origin: string) {
+async function restoreOrigin(primary: string, origin: string, campaign = '3076') {
   const view = await newCharacter();
-  await type(view, '#startingYear', '3076', 'change');
+  await type(view, '#startingYear', campaign, 'change');
   await type(view, '#startingAge', '25', 'change');
   await chooseText(view, 'app-stage0 #aff', primary);
   await chooseText(view, 'app-stage0 #subaff', origin);
@@ -63,8 +64,55 @@ async function restoreOrigin(primary: string, origin: string) {
   return loaded.componentInstance;
 }
 
+describe('Rim Worlds Republic character persistence', () => {
+  beforeEach(configureBundledOrigins);
+
+  it.each([
+    ['Apollo', 'skill:language', 20, { subskill: 'Portuguese' }],
+    ['Erdvynn', 'skill:language', 15, { subskill: 'German' }],
+    ['Finmark', 'skill:language', 10, { subskill: 'Finnish' }],
+    ['Timbuktu', 'skill:medtech', 20, { subskill: 'general' }]
+  ] as const)('restores %s Province (Era Report 2750 p. 153)', async (province, Stat, Quantity, Params) => {
+    const character = await restoreOrigin('Rim Worlds Republic', province + ' Province', '2750');
+    expect(character.stageOne!.context.tags).toContain('location:periphery');
+    expect(character.affiliationExperience).toEqual(expect.arrayContaining([
+      { Stat, Quantity, Params },
+      { Stat: 'attribute:edge', Quantity: -100 },
+      { Stat: 'attribute:willpower', Quantity: 100 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Distrust of the Star League' }, Quantity: -25 },
+      { Stat: 'trait:equipped', Quantity: -40 }
+    ]));
+  });
+});
+
+describe('Terran Hegemony character persistence', () => {
+  beforeEach(configureBundledOrigins);
+
+  it.each([
+    ['Hegemony Citizen', 'trait:connections', 100],
+    ['Belter', 'skill:zero-g-operations', 30],
+    ['Lunar Citizen', 'attribute:willpower', 40],
+    ['Terraformer', 'trait:thick-skinned', 75]
+  ] as const)('restores %s (Era Report 2750 p. 152)', async (origin, Stat, Quantity) => {
+    const character = await restoreOrigin('Terran Hegemony', origin, '2750');
+    expect(character.affiliationExperience).toEqual(expect.arrayContaining([
+      { Stat, Quantity },
+      { Stat: 'attribute:edge', Quantity: -150 },
+      { Stat: 'skill:language', Params: { subskill: 'English' }, Quantity: 25 }
+    ]));
+    const context = character.stageOne!.context;
+    expect(context.tags).toEqual(expect.arrayContaining(['affiliation:terran-hegemony', 'origin:terran']));
+    const rules = TestBed.inject(RulesService);
+    const trained = { ...context, tags: [...context.tags, 'school:police-academy' as const] };
+    const covert = (year: number) => availableModules(rules, rules.year(year)!, 4, trained, {}).find(m => m.Id === 'module-4:covert-operations');
+    expect(covert(2750)).toBeUndefined();
+    // Core Covert Operations: test routing separately from campaign availability.
+    expect(applicable(covert(2788)!.Experience, trained)).toContainEqual({ Stat: 'skill:interrogation', Quantity: 75 });
+  });
+});
+
 describe('Minor Periphery character persistence', () => {
-  beforeEach(configurePeriphery);
+  beforeEach(configureBundledOrigins);
 
   it.each([
     ['Fiefdom of Randis', 'attribute:body', 125],
@@ -101,7 +149,7 @@ describe('Minor Periphery character persistence', () => {
 });
 
 describe('Deep Periphery character persistence', () => {
-  beforeEach(configurePeriphery);
+  beforeEach(configureBundledOrigins);
 
   it.each([
     ['Hanseatic League', ['German', 'English'], 'Hanseatic', 10],
@@ -139,7 +187,30 @@ describe('Deep Periphery character persistence', () => {
 });
 
 describe('Major Periphery character persistence', () => {
-  beforeEach(configurePeriphery);
+  beforeEach(configureBundledOrigins);
+
+  it.each([
+    ['Magistracy of Canopus', 'English Greek Romanian Spanish Urdu', [-50],
+      { Stat: 'skill:streetwise', Params: { subskill: 'Magistracy of Canopus' }, Quantity: 10 }],
+    ['Outworlds Alliance', 'English French Japanese', [-50, -50],
+      { Stat: 'trait:exceptional-attribute', Params: { attribute: 'attribute:dexterity' }, Quantity: 100 }],
+    ['Taurian Concordat', 'English French Spanish', [-50, 75],
+      { Stat: 'trait:compulsion', Params: { trigger: 'Hatred of House Davion' }, Quantity: -100 }]
+  ] as const)('restores the Star League %s package (Era Report 2750 p. 153)', async (origin, languages, equipped, award) => {
+    const character = await restoreOrigin('Other Periphery States', origin, '2750');
+    const stage = character.stageOne!;
+    expect(stage.context.tags).toContain('location:periphery');
+    expect(stage.currentAffiliation.languages(TestBed.inject(RulesService), stage.bindings).map(r => r.Params?.['subskill'])).toEqual(languages.split(' '));
+    const awards = character.affiliationExperience;
+    expect(awards.filter(a => a.Stat === 'trait:equipped').map(a => a.Quantity)).toEqual(equipped);
+    expect(awards).toContainEqual(award);
+    if (origin !== 'Magistracy of Canopus') {
+      expect(awards).toContainEqual({ Stat: 'skill:language', Params: { subskill: 'French' }, Quantity: 15 });
+    }
+    if (origin === 'Outworlds Alliance') {
+      expect(awards.filter(a => a.Stat === 'skill:piloting')).toEqual([{ Stat: 'skill:piloting', Params: { subskill: 'aerospace' }, Quantity: 20 }]);
+    }
+  });
 
   it.each([
     ['Circinus Federation', 'English German Spanish', 'trait:toughness', 300],
@@ -179,23 +250,58 @@ describe('Major Periphery character persistence', () => {
   });
 });
 
+describe('Lyran Commonwealth character persistence', () => {
+  beforeEach(configureBundledOrigins);
+
+  it.each([
+    ['Alarion and Furillo Provinces', { Stat: 'skill:career', Params: { subskill: 'Test' }, Quantity: 15 }],
+    ['Coventry Province', { Stat: 'attribute:willpower', Quantity: 75 }],
+    ['District of Donegal', { Stat: 'attribute:strength', Quantity: -15 }],
+    ['Federation of Skye', { Stat: 'skill:protocol', Params: { subskill: 'Star League' }, Quantity: 15 }],
+    ['Tamar Pact', { Stat: 'skill:language', Params: { subskill: 'Japanese' }, Quantity: 15 }]
+  ] as const)('restores %s (Era Report 2750 p. 152)', async (origin, award) => {
+    const character = await restoreOrigin('Lyran Commonwealth', origin, '2750');
+    const awards = character.affiliationExperience;
+    expect(awards).toEqual(expect.arrayContaining([
+      award,
+      { Stat: 'trait:wealth', Quantity: 50 },
+      { Stat: 'skill:language', Params: { subskill: 'German' }, Quantity: 10 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Lyran Commonwealth' }, Quantity: 10 }
+    ]));
+    if (origin === 'Alarion and Furillo Provinces') {
+      expect(awards).toContainEqual({ Stat: 'trait:natural-aptitude', Params: { skill: 'skill:survival', subskill: 'Test' }, Quantity: 50 });
+      expect(awards.some(a => a.Stat === 'skill:language' && a.Quantity === 15)).toBe(false);
+    }
+    if (origin === 'Federation of Skye') {
+      expect(awards).toContainEqual({ Stat: 'skill:protocol', Params: { subskill: 'Lyran Commonwealth' }, Quantity: -15 });
+    }
+  });
+});
+
 describe('Free Worlds League character persistence', () => {
+  beforeEach(configureBundledOrigins);
+
+  it.each([
+    ['Marik Commonwealth', { Stat: 'trait:equipped', Quantity: 50 }],
+    ['Principality of Regulus', { Stat: 'skill:interest', Params: { subskill: 'Regulan History' }, Quantity: 15 }],
+    ['Duchy of Oriente', { Stat: 'trait:gregarious', Quantity: 30 }],
+    ['Stewart Commonwealth', { Stat: 'skill:melee-weapons', Quantity: 15 }],
+    ['Other Free Worlds League Worlds', { Stat: 'skill:appraisal', Quantity: 15 }]
+  ] as const)('restores %s (Era Report 2750 p. 151)', async (origin, award) => {
+    const character = await restoreOrigin('Free Worlds League', origin, '2750');
+    expect(character.birthContext?.context.tags).not.toContain('rule:fwl-implant-penalty');
+    expect(character.affiliationExperience).toEqual(expect.arrayContaining([
+      award,
+      { Stat: 'skill:language', Params: { subskill: 'Greek' }, Quantity: 10 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Free Worlds League' }, Quantity: 25 }
+    ]));
+  });
+
   it.each(['Marik Commonwealth', 'Principality of Regulus', 'Duchy of Oriente', 'Duchy of Andurien', 'Other FWL Worlds'])('restores %s and routes Covert Operations (core p. 56)', async origin => {
-    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules), { provide: RngService, useValue: { Roll: () => 3 } }] });
-    const view = await newCharacter();
-    await type(view, '#startingYear', '3079', 'change');
-    await type(view, '#startingAge', '25', 'change');
-    await chooseText(view, 'app-stage0 #aff', 'Free Worlds League');
-    await chooseText(view, 'app-stage0 #subaff', origin);
-    await fillChoices(view, one(view, 'app-stage0'));
-    const source = view.componentInstance;
-    expect(source.stageZero?.isComplete).toBe(true);
-    expect(source.affiliationExperience).toContainEqual({ Stat: 'skill:language', Params: { subskill: 'Greek' }, Quantity: 15 });
-    const loaded = await newCharacter();
-    expect(loaded.componentInstance.restore(source.snapshot()!)).toEqual([]);
-    await settle(loaded);
-    expect(loaded.componentInstance.affiliationExperience).toEqual(source.affiliationExperience);
-    const stage = loaded.componentInstance.stageOne!;
+    const character = await restoreOrigin('Free Worlds League', origin, '3079');
+    expect(character.birthContext?.context.tags).toContain('rule:fwl-implant-penalty');
+    expect(character.affiliationExperience).toContainEqual({ Stat: 'skill:language', Params: { subskill: 'Greek' }, Quantity: 15 });
+    const stage = character.stageOne!;
     const rules = TestBed.inject(RulesService);
     const year = rules.year(3076)!;
     expect(availableModules(rules, year, 4, stage.context, {}).some(m => m.Id === 'module-4:covert-operations')).toBe(false);
@@ -1287,6 +1393,17 @@ describe('CharacterComponent biology and trait XP', () => {
 
   describe('CharacterComponent training and eligibility', () => {
     beforeEach(setupCharacter);
+
+    it('offers Wrap-up after childhood even when another stage fits', async () => {
+      await setCampaignYear(3076);
+      await type(fixture, '#startingAge', '17', 'change');
+      await finishChildhood();
+      expect(component.canAddRealLifeStage).toBe(true);
+      expect(component.readyForWrapupStep).toBe(true);
+      one<HTMLInputElement>(fixture, 'input[title="Wrapup"]').click();
+      await settle(fixture);
+      expect(component.tabs.wrapup.active).toBe(true);
+    });
 
     it('requires an explicit officer choice for Officer Training and restores the selected track', async () => {
       await setCampaignYear(3076);

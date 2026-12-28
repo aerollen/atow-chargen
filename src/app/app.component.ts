@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ViewChild, inject } from '@angular/core';
 import { disclosure } from './utils/disclosure';
 import { Character, Option } from './character/character';
-import { parseSavedCharacter } from './character/saved';
 import { CharacterComponent } from './chargen/character/character.component';
 
 @Component({
@@ -25,7 +24,10 @@ export class AppComponent {
     let report: { file: string; problems: readonly string[] } | undefined;
 
     const load = async (file: File) => {
-      const parsed = parseSavedCharacter(await file.text());
+      const parsed = await Promise.all([import('./character/parse-saved'), file.text()]).then(
+        ([{ parseSavedCharacter }, text]) => parseSavedCharacter(text),
+        () => ({ problems: ['Could not read the file or load the character validator. Please try again.'] })
+      );
       let problems: readonly string[];
       if ('problems' in parsed) {
         problems = parsed.problems;

@@ -1,7 +1,6 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 
-import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { CharacterComponent } from './chargen/character/character.component';
 import { Stage0Component } from './chargen/stages/stage0/stage0.component';
@@ -67,8 +66,7 @@ import { RevealScrollDirective } from './chargen/character/reveal-scroll.directi
     BrowserModule,
     CommonModule,
     FormsModule,
-    RevealScrollDirective,
-    AppRoutingModule
+    RevealScrollDirective
     ],
 })
 export class AppModule { }

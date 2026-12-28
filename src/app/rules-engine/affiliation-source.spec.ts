@@ -13,6 +13,86 @@ const affiliation = (id: string, year: number) => rules.affiliations(rules.year(
 const sub = (id: string, year: number) => affiliation('federated-suns', year).Subaffiliations.find(item => item.Id === `subaffiliation:${id}`)!;
 
 describe('affiliation source boundaries', () => {
+  it.each([2749, 2750, 2751, 3075, 3076, 3077])('separates the Lyran campaigns in %i (Era Report 2750 pp. 151–152; core p. 56)', campaignYear => {
+    const birthYear = campaignYear - 25;
+    const lyran = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear }).find(a => a.Id === 'affiliation:lyran-alliance');
+    expect(lyran?.Label).toBe(campaignYear === 2750 ? 'Lyran Commonwealth' : campaignYear === 3076 ? 'Lyran Alliance' : undefined);
+    if (!lyran || campaignYear !== 2750) return;
+    expect(rules.affiliations(rules.year(2750)!, { birthYear: 2750, campaignYear: 2775 }).some(a => a.Id === lyran.Id)).toBe(false);
+    expect(lyran.Cost).toBe(150);
+    expect(lyran.SecondaryLanguages!.map(r => r.Params?.['subskill'])).toEqual(['English', 'Italian', 'Scots Gaelic', 'Polish']);
+    expect(lyran.Subaffiliations.map(s => s.Label).sort()).toEqual([
+      'Alarion and Furillo Provinces', 'Coventry Province', 'District of Donegal', 'Federation of Skye', 'Tamar Pact'
+    ]);
+    const [alarion, coventry, , , tamar] = lyran.Subaffiliations;
+    for (const [province, Quantity] of [[coventry, 10], [tamar, 15]] as const) {
+      expect(province.Experience).toContainEqual({ Stat: 'skill:language', Quantity,
+        Params: { subskill: { Choose: ['German', 'English', 'Italian', 'Scots Gaelic', 'Polish'] } } });
+    }
+    expect(alarion.Experience).toContainEqual({ Or: ['skill:survival', 'skill:technician'].map(skill => ({
+      Stat: 'trait:natural-aptitude', Params: { skill, ...choose }
+    })), Quantity: 50 });
+    expect(coventry.Experience).toContainEqual({ Pick: { Count: 2, Options: expect.arrayContaining([
+      { Stat: 'skill:language', Params: { subskill: { Choose: ['English', 'Portuguese', 'German', 'Finnish', 'Japanese'] } } },
+      { Stat: 'skill:protocol', Params: { subskill: 'Rim Worlds' } }
+    ]) }, Quantity: 10 });
+  });
+
+  it.each([2749, 2750, 2751])('selects Other Periphery States by campaign in %i (Era Report 2750 p. 153)', campaignYear => {
+    const birthYear = campaignYear - 25;
+    const states = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear }).find(a => a.Id === 'affiliation:major-periphery');
+    expect(states?.Cost).toBe(campaignYear === 2750 ? 100 : undefined);
+    if (!states) return;
+    expect(rules.affiliations(rules.year(2750)!, { birthYear: 2750, campaignYear: 2775 }).some(a => a.Id === states.Id)).toBe(false);
+    expect(states.Experience).toEqual([
+      { Stat: 'trait:compulsion', Params: { trigger: 'Hatred of the Star League' }, Quantity: -100 },
+      { Stat: 'trait:equipped', Quantity: -50 }
+    ]);
+    expect(states.Subaffiliations.map(s => s.Label)).toEqual(['Magistracy of Canopus', 'Outworlds Alliance', 'Taurian Concordat']);
+    const [, outworlds, taurian] = states.Subaffiliations;
+    for (const [origin, Choose] of [[outworlds, ['French', 'Japanese']], [taurian, ['French', 'Spanish']]] as const) {
+      expect(origin.Experience).toContainEqual({ Stat: 'skill:language', Params: { subskill: { Choose } }, Quantity: 15 });
+    }
+    expect(outworlds.Experience).toContainEqual({
+      Or: ['aerospace', 'spacecraft'].map(subskill => ({ Stat: 'skill:piloting', Params: { subskill } })), Quantity: 20
+    });
+  });
+
+  it.each([2749, 2750, 2751])('limits the Rim Worlds package by campaign in %i (Era Report 2750 p. 153)', campaignYear => {
+    const birthYear = campaignYear - 25;
+    const rim = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear }).find(a => a.Id === 'affiliation:rim-worlds-republic');
+    expect(rim?.Cost).toBe(campaignYear === 2750 ? 150 : undefined);
+    if (!rim) return;
+    expect(rules.affiliations(rules.year(2750)!, { birthYear: 2750, campaignYear: 2775 }).some(a => a.Id === rim.Id)).toBe(false);
+    const secondary = ['Portuguese', 'German', 'Finnish', 'Japanese'];
+    expect(rim.SecondaryLanguages).toEqual(secondary.map(subskill => ({ Stat: 'skill:language', Params: { subskill } })));
+    expect(rim.Experience).toContainEqual({ Pick: { Count: 1, Options: [{ AnyOf: 'attribute', Exclude: ['attribute:edge'] }] }, Quantity: 50 });
+    const province = (name: string) => rim.Subaffiliations.find(s => s.Label === name + ' Province')!.Experience;
+    expect(province('Apollo')).toContainEqual({ Pick: { Count: 3, Options: expect.arrayContaining([
+      { Stat: 'skill:computers' }, { Stat: 'skill:protocol', Params: { subskill: 'Rim Worlds' } }
+    ]) }, Quantity: 10 });
+    for (const [name, Choose] of [
+      ['Finmark', ['Finnish', 'German', 'Portuguese', 'Sami']],
+      ['Timbuktu', ['English', 'Italian', 'Scots Gaelic', 'Polish', ...secondary]]
+    ] as const) {
+      expect(province(name)).toContainEqual({ Stat: 'skill:language', Params: { subskill: { Choose } }, Quantity: 10 });
+    }
+  });
+
+  it.each([2749, 2750, 2751])('uses the Terran snapshot by campaign in %i (Era Report 2750 p. 152)', campaignYear => {
+    const birthYear = campaignYear - 25;
+    const terran = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear }).find(a => a.Id === 'affiliation:terran-hegemony');
+    expect(terran?.Cost).toBe(campaignYear === 2750 ? 250 : undefined);
+    if (!terran) return;
+    expect(rules.affiliations(rules.year(2750)!, { birthYear: 2750, campaignYear: 2775 }).some(a => a.Id === terran.Id)).toBe(false);
+    expect(terran.Experience).toContainEqual({ Quantity: 50, Pick: { Count: 2, Options: [
+      { AnyOf: 'attribute', Exclude: ['attribute:intelligence', 'attribute:edge'] }
+    ] } });
+    expect(terran.Subaffiliations.find(s => s.Label === 'Belter')!.Experience).toContainEqual({
+      Quantity: 100, Pick: { Count: 1, Options: [{ AnyOf: 'attribute', Exclude: ['attribute:charisma', 'attribute:edge'] }] }
+    });
+  });
+
   it.each([['minor-periphery', 75], ['major-periphery', 100], ['deep-periphery', 50]] as const)('limits %s to campaign 3076, not birth year (core pp. 57–58)', (id, cost) => {
     for (const campaignYear of [3075, 3076, 3077]) {
       const birthYear = campaignYear - 25;
@@ -102,7 +182,27 @@ describe('affiliation source boundaries', () => {
   });
 
   // Core p. 56; FM:3085 Fallen Factions says unavailable after 3079.
-  it('offers the Free Worlds League only in the core campaign window', () => {
+  it.each([2749, 2750, 2751])('selects the Star League FWL by campaign in %i (Era Report 2750 p. 151)', campaignYear => {
+    const birthYear = campaignYear - 25;
+    const league = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear }).find(a => a.Id === 'affiliation:free-worlds-league');
+    expect(league?.Cost).toBe(campaignYear === 2750 ? 150 : undefined);
+    if (!league) return;
+    expect(rules.affiliations(rules.year(2750)!, { birthYear: 2750, campaignYear: 2775 }).some(a => a.Id === league.Id)).toBe(false);
+    const secondary = ['Greek', 'German', 'Hindi', 'Italian', 'Mandarin', 'Mongolian', 'Slovak', 'Spanish', 'Urdu'];
+    expect(league.SecondaryLanguages!.map(r => r.Params?.['subskill'])).toEqual(secondary);
+    expect(league.Experience).toEqual([
+      { Stat: 'skill:language', Params: { subskill: { Choose: secondary } }, Quantity: 10 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Free Worlds League' }, Quantity: 25 }]);
+    expect(league.Subaffiliations.map(s => s.Label).sort()).toEqual([
+      'Duchy of Oriente', 'Marik Commonwealth', 'Other Free Worlds League Worlds', 'Principality of Regulus', 'Stewart Commonwealth'
+    ]);
+    const other = league.Subaffiliations.find(s => s.Id === 'subaffiliation:other-fwl-worlds')!;
+    expect(other.Experience).toContainEqual({ Pick: { Count: 2, Options: [
+      { AnyOf: 'skill', Exclude: ['skill:appraisal', 'skill:language', 'skill:survival'] }
+    ] }, Quantity: 10 });
+  });
+
+  it('offers the core Free Worlds League in campaigns 3076–3079', () => {
     for (const campaignYear of [3075, 3076, 3077, 3078, 3079, 3080, 3081]) {
       const birthYear = campaignYear - 24;
       const league = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear }).find(a => a.Id === 'affiliation:free-worlds-league');
@@ -122,10 +222,15 @@ describe('affiliation source boundaries', () => {
   });
 
   it('applies the Free Worlds League implant penalty once at +1 TP, not on partial XP', () => {
-    const birth = { year: 3052, context: { registry: rules.tags, tags: ['affiliation:free-worlds-league'] as const, known: 'all' as const } };
+    // Era Report 2750 pp. 149, 151 replaces the core p. 56 package.
+    const birth = (campaign: number) => {
+      const league = affiliation('free-worlds-league', campaign);
+      return { year: campaign - 24, context: { registry: rules.tags, tags: [league.Id, ...league.Tags ?? []], known: 'all' as const } };
+    };
     for (const Quantity of [99, 100, 101]) {
       const raw = [{ Stat: 'trait:implant' as const, Params: { subtype: 'prosthetic' }, Quantity }, { Stat: 'trait:prosthetic' as const, Quantity }];
-      expect(resolveExperience(rules.catalog, raw, birth).ledger.xp({ Stat: 'trait:reputation' })).toBe(Quantity < 100 ? 0 : -100);
+      expect(resolveExperience(rules.catalog, raw, birth(3076)).ledger.xp({ Stat: 'trait:reputation' })).toBe(Quantity < 100 ? 0 : -100);
+      expect(resolveExperience(rules.catalog, raw, birth(2750)).ledger.xp({ Stat: 'trait:reputation' })).toBe(0);
       expect(resolveExperience(rules.catalog, raw).ledger.xp({ Stat: 'trait:reputation' })).toBe(0);
     }
   });

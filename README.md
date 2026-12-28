@@ -34,10 +34,12 @@ Open the address printed by the CLI, normally `http://127.0.0.1:4200/`.
 | Command | Purpose |
 | --- | --- |
 | `npm run build` | Development build in `dist/atow-chargen/browser`. |
+| `npm run build:production` | Validate bundled rules and create an optimized production build. |
 | `npm run watch` | Rebuild development output on changes. |
 | `npm test -- --watch=false` | One-shot Vitest run with coverage through Angular. |
 | `npm run ng -- test --watch=false` | CI-style unit tests without coverage. |
 | `npm run rules:schema` | Regenerate committed rule schemas after schema-relevant data changes. |
+| `npm run rules:validate` | Check committed schemas for drift and validate the bundled JSON against them. |
 | `npm run check-timelines` | Validate event order and required keys; flag availability gaps and overlapping campaign profiles. |
 | `npm run check-audit` | Compare finding IDs, counts and explicit status markers against the handoff. Findings are advisory: historical entries can cover only part of an ID. |
 | `npm run roundtrip-characters` | Run the character persistence scenarios, including bundled origins, adapted Sibko data and save/load fixtures. |
@@ -45,7 +47,9 @@ Open the address printed by the CLI, normally `http://127.0.0.1:4200/`.
 | `npm run rules:verify` | Check schema freshness, types, tool tests, timelines, audit and inventory, then run all application tests and a production build. |
 | `npm run rules:verify -- --changed` | Keep the shared checks, but run only changed Angular specs and matching sibling specs for staged, unstaged and untracked files. Skip the production build. |
 | `npm run rules:verify -- --since HEAD~1` | Same focused checks, including changes since the specified Git ref (here, the last commit plus local edits). |
-| `npm run ng -- build --configuration production --base-href /atow-chargen/` | Production build for the project's GitHub Pages path. |
+| `npm run build:production -- --base-href /atow-chargen/` | Production build for the project's GitHub Pages path. |
+
+The npm start, watch and build scripts validate bundled rules before Angular starts. Direct Angular CLI builds and incremental rebuilds skip this check. Run `npm run rules:validate` after editing rules during a watch session. The browser loads the saved-character validator on the first file import.
 
 Focused runs do not trace dependencies. If no specs match, source changes run all Angular tests; other changes skip Angular tests. Use full verification for shared rules and data changes.
 

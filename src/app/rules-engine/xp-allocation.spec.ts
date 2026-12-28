@@ -1,7 +1,42 @@
 import { describe, expect, it } from 'vitest';
-import { XpAllocationRow } from './xp-allocation';
+import { XpAllocation, XpAllocationRow, XpPool } from './xp-allocation';
+import { SetExpAllocation } from '../utils/set-exp/set-exp-allocation';
 
 describe('XpAllocationRow', () => {
+  it.each([1, -1])('exposes the same signed-pool contract for both allocation models (sign %i)', sign => {
+    const named = new SetExpAllocation(sign * 50);
+    named.set('might', sign * 30);
+    const shares = new XpAllocation();
+    shares.limit = sign * 50;
+    shares.options = [{ Stat: 'attribute:might' }];
+    shares.quantity = sign * 30;
+    shares.setPick(true, [{ Stat: 'attribute:might', Quantity: 0 }], { option: 'attribute:might' });
+    for (const pool of [named, shares] satisfies XpPool[]) {
+      expect(pool.allocated()).toBe(sign * 30);
+      expect(pool.remainingXp()).toBe(sign * 20);
+      expect(pool.isComplete()).toBe(false);
+    }
+  });
+
+  it.each([1, -1])('owns a chain of signed XP shares and its snapshot (sign %i)', sign => {
+    const root = new XpAllocation();
+    root.limit = sign * 50;
+    root.options = [{ Stat: 'attribute:might', Limit: 30 }, { Stat: 'attribute:wit' }];
+    root.select(0);
+    root.quantity = sign * 30;
+    root.setPick(true, [{ Stat: 'attribute:might', Quantity: 0 }], { option: 'attribute:might' });
+    const next = root.addShare();
+    next.select(1);
+    next.quantity = sign * 20;
+    next.setPick(true, [{ Stat: 'attribute:wit', Quantity: 0 }], { option: 'attribute:wit' });
+    expect(root.allocated()).toBe(sign * 50);
+    expect(root.isComplete()).toBe(true);
+    expect(root.experience).toEqual([{ Stat: 'attribute:might', Quantity: sign * 30 }, { Stat: 'attribute:wit', Quantity: sign * 20 }]);
+    expect(root.snapshot()).toEqual({ pick: { option: 'attribute:might' }, quantity: sign * 30,
+      next: { pick: { option: 'attribute:wit' }, quantity: sign * 20 } });
+    root.groupLimits = [{ Kind: 'attribute', Limit: 49 }];
+    expect(root.isComplete()).toBe(false);
+  });
   it.each([1, -1])('caps a selected stat and tracks the remaining XP (sign %i)', sign => {
     const row = new XpAllocationRow();
     row.limit = sign * 50;

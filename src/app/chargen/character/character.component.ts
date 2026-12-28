@@ -484,9 +484,6 @@ export class CharacterComponent implements AfterViewInit {
     if (!this.stages.every(stage => stage.isComplete && !this.stageOverruns(stage, cutoff))) return false;
     if (this.latestStage?.nextStage !== undefined || this.rank.problem) return false;
     if (this.ghostBearPilotSkills?.every(s => s.key !== this.ghostBearPilotSkill)) return false;
-    if (this.canAddRealLifeStage) return false;
-    // In Theory a character could be ready to start at the end of stage 2
-    //  For example, a capellan could take civilian job stage 2 and start at age 18.
     return true;
   }
 

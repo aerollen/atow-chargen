@@ -1,24 +1,9 @@
-import { RULE_FILE_KEYS, RulesFileError, RulesParser } from './parse';
-import { bundledRules, bundledSchemas } from './rules-files';
+import { RulesFileError, RulesParser } from './parse';
+import { bundledRules } from './rules-files';
 import { rulesSchemas } from './schema';
 import { testRulesFiles, testWorld } from './testing/fixtures';
 
 describe('rule file schemas', () => {
-  it('are up to date with the rule files (if not, run `npm run rules:schema`)', () => {
-    const generated = rulesSchemas(bundledRules);
-    expect(Object.keys(bundledSchemas).sort()).toEqual(Object.keys(generated).sort());
-    for (const [name, schema] of Object.entries(generated)) {
-      expect(bundledSchemas[name], `src/rules/schema/${name}.schema.json`).toEqual(schema);
-    }
-  });
-
-  it('accept every bundled rule file', () => {
-    const parser = new RulesParser(rulesSchemas(bundledRules));
-    for (const key of RULE_FILE_KEYS) {
-      expect(parser.problems(key, bundledRules[key]).slice(0, 10), key).toEqual([]);
-    }
-  });
-
   it('validates skill ratings and skill-dependent trait costs', () => {
     const parser = new RulesParser(rulesSchemas(bundledRules));
     const check = (extra: object) => parser.problems('catalog', {

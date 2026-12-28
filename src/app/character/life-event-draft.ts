@@ -21,6 +21,11 @@ export class LifeEventDraft {
     this.rerolls++;
   }
 
+  /** Whether the roll's modifiers and share allocation are complete. */
+  isComplete(sharesComplete: boolean): boolean {
+    return this.roll > 0 && !this.modifiers.incomplete && sharesComplete;
+  }
+
   /** The outcome and XP for this stage, including its applied modifiers. */
   result(outcomes: readonly LifeEventOutcome[], stage: number, suggested: readonly SuggestedModifier[]): LifeEventRoll {
     return new LifeEventRoll(outcomes, stage, this.roll, this.modifiers.applied(suggested));

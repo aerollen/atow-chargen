@@ -16,10 +16,31 @@
   ]}],
   "Affiliations": [
     {"Id":"affiliation:free-worlds-league","CampaignProfiles":[
+      {"From":2750,"Through":2750,"MinAge":0,"RulesYear":2750},
+      {"From":2751,"Through":3075,"MinAge":0,"RulesYear":2751},
       {"From":3076,"Through":3079,"MinAge":0,"RulesYear":3076},
       {"From":3080,"Through":3145,"MinAge":0,"RulesYear":3080}
-    ],"Timeline":[{"From":3076,"Add":{
-      "Label":"Free Worlds League","Cost":150,"Tags":["location:inner-sphere"],"Bindings":{"affiliation":"Free Worlds"},
+    ],"Timeline":[{"From":2750,"Add":{
+      "Label":"Free Worlds League","Cost":150,"Tags":["location:inner-sphere"],"Bindings":{"affiliation":"Free Worlds League"},
+      "PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},
+      "SecondaryLanguages":[
+        {"Stat":"skill:language","Params":{"subskill":"Greek"}},
+        {"Stat":"skill:language","Params":{"subskill":"German"}},
+        {"Stat":"skill:language","Params":{"subskill":"Hindi"}},
+        {"Stat":"skill:language","Params":{"subskill":"Italian"}},
+        {"Stat":"skill:language","Params":{"subskill":"Mandarin"}},
+        {"Stat":"skill:language","Params":{"subskill":"Mongolian"}},
+        {"Stat":"skill:language","Params":{"subskill":"Slovak"}},
+        {"Stat":"skill:language","Params":{"subskill":"Spanish"}},
+        {"Stat":"skill:language","Params":{"subskill":"Urdu"}}
+      ],
+      "Protocol":{"Stat":"skill:protocol","Params":{"subskill":"Free Worlds League"}},
+      "Experience":[
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":["Greek","German","Hindi","Italian","Mandarin","Mongolian","Slovak","Spanish","Urdu"]}},"Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Free Worlds League"},"Quantity":25}
+      ],"Citation":{"Book":"book:era-report-2750","Page":151}
+    }},{"From":2751,"Remove":true},{"From":3076,"Add":{
+      "Label":"Free Worlds League","Cost":150,"Tags":["location:inner-sphere","rule:fwl-implant-penalty"],"Bindings":{"affiliation":"Free Worlds"},
       "PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},
       "SecondaryLanguages":[
         {"Stat":"skill:language","Params":{"subskill":"Greek"}},
@@ -184,9 +205,19 @@
       ],"Citation":{"Book":"book:a-time-of-war","Page":57}
     }},{"From":3077,"Remove":true}]},
     {"Id":"affiliation:major-periphery","CampaignProfiles":[
+      {"From":2750,"Through":2750,"MinAge":0,"RulesYear":2750},
+      {"From":2751,"Through":3075,"MinAge":0,"RulesYear":2751},
       {"From":3076,"Through":3076,"MinAge":0,"RulesYear":3076},
       {"From":3077,"Through":3145,"MinAge":0,"RulesYear":3077}
-    ],"Timeline":[{"From":3076,"Add":{
+    ],"Timeline":[{"From":2750,"Add":{
+      "Label":"Other Periphery States","Cost":100,"Tags":["location:periphery"],
+      "PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},
+      "Protocol":{"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}}},
+      "Experience":[
+        {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of the Star League"},"Quantity":-100},
+        {"Stat":"trait:equipped","Quantity":-50}
+      ],"Citation":{"Book":"book:era-report-2750","Page":153}
+    }},{"From":2751,"Remove":true},{"From":3076,"Add":{
       "Label":"Major Periphery State","Cost":100,"Tags":["location:periphery"],
       "Bindings":{"primary-language":"English"},
       "PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":{"Bind":"primary-language"}}},
@@ -196,6 +227,43 @@
         {"Pick":{"Count":3,"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":15}
       ],"Citation":{"Book":"book:a-time-of-war","Page":58,"Notes":["Canopus includes the Fronc Reaches; Taurian Concordat includes the Calderon Protectorate."]}
     }},{"From":3077,"Remove":true}]},
+    {"Id":"affiliation:rim-worlds-republic","CampaignProfiles":[
+      {"From":2750,"Through":2750,"MinAge":0,"RulesYear":2750},
+      {"From":2751,"Through":3145,"MinAge":0,"RulesYear":2751}
+    ],"Timeline":[{"From":2750,"Add":{
+      "Label":"Rim Worlds Republic","Cost":150,"Tags":["location:periphery"],
+      "Bindings":{"affiliation":"Rim Worlds"},
+      "PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},
+      "SecondaryLanguages":[{"Stat":"skill:language","Params":{"subskill":"Portuguese"}},{"Stat":"skill:language","Params":{"subskill":"German"}},{"Stat":"skill:language","Params":{"subskill":"Finnish"}},{"Stat":"skill:language","Params":{"subskill":"Japanese"}}],
+      "Protocol":{"Stat":"skill:protocol","Params":{"subskill":"Rim Worlds"}},
+      "Experience":[
+        {"Stat":"attribute:edge","Quantity":-100},
+        {"Stat":"attribute:willpower","Quantity":100},
+        {"Pick":{"Count":1,"Options":[{"AnyOf":"attribute","Exclude":["attribute:edge"]}]},"Quantity":50},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Distrust of the Star League"},"Quantity":-25},
+        {"Stat":"trait:equipped","Quantity":-40},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":15}
+      ],"Citation":{"Book":"book:era-report-2750","Page":153}
+    }},{"From":2751,"Remove":true}]},
+    {"Id":"affiliation:terran-hegemony","CampaignProfiles":[
+      {"From":2750,"Through":2750,"MinAge":0,"RulesYear":2750},
+      {"From":2751,"Through":3145,"MinAge":0,"RulesYear":2751}
+    ],"Timeline":[{"From":2750,"Add":{
+      "Label":"Terran Hegemony","Cost":250,"Tags":["location:inner-sphere","origin:terran"],
+      "Bindings":{"affiliation":"Terran"},
+      "PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},
+      "SecondaryLanguages":[{"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}],
+      "Protocol":{"Stat":"skill:protocol","Params":{"subskill":"Terran"}},
+      "Experience":[
+        {"Stat":"attribute:intelligence","Quantity":100},
+        {"Stat":"attribute:edge","Quantity":-150},
+        {"Pick":{"Count":2,"Options":[{"AnyOf":"attribute","Exclude":["attribute:intelligence","attribute:edge"]}]},"Quantity":50},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Terran Elitism"},"Quantity":-75},
+        {"Stat":"trait:reputation","Quantity":100},
+        {"Stat":"skill:language","Params":{"subskill":"English"},"Quantity":25},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":25}
+      ],"Citation":{"Book":"book:era-report-2750","Page":152,"Notes":["Choose a language other than English for the second +25 XP award."]}
+    }},{"From":2751,"Remove":true}]},
     {"Id":"affiliation:deep-periphery","CampaignProfiles":[
       {"From":3076,"Through":3076,"MinAge":0,"RulesYear":3076},
       {"From":3077,"Through":3145,"MinAge":0,"RulesYear":3077}
@@ -209,7 +277,29 @@
         {"Pick":{"Count":2,"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":10}
       ],"Citation":{"Book":"book:a-time-of-war","Page":58}
     }},{"From":3077,"Remove":true}]},
-    {"Id":"affiliation:lyran-alliance","Timeline":[{"From":3076,"Add":{
+    {"Id":"affiliation:lyran-alliance","CampaignProfiles":[
+      {"From":2750,"Through":2750,"MinAge":0,"RulesYear":2750},
+      {"From":2751,"Through":3075,"MinAge":0,"RulesYear":2751},
+      {"From":3076,"Through":3076,"MinAge":0,"RulesYear":3076},
+      {"From":3077,"Through":3145,"MinAge":0,"RulesYear":3077}
+    ],"Timeline":[{"From":2750,"Add":{
+      "Label":"Lyran Commonwealth","Cost":150,"Tags":["location:inner-sphere"],"Bindings":{"affiliation":"Lyran Commonwealth"},
+      "PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"German"}},
+      "SecondaryLanguages":[{"Stat":"skill:language","Params":{"subskill":"English"}},{"Stat":"skill:language","Params":{"subskill":"Italian"}},{"Stat":"skill:language","Params":{"subskill":"Scots Gaelic"}},{"Stat":"skill:language","Params":{"subskill":"Polish"}}],
+      "Protocol":{"Stat":"skill:protocol","Params":{"subskill":"Lyran Commonwealth"}},
+      "Experience":[
+        {"Stat":"attribute:edge","Quantity":-50},
+        {"Stat":"attribute:willpower","Quantity":-50},
+        {"Stat":"trait:equipped","Quantity":100},
+        {"Stat":"trait:extra-income","Quantity":50},
+        {"Stat":"trait:wealth","Quantity":50},
+        {"Or":[{"Stat":"trait:combat-paralysis"},{"Stat":"trait:glass-jaw"}],"Quantity":-100},
+        {"Stat":"skill:appraisal","Quantity":10},
+        {"Stat":"skill:language","Params":{"subskill":"German"},"Quantity":10},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:protocol","Params":{"subskill":"Lyran Commonwealth"},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-2750","Page":152}
+    }},{"From":2751,"Remove":true},{"From":3076,"Add":{
       "Label":"Lyran Alliance",
       "Cost":150,
       "Tags":["location:inner-sphere"],
@@ -662,7 +752,17 @@
     }
   ],
   "Subaffiliations": [
-    {"Id":"subaffiliation:marik-commonwealth","Parent":"affiliation:free-worlds-league","Timeline":[{"From":3076,"Add":{
+    {"Id":"subaffiliation:marik-commonwealth","Parent":"affiliation:free-worlds-league","Timeline":[{"From":2750,"Add":{
+      "Label":"Marik Commonwealth","Experience":[
+        {"Stat":"trait:equipped","Quantity":50},
+        {"Stat":"trait:wealth","Quantity":50},
+        {"Stat":"trait:reputation","Quantity":-40},
+        {"Stat":"skill:appraisal","Quantity":5},
+        {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:negotiation","Quantity":25},
+        {"Stat":"skill:protocol","Params":{"subskill":"Free Worlds League"},"Quantity":15}
+      ],"Citation":{"Book":"book:era-report-2750","Page":151}
+    }},{"From":2751,"Remove":true},{"From":3076,"Add":{
       "Label":"Marik Commonwealth","Experience":[
         {"Stat":"trait:wealth","Quantity":100},
         {"Stat":"trait:equipped","Quantity":100},
@@ -672,7 +772,18 @@
         {"Stat":"skill:protocol","Params":{"subskill":"Free Worlds"},"Quantity":10}
       ],"Citation":{"Book":"book:a-time-of-war","Page":56}
     }},{"From":3080,"Remove":true}]},
-    {"Id":"subaffiliation:principality-of-regulus","Parent":"affiliation:free-worlds-league","Timeline":[{"From":3076,"Add":{
+    {"Id":"subaffiliation:principality-of-regulus","Parent":"affiliation:free-worlds-league","Timeline":[{"From":2750,"Add":{
+      "Label":"Principality of Regulus","Experience":[
+        {"Stat":"attribute:willpower","Quantity":100},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Opponent to House Marik"},"Quantity":-50},
+        {"Stat":"trait:gregarious","Quantity":50},
+        {"Stat":"trait:reputation","Quantity":-40},
+        {"Stat":"skill:interest","Params":{"subskill":"Regulan History"},"Quantity":15},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:perception","Quantity":15},
+        {"Stat":"skill:protocol","Params":{"subskill":"Free Worlds League"},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-2750","Page":151}
+    }},{"From":2751,"Remove":true},{"From":3076,"Add":{
       "Label":"Principality of Regulus","Experience":[
         {"Stat":"attribute:willpower","Quantity":75},
         {"Stat":"trait:gregarious","Quantity":75},
@@ -684,7 +795,17 @@
         {"Stat":"skill:protocol","Params":{"subskill":"Free Worlds"},"Quantity":15}
       ],"Citation":{"Book":"book:a-time-of-war","Page":56}
     }},{"From":3080,"Remove":true}]},
-    {"Id":"subaffiliation:duchy-of-oriente","Parent":"affiliation:free-worlds-league","Timeline":[{"From":3076,"Add":{
+    {"Id":"subaffiliation:duchy-of-oriente","Parent":"affiliation:free-worlds-league","Timeline":[{"From":2750,"Add":{
+      "Label":"Duchy of Oriente","Experience":[
+        {"Stat":"attribute:charisma","Quantity":25},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Capellan Confederation"},"Quantity":-30},
+        {"Stat":"trait:wealth","Quantity":50},
+        {"Or":[{"Stat":"trait:gregarious"},{"Stat":"trait:reputation"}],"Quantity":30},
+        {"Stat":"skill:appraisal","Quantity":15},
+        {"Stat":"skill:career","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:negotiation","Quantity":15}
+      ],"Citation":{"Book":"book:era-report-2750","Page":151}
+    }},{"From":2751,"Remove":true},{"From":3076,"Add":{
       "Label":"Duchy of Oriente","Experience":[
         {"Stat":"trait:reputation","Quantity":100},
         {"Stat":"skill:appraisal","Quantity":5},
@@ -692,6 +813,17 @@
         {"Stat":"skill:technician","Params":{"subskill":{"Choose":true}},"Quantity":5}
       ],"Citation":{"Book":"book:a-time-of-war","Page":56}
     }},{"From":3080,"Remove":true}]},
+    {"Id":"subaffiliation:stewart-commonwealth","Parent":"affiliation:free-worlds-league","Timeline":[{"From":2750,"Add":{
+      "Label":"Stewart Commonwealth","Experience":[
+        {"Stat":"attribute:body","Quantity":25},
+        {"Stat":"attribute:charisma","Quantity":25},
+        {"Stat":"trait:fit","Quantity":25},
+        {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":5},
+        {"Stat":"skill:melee-weapons","Quantity":15},
+        {"Stat":"skill:protocol","Params":{"subskill":"Free Worlds League"},"Quantity":5},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":15}
+      ],"Citation":{"Book":"book:era-report-2750","Page":151}
+    }},{"From":2751,"Remove":true}]},
     {"Id":"subaffiliation:duchy-of-andurien","Parent":"affiliation:free-worlds-league","Timeline":[{"From":3076,"Add":{
       "Label":"Duchy of Andurien","Experience":[
         {"Stat":"attribute:willpower","Quantity":50},
@@ -704,7 +836,16 @@
         {"Stat":"skill:protocol","Params":{"subskill":"Free Worlds"},"Quantity":15}
       ],"Citation":{"Book":"book:a-time-of-war","Page":56}
     }},{"From":3080,"Remove":true}]},
-    {"Id":"subaffiliation:other-fwl-worlds","Parent":"affiliation:free-worlds-league","Timeline":[{"From":3076,"Add":{
+    {"Id":"subaffiliation:other-fwl-worlds","Parent":"affiliation:free-worlds-league","Timeline":[{"From":2750,"Add":{
+      "Label":"Other Free Worlds League Worlds","Experience":[
+        {"Pick":{"Count":1,"Options":[{"AnyOf":"attribute"}]},"Quantity":15},
+        {"Pick":{"Count":1,"Options":[{"AnyOf":"trait"}]},"Quantity":35},
+        {"Stat":"skill:appraisal","Quantity":15},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":15},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":15},
+        {"Pick":{"Count":2,"Options":[{"AnyOf":"skill","Exclude":["skill:appraisal","skill:language","skill:survival"]}]},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-2750","Page":151}
+    }},{"From":2751,"Remove":true},{"From":3076,"Add":{
       "Label":"Other FWL Worlds","Experience":[
         {"Pick":{"Count":1,"Options":[{"AnyOf":"trait"}]},"Quantity":35},
         {"Stat":"skill:appraisal","Quantity":15},
@@ -1045,7 +1186,19 @@
         {"Pick":{"Count":3,"Options":[{"Stat":"skill:animal-handling","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:martial-arts"},{"Stat":"skill:medtech","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:small-arms"},{"Stat":"skill:streetwise","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:survival","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:tracking","Params":{"subskill":{"Choose":true}}}]},"Quantity":20}
       ],"Citation":{"Book":"book:a-time-of-war","Page":58}
     }},{"From":3077,"Remove":true}]},
-    {"Id":"subaffiliation:magistracy-of-canopus","Parent":"affiliation:major-periphery","Timeline":[{"From":3076,"Add":{
+    {"Id":"subaffiliation:magistracy-of-canopus","Parent":"affiliation:major-periphery","Timeline":[{"From":2750,"Add":{
+      "Label":"Magistracy of Canopus","Bindings":{"affiliation":"Magistracy of Canopus"},
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"Greek"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Romanian"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Urdu"}}}],
+      "Experience":[
+        {"Stat":"attribute:charisma","Quantity":100},
+        {"Stat":"attribute:edge","Quantity":50},
+        {"Stat":"trait:gregarious","Quantity":50},
+        {"Stat":"skill:art","Params":{"subskill":{"Choose":true}},"Quantity":15},
+        {"Stat":"skill:medtech","Params":{"subskill":"general"},"Quantity":10},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Magistracy of Canopus"},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-2750","Page":153}
+    }},{"From":2751,"Remove":true},{"From":3076,"Add":{
       "Label":"Magistracy of Canopus","Bindings":{"affiliation":"Magistracy"},
       "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"Greek"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Romanian"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Urdu"}}}],
       "Experience":[
@@ -1075,7 +1228,25 @@
         {"Stat":"skill:strategy","Quantity":5}
       ],"Citation":{"Book":"book:a-time-of-war","Page":58}
     }},{"From":3077,"Remove":true}]},
-    {"Id":"subaffiliation:outworlds-alliance","Parent":"affiliation:major-periphery","Timeline":[{"From":3076,"Add":{
+    {"Id":"subaffiliation:outworlds-alliance","Parent":"affiliation:major-periphery","Timeline":[{"From":2750,"Add":{
+      "Label":"Outworlds Alliance","Bindings":{"affiliation":"Outworlds Alliance"},
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"French"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Japanese"}}}],
+      "Experience":[
+        {"Stat":"attribute:dexterity","Quantity":50},
+        {"Stat":"attribute:intelligence","Quantity":-50},
+        {"Stat":"attribute:willpower","Quantity":50},
+        {"Stat":"attribute:edge","Quantity":-50},
+        {"Stat":"trait:equipped","Quantity":-50},
+        {"Stat":"trait:exceptional-attribute","Params":{"attribute":"attribute:dexterity"},"Quantity":100},
+        {"Stat":"trait:g-tolerance","Quantity":100},
+        {"Stat":"skill:communications","Params":{"subskill":{"Choose":true}},"Quantity":15},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":["French","Japanese"]}},"Quantity":15},
+        {"Stat":"skill:navigation","Params":{"subskill":{"Choose":true}},"Quantity":15},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":20},
+        {"Stat":"skill:zero-g-operations","Quantity":15},
+        {"Or":[{"Stat":"skill:piloting","Params":{"subskill":"aerospace"}},{"Stat":"skill:piloting","Params":{"subskill":"spacecraft"}}],"Quantity":20}
+      ],"Citation":{"Book":"book:era-report-2750","Page":153}
+    }},{"From":2751,"Remove":true},{"From":3076,"Add":{
       "Label":"Outworlds Alliance","Bindings":{"affiliation":"Outworlds"},
       "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"French"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Japanese"}}}],
       "Experience":[
@@ -1088,7 +1259,27 @@
         {"Or":[{"Stat":"skill:martial-arts"},{"Stat":"skill:medtech","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:small-arms"}],"Quantity":15}
       ],"Citation":{"Book":"book:a-time-of-war","Page":58}
     }},{"From":3077,"Remove":true}]},
-    {"Id":"subaffiliation:taurian-concordat","Parent":"affiliation:major-periphery","Timeline":[{"From":3076,"Add":{
+    {"Id":"subaffiliation:taurian-concordat","Parent":"affiliation:major-periphery","Timeline":[{"From":2750,"Add":{
+      "Label":"Taurian Concordat","Bindings":{"affiliation":"Taurian Concordat"},
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"French"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}}],
+      "Experience":[
+        {"Stat":"attribute:intelligence","Quantity":100},
+        {"Stat":"attribute:willpower","Quantity":150},
+        {"Stat":"attribute:charisma","Quantity":-50},
+        {"Stat":"attribute:edge","Quantity":50},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of House Davion"},"Quantity":-100},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Stubborn"},"Quantity":-100},
+        {"Stat":"trait:equipped","Quantity":75},
+        {"Stat":"skill:career","Params":{"subskill":{"Choose":true}},"Quantity":15},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":["French","Spanish"]}},"Quantity":15},
+        {"Stat":"skill:martial-arts","Quantity":15},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:perception","Quantity":15},
+        {"Stat":"skill:small-arms","Quantity":20},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Taurian Concordat"},"Quantity":15},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":15}
+      ],"Citation":{"Book":"book:era-report-2750","Page":153}
+    }},{"From":2751,"Remove":true},{"From":3076,"Add":{
       "Label":"Taurian Concordat","Bindings":{"affiliation":"Taurian"},
       "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"French"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}}],
       "Experience":[
@@ -1103,6 +1294,113 @@
         {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":5}
       ],"Citation":{"Book":"book:a-time-of-war","Page":58}
     }},{"From":3077,"Remove":true}]},
+    {"Id":"subaffiliation:apollo-province","Parent":"affiliation:rim-worlds-republic","Timeline":[{"From":2750,"Add":{
+      "Label":"Apollo Province","Experience":[
+        {"Stat":"attribute:strength","Quantity":-50},
+        {"Stat":"attribute:intelligence","Quantity":50},
+        {"Stat":"attribute:charisma","Quantity":25},
+        {"Stat":"trait:connections","Quantity":25},
+        {"Stat":"trait:exceptional-attribute","Params":{"attribute":{"Choose":true}},"Quantity":50},
+        {"Stat":"skill:language","Params":{"subskill":"Portuguese"},"Quantity":20},
+        {"Pick":{"Count":3,"Options":[{"Stat":"skill:administration"},{"Stat":"skill:career","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:computers"},{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:language","Params":{"subskill":"German"}},{"Stat":"skill:perception"},{"Stat":"skill:protocol","Params":{"subskill":"Rim Worlds"}},{"Stat":"skill:technician","Params":{"subskill":{"Choose":true}}}]},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-2750","Page":153}
+    }},{"From":2751,"Remove":true}]},
+    {"Id":"subaffiliation:erdvynn-province","Parent":"affiliation:rim-worlds-republic","Timeline":[{"From":2750,"Add":{
+      "Label":"Erdvynn Province","Experience":[
+        {"Stat":"attribute:body","Quantity":50},
+        {"Stat":"attribute:willpower","Quantity":20},
+        {"Stat":"attribute:charisma","Quantity":-50},
+        {"Stat":"trait:fit","Quantity":50},
+        {"Stat":"trait:thick-skinned","Quantity":25},
+        {"Stat":"skill:language","Params":{"subskill":"German"},"Quantity":15},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":25},
+        {"Pick":{"Count":1,"Options":[{"Stat":"skill:animal-handling","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:career","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:medtech","Params":{"subskill":"general"}},{"Stat":"skill:stealth"}]},"Quantity":15}
+      ],"Citation":{"Book":"book:era-report-2750","Page":153}
+    }},{"From":2751,"Remove":true}]},
+    {"Id":"subaffiliation:finmark-province","Parent":"affiliation:rim-worlds-republic","Timeline":[{"From":2750,"Add":{
+      "Label":"Finmark Province","Experience":[
+        {"Stat":"attribute:intelligence","Quantity":25},
+        {"Stat":"attribute:charisma","Quantity":-50},
+        {"Stat":"attribute:edge","Quantity":25},
+        {"Stat":"trait:exceptional-attribute","Params":{"attribute":{"Choose":true}},"Quantity":75},
+        {"Stat":"skill:career","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:navigation","Params":{"subskill":{"Choose":true}},"Quantity":15},
+        {"Stat":"skill:perception","Quantity":10},
+        {"Stat":"skill:small-arms","Quantity":15},
+        {"Stat":"skill:technician","Params":{"subskill":{"Choose":true}},"Quantity":15},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":["Finnish","German","Portuguese","Sami"]}},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-2750","Page":153}
+    }},{"From":2751,"Remove":true}]},
+    {"Id":"subaffiliation:timbuktu-province","Parent":"affiliation:rim-worlds-republic","Timeline":[{"From":2750,"Add":{
+      "Label":"Timbuktu Province","Experience":[
+        {"Stat":"attribute:strength","Quantity":50},
+        {"Stat":"attribute:charisma","Quantity":-25},
+        {"Stat":"trait:patient","Quantity":50},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":["English","Italian","Scots Gaelic","Polish","Portuguese","German","Finnish","Japanese"]}},"Quantity":10},
+        {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:medtech","Params":{"subskill":"general"},"Quantity":20},
+        {"Stat":"skill:technician","Params":{"subskill":{"Choose":true}},"Quantity":15},
+        {"Pick":{"Count":2,"Options":[{"Stat":"skill:animal-handling","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:melee-weapons"},{"Stat":"skill:perception"},{"Stat":"skill:small-arms"},{"Stat":"skill:survival","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:tracking","Params":{"subskill":"wilds"}}]},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-2750","Page":153}
+    }},{"From":2751,"Remove":true}]},
+    {"Id":"subaffiliation:hegemony-citizen","Parent":"affiliation:terran-hegemony","Timeline":[{"From":2750,"Add":{
+      "Label":"Hegemony Citizen","Experience":[
+        {"Stat":"attribute:edge","Quantity":-100},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Distrust of the Periphery"},"Quantity":-75},
+        {"Stat":"trait:connections","Quantity":100},
+        {"Stat":"trait:equipped","Quantity":100},
+        {"Stat":"trait:impatient","Quantity":-50},
+        {"Stat":"trait:wealth","Quantity":100},
+        {"Stat":"skill:interest","Params":{"subskill":"Terran History"},"Quantity":25},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:perception","Quantity":-5},
+        {"Pick":{"Count":4,"Options":[{"AnyOf":"skill","Exclude":["skill:interest","skill:negotiation","skill:perception"]}]},"Quantity":5}
+      ],"Citation":{"Book":"book:era-report-2750","Page":152}
+    }},{"From":2751,"Remove":true}]},
+    {"Id":"subaffiliation:belter","Parent":"affiliation:terran-hegemony","Timeline":[{"From":2750,"Add":{
+      "Label":"Belter","Experience":[
+        {"Stat":"attribute:strength","Quantity":-25},
+        {"Stat":"attribute:body","Quantity":-25},
+        {"Pick":{"Count":1,"Options":[{"AnyOf":"attribute","Exclude":["attribute:charisma","attribute:edge"]}]},"Quantity":100},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Xenophobia"},"Quantity":-100},
+        {"Stat":"trait:reputation","Quantity":-50},
+        {"Stat":"trait:wealth","Quantity":50},
+        {"Pick":{"Count":2,"Options":[{"Stat":"trait:ambidextrous"},{"Stat":"trait:attractive"},{"Stat":"trait:exceptional-attribute","Params":{"attribute":{"Choose":true}}},{"Stat":"trait:fast-learner"},{"Stat":"trait:g-tolerance"},{"Stat":"trait:good-hearing"},{"Stat":"trait:good-vision"},{"Stat":"trait:implant","Params":{"subtype":"prosthetic"}},{"Stat":"trait:pain-resistance"},{"Stat":"trait:toughness"}]},"Quantity":50},
+        {"Stat":"skill:navigation","Params":{"subskill":"space"},"Quantity":15},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:zero-g-operations","Quantity":30},
+        {"Pick":{"Count":2,"Options":[{"Stat":"skill:driving","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:language","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:medtech","Params":{"subskill":"general"}},{"Stat":"skill:piloting","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:sensor-operations"},{"Stat":"skill:technician","Params":{"subskill":{"Choose":true}}}]},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-2750","Page":152}
+    }},{"From":2751,"Remove":true}]},
+    {"Id":"subaffiliation:lunar-citizen","Parent":"affiliation:terran-hegemony","Timeline":[{"From":2750,"Add":{
+      "Label":"Lunar Citizen","Experience":[
+        {"Stat":"attribute:strength","Quantity":-20},
+        {"Stat":"attribute:body","Quantity":-25},
+        {"Stat":"attribute:intelligence","Quantity":50},
+        {"Stat":"attribute:willpower","Quantity":40},
+        {"Stat":"attribute:edge","Quantity":-25},
+        {"Stat":"trait:equipped","Quantity":25},
+        {"Stat":"trait:poor-vision","Quantity":-25},
+        {"Stat":"trait:thick-skinned","Quantity":25},
+        {"Stat":"trait:wealth","Quantity":50},
+        {"Stat":"skill:computers","Quantity":15},
+        {"Stat":"skill:technician","Params":{"subskill":{"Choose":true}},"Quantity":5},
+        {"Pick":{"Count":1,"Options":[{"Stat":"skill:art","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:survival","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:zero-g-operations"}]},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-2750","Page":152}
+    }},{"From":2751,"Remove":true}]},
+    {"Id":"subaffiliation:terraformer","Parent":"affiliation:terran-hegemony","Timeline":[{"From":2750,"Add":{
+      "Label":"Terraformer","Experience":[
+        {"Stat":"attribute:body","Quantity":25},
+        {"Stat":"attribute:willpower","Quantity":35},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Agoraphobia"},"Quantity":-75},
+        {"Stat":"trait:equipped","Quantity":25},
+        {"Stat":"trait:poor-vision","Quantity":-25},
+        {"Stat":"trait:thick-skinned","Quantity":75},
+        {"Stat":"skill:computers","Quantity":15},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":20},
+        {"Pick":{"Count":2,"Options":[{"Stat":"skill:art","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:language","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:martial-arts"},{"Stat":"skill:medtech","Params":{"subskill":"general"}},{"Stat":"skill:melee-weapons"},{"Stat":"skill:small-arms"},{"Stat":"skill:technician","Params":{"subskill":{"Choose":true}}}]},"Quantity":15}
+      ],"Citation":{"Book":"book:era-report-2750","Page":152}
+    }},{"From":2751,"Remove":true}]},
     {"Id":"subaffiliation:hanseatic-league","Parent":"affiliation:deep-periphery","Timeline":[{"From":3076,"Add":{
       "Label":"Hanseatic League","Bindings":{"affiliation":"Hanseatic","primary-language":"German"},
       "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"English"}}}],
@@ -1152,7 +1450,19 @@
         {"Or":[{"Stat":"skill:art","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:technician","Params":{"subskill":{"Choose":true}}}],"Quantity":10}
       ],"Citation":{"Book":"book:a-time-of-war","Page":58}
     }},{"From":3077,"Remove":true}]},
-    {"Id":"subaffiliation:alarion-province","Parent":"affiliation:lyran-alliance","Timeline":[{"From":3076,"Add":{
+    {"Id":"subaffiliation:alarion-province","Parent":"affiliation:lyran-alliance","Timeline":[{"From":2750,"Add":{
+      "Label":"Alarion and Furillo Provinces","Experience":[
+        {"Stat":"attribute:body","Quantity":50},
+        {"Stat":"attribute:charisma","Quantity":-50},
+        {"Stat":"trait:fit","Quantity":25},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Hate Free Worlds League"},"Quantity":-50},
+        {"Or":[{"Stat":"trait:natural-aptitude","Params":{"skill":"skill:survival","subskill":{"Choose":true}}},{"Stat":"trait:natural-aptitude","Params":{"skill":"skill:technician","subskill":{"Choose":true}}}],"Quantity":50},
+        {"Stat":"skill:career","Params":{"subskill":{"Choose":true}},"Quantity":15},
+        {"Stat":"skill:communications","Params":{"subskill":{"Choose":true}},"Quantity":25},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":20},
+        {"Stat":"skill:technician","Params":{"subskill":{"Choose":true}},"Quantity":20}
+      ],"Citation":{"Book":"book:era-report-2750","Page":152}
+    }},{"From":2751,"Remove":true},{"From":3076,"Add":{
       "Label":"Alarion Province",
       "Experience":[
         {"Stat":"attribute:charisma","Quantity":-50},
@@ -1177,7 +1487,17 @@
       ],
       "Citation":{"Book":"book:a-time-of-war","Page":56}
     }},{"From":3077,"Remove":true}]},
-    {"Id":"subaffiliation:coventry-province","Parent":"affiliation:lyran-alliance","Timeline":[{"From":3076,"Add":{
+    {"Id":"subaffiliation:coventry-province","Parent":"affiliation:lyran-alliance","Timeline":[{"From":2750,"Add":{
+      "Label":"Coventry Province","Experience":[
+        {"Stat":"attribute:willpower","Quantity":75},
+        {"Stat":"trait:introvert","Quantity":-50},
+        {"Stat":"trait:connections","Quantity":25},
+        {"Stat":"trait:wealth","Quantity":15},
+        {"Stat":"skill:administration","Quantity":10},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":["German","English","Italian","Scots Gaelic","Polish"]}},"Quantity":10},
+        {"Pick":{"Count":2,"Options":[{"Stat":"skill:career","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:language","Params":{"subskill":{"Choose":["English","Portuguese","German","Finnish","Japanese"]}}},{"Stat":"skill:perception"},{"Stat":"skill:protocol","Params":{"subskill":"Rim Worlds"}},{"Stat":"skill:technician","Params":{"subskill":{"Choose":true}}}]},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-2750","Page":152}
+    }},{"From":2751,"Remove":true},{"From":3076,"Add":{
       "Label":"Coventry Province",
       "Experience":[
         {"Stat":"attribute:willpower","Quantity":100},
@@ -1189,7 +1509,19 @@
       ],
       "Citation":{"Book":"book:a-time-of-war","Page":56}
     }},{"From":3077,"Remove":true}]},
-    {"Id":"subaffiliation:donegal-province","Parent":"affiliation:lyran-alliance","Timeline":[{"From":3076,"Add":{
+    {"Id":"subaffiliation:donegal-province","Parent":"affiliation:lyran-alliance","Timeline":[{"From":2750,"Add":{
+      "Label":"District of Donegal","Experience":[
+        {"Stat":"attribute:strength","Quantity":-15},
+        {"Stat":"attribute:willpower","Quantity":50},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Greedy"},"Quantity":-50},
+        {"Stat":"trait:connections","Quantity":50},
+        {"Stat":"trait:wealth","Quantity":75},
+        {"Or":[{"Stat":"trait:compulsion","Params":{"trigger":"Hatred of House Kurita"}},{"Stat":"trait:compulsion","Params":{"trigger":"Hatred of House Marik"}}],"Quantity":-50},
+        {"Stat":"skill:appraisal","Quantity":15},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:protocol","Params":{"subskill":"Lyran Commonwealth"},"Quantity":15}
+      ],"Citation":{"Book":"book:era-report-2750","Page":152}
+    }},{"From":2751,"Remove":true},{"From":3076,"Add":{
       "Label":"Donegal Province",
       "Experience":[
         {"Stat":"attribute:willpower","Quantity":50},
@@ -1203,7 +1535,19 @@
       ],
       "Citation":{"Book":"book:a-time-of-war","Page":56}
     }},{"From":3077,"Remove":true}]},
-    {"Id":"subaffiliation:skye-province","Parent":"affiliation:lyran-alliance","Timeline":[{"From":3076,"Add":{
+    {"Id":"subaffiliation:skye-province","Parent":"affiliation:lyran-alliance","Timeline":[{"From":2750,"Add":{
+      "Label":"Federation of Skye","Experience":[
+        {"Stat":"attribute:willpower","Quantity":100},
+        {"Stat":"trait:connections","Quantity":75},
+        {"Stat":"trait:reputation","Quantity":-150},
+        {"Stat":"skill:career","Params":{"subskill":{"Choose":true}},"Quantity":20},
+        {"Stat":"skill:language","Params":{"subskill":"Scots Gaelic"},"Quantity":20},
+        {"Stat":"skill:negotiation","Quantity":25},
+        {"Stat":"skill:protocol","Params":{"subskill":"Lyran Commonwealth"},"Quantity":-15},
+        {"Stat":"skill:protocol","Params":{"subskill":"Star League"},"Quantity":15},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Lyran Commonwealth"},"Quantity":15}
+      ],"Citation":{"Book":"book:era-report-2750","Page":152}
+    }},{"From":2751,"Remove":true},{"From":3076,"Add":{
       "Label":"Skye Province",
       "Experience":[
         {"Stat":"attribute:willpower","Quantity":100},
@@ -1216,6 +1560,20 @@
       ],
       "Citation":{"Book":"book:a-time-of-war","Page":56}
     }},{"From":3077,"Remove":true}]},
+    {"Id":"subaffiliation:tamar-pact","Parent":"affiliation:lyran-alliance","Timeline":[{"From":2750,"Add":{
+      "Label":"Tamar Pact","Experience":[
+        {"Stat":"attribute:body","Quantity":75},
+        {"Stat":"trait:reputation","Quantity":25},
+        {"Stat":"trait:wealth","Quantity":50},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Greedy"},"Quantity":-25},
+        {"Or":[{"Stat":"trait:compulsion","Params":{"trigger":"Hatred of House Kurita"}},{"Stat":"trait:compulsion","Params":{"trigger":"Distrust of House Amaris"}}],"Quantity":-100},
+        {"Stat":"skill:career","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:language","Params":{"subskill":"Japanese"},"Quantity":15},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":["German","English","Italian","Scots Gaelic","Polish"]}},"Quantity":15},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Lyran Commonwealth"},"Quantity":15}
+      ],"Citation":{"Book":"book:era-report-2750","Page":152}
+    }},{"From":2751,"Remove":true}]},
     {"Id":"subaffiliation:clan-war-expatriate","Parent":"affiliation:free-rasalhague","Timeline":[{"From":3076,"Add":{
       "Label":"Clan War Expatriate","Experience":[
         {"Stat":"attribute:willpower","Quantity":125},

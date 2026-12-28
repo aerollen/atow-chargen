@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_EXPERIENCE, SAVED_FORMAT, SAVED_VERSION, SavedCharacter, parseSavedCharacter } from './saved';
+import { EMPTY_EXPERIENCE, SAVED_FORMAT, SAVED_VERSION, SavedCharacter } from './saved';
+import { parseSavedCharacter } from './parse-saved';
 
 describe('parseSavedCharacter', () => {
   const stage = (number: 1 | 2) => ({
