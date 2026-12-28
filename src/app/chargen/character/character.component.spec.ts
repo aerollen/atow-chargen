@@ -967,7 +967,7 @@ describe('CharacterComponent biology and trait XP', () => {
       bind(component);
       const purchase = vi.fn();
       wrapup.componentInstance.adjustmentsChange.subscribe(purchase);
-      wrapup.componentInstance.statRow(wrapup.componentInstance.TraitSummaries.find(item => item.ref.Stat === 'trait:fortune')!).increase();
+      wrapup.componentInstance.TraitSummaries.find(item => item.ref.Stat === 'trait:fortune')!.increase();
       component.onWrapUpAdjustments(purchase.mock.lastCall![0]);
       await settle(fixture);
       const saved = component.snapshot()!;
@@ -980,7 +980,7 @@ describe('CharacterComponent biology and trait XP', () => {
       await settle(loaded);
       expect(loaded.componentInstance.snapshot()).toEqual(saved);
       bind(loaded.componentInstance);
-      wrapup.componentInstance.statRow(wrapup.componentInstance.TraitSummaries.find(item => item.ref.Stat === 'trait:fortune')!).decrease();
+      wrapup.componentInstance.TraitSummaries.find(item => item.ref.Stat === 'trait:fortune')!.decrease();
       loaded.componentInstance.onWrapUpAdjustments(purchase.mock.lastCall![0]);
       expect(loaded.componentInstance.ledger.xp({ Stat: 'trait:fortune' })).toBe(25);
       expect(loaded.componentInstance.wrapUpState.xpPool).toBe(originalPool - 25);

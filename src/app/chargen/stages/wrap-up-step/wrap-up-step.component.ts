@@ -76,12 +76,6 @@ function hasStat(req: Requirement, statId: StatId): boolean {
   });
 }
 
-export interface AttributeReqStatus {
-  req: Requirement;
-  source: string;
-  met: boolean;
-}
-
 export interface SourcedRequirement {
   requirement: Requirement;
   source: string;
@@ -91,31 +85,31 @@ export interface SourcedAward extends Award {
   source: string;
 }
 
-export interface AttributeSummary extends StatSummary {
+interface Summary extends StatSummary, Pick<WrapUpStatRow, 'reqs'> {
+  exps: SourcedAward[];
+}
+
+interface AttributeSummary extends Summary {
   effectiveLevel: number;
   modifier: number;
   modifierSource: string;
   effectiveMax: number;
   problems: string[];
   attribute: StatDefinition;
-  reqs: AttributeReqStatus[];
-  exps: SourcedAward[];
   maxLevel: number;
 }
 
-export interface TraitSummary extends StatSummary {
+interface SkillSummary extends Summary {
+  undoXp: number;
+}
+
+interface TraitSummary extends Summary {
   undoXp: number;
   increaseDisabledReason?: string;
   trait: StatDefinition;
-  reqs: AttributeReqStatus[];
-  exps: SourcedAward[];
 }
 
-export interface SkillSummary extends StatSummary {
-  undoXp: number;
-  reqs: AttributeReqStatus[];
-  exps: SourcedAward[];
-}
+type WrapUpSummary = AttributeSummary | TraitSummary | SkillSummary;
 
 const requirements: string = 'Requirements';
 const optimization: string = 'Optimization';
@@ -156,7 +150,7 @@ export class WrapUpStepComponent implements OnChanges {
 
   private section(
     kind: 'Attribute' | 'Skill' | 'Trait',
-    summaries: () => readonly (AttributeSummary | SkillSummary | TraitSummary)[],
+    summaries: () => readonly (Summary & WrapUpStatRow)[],
   ) {
     return {
       ...disclosure(true),
@@ -334,7 +328,7 @@ export class WrapUpStepComponent implements OnChanges {
     return this.sourcedAwards.filter((exp): exp is SourcedAward => ciEquals(exp.Stat.split(':')[0], 'Trait'));
   }
 
-  get TraitSummaries(): TraitSummary[] {
+  get TraitSummaries(): (TraitSummary & WrapUpStatRow)[] {
     const catalog = this.rules.catalog;
     const ledger = this.effectiveLedger;
     const requirements = this.requirementsFor('Trait');
@@ -380,18 +374,18 @@ export class WrapUpStepComponent implements OnChanges {
         ? -purchasedXp : Math.max(totalXp - purchasedXp, catalog.xpAtLevel(ref, previousLevel) ?? 0);
       const undoXp = purchasedXp > 0 && this.previewChange(ref, undoTarget - totalXp).canUndoTrait(ledger)
         ? totalXp - undoTarget : 0;
-      return [{ ...catalog.instance(ref), trait,
+      return [this.statRow({ ...catalog.instance(ref), trait,
         reqs: relevant.map(entry => entry.status),
         exps: this.sourcedAwards.filter(award => catalog.key(award) === catalog.key(ref)),
         totalXp, level, minLevel, excessXp, undoXp, increaseXp, increaseCost, increaseTarget, increaseDisabledReason,
         canIncrease: increaseDisabledReason === undefined,
         canDecrease: undoXp > 0 || (level >= minLevel || totalXp < 0 && minLevel === 0) && excessXp > 0 &&
           this.previewChange(ref, -excessXp).canOptimize(ledger)
-      }];
+      })];
     });
   }
 
-  get AttributeSummaries(): AttributeSummary[] {
+  get AttributeSummaries(): (AttributeSummary & WrapUpStatRow)[] {
     const ledger = this.effectiveLedger;
     const attReqs = this.requirementsFor('Attribute');
     const attExps = this.sourcedAwards.filter((exp): exp is SourcedAward => ciEquals(exp.Stat.split(':')[0], 'Attribute'));
@@ -427,7 +421,7 @@ export class WrapUpStepComponent implements OnChanges {
       const correction = level > maxLevel;
       const canDecrease = correction || level >= minLevel && (excessXp > 0 || level > minLevel) && this.previewChange(ref, -decreaseXp).preservesRequirements();
 
-      return {
+      return this.statRow({
         ...this.rules.catalog.instance(ref), increaseTarget, increaseXp, increaseCost,
         effectiveLevel: state.effective, modifier: state.modifier, modifierSource: state.source, effectiveMax: state.effectiveMax, problems: state.problems,
         attribute,
@@ -440,11 +434,13 @@ export class WrapUpStepComponent implements OnChanges {
         excessXp,
         canIncrease,
         canDecrease,
-      };
+      });
     });
   }
 
-  statRow(item: AttributeSummary | TraitSummary | SkillSummary): WrapUpStatRow {
+  /** Keep the stat-specific XP details alongside the row's guarded actions. */
+  private statRow<T extends WrapUpSummary>(item: T): T & WrapUpStatRow;
+  private statRow(item: WrapUpSummary): WrapUpSummary & WrapUpStatRow {
     // Recheck the live summary before spending or refunding XP from a stale row.
     const currentSummary = () => {
       const summaries = 'attribute' in item ? this.AttributeSummaries
@@ -464,6 +460,9 @@ export class WrapUpStepComponent implements OnChanges {
       ? `Optimize +${item.excessXp} XP`
       : attribute ? 'Decrease Level (-100 XP)' : 'No excess XP';
     return {
+      ...item,
+      label: attribute?.attribute.Label ?? item.label,
+
       increase: () => {
         const current = currentSummary();
         if (!current?.canIncrease) return;
@@ -482,13 +481,7 @@ export class WrapUpStepComponent implements OnChanges {
         this.adjustments.apply(current.ref, -refund, optimization);
       },
 
-      label: attribute?.attribute.Label ?? item.label,
-      reqs: item.reqs,
-      exps: item.exps,
       levelText: `${level} (${item.totalXp} EXP)`,
-      modifierSource: attribute?.modifier ? attribute.modifierSource : undefined,
-      canIncrease: item.canIncrease,
-      canDecrease: item.canDecrease,
       increaseTitle: 'trait' in item
         ? item.increaseDisabledReason ?? `${increaseAction} (+${item.increaseCost} EXP)`
         : atMaximum ? 'Maximum level' : Number.isFinite(item.increaseCost)
@@ -497,7 +490,7 @@ export class WrapUpStepComponent implements OnChanges {
     };
   }
 
-  get SkillSummaries(): SkillSummary[] {
+  get SkillSummaries(): (SkillSummary & WrapUpStatRow)[] {
     const ledger = this.effectiveLedger;
     const catalog = this.rules.catalog;
     const requirements = this.requirementsFor('Skill');
@@ -533,10 +526,10 @@ export class WrapUpStepComponent implements OnChanges {
       const undoTarget = Math.max(totalXp - purchasedXp, thresholds[level - 1] ?? 0);
       const undoXp = purchasedXp > 0 && this.previewChange(ref, undoTarget - totalXp).preservesRequirements()
         ? totalXp - undoTarget : 0;
-      return [{ ...catalog.instance(ref), reqs,
+      return [this.statRow({ ...catalog.instance(ref), reqs,
         exps, totalXp, level, minLevel, excessXp, undoXp, increaseCost, increaseXp, increaseTarget: target,
         canIncrease: level < 10 && increaseCost > 0 && increaseCost <= this.remainingXpPool,
-        canDecrease: undoXp > 0 || level >= minLevel && excessXp > 0 && this.previewChange(ref, -excessXp).canOptimize(ledger) }];
+        canDecrease: undoXp > 0 || level >= minLevel && excessXp > 0 && this.previewChange(ref, -excessXp).canOptimize(ledger) })];
     }).sort((a, b) => a.label.localeCompare(b.label));
   }
 

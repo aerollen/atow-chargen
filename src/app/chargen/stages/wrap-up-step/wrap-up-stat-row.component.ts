@@ -10,7 +10,6 @@ export interface WrapUpStatRow {
   reqs: readonly { req: Requirement; source: string; met: boolean }[];
   exps: readonly { source: string; Quantity: number }[];
   levelText: string;
-  modifierSource?: string;
   canIncrease: boolean;
   canDecrease: boolean;
   increaseTitle: string;

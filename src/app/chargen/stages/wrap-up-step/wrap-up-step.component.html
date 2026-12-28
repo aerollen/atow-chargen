@@ -17,7 +17,7 @@
       }
     }
     @for (item of section.items; track item.key) {
-      <app-wrap-up-stat-row [row]="statRow(item)" />
+      <app-wrap-up-stat-row [row]="item" />
     }
   </div>
 }

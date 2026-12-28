@@ -34,10 +34,10 @@ describe('WrapUpStepComponent with core trait rules', () => {
     const component = fixture.componentInstance;
     const glass = () => component.TraitSummaries.find(item => item.ref.Stat === 'trait:glass-jaw')!;
     expect(glass()).toMatchObject({ level: -3, increaseCost: 300, canIncrease: true });
-    component.statRow(glass()).increase();
+    glass().increase();
     expect(component.remainingXpPool).toBe(0);
     expect(glass().level).toBe(0);
-    component.statRow(glass()).decrease();
+    glass().decrease();
     expect(component.remainingXpPool).toBe(300);
     expect(glass().level).toBe(-3);
   });
@@ -53,7 +53,7 @@ describe('WrapUpStepComponent with core trait rules', () => {
     const component = fixture.componentInstance;
     const toughness = component.TraitSummaries.find(item => item.ref.Stat === 'trait:toughness')!;
     expect(toughness.canDecrease).toBe(true);
-    component.statRow(toughness).decrease();
+    toughness.decrease();
     expect(component.remainingXpPool).toBe(300);
     expect(component.TraitSummaries.find(item => item.ref.Stat === 'trait:glass-jaw')?.level).toBe(-3);
   });
@@ -69,11 +69,11 @@ describe('WrapUpStepComponent with core trait rules', () => {
     expect(row()).toMatchObject({ level: 6, effectiveLevel: 8, minLevel: 6, maxLevel: 7, canDecrease: false });
     expect(row().reqs[0].met).toBe(true);
     expect(fixture.nativeElement.textContent).toContain('Level 8 / 9 (600 EXP)');
-    component.statRow(row()).increase();
+    row().increase();
     expect(row()).toMatchObject({ totalXp: 700, effectiveLevel: 9, canIncrease: false });
     fixture.componentRef.setInput('BaseAwards', [{ Stat: 'trait:phenotype', Params: { phenotype: 'elemental' }, Quantity: 0, source: 'Birth' }, { Stat: 'attribute:strength', Quantity: 950, source: 'Stage 1' }]);
     fixture.detectChanges();
-    const overcap = component.statRow(row());
+    const overcap = row();
     overcap.decrease();
     overcap.decrease(); // A stale row cannot refund the same correction twice.
     expect(row()).toMatchObject({ totalXp: 700, effectiveLevel: 9, canIncrease: false });
@@ -96,7 +96,7 @@ describe('WrapUpStepComponent with core trait rules', () => {
       const component = fixture.componentInstance;
       const language = component.SkillSummaries.find(item => item.ref.Stat === 'skill:language')!;
       expect(language).toMatchObject({ level: 3, increaseCost: 101, canIncrease: affordable });
-      component.statRow(language).increase();
+      language.increase();
       if (!affordable) {
         expect(component.remainingXpPool).toBe(pool);
         return;
@@ -105,7 +105,7 @@ describe('WrapUpStepComponent with core trait rules', () => {
       expect(component.TraitSummaries.some(item => item.trait.Id === 'trait:illiterate')).toBe(false);
       expect(component.SkillSummaries.find(item => item.ref.Stat === 'skill:language'))
         .toMatchObject({ totalXp: 132, level: 4, canDecrease: true });
-      component.statRow(component.SkillSummaries.find(item => item.ref.Stat === 'skill:language')!).decrease();
+      component.SkillSummaries.find(item => item.ref.Stat === 'skill:language')!.decrease();
       expect(component.remainingXpPool).toBe(pool);
       expect(component.SkillSummaries.find(item => item.ref.Stat === 'skill:language'))
         .toMatchObject({ totalXp: 131, level: 3 });
@@ -128,7 +128,7 @@ describe('WrapUpStepComponent with core trait rules', () => {
     const component = fixture.componentInstance;
     const trait = component.TraitSummaries.find(item => item.trait.Id === Stat)!;
     expect(trait.canDecrease).toBe(true);
-    component.statRow(trait).decrease();
+    trait.decrease();
     expect(component.TraitSummaries.find(item => item.trait.Id === trait.trait.Id))
       .toMatchObject({ totalXp, level, excessXp: 0, canDecrease: false });
     expect(component.remainingXpPool).toBe(refund);
@@ -165,10 +165,10 @@ describe('WrapUpStepComponent', () => {
     const row = () => component.TraitSummaries.find(item => item.ref.Stat === 'trait:fortune')!;
     const emitted = vi.fn();
     component.adjustmentsChange.subscribe(emitted);
-    component.statRow(row()).increase();
+    row().increase();
     expect(emitted).toHaveBeenLastCalledWith([{ Stat: 'trait:fortune', Quantity: 75, source: 'Wrap-up adjustment' }]);
     expect(row()).toMatchObject({ totalXp: 100, undoXp: 75, canDecrease: true });
-    component.statRow(row()).decrease();
+    row().decrease();
     expect(row().totalXp).toBe(25);
     expect(component.remainingXpPool).toBe(500);
     expect(emitted).toHaveBeenLastCalledWith([]);
@@ -180,8 +180,8 @@ describe('WrapUpStepComponent', () => {
     fixture.detectChanges();
     const row = component.TraitSummaries.find(item => item.ref.Stat === 'trait:fortune')!;
     expect(row).toMatchObject({ canIncrease: false, increaseCost: 100 });
-    expect(component.statRow(row).increaseTitle).toBe('Would break a satisfied requirement');
-    component.statRow(row).increase();
+    expect(row.increaseTitle).toBe('Would break a satisfied requirement');
+    row.increase();
     expect(component.TraitSummaries.find(item => item.key === row.key)!.totalXp).toBe(100);
   });
 
@@ -191,12 +191,12 @@ describe('WrapUpStepComponent', () => {
     fixture.detectChanges();
     const row = component.TraitSummaries.find(item => item.ref.Stat === 'trait:fortune')!;
     expect(row.canIncrease).toBe(false);
-    expect(component.statRow(row).increaseTitle).toBe('Insufficient EXP: requires 75 EXP');
-    component.statRow(row).increase();
+    expect(row.increaseTitle).toBe('Insufficient EXP: requires 75 EXP');
+    row.increase();
     expect(component.remainingXpPool).toBe(74);
     fixture.componentRef.setInput('XpPool', 75);
     fixture.detectChanges();
-    component.statRow(row).increase();
+    row.increase();
     expect(component.remainingXpPool).toBe(0);
     expect(component.TraitSummaries.find(item => item.key === row.key)?.totalXp).toBe(100);
   });
@@ -212,7 +212,7 @@ describe('WrapUpStepComponent', () => {
     core.detectChanges();
     const row = () => core.componentInstance.TraitSummaries.find(item => item.ref.Stat === 'trait:exceptional-attribute')!;
     expect(row()).toMatchObject({ increaseTarget: 2, increaseXp: 150, canIncrease: true });
-    core.componentInstance.statRow(row()).increase();
+    row().increase();
     expect(row()).toMatchObject({ level: 2, canIncrease: false });
   });
 
@@ -220,15 +220,15 @@ describe('WrapUpStepComponent', () => {
     fixture.componentRef.setInput('BaseAwards', [{ Stat: 'skill:running', Quantity: 25, source: 'Stage 1' }]);
     fixture.detectChanges();
     const row = () => component.SkillSummaries.find(item => item.ref.Stat === 'skill:running')!;
-    component.statRow(row()).increase();
+    row().increase();
     expect(row()).toMatchObject({ totalXp: 30, canDecrease: true, undoXp: 5 });
-    component.statRow(row()).increase();
+    row().increase();
     expect(row().totalXp).toBe(50);
-    component.statRow(row()).decrease();
+    row().decrease();
     expect(row().totalXp).toBe(30);
     const emitted = vi.fn();
     component.adjustmentsChange.subscribe(emitted);
-    component.statRow(row()).decrease();
+    row().decrease();
     expect(row().totalXp).toBe(25);
     expect(component.remainingXpPool).toBe(500);
     expect(emitted).toHaveBeenLastCalledWith([]);
@@ -256,7 +256,7 @@ describe('WrapUpStepComponent', () => {
     fixture.detectChanges();
     const emitted = vi.fn();
     component.adjustmentsChange.subscribe(emitted);
-    component.statRow(component.AttributeSummaries.find(item => item.ref.Stat === 'attribute:might')!).decrease();
+    component.AttributeSummaries.find(item => item.ref.Stat === 'attribute:might')!.decrease();
     expect(emitted).toHaveBeenLastCalledWith([]);
     expect(component.remainingXpPool).toBe(600);
     expect(component.AttributeSummaries.find(item => item.ref.Stat === 'attribute:might')!.exps)
@@ -279,11 +279,12 @@ describe('WrapUpStepComponent', () => {
       `app-wrap-up-stat-row button[aria-label="Increase ${before.label}"]`
     ) as HTMLButtonElement;
     expect(increase.disabled).toBe(false);
+    expect(increase.title).toBe(before.increaseTitle);
     increase.click();
     fixture.detectChanges();
     expect(summaries().find(item => item.ref.Stat === Stat)).toMatchObject({ level: target, totalXp: threshold });
     expect(component.remainingXpPool).toBe(0);
-    component.statRow(before).increase(); // A stale row must not spend the same XP twice.
+    before.increase(); // A stale row must not spend the same XP twice.
     expect(component.remainingXpPool).toBe(0);
   });
 
@@ -300,7 +301,7 @@ describe('WrapUpStepComponent', () => {
       minLevel: 2, increaseTarget: 2, increaseCost: 30,
       reqs: [{ source: 'Stage 2', met: false }],
     });
-    component.statRow(wood()).increase();
+    wood().increase();
     expect(wood().reqs).toMatchObject([{ source: 'Stage 2', met: true }]);
     expect(component.SkillSummaries.find(item => item.ref.Params?.['subskill'] === 'metal'))
       .toMatchObject({ minLevel: -1, increaseTarget: 1, increaseCost: 10, reqs: [] });
@@ -416,12 +417,12 @@ describe('WrapUpStepComponent', () => {
     const emit = vi.spyOn(component.adjustmentsChange, 'emit');
     const wood = component.SkillSummaries.find(item => item.ref.Params?.['subskill'] === 'wood')!;
     expect(wood).toMatchObject({ level: 1, excessXp: 3, increaseCost: 13 });
-    component.statRow(wood).decrease();
+    wood.decrease();
     expect(component.SkillSummaries.find(item => item.key === wood.key)?.totalXp).toBe(24);
     expect(emit).toHaveBeenLastCalledWith(expect.arrayContaining([
       { Stat: 'skill:craft', Params: { subskill: 'wood' }, Quantity: -3, source: 'Optimization' }
     ]));
-    component.statRow(component.SkillSummaries.find(item => item.key === wood.key)!).increase();
+    component.SkillSummaries.find(item => item.key === wood.key)!.increase();
     expect(component.SkillSummaries.find(item => item.key === wood.key)?.level).toBe(2);
     expect(component.SkillSummaries.find(item => item.ref.Params?.['subskill'] === 'metal')?.totalXp).toBe(20);
   });
@@ -442,7 +443,7 @@ describe('WrapUpStepComponent', () => {
     const item = component.SkillSummaries.find(item => item.ref.Stat === skill)!;
     expect(item.increaseCost).toBe(threshold - 5);
     expect(item.canDecrease).toBe(false);
-    component.statRow(item).increase();
+    item.increase();
     expect(component.SkillSummaries.find(item => item.ref.Stat === skill)?.level).toBe(0);
     expect(emit).toHaveBeenLastCalledWith(expect.arrayContaining([
       expect.objectContaining({ Stat: skill, Quantity: threshold - 5, source: 'Requirements' })
@@ -587,7 +588,7 @@ describe('WrapUpStepComponent', () => {
 
     const might = component.AttributeSummaries.find(item => item.ref.Stat === 'attribute:might')!;
     expect(might.canIncrease).toBe(true);
-    component.statRow(might).increase();
+    might.increase();
 
     expect(component.remainingXpPool).toBe(0);
     expect(component.AttributeSummaries.find(item => item.ref.Stat === 'attribute:might')!.totalXp).toBe(100);
@@ -747,14 +748,14 @@ describe('WrapUpStepComponent', () => {
     fixture.componentRef.setInput('BaseAwards', awards({ Stat: 'attribute:might', Quantity: 125 }));
     fixture.componentRef.setInput('XpPool', 100);
     fixture.detectChanges();
-    component.statRow(component.AttributeSummaries.find(item => item.ref.Stat === 'attribute:might')!).increase();
+    component.AttributeSummaries.find(item => item.ref.Stat === 'attribute:might')!.increase();
     expect(component.remainingXpPool).toBe(25);
 
     fixture.componentRef.setInput('Adjustments', [{ Stat: 'attribute:wit', Quantity: 10 }]);
     fixture.detectChanges();
     expect(component.remainingXpPool).toBe(100);
     const emit = vi.spyOn(component.adjustmentsChange, 'emit');
-    component.statRow(component.AttributeSummaries.find(item => item.ref.Stat === 'attribute:might')!).increase();
+    component.AttributeSummaries.find(item => item.ref.Stat === 'attribute:might')!.increase();
     expect(emit).toHaveBeenCalledExactlyOnceWith([
       { Stat: 'attribute:wit', Quantity: 10 },
       { Stat: 'attribute:might', Quantity: 75, source: 'Wrap-up adjustment' },
@@ -769,7 +770,7 @@ describe('WrapUpStepComponent', () => {
     const before = component.AttributeSummaries.find(item => item.ref.Stat === 'attribute:might')!;
     expect(before.reqs[0].met).toBe(false);
 
-    component.statRow(before).increase();
+    before.increase();
     expect(component.AttributeSummaries.find(item => item.ref.Stat === 'attribute:might')!.reqs[0].met).toBe(true);
   });
 });
