@@ -196,6 +196,19 @@
         {"Pick":{"Count":3,"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":15}
       ],"Citation":{"Book":"book:a-time-of-war","Page":58,"Notes":["Canopus includes the Fronc Reaches; Taurian Concordat includes the Calderon Protectorate."]}
     }},{"From":3077,"Remove":true}]},
+    {"Id":"affiliation:deep-periphery","CampaignProfiles":[
+      {"From":3076,"Through":3076,"MinAge":0,"RulesYear":3076},
+      {"From":3077,"Through":3145,"MinAge":0,"RulesYear":3077}
+    ],"Timeline":[{"From":3076,"Add":{
+      "Label":"Deep Periphery","Cost":50,"Tags":["location:periphery"],
+      "PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":{"Bind":"primary-language"}}},
+      "Protocol":{"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}}},
+      "Experience":[
+        {"Stat":"attribute:willpower","Quantity":60},
+        {"Stat":"trait:equipped","Quantity":-80},
+        {"Pick":{"Count":2,"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":10}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":58}
+    }},{"From":3077,"Remove":true}]},
     {"Id":"affiliation:lyran-alliance","Timeline":[{"From":3076,"Add":{
       "Label":"Lyran Alliance",
       "Cost":150,
@@ -1088,6 +1101,55 @@
         {"Stat":"skill:small-arms","Quantity":15},
         {"Stat":"skill:streetwise","Params":{"subskill":"Taurian"},"Quantity":15},
         {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":5}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":58}
+    }},{"From":3077,"Remove":true}]},
+    {"Id":"subaffiliation:hanseatic-league","Parent":"affiliation:deep-periphery","Timeline":[{"From":3076,"Add":{
+      "Label":"Hanseatic League","Bindings":{"affiliation":"Hanseatic","primary-language":"German"},
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"English"}}}],
+      "Experience":[
+        {"Stat":"trait:citizenship","Quantity":30},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Distrust Lyrans"},"Quantity":-20},
+        {"Stat":"skill:appraisal","Quantity":10},
+        {"Stat":"skill:negotiation","Quantity":20},
+        {"Stat":"skill:protocol","Params":{"subskill":"Hanseatic"},"Quantity":10}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":58}
+    }},{"From":3077,"Remove":true}]},
+    {"Id":"subaffiliation:castilian-principalities","Parent":"affiliation:deep-periphery","Timeline":[{"From":3076,"Add":{
+      "Label":"Castilian Principalities","Bindings":{"affiliation":"Castilian","primary-language":"Spanish"},
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"German"}}}],
+      "Experience":[
+        {"Stat":"attribute:dexterity","Quantity":25},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Castilian Honor Code"},"Quantity":-20},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Umayyads"},"Quantity":-20},
+        {"Stat":"skill:martial-arts","Quantity":15},
+        {"Stat":"skill:melee-weapons","Quantity":15},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Castilian"},"Quantity":25}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":58}
+    }},{"From":3077,"Remove":true}]},
+    {"Id":"subaffiliation:umayyad-caliphate","Parent":"affiliation:deep-periphery","Timeline":[{"From":3076,"Add":{
+      "Label":"Umayyad Caliphate","Bindings":{"affiliation":"Umayyad","primary-language":"Arabic"},
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"English"}}}],
+      "Prereq":{"Strict":true,"If":[{"Or":[{"Tag":"class:warrior"},{"Tag":"field:military-skill-field"}]}],"Then":[{"Tag":"module-1:nobility"}]},
+      "Experience":[
+        {"Stat":"attribute:dexterity","Quantity":20},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Xenophobic"},"Quantity":-10},
+        {"Stat":"skill:art","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Umayyad"},"Quantity":20}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":58}
+    }},{"From":3077,"Remove":true}]},
+    {"Id":"subaffiliation:jarnfolk","Parent":"affiliation:deep-periphery","Timeline":[{"From":3076,"Add":{
+      "Label":"JàrnFòlk","Bindings":{"affiliation":"JàrnFòlk Families","primary-language":"JàrnFòlk Norse"},
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"Danish"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"English"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"German"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Swedish"}}}],
+      "Experience":[
+        {"Stat":"attribute:reflexes","Quantity":20},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Xenophobic"},"Quantity":-10},
+        {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:martial-arts"},"Quantity":10},
+        {"Stat":"trait:wealth","Quantity":-10},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:protocol","Params":{"subskill":"JàrnFòlk Families"},"Quantity":15},
+        {"Or":[{"Stat":"skill:art","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:technician","Params":{"subskill":{"Choose":true}}}],"Quantity":10}
       ],"Citation":{"Book":"book:a-time-of-war","Page":58}
     }},{"From":3077,"Remove":true}]},
     {"Id":"subaffiliation:alarion-province","Parent":"affiliation:lyran-alliance","Timeline":[{"From":3076,"Add":{

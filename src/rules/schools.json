@@ -124,6 +124,7 @@
                 {"Stat":"attribute:intelligence","Op":">=","Level":4},
                 {"Not":{"Tag":"school:university"}},
                 {"Not":{"Tag":"affiliation:minor-periphery"}},
+                {"Not":{"Tag":"subaffiliation:castilian-principalities"}},
                 {"Not":{"Tag":"school-category:civilian"}}
               ]
             },

@@ -867,7 +867,7 @@
             "Cost": 170,
             "Duration": 10,
             "Tags": ["upbringing:privileged"],
-            "Prereq": {"Sum":[{"Stat":"trait:wealth"},{"Stat":"trait:property"}],"Op":">=","Level":3},
+            "Prereq": {"And":[{"Not":{"Tag":"subaffiliation:jarnfolk"}},{"Sum":[{"Stat":"trait:wealth"},{"Stat":"trait:property"}],"Op":">=","Level":3}]},
             "Experience": [
               {"Stat":"attribute:strength","Quantity":-50},
               {"Stat":"attribute:body","Quantity":-50},
@@ -1991,7 +1991,7 @@
             "Cost": 500,
             "Duration": 6,
             "Tags": ["class:warrior"],
-            "Prereq": {"And":[{"Not":{"Tag":"rule:independent-school-exclusions"}},{"Not":{"Tag":"affiliation:minor-periphery"}},{"Stat":"attribute:willpower","Op":">=","Level":3}]},
+            "Prereq": {"And":[{"Not":{"Tag":"rule:independent-school-exclusions"}},{"Not":{"Tag":"affiliation:minor-periphery"}},{"Not":{"Tag":"subaffiliation:jarnfolk"}},{"Stat":"attribute:willpower","Op":">=","Level":3}]},
             "Experience": [
               {"Stat":"attribute:charisma","Quantity":50},
               {"Stat":"trait:connections","Quantity":15},
@@ -2035,6 +2035,7 @@
               "And": [
                 {"Not":{"Tag":"rule:independent-school-exclusions"}},
                 {"Not":{"Tag":"affiliation:minor-periphery"}},
+                {"Not":{"Tag":"subaffiliation:jarnfolk"}},
                 {"Not":{"Tag":"module-1:back-woods"}},
                 {"Not":{"Tag":"module-1:fugitives"}},
                 {"Stat":"trait:illiterate","Op":"=","Level":0}

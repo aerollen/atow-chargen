@@ -298,6 +298,23 @@ export function resolveExperience<T extends Award>(catalog: Catalog, raw: readon
     if (ledger.all.some(({ Ref }) => (Ref.Stat === 'trait:implant' || Ref.Stat === 'trait:prosthetic') && (ledger.level(Ref) ?? 0) > 0))
       grants.push({ Stat: 'trait:reputation', Quantity: -100, source: 'Free Worlds League: Implant/Prosthetic' });
   }
+  // Core p. 58: starting without Wealth is not a reduction to zero.
+  if (birth?.context.tags.includes('subaffiliation:hanseatic-league') &&
+      raw.some(a => a.Stat === 'trait:wealth' && a.Quantity < 0)) {
+    const ledger = XpLedger.fromAwards(catalog, raw);
+    if ((ledger.level({ Stat: 'trait:wealth' }) ?? 0) <= 0) {
+      const source = 'Hanseatic League: Serf';
+      const citizenship = ledger.xp({ Stat: 'trait:citizenship' });
+      if (citizenship > 0) grants.push({ Stat: 'trait:citizenship', Quantity: -citizenship, source });
+      grants.push({ Stat: 'trait:reputation', Quantity: -20, source }, { Stat: 'trait:in-for-life', Quantity: -40, source });
+    }
+  }
+  // Core p. 58: Combat Sense can cancel Combat Paralysis before the penalty applies.
+  if (birth?.context.tags.includes('subaffiliation:umayyad-caliphate')) {
+    const ledger = XpLedger.fromAwards(catalog, resolveOpposedTraits(catalog, raw).awards);
+    if ((ledger.level({ Stat: 'trait:combat-paralysis' }) ?? 0) < 0)
+      grants.push({ Stat: 'trait:reputation', Quantity: -10, source: 'Umayyad Caliphate: Combat Paralysis' });
+  }
   const result = resolveOpposedTraits(catalog, [...raw, ...grants]);
   const freeXp = grants.reduce((sum, grant) => sum + grant.Quantity, 0);
   return { ...result, ledger: XpLedger.fromAwards(catalog, result.awards, birth, freeXp) };

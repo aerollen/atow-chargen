@@ -10,6 +10,8 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 ## Completed
 
+- N01/F10: [Deep Periphery](../atow-transcripts/rules/atimeofwar/affiliations.md#deep-periphery) (core p. 58) covers four origins for campaign 3076. Corrected Castilian DEX and Protocol to +25 each and Umayyad Combat Paralysis to Reputation −10. Castilian Rank cannot exceed Title. Umayyad warrior checks use Warrior class or Military Fields; Officer/MechWarrior require positive Title. JàrnFòlk may take only Family Training in Stage 3, without MechWarrior or Battle Armor Fields until leaving. No separate Undergraduate Studies module or equipment-use check. Hanseatic serfdom uses a negative Wealth award and final Wealth ≤0 TP, not untouched zero. Birth penalties use final resolved traits; later affiliation changes and temporary losses need manual review. All four origins round-trip without the Minor Periphery modifier.
+
 - N01/F10: [Minor Periphery](../atow-transcripts/rules/atimeofwar/affiliations.md#minor-periphery) (core p. 57) covers five origins in the 3076 campaign. Corrected Equipped to −150, secondary language to Any, Franklin MedTech and Protocol/Novo Franklin, and school and trait restrictions. Exclude both Stage 2 schools, University, Military Academy and Postgraduate Studies. Franklin noncitizens may train only in Basic Training, Infantry and Cavalry among military options. Mica/Rim bar Nobility and local Titles, not Citizenship. The unscoped Title is treated as local; foreign Titles need manual review (F08). All five origins restore with the [Companion −1 modifier](../atow-transcripts/rules/atimeofwar/character-creation.md#random-life-events-table).
 
 - N01/M13: [Major Periphery State](../atow-transcripts/rules/atimeofwar/affiliations.md#major-periphery-state) (core p. 58, PDF page 20) covers the 3076 campaign snapshot only. All five origins restore and trigger Periphery Covert awards with Police Academy supplied. Corrected Marian Strategy to +5 and the ban to all Stage 3 modules. Treat Citizen as Citizenship (+2 TP); require it for non-Slave childhood, Military School, Preparatory School and all Stage 3 via ordinary stat prerequisites. Other eras remain separate.
@@ -193,7 +195,7 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 **F10:** [Companion pp. 76–77](../atow-transcripts/rules/atimeofwar/character-creation.md#random-life-events-table) uses starting XP, named affiliations and tags through the rolling stage. Event XP changes stats, not the spending pool. Vitals includes a separate single-roll points-only calculator. Full points-only creation is F12.
 
-**Next: Deep Periphery (N01/F10).** Check core p. 58 packages and exceptions against print. Verify restored origins do not receive the Minor Periphery modifier.
+**Next: Terran Hegemony (N02/M13).** Check the 2750 package, Terran tag and applicable Covert awards against print. Keep Age of War eligibility separate.
 
 **Free Worlds League (N01/M13):** [Core p. 56](../atow-transcripts/rules/atimeofwar/affiliations.md#free-worlds-league) gives Regulan History, +215 Combat Sense for Andurien and two other skills for Other FWL Worlds. All five origins round-trip. League birth applies −100 Reputation once on acquiring Implant/Prosthetic at +1 TP, not for fractional awards. [FM Fallen Factions](../atow-transcripts/rules/fieldmanual3085/role-playing.md#fallen-factions) says unavailable after 3079 but also refers to campaigns before dissolution; use 3079 inclusive for the core campaign profile. Earlier eras, advancement across dissolution and successor packages remain separate. Police Academy training unlocks League Covert awards; Independent replaces them.
 
@@ -304,6 +306,8 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 * `archetypes.json`: Independent sourcing for archetype packages and scoring beyond application guidance
 
 ## Verification and working state
+
+N01/F10 Deep Periphery: full verification passed (796 tests, 58 files, production build); 21 focused tests passed after grouping the Periphery regressions by affiliation. Inventory: 16 primary, 83 subaffiliation identities. Existing build warnings and two equipment TOC errors remain.
 
 N01/F10 Minor Periphery: full verification passed (789 tests, 58 files, production build). Inventory: 15 primary, 79 subaffiliation identities, 10 planned tags. Existing build warnings and equipment TOC errors remain.
 

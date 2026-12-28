@@ -13,13 +13,58 @@ const affiliation = (id: string, year: number) => rules.affiliations(rules.year(
 const sub = (id: string, year: number) => affiliation('federated-suns', year).Subaffiliations.find(item => item.Id === `subaffiliation:${id}`)!;
 
 describe('affiliation source boundaries', () => {
-  it.each([['minor-periphery', 75], ['major-periphery', 100]] as const)('limits %s to campaign 3076, not birth year (core pp. 57–58)', (id, cost) => {
+  it.each([['minor-periphery', 75], ['major-periphery', 100], ['deep-periphery', 50]] as const)('limits %s to campaign 3076, not birth year (core pp. 57–58)', (id, cost) => {
     for (const campaignYear of [3075, 3076, 3077]) {
       const birthYear = campaignYear - 25;
       const primary = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear }).find(a => a.Id === `affiliation:${id}`);
       expect(primary?.Cost).toBe(campaignYear === 3076 ? cost : undefined);
     }
     expect(rules.affiliations(rules.year(3076)!, { birthYear: 3076, campaignYear: 3101 }).some(a => a.Id === `affiliation:${id}`)).toBe(false);
+  });
+
+  it('caps Castilian Rank at Title and requires Nobility for Umayyad warriors (core p. 58)', () => {
+    const [, castilian, umayyad] = affiliation('deep-periphery', 3076).Subaffiliations;
+    const context = { registry: rules.tags, known: 'all' as const, tags: [] };
+    for (const [rank, title] of [[0, 0], [1, 0], [2, 3], [3, 3], [4, 3], [11, 10]]) {
+      const ledger = new XpLedger(rules.catalog).add({ Stat: 'trait:rank' }, rank * 100).add({ Stat: 'trait:title' }, title * 100);
+      expect(evaluate(castilian.Prereq!, { ...context, stats: { catalog: rules.catalog, totals: ledger.totals } })).toBe(rank <= title);
+    }
+    expect(evaluate(umayyad.Prereq!, context)).toBe(true);
+    for (const tag of ['class:warrior', 'field:mechwarrior'] as const) {
+      expect(evaluate(umayyad.Prereq!, { ...context, tags: [tag] })).toBe(false);
+      expect(evaluate(umayyad.Prereq!, { ...context, tags: [tag, 'module-1:nobility'] })).toBe(true);
+    }
+    const fields = rules.schools(rules.year(3076)!, [umayyad.Id]).flatMap(s => s.Levels.flatMap(l => l.Fields));
+    for (const id of ['field:officer-training', 'field:mechwarrior']) {
+      const field = fields.find(f => f.Id === id)!;
+      for (const title of [0, 3]) {
+        expect(evaluate(field.Prereq!, { registry: rules.tags, known: new Set(), tags: [],
+          stats: { catalog: rules.catalog, totals: () => [], level: ref => ref.Stat === 'trait:title' ? title : undefined }
+        }) === false).toBe(title === 0);
+      }
+    }
+  });
+
+  it('applies Deep Periphery consequences once on trait acquisition or loss (core p. 58)', () => {
+    const birth = (tag: `subaffiliation:${string}`) => ({ year: 3051, context: { registry: rules.tags, tags: [tag], known: 'all' as const } });
+    for (const Quantity of [-399, -400, -401]) {
+      const raw = [{ Stat: 'trait:combat-paralysis' as const, Quantity }];
+      const origin = birth('subaffiliation:umayyad-caliphate');
+      expect(resolveExperience(rules.catalog, raw, origin).ledger.xp({ Stat: 'trait:reputation' })).toBe(Quantity <= -400 ? -10 : 0);
+      expect(resolveExperience(rules.catalog, [...raw, { Stat: 'trait:combat-sense', Quantity: 100 }], origin).ledger.xp({ Stat: 'trait:reputation' })).toBe(0);
+    }
+    const hanseatic = birth('subaffiliation:hanseatic-league');
+    const untouched = resolveExperience(rules.catalog, [{ Stat: 'trait:citizenship', Quantity: 30 }], hanseatic).ledger;
+    expect(untouched.xp({ Stat: 'trait:citizenship' })).toBe(30);
+    expect(untouched.xp({ Stat: 'trait:in-for-life' })).toBe(0);
+    for (const Quantity of [0, -1, -100, -200]) {
+      const ledger = resolveExperience(rules.catalog, [
+        { Stat: 'trait:wealth', Quantity: 100 }, { Stat: 'trait:wealth', Quantity }, { Stat: 'trait:citizenship', Quantity: 30 }
+      ], hanseatic).ledger;
+      expect(ledger.xp({ Stat: 'trait:citizenship' })).toBe(Quantity < 0 ? 0 : 30);
+      expect(ledger.xp({ Stat: 'trait:reputation' })).toBe(Quantity < 0 ? -20 : 0);
+      expect(ledger.xp({ Stat: 'trait:in-for-life' })).toBe(Quantity < 0 ? -40 : 0);
+    }
   });
 
   it('checks Franklin gentry and Minor Periphery Title restrictions (core p. 57)', () => {

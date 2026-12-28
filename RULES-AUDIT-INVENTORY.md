@@ -57,11 +57,11 @@ This identifies the earlier audit snapshot; after the verified Ice Hellion, Star
 | 900 | Marian Hegemony | Latin primary; Strategy +5. Citizenship required outside Slave in Stage 1, for Military and Preparatory Schools and all Stage 3. |
 | 910 | Outworlds Alliance | Equipped −55 in addition to parent −50. |
 | 919 | Taurian Concordat | Includes Calderon Protectorate. |
-| 948 | **Deep Periphery** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 968 | Hanseatic League | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 977 | Castilian Principalities | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 987 | Umayyad Caliphate | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 997 | JàrnFòlk | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 948 | **Deep Periphery** | **3076 campaign** — [Deep Periphery](../atow-transcripts/rules/atimeofwar/affiliations.md#deep-periphery), 50 XP, WIL +60, Equipped −80, two +10 picks. All four restore without the Minor modifier. |
+| 968 | Hanseatic League | Wealth reduction to ≤0 TP removes Citizenship and gives Reputation −20 and In For Life −40. |
+| 977 | Castilian Principalities | DEX and Protocol +25 each. Rank capped by Title; no University. |
+| 987 | Umayyad Caliphate | Warriors require Nobility; Officer/MechWarrior require Title. Combat Paralysis gives Reputation −10. |
+| 997 | JàrnFòlk | Family Training only; no MechWarrior or Battle Armor Fields until leaving. No separate Undergraduate Studies module. |
 | 1040 | **Invading Clan** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 1062 | Diamond Shark | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 1070 | Ghost Bear | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |

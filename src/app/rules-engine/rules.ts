@@ -97,6 +97,15 @@ export type School = Omit<SchoolInfo, 'Levels'> & { Id: TagId, Levels: SchoolLev
 // Core pp. 57–58: the Citizen requirement uses the +2 TP Citizenship trait.
 const citizenship: Requirement = { Stat: 'trait:citizenship', Op: '>=', Level: 2 };
 
+/** Core p. 58: Castilian Rank cannot exceed the held Title level, including no Title. */
+function castilianRankLimit(catalog: Catalog): Requirement {
+  const levels = catalog.validLevels({ Stat: 'trait:title' }) ?? [];
+  return { Strict: true, And: [0, ...levels].map(Level => ({
+    If: [{ Stat: 'trait:title', Op: '=', Level }],
+    Then: [{ Stat: 'trait:rank', Op: '<=', Level }]
+  })) };
+}
+
 /** Core p. 58: Marian noncitizens must take Slave and cannot attend the listed schools. */
 export function marianPrereqs<T extends Module | School>(choices: T[], tags: readonly TagId[], stage: number): T[] {
   if (!tags.includes('subaffiliation:marian-hegemony') || stage > 3) return choices;
@@ -274,6 +283,8 @@ export class Rules {
           if (aerospace && proto && (proto.serviceThrough === undefined || !context || context.birthYear <= proto.serviceThrough))
             shared.push({ ...aerospace, Id: 'caste:protomech', Label: proto.label });
           if (!info) return [];
+          if (sub.Id === 'subaffiliation:castilian-principalities')
+            return [{ ...withPrereq(info, castilianRankLimit(this.catalog)), Parent: sub.Parent }];
           const overlays = [...shared, ...(info.Overlays ?? [])].flatMap(overlay =>
             casteAtCreation(overlay, context?.birthYear ?? year, context?.campaignYear ?? year));
           return [{ ...info, ...(overlays.length || info.Overlays ? { Overlays: overlays } : {}), Parent: sub.Parent }];
@@ -389,10 +400,12 @@ export class Rules {
   /** Schools and Fields at entry, using only the current affiliation's tags. */
   schools(year: Year, tags: readonly TagId[] = []): School[] {
     const training = battleMechTraining(year, tags);
+    // Core p. 58: leaving the JàrnFòlk restores ordinary school and Field access.
+    const jarnfolk = tags.includes('subaffiliation:jarnfolk');
     const fields = new Map(this.fields(year).map(field => [field.Id, field]));
     return this.files.schools.Schools.flatMap(entity => {
       const school = present(entity, year);
-      if (!school) return [];
+      if (!school || (jarnfolk && school.Id !== 'school:family-training')) return [];
       let trainingNote: string | undefined;
       const levels = this.levels.flatMap(level => {
         const entry = school.Levels[level.Id];
@@ -404,6 +417,10 @@ export class Rules {
           Fields: entry.Fields.flatMap(id => {
             const field = fields.get(id);
             if (!field) return [];
+            if (jarnfolk && (id === 'field:mechwarrior' || id === 'field:pilot-battle-armor')) return [];
+            // Core p. 58: Umayyad Officer and MechWarrior Fields require a positive Title.
+            if (tags.includes('subaffiliation:umayyad-caliphate') && (id === 'field:officer-training' || id === 'field:mechwarrior'))
+              return [withPrereq(field, { Stat: 'trait:title', Op: '>', Level: 0 })];
             if (training && (id === 'field:mechwarrior' || id === 'field:infantry-anti-mech')) {
               trainingNote = training.note;
               if (training.blocked) return [];

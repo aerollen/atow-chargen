@@ -41,26 +41,30 @@ async function newCharacter() {
   return fixture;
 }
 
-describe('Periphery character persistence (core pp. 57–58)', () => {
-  beforeEach(() => TestBed.configureTestingModule({ imports: [AppModule], providers: [
+function configurePeriphery() {
+  TestBed.configureTestingModule({ imports: [AppModule], providers: [
     provideTestRules(bundledRules), { provide: RngService, useValue: { Roll: () => 3 } }
-  ] }));
+  ] });
+}
 
-  async function restoreOrigin(primary: string, origin: string) {
-    const view = await newCharacter();
-    await type(view, '#startingYear', '3076', 'change');
-    await type(view, '#startingAge', '25', 'change');
-    await chooseText(view, 'app-stage0 #aff', primary);
-    await chooseText(view, 'app-stage0 #subaff', origin);
-    await fillChoices(view, one(view, 'app-stage0'));
-    const source = view.componentInstance;
-    expect(source.stageZero?.isComplete).toBe(true);
-    const loaded = await newCharacter();
-    expect(loaded.componentInstance.restore(source.snapshot()!)).toEqual([]);
-    await settle(loaded);
-    expect(loaded.componentInstance.affiliationExperience).toEqual(source.affiliationExperience);
-    return loaded.componentInstance;
-  }
+async function restoreOrigin(primary: string, origin: string) {
+  const view = await newCharacter();
+  await type(view, '#startingYear', '3076', 'change');
+  await type(view, '#startingAge', '25', 'change');
+  await chooseText(view, 'app-stage0 #aff', primary);
+  await chooseText(view, 'app-stage0 #subaff', origin);
+  await fillChoices(view, one(view, 'app-stage0'));
+  const source = view.componentInstance;
+  expect(source.stageZero?.isComplete).toBe(true);
+  const loaded = await newCharacter();
+  expect(loaded.componentInstance.restore(source.snapshot()!)).toEqual([]);
+  await settle(loaded);
+  expect(loaded.componentInstance.affiliationExperience).toEqual(source.affiliationExperience);
+  return loaded.componentInstance;
+}
+
+describe('Minor Periphery character persistence', () => {
+  beforeEach(configurePeriphery);
 
   it.each([
     ['Fiefdom of Randis', 'attribute:body', 125],
@@ -94,6 +98,48 @@ describe('Periphery character persistence (core pp. 57–58)', () => {
     const graduate = { ...stage.context, tags: [...stage.context.tags, 'school:university' as const] };
     expect(availableModules(rules, year, 4, graduate, {}).map(m => m.Id)).not.toContain('module-4:postgraduate-studies');
   });
+});
+
+describe('Deep Periphery character persistence', () => {
+  beforeEach(configurePeriphery);
+
+  it.each([
+    ['Hanseatic League', ['German', 'English'], 'Hanseatic', 10],
+    ['Castilian Principalities', ['Spanish', 'German'], 'Castilian', 25],
+    ['Umayyad Caliphate', ['Arabic', 'English'], 'Umayyad', 20],
+    ['JàrnFòlk', ['JàrnFòlk Norse', 'Danish', 'English', 'German', 'Swedish'], 'JàrnFòlk Families', 15]
+  ] as const)('restores %s without the Minor Periphery modifier (core p. 58)', async (origin, languages, subskill, Quantity) => {
+    const character = await restoreOrigin('Deep Periphery', origin);
+    const awards = character.affiliationExperience;
+    expect(awards).toContainEqual({ Stat: 'attribute:willpower', Quantity: 60 });
+    expect(awards).toContainEqual({ Stat: 'trait:equipped', Quantity: -80 });
+    expect(awards).toContainEqual({ Stat: 'skill:protocol', Params: { subskill }, Quantity });
+    if (origin === 'Castilian Principalities') expect(awards).toContainEqual({ Stat: 'attribute:dexterity', Quantity: 25 });
+    const stage = character.stageOne!;
+    const rules = TestBed.inject(RulesService);
+    const year = rules.year(3076)!;
+    expect(character.modifiersFor(year, stage.currentAffiliation, stage)).toEqual([]);
+    expect(affiliationLanguages(rules, stage.currentAffiliation, stage.bindings).map(r => r.Params?.['subskill'])).toEqual(languages);
+    const schools = availableSchools(rules.schools(year, stage.context.tags), stage.context, {});
+    expect(schools.some(s => s.Id === 'school:university')).toBe(origin !== 'Castilian Principalities' && origin !== 'JàrnFòlk');
+    if (origin !== 'JàrnFòlk') return;
+    expect(schools.map(s => s.Id)).toEqual(['school:family-training']);
+    const fields = schools[0].Levels.flatMap(l => l.Fields.map(f => f.Id));
+    expect(fields).toContain('field:cavalry');
+    expect(fields).not.toContain('field:mechwarrior');
+    expect(fields).not.toContain('field:pilot-battle-armor');
+    const afterLeaving = rules.schools(year).find(s => s.Id === 'school:family-training')!;
+    expect(afterLeaving.Levels.flatMap(l => l.Fields.map(f => f.Id))).toEqual(expect.arrayContaining(['field:mechwarrior', 'field:pilot-battle-armor']));
+    const modules = [1, 2].flatMap(n => availableModules(rules, year, n, stage.context, {}).map(m => m.Id));
+    expect(modules).not.toContain('module-1:white-collar');
+    expect(modules).not.toContain('module-2:military-school');
+    expect(modules).not.toContain('module-2:preparatory-school');
+    expect(modules).toContain('module-1:nobility');
+  });
+});
+
+describe('Major Periphery character persistence', () => {
+  beforeEach(configurePeriphery);
 
   it.each([
     ['Circinus Federation', 'English German Spanish', 'trait:toughness', 300],
