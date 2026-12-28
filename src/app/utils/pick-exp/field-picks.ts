@@ -1,5 +1,7 @@
+import { KeyedSetter } from '../model';
+
 /** Domain model for a fixed-count set of distinct skill/stat picks. */
-export class FieldPicks {
+export class FieldPicks implements KeyedSetter<number, string | undefined> {
   private readonly items: (string | undefined)[];
 
   constructor(readonly count: number) {

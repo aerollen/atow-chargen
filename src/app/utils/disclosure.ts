@@ -1,18 +1,22 @@
 import { signal } from '@angular/core';
 
 /** Keep a panel open while toggling is unavailable, preserving the player's preference. */
-export function disclosure(initial: boolean, canToggle = () => true) {
-  const preferred = signal(initial);
-  const expanded = () => preferred() || !canToggle();
+export class Disclosure {
+  private readonly preferred;
 
-  return {
-    canToggle,
-    expanded,
+  constructor(initial: boolean, readonly canToggle: () => boolean = () => true) {
+    this.preferred = signal(initial);
+  }
 
-    indicator: () => expanded() ? '▾' : '▸',
+  readonly expanded = (): boolean => this.preferred() || !this.canToggle();
 
-    toggle() {
-      if (canToggle()) preferred.update(value => !value);
-    },
+  readonly indicator = (): '▾' | '▸' => this.expanded() ? '▾' : '▸';
+
+  readonly toggle = (): void => {
+    if (this.canToggle()) this.preferred.update(value => !value);
   };
+}
+
+export function disclosure(initial: boolean, canToggle = () => true): Disclosure {
+  return new Disclosure(initial, canToggle);
 }

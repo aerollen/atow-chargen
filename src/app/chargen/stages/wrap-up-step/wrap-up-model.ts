@@ -1,7 +1,8 @@
 import { Award } from '../../../rules-engine/experience';
+import { Snapshotable } from '../../../utils/model';
 
 /** Domain model for wrap-up XP adjustments and snapshot/restore. */
-export class WrapUp {
+export class WrapUp implements Snapshotable<Award[]> {
   adjustments: Award[] = [];
 
   addAdjustment(award: Award): void {

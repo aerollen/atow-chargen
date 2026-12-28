@@ -5,6 +5,7 @@ import { Experience, Requirement } from '../../rules-engine/rules-data';
 import { Rules } from '../../rules-engine/rules';
 import { TagId } from '../../rules-engine/tags/tags';
 import { Year } from '../../rules-engine/year';
+import { BindingSource } from '../../utils/model';
 import { Affiliation, affiliationLanguageAwards } from './affiliation';
 
 export interface StageYears {
@@ -39,7 +40,7 @@ export function availableChoices<T extends { Prereq?: Requirement }>(
 }
 
 /** Domain model for a character-creation stage's rules context, prerequisites, and experience. */
-export class Stage {
+export class Stage implements BindingSource {
   constructor(
     private readonly rules: Rules,
     private readonly getAffiliation: () => Affiliation | undefined,

@@ -1,4 +1,5 @@
 import { Vitals } from '../../../rules-engine/rules-data';
+import { Snapshotable } from '../../../utils/model';
 
 export interface SavedVitals {
   readonly name: string;
@@ -6,7 +7,7 @@ export interface SavedVitals {
 }
 
 /** Domain model for character vitals, starting XP, and snapshot/restore. */
-export class CharacterVitals {
+export class CharacterVitals implements Snapshotable<SavedVitals> {
   name = '';
   startingXp: number;
 

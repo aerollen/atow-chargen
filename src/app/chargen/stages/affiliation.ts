@@ -7,12 +7,13 @@ import { StatRef } from '../../rules-engine/catalog';
 import { Rules } from '../../rules-engine/rules';
 import { evaluate } from '../../rules-engine/evaluate';
 import { resolveBindings } from '../../rules-engine/xp';
+import { BindingSource, TagSource } from '../../utils/model';
 
 /**
  * An affiliation a character holds: its primary affiliation, and the
  * subaffiliation and overlay chosen under it.
  */
-export class Affiliation {
+export class Affiliation implements TagSource, BindingSource {
   constructor(
     readonly primary: PrimaryAffiliation,
     readonly subaffiliation?: Subaffiliation,

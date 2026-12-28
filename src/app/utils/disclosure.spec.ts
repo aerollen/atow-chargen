@@ -1,5 +1,12 @@
 import { expect, it } from 'vitest';
-import { disclosure } from './disclosure';
+import { Disclosure, disclosure } from './disclosure';
+
+it('supports Disclosure class directly', () => {
+  const panel = new Disclosure(true);
+  expect(panel.expanded()).toBe(true);
+  panel.toggle();
+  expect(panel.expanded()).toBe(false);
+});
 
 it('shows the open indicator while locked without changing the collapse preference', () => {
   let enabled = true;

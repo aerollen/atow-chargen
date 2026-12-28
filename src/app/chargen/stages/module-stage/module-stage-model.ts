@@ -3,10 +3,11 @@ import { Bindings } from '../../../rules-engine/experience';
 import { Module, Rules } from '../../../rules-engine/rules';
 import { Year } from '../../../rules-engine/year';
 import { availableChoices } from '../stage-model';
+import { Cached } from '../../../utils/model';
 
 /** Domain model for a module-based stage's available modules and caching. */
 export class ModuleStage {
-  private cache?: { key: string; modules: Module[] };
+  private readonly cache = new Cached<Module[]>();
 
   constructor(
     private readonly rules: Rules,
@@ -16,10 +17,7 @@ export class ModuleStage {
   modules(year: Year | undefined, context: EvaluationContext, bindings: Bindings): Module[] {
     if (year === undefined) return [];
     const stage = this.getStage();
-    const key = JSON.stringify([stage, year, context.years, context.tags, bindings]);
-    if (this.cache?.key !== key) {
-      this.cache = { key, modules: availableChoices(this.rules.modules(year, stage), context, bindings) };
-    }
-    return this.cache.modules;
+    return this.cache.get([stage, year, context.years, context.tags, bindings],
+      () => availableChoices(this.rules.modules(year, stage), context, bindings));
   }
 }
