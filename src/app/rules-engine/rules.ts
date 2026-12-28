@@ -94,10 +94,12 @@ function withPrereq<T extends { Prereq?: Requirement }>(item: T, restriction: Re
 export type SchoolLevelView = { Id: string, Label: string, Duration: number, Fields: Field[] };
 export type School = Omit<SchoolInfo, 'Levels'> & { Id: TagId, Levels: SchoolLevelView[], trainingNote?: string };
 
+// Core pp. 57–58: the Citizen requirement uses the +2 TP Citizenship trait.
+const citizenship: Requirement = { Stat: 'trait:citizenship', Op: '>=', Level: 2 };
+
 /** Core p. 58: Marian noncitizens must take Slave and cannot attend the listed schools. */
 export function marianPrereqs<T extends Module | School>(choices: T[], tags: readonly TagId[], stage: number): T[] {
   if (!tags.includes('subaffiliation:marian-hegemony') || stage > 3) return choices;
-  const citizenship: Requirement = { Stat: 'trait:citizenship', Op: '>=', Level: 2 };
   return choices.map(choice => {
     if (stage === 1 && choice.Id === 'module-1:slave') return choice;
     if (stage === 2 && choice.Id !== 'module-2:military-school' && choice.Id !== 'module-2:preparatory-school') return choice;
@@ -406,6 +408,11 @@ export class Rules {
               trainingNote = training.note;
               if (training.blocked) return [];
             }
+            // Core p. 57: Franklin gentry alone may take other military training.
+            if (tags.includes('subaffiliation:franklin-fiefs') &&
+                (school.Tags?.includes('class:warrior') || this.tags.closure(id).has('field:military-skill-field')) &&
+                id !== 'field:basic-training' && id !== 'field:infantry' && id !== 'field:cavalry')
+              return [withPrereq(field, citizenship)];
             return [field];
           })
         }];

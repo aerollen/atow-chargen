@@ -59,7 +59,6 @@
     {"Id":"affiliation:clan-smoke-jaguar","Label":"Clan Smoke Jaguar"},
     {"Id":"rule:comstar-no-military","Label":"ComStar military training prohibited"},
     {"Id":"affiliation:independent-mercenary","Label":"Independent/Mercenary"},
-    {"Id":"affiliation:minor-periphery","Label":"Minor Periphery","Planned":true},
     {"Id":"affiliation:star-league-defense-force","Label":"Star League Defense Force","Planned":true},
     {"Id":"affiliation:terran-hegemony","Label":"Terran Hegemony","Planned":true},
     {"Id":"rule:comstar-military-secret","Label":"ComStar military service penalties"},

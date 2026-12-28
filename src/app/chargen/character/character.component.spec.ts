@@ -41,10 +41,59 @@ async function newCharacter() {
   return fixture;
 }
 
-describe('Major Periphery State character persistence (core p. 58)', () => {
+describe('Periphery character persistence (core pp. 57–58)', () => {
   beforeEach(() => TestBed.configureTestingModule({ imports: [AppModule], providers: [
     provideTestRules(bundledRules), { provide: RngService, useValue: { Roll: () => 3 } }
   ] }));
+
+  async function restoreOrigin(primary: string, origin: string) {
+    const view = await newCharacter();
+    await type(view, '#startingYear', '3076', 'change');
+    await type(view, '#startingAge', '25', 'change');
+    await chooseText(view, 'app-stage0 #aff', primary);
+    await chooseText(view, 'app-stage0 #subaff', origin);
+    await fillChoices(view, one(view, 'app-stage0'));
+    const source = view.componentInstance;
+    expect(source.stageZero?.isComplete).toBe(true);
+    const loaded = await newCharacter();
+    expect(loaded.componentInstance.restore(source.snapshot()!)).toEqual([]);
+    await settle(loaded);
+    expect(loaded.componentInstance.affiliationExperience).toEqual(source.affiliationExperience);
+    return loaded.componentInstance;
+  }
+
+  it.each([
+    ['Fiefdom of Randis', 'attribute:body', 125],
+    ['Franklin Fiefs', 'trait:equipped', -60],
+    ['Mica Majority', 'attribute:reflexes', 100],
+    ['Niops Association', 'attribute:willpower', -110],
+    ['Rim Collection', 'trait:fit', 75]
+  ] as const)('restores %s with Minor Periphery restrictions and Companion p. 77 modifier', async (origin, Stat, Quantity) => {
+    const character = await restoreOrigin('Minor Periphery', origin);
+    const awards = character.affiliationExperience;
+    expect(awards).toContainEqual({ Stat, Quantity });
+    expect(awards).toContainEqual({ Stat: 'trait:equipped', Quantity: -150 });
+    expect(awards).toContainEqual({ Stat: 'skill:perception', Quantity: 15 });
+    expect(awards.filter(a => a.Quantity === 25)).toHaveLength(3);
+    if (origin === 'Franklin Fiefs') {
+      expect(awards).toContainEqual({ Stat: 'skill:protocol', Params: { subskill: 'Novo Franklin' }, Quantity: 10 });
+      expect(awards.some(a => a.Stat === 'skill:medtech' && a.Quantity === 10)).toBe(true);
+    }
+    const stage = character.stageOne!;
+    const rules = TestBed.inject(RulesService);
+    const year = rules.year(3076)!;
+    expect(character.modifiersFor(year, stage.currentAffiliation, stage).map(m => m.value)).toEqual([-1]);
+    const modules = (n: number) => availableModules(rules, year, n, stage.context, {}).map(m => m.Id);
+    expect(modules(1).includes('module-1:nobility')).toBe(!['Mica Majority', 'Rim Collection'].includes(origin));
+    expect(modules(2)).not.toContain('module-2:military-school');
+    expect(modules(2)).not.toContain('module-2:preparatory-school');
+    const schools = availableSchools(rules.schools(year, stage.context.tags), stage.context, {}).map(s => s.Id);
+    expect(schools).not.toContain('school:university');
+    expect(schools).not.toContain('school:military-academy');
+    expect(schools).toContain('school:military-enlistment');
+    const graduate = { ...stage.context, tags: [...stage.context.tags, 'school:university' as const] };
+    expect(availableModules(rules, year, 4, graduate, {}).map(m => m.Id)).not.toContain('module-4:postgraduate-studies');
+  });
 
   it.each([
     ['Circinus Federation', 'English German Spanish', 'trait:toughness', 300],
@@ -53,21 +102,10 @@ describe('Major Periphery State character persistence (core p. 58)', () => {
     ['Outworlds Alliance', 'English French Japanese', 'trait:equipped', -55],
     ['Taurian Concordat', 'English French Spanish', 'attribute:willpower', 150]
   ] as const)('restores %s and routes Periphery Covert awards', async (origin, languages, Stat, Quantity) => {
-    const view = await newCharacter();
-    await type(view, '#startingYear', '3076', 'change');
-    await type(view, '#startingAge', '25', 'change');
-    await chooseText(view, 'app-stage0 #aff', 'Major Periphery State');
-    await chooseText(view, 'app-stage0 #subaff', origin);
-    await fillChoices(view, one(view, 'app-stage0'));
-    const source = view.componentInstance;
-    expect(source.stageZero?.isComplete).toBe(true);
-    expect(source.affiliationExperience).toContainEqual({ Stat, Quantity });
-    expect(source.affiliationExperience).toContainEqual({ Stat: 'trait:equipped', Quantity: -50 });
-    const loaded = await newCharacter();
-    expect(loaded.componentInstance.restore(source.snapshot()!)).toEqual([]);
-    await settle(loaded);
-    expect(loaded.componentInstance.affiliationExperience).toEqual(source.affiliationExperience);
-    const stage = loaded.componentInstance.stageOne!;
+    const character = await restoreOrigin('Major Periphery State', origin);
+    expect(character.affiliationExperience).toContainEqual({ Stat, Quantity });
+    expect(character.affiliationExperience).toContainEqual({ Stat: 'trait:equipped', Quantity: -50 });
+    const stage = character.stageOne!;
     const rules = TestBed.inject(RulesService);
     expect(affiliationLanguages(rules, stage.currentAffiliation, stage.bindings).map(r => r.Params?.['subskill'])).toEqual(languages.split(' '));
     const trained = { ...stage.context, tags: [...stage.context.tags, 'school:police-academy' as const] };

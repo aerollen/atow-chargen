@@ -45,12 +45,12 @@ This identifies the earlier audit snapshot; after the verified Ice Hellion, Star
 | 734 | **Free Rasalhague Republic** | Core 3076 selectable; languages and awards tested. Mercenary penalty tested with simulated destination. |
 | 754 | Clan War Expatriate | Core 3076 selectable; language and Protocol choices round-trip. |
 | 762 | Ghost Bear Dominion | Core 3076 selectable; Clan childhood eligibility only, not Clan membership. |
-| 781 | **Minor Periphery** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 801 | Fiefdom of Randis | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 809 | Franklin Fiefs | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 817 | Mica Majority | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 825 | Niops Association | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 833 | Rim Collection | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 781 | **Minor Periphery** | **3076 campaign** — [Minor Periphery](../atow-transcripts/rules/atimeofwar/affiliations.md#minor-periphery), 75 XP, Equipped −150, three +25 Attribute/Trait picks, any secondary language. All five restore with −1 to life events. |
+| 801 | Fiefdom of Randis | Parent and origin Survival picks are separate. |
+| 809 | Franklin Fiefs | MedTech and Protocol/Novo Franklin. Citizenship gates Title, Property and military training beyond Basic Training, Infantry and Cavalry. |
+| 817 | Mica Majority | No Nobility or local Title; Citizenship allowed. |
+| 825 | Niops Association | Equipped +200 stacks with parent −150. |
+| 833 | Rim Collection | Two +10 picks; no Nobility or local Title. |
 | 863 | **Major Periphery State** | **3076 campaign** — [Major Periphery State](../atow-transcripts/rules/atimeofwar/affiliations.md#major-periphery-state), 100 XP, Equipped −50, three +15 picks. All five origins restore and route Covert. |
 | 882 | Circinus Federation | Three +20 skill picks. |
 | 891 | Magistracy of Canopus | Includes Fronc Reaches. |

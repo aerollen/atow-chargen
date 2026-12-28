@@ -168,6 +168,21 @@
       {"Stat":"skill:interest","Params":{"subskill":"Clan Remembrance"},"Quantity":5},
       {"Stat":"skill:negotiation","Quantity":10},{"Stat":"skill:protocol","Params":{"subskill":"Alliance"},"Quantity":10}
     ],"Citation":{"Book":"book:era-report-3145","Page":190}}}]},
+    {"Id":"affiliation:minor-periphery","CampaignProfiles":[
+      {"From":3076,"Through":3076,"MinAge":0,"RulesYear":3076},
+      {"From":3077,"Through":3145,"MinAge":0,"RulesYear":3077}
+    ],"Timeline":[{"From":3076,"Add":{
+      "Label":"Minor Periphery","Cost":75,"Tags":["location:periphery"],
+      "PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},
+      "SecondaryLanguages":[{"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}],
+      "Protocol":{"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}}},
+      "Experience":[
+        {"Stat":"trait:equipped","Quantity":-150},
+        {"Stat":"skill:perception","Quantity":15},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":20},
+        {"Pick":{"Count":3,"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"}]},"Quantity":25}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":57}
+    }},{"From":3077,"Remove":true}]},
     {"Id":"affiliation:major-periphery","CampaignProfiles":[
       {"From":3076,"Through":3076,"MinAge":0,"RulesYear":3076},
       {"From":3077,"Through":3145,"MinAge":0,"RulesYear":3077}
@@ -928,6 +943,80 @@
         {"Pick":{"Count":3,"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":15}
       ],"Citation":{"Book":"book:field-manual-3085","Page":236}
     }},{"From":3145,"Remove":true}]},
+    {"Id":"subaffiliation:fiefdom-of-randis","Parent":"affiliation:minor-periphery","Timeline":[{"From":3076,"Add":{
+      "Label":"Fiefdom of Randis","Bindings":{"affiliation":"Randis"},
+      "Experience":[
+        {"Stat":"attribute:body","Quantity":125},
+        {"Stat":"attribute:edge","Quantity":50},
+        {"Stat":"trait:illiterate","Quantity":-75},
+        {"Stat":"trait:wealth","Quantity":-50},
+        {"Stat":"skill:martial-arts","Quantity":10},
+        {"Stat":"skill:melee-weapons","Quantity":10},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Periphery"},"Quantity":15},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":20}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":57}
+    }},{"From":3077,"Remove":true}]},
+    {"Id":"subaffiliation:franklin-fiefs","Parent":"affiliation:minor-periphery","Timeline":[{"From":3076,"Add":{
+      "Label":"Franklin Fiefs","Bindings":{"affiliation":"Novo Franklin"},
+      "Prereq":{"Strict":true,"Or":[{"Stat":"trait:citizenship","Op":">=","Level":2},{"And":[{"Stat":"trait:title","Op":"=","Level":0},{"Stat":"trait:property","Op":"=","Level":0}]}]},
+      "Experience":[
+        {"Stat":"attribute:body","Quantity":150},
+        {"Stat":"attribute:intelligence","Quantity":-100},
+        {"Stat":"attribute:willpower","Quantity":50},
+        {"Stat":"trait:equipped","Quantity":-60},
+        {"Stat":"trait:illiterate","Quantity":-90},
+        {"Stat":"trait:toughness","Quantity":100},
+        {"Stat":"skill:martial-arts","Quantity":15},
+        {"Stat":"skill:medtech","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Novo Franklin"},"Quantity":10},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Periphery"},"Quantity":10},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Or":[{"Stat":"skill:archery"},{"Stat":"skill:melee-weapons"},{"Stat":"skill:negotiation"}],"Quantity":10}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":57}
+    }},{"From":3077,"Remove":true}]},
+    {"Id":"subaffiliation:mica-majority","Parent":"affiliation:minor-periphery","Timeline":[{"From":3076,"Add":{
+      "Label":"Mica Majority","Bindings":{"affiliation":"Mica Majority"},
+      "Tags":["rule:independent-school-exclusions"],
+      "Prereq":{"Strict":true,"And":[{"Stat":"trait:title","Op":"=","Level":0}]},
+      "Experience":[
+        {"Stat":"attribute:body","Quantity":100},
+        {"Stat":"attribute:reflexes","Quantity":100},
+        {"Stat":"attribute:edge","Quantity":-100},
+        {"Stat":"trait:equipped","Quantity":-25},
+        {"Stat":"trait:toughness","Quantity":100},
+        {"Stat":"trait:wealth","Quantity":-100},
+        {"Stat":"skill:career","Params":{"subskill":"Mining"},"Quantity":10},
+        {"Stat":"skill:language","Params":{"subskill":"Japanese"},"Quantity":10},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:survival","Params":{"subskill":"Arctic"},"Quantity":10}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":57}
+    }},{"From":3077,"Remove":true}]},
+    {"Id":"subaffiliation:niops-association","Parent":"affiliation:minor-periphery","Timeline":[{"From":3076,"Add":{
+      "Label":"Niops Association","Bindings":{"affiliation":"Niops"},
+      "Experience":[
+        {"Stat":"attribute:intelligence","Quantity":125},
+        {"Stat":"attribute:willpower","Quantity":-110},
+        {"Stat":"trait:equipped","Quantity":200},
+        {"Stat":"trait:introvert","Quantity":-125},
+        {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:technician","Params":{"subskill":{"Choose":true}},"Quantity":15}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":57}
+    }},{"From":3077,"Remove":true}]},
+    {"Id":"subaffiliation:rim-collection","Parent":"affiliation:minor-periphery","Timeline":[{"From":3076,"Add":{
+      "Label":"Rim Collection","Bindings":{"affiliation":"Rim Collection"},
+      "Tags":["rule:independent-school-exclusions"],
+      "Prereq":{"Strict":true,"And":[{"Stat":"trait:title","Op":"=","Level":0}]},
+      "Experience":[
+        {"Stat":"attribute:charisma","Quantity":-50},
+        {"Stat":"attribute:edge","Quantity":100},
+        {"Stat":"trait:fit","Quantity":75},
+        {"Stat":"trait:wealth","Quantity":-50},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:small-arms","Quantity":5},
+        {"Pick":{"Count":2,"Options":[{"Stat":"skill:animal-handling","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:archery"},{"Stat":"skill:martial-arts"},{"Stat":"skill:melee-weapons"},{"Stat":"skill:streetwise","Params":{"subskill":"Rim Collection"}},{"Stat":"skill:survival","Params":{"subskill":{"Choose":true}}}]},"Quantity":10}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":57}
+    }},{"From":3077,"Remove":true}]},
     {"Id":"subaffiliation:circinus-federation","Parent":"affiliation:major-periphery","Timeline":[{"From":3076,"Add":{
       "Label":"Circinus Federation","Bindings":{"affiliation":"Circinus"},
       "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"German"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}}],

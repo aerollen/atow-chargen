@@ -13,13 +13,47 @@ const affiliation = (id: string, year: number) => rules.affiliations(rules.year(
 const sub = (id: string, year: number) => affiliation('federated-suns', year).Subaffiliations.find(item => item.Id === `subaffiliation:${id}`)!;
 
 describe('affiliation source boundaries', () => {
-  it('limits the core Major Periphery snapshot to campaign 3076, not birth year (core p. 58)', () => {
+  it.each([['minor-periphery', 75], ['major-periphery', 100]] as const)('limits %s to campaign 3076, not birth year (core pp. 57–58)', (id, cost) => {
     for (const campaignYear of [3075, 3076, 3077]) {
       const birthYear = campaignYear - 25;
-      const primary = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear }).find(a => a.Id === 'affiliation:major-periphery');
-      expect(primary?.Cost).toBe(campaignYear === 3076 ? 100 : undefined);
+      const primary = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear }).find(a => a.Id === `affiliation:${id}`);
+      expect(primary?.Cost).toBe(campaignYear === 3076 ? cost : undefined);
     }
-    expect(rules.affiliations(rules.year(3076)!, { birthYear: 3076, campaignYear: 3101 }).some(a => a.Id === 'affiliation:major-periphery')).toBe(false);
+    expect(rules.affiliations(rules.year(3076)!, { birthYear: 3076, campaignYear: 3101 }).some(a => a.Id === `affiliation:${id}`)).toBe(false);
+  });
+
+  it('checks Franklin gentry and Minor Periphery Title restrictions (core p. 57)', () => {
+    const primary = affiliation('minor-periphery', 3076);
+    expect(primary.SecondaryLanguages).toEqual([{ Stat: 'skill:language', Params: choose }]);
+    for (const sub of primary.Subaffiliations) {
+      for (const citizen of [false, true]) {
+        for (const Stat of ['trait:title', 'trait:property'] as const) {
+          const ledger = new XpLedger(rules.catalog).add({ Stat }, 300);
+          if (citizen) ledger.add({ Stat: 'trait:citizenship' }, 200);
+          const context = { registry: rules.tags, tags: [sub.Id], known: 'all' as const, stats: { catalog: rules.catalog, totals: ledger.totals } };
+          const excluded = (sub.Label === 'Franklin Fiefs' && !citizen) ||
+            (Stat === 'trait:title' && ['Mica Majority', 'Rim Collection'].includes(sub.Label));
+          expect(!sub.Prereq || evaluate(sub.Prereq, context), sub.Label).toBe(!excluded);
+        }
+      }
+    }
+  });
+
+  it('limits Franklin military training without Citizenship, not civilian Fields (core p. 57)', () => {
+    const year = rules.year(3076)!;
+    const tags = ['subaffiliation:franklin-fiefs'] as const;
+    const schools = rules.schools(year, tags);
+    const fields = (id: string) => schools.find(s => s.Id === id)!.Levels.flatMap(l => l.Fields);
+    const enlistment = fields('school:military-enlistment');
+    for (const level of [0, 2]) {
+      const allowed = (field: typeof enlistment[number]) => !field.Prereq || evaluate(field.Prereq, {
+        registry: rules.tags, known: new Set(), tags,
+        stats: { catalog: rules.catalog, totals: () => [], level: ref => ref.Stat === 'trait:citizenship' ? level : undefined }
+      }) !== false;
+      expect(enlistment.filter(allowed).map(f => f.Id)).toEqual(level ? enlistment.map(f => f.Id) :
+        ['field:basic-training', 'field:cavalry', 'field:infantry']);
+      expect(fields('school:technical-college').every(allowed)).toBe(true);
+    }
   });
 
   // Core p. 56; FM:3085 Fallen Factions says unavailable after 3079.

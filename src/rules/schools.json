@@ -123,6 +123,7 @@
               "And": [
                 {"Stat":"attribute:intelligence","Op":">=","Level":4},
                 {"Not":{"Tag":"school:university"}},
+                {"Not":{"Tag":"affiliation:minor-periphery"}},
                 {"Not":{"Tag":"school-category:civilian"}}
               ]
             },
@@ -448,7 +449,7 @@
             "Label": "Military Academy",
             "Cost": 830,
             "Tags": ["school-category:military","class:warrior"],
-            "Prereq": {"And":[{"Not":{"Tag":"school:military-academy"}},{"Not":{"Tag":"school-category:military"}}]},
+            "Prereq": {"And":[{"Not":{"Tag":"school:military-academy"}},{"Not":{"Tag":"school-category:military"}},{"Not":{"Tag":"affiliation:minor-periphery"}}]},
             "Experience": [
               {
                 "Stat": "attribute:willpower",
