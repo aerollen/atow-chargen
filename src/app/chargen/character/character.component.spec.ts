@@ -437,11 +437,10 @@ it.each([3134, 3135, 3136])('restores TankWarrior Cavalry training and aptitude 
   await fillChoices(view, second);
   expect(view.componentInstance.stageTwo?.isComplete).toBe(true);
   const loaded = await newCharacter();
-  const saved = view.componentInstance.snapshot()!;
-  expect(loaded.componentInstance.restore(saved)).toEqual([]);
+  expect(loaded.componentInstance.restore(view.componentInstance.snapshot()!)).toEqual([]);
   await settle(loaded);
   const character = loaded.componentInstance;
-  expect(character.snapshot()).toEqual(saved);
+  expect(character.snapshot()).toEqual(view.componentInstance.snapshot()!);
   const stage = character.stageTwo!;
   expect(stage.nextStage).toBe(4);
   expect(stage.currentCost).toBe(1600);
@@ -1391,7 +1390,7 @@ describe('CharacterComponent biology and trait XP', () => {
     });
   });
 
-  describe('CharacterComponent training and eligibility', () => {
+  describe('CharacterComponent wrap-up eligibility', () => {
     beforeEach(setupCharacter);
 
     it('offers Wrap-up after childhood even when another stage fits', async () => {
@@ -1404,6 +1403,10 @@ describe('CharacterComponent biology and trait XP', () => {
       await settle(fixture);
       expect(component.tabs.wrapup.active).toBe(true);
     });
+  });
+
+  describe('CharacterComponent training and eligibility', () => {
+    beforeEach(setupCharacter);
 
     it('requires an explicit officer choice for Officer Training and restores the selected track', async () => {
       await setCampaignYear(3076);

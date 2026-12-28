@@ -4,6 +4,7 @@ import { Award } from '../../../../rules-engine/experience';
 import { Requirement } from '../../../../rules-engine/rules-data';
 import { RulesService } from '../../../../rules-engine/rules.service';
 import { XpLedger } from '../../../../rules-engine/xp';
+import { DefaultReqs } from './default-reqs';
 
 /**
  * What every character must meet, and what its affiliation adds, with any
@@ -28,6 +29,6 @@ export class DefaultReqsComponent {
     const own = this.affiliationReqs.map(req => decideConditions(req, context));
     // Show only the conditions the affiliation's experience has decided; the rest is shown with the affiliation.
     const decided = own.filter(req => !('If' in req) && !('And' in req && req.And.length === 0));
-    return { And: [...(this.rules.files.defaults.Prereq ? [this.rules.files.defaults.Prereq] : []), ...decided] };
+    return { And: [...new DefaultReqs(this.rules).reqs(), ...decided] };
   }
 }

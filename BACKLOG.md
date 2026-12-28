@@ -462,3 +462,16 @@ Provide a compact view for use during sessions.
 - Common rolls, damage and fatigue are visible at a glance.
 - Condition tracking shares data with the medical chart, if present.
 - An optional dice roller shows each die and modifier.
+
+
+## Consistent domain-model naming
+
+**Status:** Deferred.
+
+Standardize file and class naming across the extracted naked-object domain models and their specs.
+
+### Acceptance criteria
+
+- Domain-model filenames follow one convention (either domain names like `schooling.ts`, `aff-choice.ts`, `field-picks.ts` or a uniform suffix, rather than mixing `*-model.ts` with plain domain names).
+- Stage and choice model class names follow a consistent convention (e.g., `Stage`, `Stage0`, `ModuleStage`, `WrapUp` vs. `*Choice`).
+- All imports and spec filenames match the chosen convention, and the full test suite passes.
