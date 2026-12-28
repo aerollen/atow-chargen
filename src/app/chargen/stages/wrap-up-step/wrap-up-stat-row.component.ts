@@ -17,11 +17,15 @@ interface StatAction {
 }
 
 /** Display values and guarded XP actions for one wrap-up stat. */
-export interface WrapUpStatRow extends Record<StatDirection, StatAction> {
-  label: string;
-  reqs: readonly { req: Requirement; source: string; met: boolean }[];
-  exps: readonly { source: string; Quantity: number }[];
-  levelText: string;
+export class WrapUpStatRow implements Record<StatDirection, StatAction> {
+  constructor(
+    readonly label: string,
+    readonly levelText: string,
+    readonly reqs: readonly { req: Requirement; source: string; met: boolean }[],
+    readonly exps: readonly { source: string; Quantity: number }[],
+    readonly increase: StatAction,
+    readonly decrease: StatAction,
+  ) {}
 }
 
 @Component({

@@ -4,9 +4,9 @@ import { AppModule } from '../../../app.module';
 import { provideTestRules } from '../../../rules-engine/testing/fixtures';
 import { choose, chooseText, one, optionTexts } from '../../../testing/dom';
 import { bundledRules } from '../../../rules-engine/rules-files';
-import { affiliationLanguages, Stage0Component } from './stage0.component';
+import { Stage0Component } from './stage0.component';
 import { Rules } from '../../../rules-engine/rules';
-import { affiliationLanguageAwards } from '../affiliation';
+import { Affiliation, affiliationLanguageAwards } from '../affiliation';
 
 it('moves Language/Affiliation awards into appended choices without changing Protocol binding', () => {
   const languages = [{ Stat: 'skill:language' as const, Params: { subskill: 'English' } }, { Stat: 'skill:language' as const, Params: { subskill: 'French' } }];
@@ -103,13 +103,13 @@ describe('Stage0Component', () => {
     const primary = rules.affiliations(rules.year(3076)!).find(item => item.Id === 'affiliation:homeworld-clan')!;
     const scorpion = primary.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-goliath-scorpion')!;
     const languageNames = (overlay?: typeof scorpion.Overlays extends (infer T)[] | undefined ? T : never) =>
-      affiliationLanguages(rules, { primary, subaffiliation: scorpion, overlay }, {}).map(item => item.Params?.['subskill']);
+      new Affiliation(primary, scorpion, overlay).languages(rules, {}).map(item => item.Params?.['subskill']);
     expect(languageNames()).toContain('Russian');
     expect(languageNames()).not.toContain('Goliath Scorpion Battle Language');
     const warrior = { Id: 'caste:mechwarrior' as const, Label: 'MechWarrior', Experience: [] };
     expect(languageNames(warrior)).toContain('Goliath Scorpion Battle Language');
     const mandrill = primary.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-fire-mandrill')!;
-    expect(affiliationLanguages(rules, { primary, subaffiliation: mandrill }, {}).map(item => item.Params?.['subskill'])).toEqual(expect.arrayContaining(['Chinese', 'French', 'German', 'Japanese', 'Russian', 'Spanish']));
+    expect(new Affiliation(primary, mandrill).languages(rules, {}).map(item => item.Params?.['subskill'])).toEqual(expect.arrayContaining(['Chinese', 'French', 'German', 'Japanese', 'Russian', 'Spanish']));
   });
   it('shows the catalog default once without saving an explicit choice', async () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });

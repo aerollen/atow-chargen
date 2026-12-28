@@ -60,7 +60,7 @@ Fit changes into existing structures; unify and simplify rather than extend.
 
 ## Comments
 Match existing style: short `/** */` on exported types and functions, sparse line comments.
-- Explain why, not what.
+- Explain why, not what; remove any comment that explains what instead of why unless the block is nontrivial, and do not add useless comments.
 - Where code or data implements a specific rule, cite the source, e.g. `// Core p. 70: apply once, before option cutoffs.` Cite only pages the source states; never invent one. Otherwise cite the transcript heading, not line numbers (they go stale). Note ambiguous or conflicting sources. In data, use the `Citation` field (`{ Book, Page }`, book ids from `books.json`).
 - Doc comments on exported types, functions and rules-engine helpers: one or two lines, using rulebook terms (XP, Field, Pick). Skip trivial private code.
 - Keep comments true; update or delete them with the code. No commented-out code.

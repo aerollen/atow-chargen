@@ -1,3 +1,4 @@
+import { Affiliation } from '../chargen/stages/affiliation';
 import { Character, Option } from './character';
 
 import { describe, expect, it } from 'vitest';
@@ -54,5 +55,44 @@ describe('Character', () => {
     first.archetype = 'archetype:hero';
     expect(first.archetype).toBe('archetype:hero');
     expect(second.archetype).toBeUndefined();
+  });
+
+  it('resolves currentAffiliation, affiliationExperience, and sourcedBaseAwards across stages', () => {
+    const rules = testRules();
+    const start = rules.year(rules.years.earliest)!;
+    const [north, south] = rules.affiliations(start);
+    const birthAff = new Affiliation(north);
+    const changedAff = new Affiliation(south);
+    const character = new Character({ Option: Option.Create });
+    character.joinedExternalService = true;
+
+    const stageZero = {
+      title: 'Stage 0',
+      currentAffiliation: birthAff,
+      affiliationExperience: [{ Stat: 'attr:str' as const, Quantity: 100 }],
+      experience: [{ Stat: 'attr:bod' as const, Quantity: 100 }],
+      selectedPhenotype: false,
+      phenotypeAward: [],
+    };
+    const stages = [{
+      stage: 1,
+      title: 'Stage 1',
+      affiliation: birthAff,
+      currentAffiliation: changedAff,
+      affiliationExperience: [{ Stat: 'attr:dex' as const, Quantity: 100 }],
+      experience: [{ Stat: 'skill:perception' as const, Quantity: 20 }],
+      grantedTags: [],
+    }];
+
+    expect(character.currentAffiliation(stageZero, stages)).toBe(changedAff);
+    expect(character.affiliationExperience(rules, stageZero, stages, true)).toEqual(
+      expect.arrayContaining([{ Stat: 'trait:reputation', Quantity: -100 }]),
+    );
+    expect(character.sourcedBaseAwards(rules, stageZero, stages, true)).toEqual(
+      expect.arrayContaining([
+        { Stat: 'attr:bod', Quantity: 100, source: 'Stage 0' },
+        { Stat: 'skill:perception', Quantity: 20, source: 'Stage 1' },
+      ]),
+    );
   });
 });

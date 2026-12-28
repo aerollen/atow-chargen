@@ -8,7 +8,6 @@ import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId, isTagId } from '../../../rules-engine/tags/tags';
 import { Year } from '../../../rules-engine/year';
 import { ExpComponent } from '../../../utils/exp/exp.component';
-import { affiliationTags } from '../affiliation';
 import { availableChoices, hybridNative, StageComponent } from '../stage';
 import { EMPTY_EXPERIENCE, Report, SavedField, SavedSchoolStage, SavedStage } from '../../../character/saved';
 
@@ -72,7 +71,7 @@ export class Stage3Component extends StageComponent implements OnChanges, OnInit
     if (year === undefined) return [];
     const key = JSON.stringify([year, this.context.years, this.context.tags, this.bindings]);
     if (this.cache?.key !== key) {
-      this.cache = { key, schools: availableSchools(this.rules.schools(year, affiliationTags(this.affiliation)), this.context, this.bindings) };
+      this.cache = { key, schools: availableSchools(this.rules.schools(year, this.affiliation?.tags() ?? []), this.context, this.bindings) };
     }
     return this.cache.schools;
   }

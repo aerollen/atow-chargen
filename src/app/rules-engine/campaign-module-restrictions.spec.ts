@@ -4,7 +4,7 @@ import { Rules } from './rules';
 import { bundledRules } from './rules-files';
 import { Requirement } from './rules-data';
 import { TagRegistry } from './tags/tags';
-import { affiliationTags } from '../chargen/stages/affiliation';
+import { Affiliation } from '../chargen/stages/affiliation';
 import { invalidProtoMechTraining } from '../chargen/stages/stage';
 
 const rules = new Rules(bundledRules);
@@ -42,7 +42,7 @@ describe('campaign-dependent ProtoMech restrictions', () => {
     const primary = rules.affiliations(start).find(a => a.Id === 'affiliation:invading-clan')!;
     const subaffiliation = primary.Subaffiliations.find(s => s.Id === 'subaffiliation:clan-nova-cat')!;
     const overlay = subaffiliation.Overlays!.find(o => o.Id === 'caste:aerospace')!;
-    const tags = affiliationTags({ primary, subaffiliation, overlay });
+    const tags = new Affiliation(primary, subaffiliation, overlay).tags();
     const ctx = { registry: rules.tags, tags, known: 'all' as const, years: { campaign: 3095, module: start } };
     const option = rules.modules(start, 2).find(m => m.Id === 'module-2:trueborn-sibko')!.Options.find(o => o.Id === 'protomech')!;
     expect(evaluate(option.Prereq!, ctx)).not.toBe(false);
@@ -56,7 +56,7 @@ describe('campaign-dependent ProtoMech restrictions', () => {
     const raven = origin.Subaffiliations.find(s => s.Id === 'subaffiliation:clan-snow-raven-homeworld')!;
     for (const id of ['caste:aerospace', 'caste:aerospace-naval']) {
       const overlay = raven.Overlays!.find(o => o.Id === id)!;
-      const tags = affiliationTags({ primary: origin, subaffiliation: raven, overlay });
+      const tags = new Affiliation(origin, raven, overlay).tags();
       expect(tags).toContain('caste:aerospace');
       for (const kind of ['freeborn', 'trueborn']) {
         const options = rules.modules(rules.year(3060)!, 2).find(m => m.Id === `module-2:${kind}-sibko`)!.Options;
@@ -94,7 +94,7 @@ describe('campaign-dependent ProtoMech restrictions', () => {
     const parent = rules.affiliations(rules.year(3060)!).find(item => item.Id === 'affiliation:homeworld-clan')!;
     const subaffiliation = parent.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-blood-spirit')!;
     const overlay = subaffiliation.Overlays!.find(item => item.Id === 'caste:aerospace')!;
-    const tags = affiliationTags({ primary: parent, subaffiliation, overlay });
+    const tags = new Affiliation(parent, subaffiliation, overlay).tags();
     const option = rules.modules(rules.year(3060)!, 2).find(item => item.Id === 'module-2:trueborn-sibko')!.Options.find(item => item.Id === 'protomech-advanced')!;
     expect(evaluate(option.Prereq!, { registry: rules.tags, tags, known: 'all', years: { campaign: 3062 } })).not.toBe(false);
     expect(evaluate(option.Prereq!, { registry: rules.tags, tags, known: 'all', years: { campaign: 3101 } })).not.toBe(false);

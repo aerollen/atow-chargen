@@ -15,7 +15,7 @@ import { RulesService } from '../../rules-engine/rules.service';
 import { TagId } from '../../rules-engine/tags/tags';
 import { XpLedger } from '../../rules-engine/xp';
 import { requirementsForDisplay } from '../../utils/reqs/requirements';
-import { Affiliation, affiliationBindings, affiliationTags } from '../stages/affiliation';
+import { Affiliation } from '../stages/affiliation';
 import { availableModules, moduleFits, ModuleStageComponent } from '../stages/module-stage/module-stage.component';
 import { Year } from '../../rules-engine/year';
 import { stageContext, StageComponent } from '../stages/stage';
@@ -145,34 +145,15 @@ export class CharacterComponent implements AfterViewInit {
 
   /** The character's affiliation at the end of its latest stage. */
   get currentAffiliation(): Affiliation | undefined {
-    const stages = this.stages;
-    return stages.length ? stages[stages.length - 1].currentAffiliation : this.stageZero?.currentAffiliation;
+    return this.character?.currentAffiliation(this.stageZero, this.stages)
+      ?? (this.stages.length ? this.stages[this.stages.length - 1].currentAffiliation : this.stageZero?.currentAffiliation);
   }
 
   /* ---------- experience ---------- */
 
-  /**
-   * XP from the affiliations the character has held. It starts as stage 0's;
-   * each stage that changes affiliation keeps a share of that and adds a share
-   * of the new affiliation's, as the rule files set for the stage
-   * (`Change.Experience`). A stage they don't list adds no affiliation XP.
-   */
   get affiliationExperience(): Award[] {
-    if (!this.stageZero?.currentAffiliation) return [];
-    const scale = (awards: Award[], share: number) => share === 0 ? [] :
-      awards.map(award => ({ ...award, Quantity: Math.floor(award.Quantity * share) }));
-    let held = this.stageZero.affiliationExperience;
-    for (const stage of this.stages) {
-      const share = this.rules.affiliationChangeXp(stage.stage);
-      const changed = stage.currentAffiliation.primary.Id !== stage.affiliation.primary.Id;
-      if (changed && isOrder(stage.currentAffiliation.primary)) held = [...held, ...stage.affiliationExperience];
-      else if (share && changed) held = [...scale(held, share.Held), ...scale(stage.affiliationExperience, share.New)];
-    }
-    held = [...held, ...comStarMilitaryAwards(this.stages)];
-    // Birth-origin penalties apply once, outside subsequent affiliation scaling.
-    if (this.serviceDescription && (this.character?.joinedExternalService || this.joinedComStar))
-      return [...held, { Stat: 'trait:reputation', Quantity: -100 }];
-    return held;
+    const hasPenalty = Boolean(this.serviceDescription && (this.character?.joinedExternalService || this.joinedComStar));
+    return this.character?.affiliationExperience(this.rules, this.stageZero, this.stages, hasPenalty) ?? [];
   }
 
   private get baseAwards(): SourcedAward[] {
@@ -180,17 +161,8 @@ export class CharacterComponent implements AfterViewInit {
   }
 
   private get sourcedBaseAwards(): SourcedAward[] {
-    const source = (awards: Award[], provenance: string): SourcedAward[] =>
-      awards.map(award => ({ ...award, source: provenance }));
-    const awards = [
-      ...source(this.stageZero?.experience ?? [], this.stageZero?.title ?? 'Character defaults'),
-      ...source(this.affiliationExperience, this.stageZero?.title ?? 'Affiliation experience'),
-      ...this.stages.flatMap(stage => source(stage.experience, stage.title))
-    ];
-    const selection = this.rules.catalog.data.Phenotypes?.Selection;
-    // An explicit step-0 choice supersedes the legacy zero-XP module picker.
-    return selection && this.stageZero?.selectedPhenotype
-      ? [...awards.filter(award => award.Stat !== selection.Stat), ...source(this.stageZero.phenotypeAward, this.stageZero.title)] : awards;
+    const hasPenalty = Boolean(this.serviceDescription && (this.character?.joinedExternalService || this.joinedComStar));
+    return this.character?.sourcedBaseAwards(this.rules, this.stageZero, this.stages, hasPenalty) ?? [];
   }
 
   private get awards(): Award[] {
@@ -216,7 +188,7 @@ export class CharacterComponent implements AfterViewInit {
   get birthContext(): BirthContext | undefined {
     if (!this.vitals) return undefined;
     return { year: this.vitals.age.yearOfBirth, context: { registry: this.rules.tags,
-      tags: [...affiliationTags(this.stageZero?.birthAffiliation), ...(this.stageOne?.grantedTags ?? [])], known: 'all',
+      tags: [...(this.stageZero?.birthAffiliation?.tags() ?? []), ...(this.stageOne?.grantedTags ?? [])], known: 'all',
       stats: { catalog: this.rules.catalog, totals: XpLedger.fromAwards(this.rules.catalog, [...(this.stageZero?.experience ?? []), ...(this.stageOne?.experience ?? [])]).totals } } };
   }
 
@@ -242,13 +214,13 @@ export class CharacterComponent implements AfterViewInit {
 
   private get joinedComStar(): boolean {
     return !!this.serviceDescription?.comStar &&
-      (affiliationTags(this.stageZero?.currentAffiliation).includes('affiliation:comstar') ||
-       this.stages.some(stage => affiliationTags(stage.currentAffiliation).includes('affiliation:comstar')));
+      ((this.stageZero?.currentAffiliation?.tags() ?? []).includes('affiliation:comstar') ||
+       this.stages.some(stage => stage.currentAffiliation.tags().includes('affiliation:comstar')));
   }
 
   get ghostBearPilotSkills() {
     if (!this.stageTwo?.grantedTags.includes('field:clan-aerospace-warrior') ||
-        !affiliationTags(this.stageZero?.birthAffiliation).includes('affiliation:clan-ghost-bear') ||
+        !(this.stageZero?.birthAffiliation?.tags() ?? []).includes('affiliation:clan-ghost-bear') ||
         this.ledger.phenotype.id !== 'phenotype:mechwarrior' || !this.vitals?.age.startingYear) return undefined;
     const field = this.rules.fields(this.vitals.age.startingYear).find(f => f.Id === 'field:clan-aerospace-warrior');
     return field?.Skills.flatMap(s => 'Stat' in s ? [{ key: this.rules.catalog.key(s), label: this.rules.catalog.label(s) }] : []);
@@ -330,7 +302,7 @@ export class CharacterComponent implements AfterViewInit {
     if (year === undefined) return [];
     const context: EvaluationContext = {
       registry: this.rules.tags,
-      tags: [...this.tagsThrough(stage), ...affiliationTags(affiliation)],
+      tags: [...this.tagsThrough(stage), ...(affiliation?.tags() ?? [])],
       known: 'all',
       years: { birth: this.vitals?.age.yearOfBirth, module: year, campaign: this.vitals?.age.startingYear }
     };
@@ -344,7 +316,7 @@ export class CharacterComponent implements AfterViewInit {
     const defaults = this.rules.files.defaults.Prereq;
     const context: EvaluationContext = {
       registry: this.rules.tags,
-      tags: [...this.grantedTags, ...affiliationTags(this.currentAffiliation)],
+      tags: [...this.grantedTags, ...(this.currentAffiliation?.tags() ?? [])],
       known: 'all',
       stats: { catalog: this.rules.catalog, totals: this.ledger.totals, level: ref => this.ledger.level(ref) },
       years: { birth: this.vitals?.age.yearOfBirth, campaign: this.vitals?.age.startingYear }
@@ -406,10 +378,10 @@ export class CharacterComponent implements AfterViewInit {
     if (year === undefined || year >= cutoff) return false;
     const affiliation = previous.currentAffiliation;
     const context = { ...stageContext(this.rules, affiliation, this.tagsThrough(previous)), years: { birth: vitals.age.yearOfBirth, module: year, campaign: cutoff } };
-    const bindings = affiliationBindings(affiliation);
+    const bindings = affiliation?.bindings() ?? {};
     if (stage === 3) {
       const first = this.rules.levels.find(level => level.First);
-      return availableSchools(this.rules.schools(year, affiliationTags(affiliation)), context, bindings)
+      return availableSchools(this.rules.schools(year, affiliation?.tags() ?? []), context, bindings)
         .some(school => schoolCanStart(school, first, cutoff - year, context, bindings));
     }
     return availableModules(this.rules, year, stage, context, bindings, previous.grantedTags)

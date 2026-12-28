@@ -142,7 +142,7 @@ describe('ModuleStageComponent', () => {
   let completions: Award[][];
 
   const [north, south] = testRules().affiliations(year(100));
-  const northCoast: Affiliation = { primary: north, subaffiliation: north.Subaffiliations[0] };
+  const northCoast = new Affiliation(north, north.Subaffiliations[0]);
 
   type Setup = { affiliation?: Affiliation, priorTags?: TagId[], startingYear?: number, birthYear?: number, endingYear?: number };
   const create = async (stage: number, setup: Setup = {}) => {
@@ -176,7 +176,7 @@ describe('ModuleStageComponent', () => {
   it('offers the modules the character’s tags allow', async () => {
     await create(1);
     expect(optionTexts(one(fixture, '#bkg1'))).toEqual(['Farm', 'Manor', 'Harbour']);
-    await create(1, { affiliation: { primary: south } });
+    await create(1, { affiliation: new Affiliation(south) });
     expect(optionTexts(one(fixture, '#bkg1'))).toEqual(['Farm']);
   });
 
@@ -415,7 +415,7 @@ describe('ModuleStageComponent', () => {
       await create(4);
       await chooseText(fixture, '#bkg4', 'Errand');
       expect(component.moduleExperience).toContainEqual(bonus);
-      await create(4, { affiliation: { primary: south } });
+      await create(4, { affiliation: new Affiliation(south) });
       await chooseText(fixture, '#bkg4', 'Errand');
       expect(component.moduleExperience).not.toContainEqual(bonus);
     });
@@ -444,7 +444,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     view.componentRef.setInput('birthYear', rules.year(3066));
     view.componentRef.setInput('campaignYear', 3131);
     for (const subaffiliation of primary.Subaffiliations) {
-      view.componentRef.setInput('affiliation', { primary, subaffiliation });
+      view.componentRef.setInput('affiliation', new Affiliation(primary, subaffiliation));
       await settle(view);
       expect(view.componentInstance.modules.some(m => m.Id === 'module-2:adolescent-warfare'))
         .toBe(subaffiliation.Id !== 'subaffiliation:crucis-march');
@@ -463,7 +463,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
       view.componentRef.setInput('campaignYear', 3101);
       const primary = rules.affiliations(year).find(a => a.Id === 'affiliation:independent')!;
       const subaffiliation = primary.Subaffiliations.find(s => s.Id === 'subaffiliation:independent-mercenary')!;
-      view.componentRef.setInput('affiliation', { primary, subaffiliation });
+      view.componentRef.setInput('affiliation', new Affiliation(primary, subaffiliation));
       await settle(view);
       return view;
     };
@@ -487,7 +487,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     view.componentRef.setInput('birthYear', rules.year(3076));
     view.componentRef.setInput('campaignYear', 3100);
     const primary = rules.affiliations(rules.year(3076)!).find(item => item.Id === 'affiliation:federated-suns')!;
-    view.componentRef.setInput('affiliation', { primary });
+    view.componentRef.setInput('affiliation', new Affiliation(primary));
     await settle(view);
     await chooseText(view, '#bkg1', 'White Collar');
     const saved = view.componentInstance.snapshot();
@@ -510,7 +510,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
       view.componentRef.setInput('startingYear', new BehaviorSubject(year));
       view.componentRef.setInput('birthYear', rules.year(3050));
       view.componentRef.setInput('campaignYear', 3100);
-      view.componentRef.setInput('affiliation', { primary });
+      view.componentRef.setInput('affiliation', new Affiliation(primary));
       await settle(view);
       if (mode === 'Clan') expect(optionTexts(one(view, '#bkg4'))).not.toContain('Organized Crime');
       view.componentRef.setInput('priorTags', mode === 'Clan' ? ['module-4:dark-caste'] : mode === 'repeat' ? ['module-4:organized-crime'] : []);
@@ -545,13 +545,13 @@ describe('ModuleStageComponent campaign restrictions', () => {
     await type(view, '[title="Syndicate language"]', 'German', 'input');
     expect(pair(stage)).toEqual([]);
     expect(stage.experience).not.toContainEqual({ Stat: 'skill:language', Params: { subskill: 'English' }, Quantity: 50 });
-    loaded.componentRef.setInput('affiliation', { primary, subaffiliation: primary.Subaffiliations[0] });
+    loaded.componentRef.setInput('affiliation', new Affiliation(primary, primary.Subaffiliations[0]));
     await settle(loaded);
     expect(pair(loaded.componentInstance)).toEqual([]);
     one<HTMLInputElement>(loaded, '[title="Confirm syndicate"]').click();
     await settle(loaded);
     expect(pair(loaded.componentInstance)).toHaveLength(2);
-    loaded.componentRef.setInput('affiliation', { primary: affiliations.find(a => a.Id === 'affiliation:draconis-combine')! });
+    loaded.componentRef.setInput('affiliation', new Affiliation(affiliations.find(a => a.Id === 'affiliation:draconis-combine')!));
     await settle(loaded);
     expect(pair(loaded.componentInstance)).toEqual([]);
   });
@@ -566,7 +566,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     view.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(3073)));
     view.componentRef.setInput('birthYear', rules.year(3050));
     view.componentRef.setInput('campaignYear', 3079);
-    view.componentRef.setInput('affiliation', { primary, subaffiliation: primary.Subaffiliations[0] });
+    view.componentRef.setInput('affiliation', new Affiliation(primary, primary.Subaffiliations[0]));
     view.componentRef.setInput('priorTags', ['school:police-academy']);
     await settle(view);
     await chooseText(view, '#bkg4', 'Covert Operations');
@@ -590,7 +590,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     view.componentRef.setInput('birthYear', rules.year(3050));
     view.componentRef.setInput('campaignYear', 3100);
     const primary = rules.affiliations(rules.year(3076)!).find(item => item.Id === 'affiliation:federated-suns')!;
-    view.componentRef.setInput('affiliation', { primary });
+    view.componentRef.setInput('affiliation', new Affiliation(primary));
     await settle(view);
     await chooseText(view, '#bkg4', 'Covert Operations');
     expect(view.componentInstance.moduleExperience).toContainEqual({ Stat: 'skill:investigation', Quantity: 65 });
@@ -624,7 +624,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     view.componentRef.setInput('birthYear', rules.year(3050));
     view.componentRef.setInput('campaignYear', 3100);
     const primary = rules.affiliations(rules.year(3076)!).find(item => item.Id === 'affiliation:invading-clan')!;
-    view.componentRef.setInput('affiliation', { primary });
+    view.componentRef.setInput('affiliation', new Affiliation(primary));
     view.componentRef.setInput('priorTags', ['field:police-officer']);
     view.componentRef.setInput('careerFieldIds', ['field:police-officer']);
     view.componentRef.setInput('careerFieldSkills', [[{ Stat: 'skill:acting' }]]);
@@ -808,7 +808,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     view.componentRef.setInput('birthYear', rules.year(3050));
     view.componentRef.setInput('campaignYear', 3100);
     const primary = rules.affiliations(rules.year(3076)!).find(item => item.Id === 'affiliation:invading-clan')!;
-    view.componentRef.setInput('affiliation', { primary });
+    view.componentRef.setInput('affiliation', new Affiliation(primary));
     const police = ['acting', 'small-arms', 'martial-arts', 'leadership'].map(id => ({ Stat: `skill:${id}` as const }));
     view.componentRef.setInput('priorTags', ['field:police-officer', 'field:doctor']);
     view.componentRef.setInput('careerFieldIds', ['field:police-officer', 'field:doctor']);
@@ -881,7 +881,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     view.componentRef.setInput('birthYear', rules.year(3050));
     view.componentRef.setInput('campaignYear', 3100);
     const primary = rules.affiliations(rules.year(3076)!).find(item => item.Id === 'affiliation:invading-clan')!;
-    view.componentRef.setInput('affiliation', { primary });
+    view.componentRef.setInput('affiliation', new Affiliation(primary));
     await settle(view);
     await chooseText(view, '#bkg4', 'Solaris Insider');
     const picks = view.componentInstance.exp!.pickChoices.last;
@@ -935,7 +935,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     view.componentRef.setInput('birthYear', rules.year(3050));
     view.componentRef.setInput('campaignYear', 3100);
     const primary = rules.affiliations(rules.year(3076)!).find(item => item.Id === 'affiliation:invading-clan')!;
-    view.componentRef.setInput('affiliation', { primary });
+    view.componentRef.setInput('affiliation', new Affiliation(primary));
     view.componentRef.setInput('priorTags', ['field:clan-cavalry']);
     view.componentRef.setInput('careerFieldIds', ['field:clan-cavalry']);
     const skills = ['artillery', 'martial-arts', 'melee-weapons', 'sensor-operations'].map(id => ({ Stat: `skill:${id}` as const }));
@@ -960,7 +960,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     view.componentRef.setInput('birthYear', rules.year(3050));
     view.componentRef.setInput('campaignYear', 3100);
     const primary = rules.affiliations(rules.year(3076)!).find(item => item.Id === 'affiliation:invading-clan')!;
-    view.componentRef.setInput('affiliation', { primary });
+    view.componentRef.setInput('affiliation', new Affiliation(primary));
     view.componentRef.setInput('priorTags', ['field:clan-cavalry', 'field:officer-training']);
     view.componentRef.setInput('careerFieldIds', ['field:clan-cavalry', 'field:officer-training']);
     const cavalry = ['artillery', 'driving', 'gunnery', 'sensor-operations', 'tactics', 'small-arms'].map(id => ({ Stat: `skill:${id}` as const }));
@@ -999,7 +999,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
       view.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(3076)));
       view.componentRef.setInput('birthYear', rules.year(3058));
       view.componentRef.setInput('campaignYear', 3100);
-      view.componentRef.setInput('affiliation', { primary, subaffiliation });
+      view.componentRef.setInput('affiliation', new Affiliation(primary, subaffiliation));
       view.componentRef.setInput('priorTags', ['field:clan-cavalry']);
       view.componentRef.setInput('careerFieldIds', ['field:clan-cavalry']);
       view.componentRef.setInput('careerFieldSkills', [[{ Stat: 'skill:artillery' }]]);
@@ -1084,7 +1084,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
       view.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(3076)));
       view.componentRef.setInput('birthYear', rules.year(3066));
       view.componentRef.setInput('campaignYear', 3083);
-      view.componentRef.setInput('affiliation', { primary, subaffiliation });
+      view.componentRef.setInput('affiliation', new Affiliation(primary, subaffiliation));
       await settle(view);
       return view;
     };
@@ -1114,7 +1114,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
       view.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(year)));
       view.componentRef.setInput('birthYear', rules.year(year - 10));
       view.componentRef.setInput('campaignYear', year + duration);
-      view.componentRef.setInput('affiliation', { primary, subaffiliation });
+      view.componentRef.setInput('affiliation', new Affiliation(primary, subaffiliation));
       await settle(view);
       const stage = view.componentInstance;
       expect(stage.moduleEndsTooLate(stage.modules.find(m => m.Id === 'module-2:trueborn-sibko')!)).toBe(false);
@@ -1171,7 +1171,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     fixture.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(3076)));
     fixture.componentRef.setInput('birthYear', rules.year(3058));
     fixture.componentRef.setInput('campaignYear', 3100);
-    fixture.componentRef.setInput('affiliation', { primary, subaffiliation });
+    fixture.componentRef.setInput('affiliation', new Affiliation(primary, subaffiliation));
     fixture.componentRef.setInput('priorTags', ['module-2:freeborn-sibko']);
     for (const previous of [['module-2:freeborn-sibko'], ['module-2:trueborn-sibko']]) {
       fixture.componentRef.setInput('previousTags', previous);
@@ -1218,7 +1218,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     view.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(year)));
     view.componentRef.setInput('birthYear', rules.year(year - 10));
     view.componentRef.setInput('campaignYear', year + 10);
-    view.componentRef.setInput('affiliation', { primary, subaffiliation });
+    view.componentRef.setInput('affiliation', new Affiliation(primary, subaffiliation));
     await settle(view);
     const ids = view.componentInstance.modules.map(m => m.Id);
     expect(ids).toContain('module-2:freeborn-sibko');
@@ -1245,7 +1245,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
       fixture.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(birth + 19)));
       fixture.componentRef.setInput('birthYear', rules.year(birth));
       fixture.componentRef.setInput('campaignYear', birth + 24);
-      fixture.componentRef.setInput('affiliation', { primary, subaffiliation, overlay });
+      fixture.componentRef.setInput('affiliation', new Affiliation(primary, subaffiliation, overlay));
       await settle(fixture);
       return fixture;
     };
@@ -1277,7 +1277,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
       fixture.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(3090)));
       fixture.componentRef.setInput('birthYear', rules.year(3070));
       fixture.componentRef.setInput('campaignYear', 3100);
-      fixture.componentRef.setInput('affiliation', { primary, subaffiliation });
+      fixture.componentRef.setInput('affiliation', new Affiliation(primary, subaffiliation));
       await settle(fixture);
       return fixture;
     };
@@ -1322,7 +1322,7 @@ describe('ModuleStageComponent campaign restrictions', () => {
     fixture.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(3090)));
     fixture.componentRef.setInput('birthYear', rules.year(3070));
     fixture.componentRef.setInput('campaignYear', 3100);
-    fixture.componentRef.setInput('affiliation', { primary, subaffiliation });
+    fixture.componentRef.setInput('affiliation', new Affiliation(primary, subaffiliation));
     await settle(fixture);
     await chooseText(fixture, '#bkg2', 'Trueborn Sibko');
     expect(fixture.componentInstance.currentOptions.some(o => o.Id === 'protomech')).toBe(true);

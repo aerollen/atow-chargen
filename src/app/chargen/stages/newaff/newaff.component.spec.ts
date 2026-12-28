@@ -5,7 +5,6 @@ import { Award } from '../../../rules-engine/experience';
 import { provideTestRules } from '../../../rules-engine/testing/fixtures';
 import { chooseText, one, optionTexts, type } from '../../../testing/dom';
 import { NewaffComponent } from './newaff.component';
-import { affiliationTags } from '../affiliation';
 
 describe('NewaffComponent', () => {
   let fixture: ComponentFixture<NewaffComponent>;
@@ -89,7 +88,7 @@ describe('NewaffComponent campaign context', () => {
     const component = fixture.componentInstance;
     expect(component.isComplete).toBe(true);
     expect(component.experience).toContainEqual({ Stat: 'skill:acting', Quantity: 10 });
-    expect(affiliationTags(component.currentAffiliation)).toContain('affiliation:independent-mercenary');
+    expect(component.currentAffiliation?.tags()).toContain('affiliation:independent-mercenary');
     const saved = component.snapshot();
     const loaded = TestBed.createComponent(NewaffComponent);
     loaded.componentRef.setInput('currentYear', 3076);
@@ -122,7 +121,7 @@ describe('NewaffComponent campaign context', () => {
     restored.detectChanges();
     const origin = restored.componentInstance;
     expect(origin.isComplete).toBe(true);
-    expect(affiliationTags(origin.currentAffiliation)).toEqual(expect.arrayContaining(['location:clan', 'affiliation:clan-snow-raven', 'caste:aerospace-naval']));
+    expect(origin.currentAffiliation?.tags()).toEqual(expect.arrayContaining(['location:clan', 'affiliation:clan-snow-raven', 'caste:aerospace-naval']));
     expect(origin.experience).toContainEqual({ Stat: 'trait:connections', Quantity: 50 });
     expect(origin.experience).toContainEqual({ Stat: 'attribute:dexterity', Quantity: 125 });
     expect(origin.reqs).toContainEqual({ Stat: 'trait:phenotype', Params: { phenotype: 'aerospace' }, Present: true });
@@ -243,7 +242,7 @@ describe('NewaffComponent campaign context', () => {
     expect(optionTexts(one(fixture, '#caste'))).toContain('Merchant');
     await chooseText(fixture, '#caste', 'Merchant');
     expect(fixture.componentInstance.currentAffiliation?.overlay?.Id).toBe('caste:merchant');
-    expect(affiliationTags(fixture.componentInstance.currentAffiliation)).toContain('caste:merchant');
+    expect(fixture.componentInstance.currentAffiliation?.tags()).toContain('caste:merchant');
     expect(fixture.componentInstance.experience).toContainEqual({ Stat: 'attribute:charisma', Quantity: 75 });
     const saved = fixture.componentInstance.snapshot();
     const restored = make();
@@ -272,11 +271,11 @@ describe('NewaffComponent campaign context', () => {
     restored.componentInstance.restore(saved, issue => issues.push(issue));
     restored.detectChanges();
     expect(issues).toEqual([]);
-    expect(affiliationTags(restored.componentInstance.currentAffiliation)).toContain('rule:gm-permission');
+    expect(restored.componentInstance.currentAffiliation?.tags()).toContain('rule:gm-permission');
     expect(restored.componentInstance.experience).toContainEqual({ Stat: 'trait:sixth-sense', Quantity: 300 });
     expect(restored.nativeElement.textContent).toContain('Requires GM permission');
     await chooseText(restored, '#caste', 'Merchant');
-    expect(affiliationTags(restored.componentInstance.currentAffiliation)).not.toContain('rule:gm-permission');
+    expect(restored.componentInstance.currentAffiliation?.tags()).not.toContain('rule:gm-permission');
     expect(restored.nativeElement.textContent).not.toContain('Requires GM permission');
   });
 

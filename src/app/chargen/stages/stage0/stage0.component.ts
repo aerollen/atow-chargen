@@ -6,8 +6,8 @@ import { ArchetypeId, Requirement } from '../../../rules-engine/rules-data';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { Year } from '../../../rules-engine/year';
 import { OrExpComponent } from '../../../utils/or-exp/or-exp.component';
-import { Affiliation, affiliationTags, affiliationLanguages } from '../affiliation';
-export { affiliationLanguages } from '../affiliation';
+import { Affiliation } from '../affiliation';
+import { Stage0 } from './stage0-model';
 import { AffComponent } from '../newaff/aff/aff.component';
 import { NewaffComponent } from '../newaff/newaff.component';
 import { disclosure } from '../../../utils/disclosure';
@@ -88,19 +88,24 @@ export class Stage0Component {
   get currentAffiliation(): Affiliation | undefined {
     const primary = this.order?.currentAffiliation;
     if (!primary) return this.birthAffiliation;
-    if (this.activeOrder?.primary !== primary) this.activeOrder = { primary };
+    if (this.activeOrder?.primary !== primary) this.activeOrder = new Affiliation(primary);
     return this.activeOrder;
   }
 
+  private readonly model = new Stage0(
+    this.rules,
+    () => this.birthAffiliation,
+    () => this.order?.currentAffiliation,
+    () => this.selectedPhenotype,
+  );
+
   get grantedTags() {
-    return affiliationTags(this.birthAffiliation);
+    return this.model.grantedTags();
   }
 
   /** The languages the affiliation offers, with its bindings filled. */
   get languages(): StatRef[] {
-    const affiliation = this.birthAffiliation;
-    if (!affiliation) return [];
-    return affiliationLanguages(this.rules, affiliation, this.aff?.bindings ?? {}, this.order?.currentAffiliation);
+    return this.model.languages(this.aff?.bindings ?? {});
   }
 
   get language(): Award | undefined {
@@ -117,7 +122,7 @@ export class Stage0Component {
   }
 
   get experience(): Award[] {
-    return [...this.phenotypeAward, ...(this.language ? [this.language] : []), ...(this.default?.defaultExperience ?? [])];
+    return this.model.experience(this.language, this.default?.defaultExperience ?? []);
   }
 
   get affiliationExperience(): Award[] {

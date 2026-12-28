@@ -10,36 +10,45 @@ import { resolveBindings } from '../../rules-engine/xp';
 
 /**
  * An affiliation a character holds: its primary affiliation, and the
- * subaffiliation chosen under it.
+ * subaffiliation and overlay chosen under it.
  */
-export type Affiliation = {
-  primary: PrimaryAffiliation,
-  subaffiliation?: Subaffiliation,
-  overlay?: AffiliationOverlay
-};
+export class Affiliation {
+  constructor(
+    readonly primary: PrimaryAffiliation,
+    readonly subaffiliation?: Subaffiliation,
+    readonly overlay?: AffiliationOverlay,
+  ) {}
 
-/** The tags holding an affiliation grants: its id and tags, and its subaffiliation's. */
-export function affiliationTags(choice: Affiliation | undefined): TagId[] {
-  if (!choice) return [];
-  const { primary, subaffiliation, overlay } = choice;
-  return [
-    primary.Id, ...(primary.Tags ?? []),
-    ...(subaffiliation ? [subaffiliation.Id, ...(subaffiliation.Tags ?? [])] : []),
-    ...(overlay ? [overlay.Id, ...(overlay.Tags ?? [])] : [])
-  ];
-}
+  /** The tags holding this affiliation grants: its id and tags, and its subaffiliation's and overlay's. */
+  tags(): TagId[] {
+    return [
+      this.primary.Id, ...(this.primary.Tags ?? []),
+      ...(this.subaffiliation ? [this.subaffiliation.Id, ...(this.subaffiliation.Tags ?? [])] : []),
+      ...(this.overlay ? [this.overlay.Id, ...(this.overlay.Tags ?? [])] : []),
+    ];
+  }
 
-/** The values the affiliation supplies to `{ Bind }` parameters; the subaffiliation's take precedence. */
-export function affiliationBindings(choice: Affiliation | undefined): Bindings {
-  return { ...(choice?.primary.Bindings ?? {}), ...(choice?.subaffiliation?.Bindings ?? {}) };
-}
+  /** The values this affiliation supplies to `{ Bind }` parameters; the subaffiliation's take precedence. */
+  bindings(): Bindings {
+    return { ...(this.primary.Bindings ?? {}), ...(this.subaffiliation?.Bindings ?? {}) };
+  }
 
-export function affiliationLanguages(rules: Rules, choice: Affiliation, bindings: Bindings, order?: PrimaryAffiliation): StatRef[] {
-  const { primary, subaffiliation } = choice;
-  const context = { registry: rules.tags, tags: affiliationTags(choice), known: 'all' as const };
-  const extras = (subaffiliation?.SecondaryLanguages ?? []).filter(option => !option.Prereq || evaluate(option.Prereq, context) === true).map(option => option.Language);
-  const refs = [primary.PrimaryLanguage, ...(primary.AdditionalPrimaryLanguages ?? []), ...(primary.SecondaryLanguages ?? []), ...extras, order?.PrimaryLanguage, ...(order?.SecondaryLanguages ?? [])].flatMap(ref => ref ? [resolveBindings(ref, bindings)] : []);
-  return refs.filter((ref, index) => refs.findIndex(other => rules.catalog.key(other) === rules.catalog.key(ref)) === index);
+  /** Languages available from this affiliation and any additional order. */
+  languages(rules: Rules, bindings: Bindings, order?: PrimaryAffiliation): StatRef[] {
+    const context = { registry: rules.tags, tags: this.tags(), known: 'all' as const };
+    const extras = (this.subaffiliation?.SecondaryLanguages ?? [])
+      .filter(option => !option.Prereq || evaluate(option.Prereq, context) === true)
+      .map(option => option.Language);
+    const refs = [
+      this.primary.PrimaryLanguage,
+      ...(this.primary.AdditionalPrimaryLanguages ?? []),
+      ...(this.primary.SecondaryLanguages ?? []),
+      ...extras,
+      order?.PrimaryLanguage,
+      ...(order?.SecondaryLanguages ?? []),
+    ].flatMap(ref => ref ? [resolveBindings(ref, bindings)] : []);
+    return refs.filter((ref, index) => refs.findIndex(other => rules.catalog.key(other) === rules.catalog.key(ref)) === index);
+  }
 }
 
 /** Append language choices so existing saved Or-choice indexes remain stable. */

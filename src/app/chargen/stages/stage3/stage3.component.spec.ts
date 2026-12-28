@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppModule } from '../../../app.module';
+import { Affiliation } from '../affiliation';
 import { provideTestRules, testRules, year } from '../../../rules-engine/testing/fixtures';
 import { TagId } from '../../../rules-engine/tags/tags';
 import { all, chooseText, one, optionTexts, settle } from '../../../testing/dom';
@@ -45,7 +46,7 @@ describe('Age of War Stage 3', () => {
       fixture.componentRef.setInput('campaignYear', rules.year(2480));
       fixture.componentRef.setInput('birthYear', rules.year(2456));
       fixture.componentRef.setInput('priorTags', ['affiliation:federated-suns']);
-      fixture.componentRef.setInput('affiliation', { primary });
+      fixture.componentRef.setInput('affiliation', new Affiliation(primary));
       await settle(fixture);
       return fixture;
     };
@@ -97,7 +98,7 @@ it.each([3080, 3081, 3082])('checks Outworlds military training at campaign year
   fixture.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(3076)));
   fixture.componentRef.setInput('campaignYear', rules.year(campaign));
   fixture.componentRef.setInput('birthYear', rules.year(3050));
-  fixture.componentRef.setInput('affiliation', { primary, subaffiliation });
+  fixture.componentRef.setInput('affiliation', new Affiliation(primary, subaffiliation));
   await settle(fixture);
   const schools = fixture.componentInstance.schools;
   expect(schools.some(s => s.Id === 'school:military-academy')).toBe(campaign === 3080);
@@ -114,7 +115,7 @@ it('offers and restores Officer Training before a grade is chosen, retaining the
     fixture.componentRef.setInput('startingYear', new BehaviorSubject(start));
     fixture.componentRef.setInput('campaignYear', rules.year(3080));
     fixture.componentRef.setInput('birthYear', rules.year(3050));
-    fixture.componentRef.setInput('affiliation', { primary });
+    fixture.componentRef.setInput('affiliation', new Affiliation(primary));
     fixture.componentRef.setInput('priorTags', ['school:military-academy', 'field-level:basic', 'field-level:advanced', 'field:basic-training']);
     await settle(fixture);
     return fixture;
@@ -147,7 +148,7 @@ describe('Stage3Component', () => {
     component = fixture.componentInstance;
     fixture.componentRef.setInput('startingYear', new BehaviorSubject(100));
     fixture.componentRef.setInput('campaignYear', year(ending));
-    fixture.componentRef.setInput('affiliation', { primary: north });
+    fixture.componentRef.setInput('affiliation', new Affiliation(north));
     fixture.componentRef.setInput('priorTags', priorTags);
     fixture.componentRef.setInput('birthYear', 82);
     await settle(fixture);

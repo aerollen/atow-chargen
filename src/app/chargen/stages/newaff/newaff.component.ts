@@ -6,7 +6,7 @@ import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId } from '../../../rules-engine/tags/tags';
 import { Year } from '../../../rules-engine/year';
 import { EMPTY_EXPERIENCE, Report, SavedAffiliation } from '../../../character/saved';
-import { Affiliation, affiliationBindings } from '../affiliation';
+import { Affiliation } from '../affiliation';
 import { AffComponent } from './aff/aff.component';
 import { SubaffComponent } from './subaff/subaff.component';
 
@@ -75,14 +75,14 @@ export class NewaffComponent {
     const subaffiliation = this.subaff?.currentSubaffiliation;
     const overlay = this.overlay?.currentSubaffiliation;
     if (this.choice?.primary !== affiliation || this.choice.subaffiliation !== subaffiliation || this.choice.overlay !== overlay) {
-      this.choice = { primary: affiliation, subaffiliation, overlay };
+      this.choice = new Affiliation(affiliation, subaffiliation, overlay);
     }
     return this.choice;
   }
   private choice?: Affiliation;
 
   get bindings() {
-    return affiliationBindings(this.currentAffiliation);
+    return this.currentAffiliation?.bindings() ?? {};
   }
 
   serviceYear?: number;

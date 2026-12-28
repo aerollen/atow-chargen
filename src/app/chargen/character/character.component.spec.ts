@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { bundledRules } from '../../rules-engine/rules-files';
 import { SourcedAward, WrapUpStepComponent } from '../stages/wrap-up-step/wrap-up-step.component';
 import { AppModule } from '../../app.module';
+import { Affiliation } from '../stages/affiliation';
 import { Character, Option } from '../../character/character';
 import { provideTestRules, testWorld } from '../../rules-engine/testing/fixtures';
 import { all, choose, chooseText, one, optionTexts, settle, type } from '../../testing/dom';
@@ -14,7 +15,6 @@ import { availableSchools, Stage3Component } from '../stages/stage3/stage3.compo
 import { EvaluationContext } from '../../rules-engine/evaluate';
 import { availableModules, civilianJobFieldMatches, ModuleStageComponent } from '../stages/module-stage/module-stage.component';
 import { applicable } from '../../rules-engine/experience';
-import { affiliationLanguages } from '../stages/affiliation';
 import { RulesService } from '../../rules-engine/rules.service';
 
 async function fillChoices(fixture: ComponentFixture<CharacterComponent>, host: Element) {
@@ -119,7 +119,7 @@ describe('Deep Periphery character persistence', () => {
     const rules = TestBed.inject(RulesService);
     const year = rules.year(3076)!;
     expect(character.modifiersFor(year, stage.currentAffiliation, stage)).toEqual([]);
-    expect(affiliationLanguages(rules, stage.currentAffiliation, stage.bindings).map(r => r.Params?.['subskill'])).toEqual(languages);
+    expect(stage.currentAffiliation.languages(rules, stage.bindings).map(r => r.Params?.['subskill'])).toEqual(languages);
     const schools = availableSchools(rules.schools(year, stage.context.tags), stage.context, {});
     expect(schools.some(s => s.Id === 'school:university')).toBe(origin !== 'Castilian Principalities' && origin !== 'JàrnFòlk');
     if (origin !== 'JàrnFòlk') return;
@@ -153,7 +153,7 @@ describe('Major Periphery character persistence', () => {
     expect(character.affiliationExperience).toContainEqual({ Stat: 'trait:equipped', Quantity: -50 });
     const stage = character.stageOne!;
     const rules = TestBed.inject(RulesService);
-    expect(affiliationLanguages(rules, stage.currentAffiliation, stage.bindings).map(r => r.Params?.['subskill'])).toEqual(languages.split(' '));
+    expect(stage.currentAffiliation.languages(rules, stage.bindings).map(r => r.Params?.['subskill'])).toEqual(languages.split(' '));
     const trained = { ...stage.context, tags: [...stage.context.tags, 'school:police-academy' as const] };
     const covert = availableModules(rules, rules.year(3076)!, 4, trained, {}).find(m => m.Id === 'module-4:covert-operations')!;
     expect(applicable(covert.Experience, trained)).toContainEqual({ Stat: 'skill:interrogation', Quantity: 65 });
@@ -403,7 +403,7 @@ describe('Dominion origins', () => {
     expect(loaded.componentInstance.affiliationExperience).toEqual(view.componentInstance.affiliationExperience);
     const birth = loaded.componentInstance.stageZero!.currentAffiliation!;
     expect(birth.overlay).toBeUndefined();
-    expect(affiliationLanguages(TestBed.inject(RulesService), birth, {}).map(r => r.Params?.['subskill']))
+    expect(birth.languages(TestBed.inject(RulesService), {}).map(r => r.Params?.['subskill']))
       .toEqual(['English', 'Swedish', 'German', 'Japanese', 'Swedenese']);
   });
 });
@@ -937,7 +937,7 @@ describe('CharacterComponent biology and trait XP', () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(files)] });
     const component = TestBed.createComponent(CharacterComponent).componentInstance;
     const vitals = { yearOfBirth: 3059, startingYear: 3075 };
-    const origin = { birthAffiliation: { primary: { Id: 'affiliation:clan-wolf', Tags: ['location:clan'] } }, experience: [] };
+    const origin = { birthAffiliation: new Affiliation({ Id: 'affiliation:clan-wolf', Tags: ['location:clan'] } as never), experience: [] };
     const stageOne = { currentAffiliation: origin.birthAffiliation, grantedTags: [], experience: [] };
     Object.assign(component, { vitals: { age: vitals }, stageZero: origin, stageOne });
     const raw: SourcedAward[] = [{ Stat: 'trait:phenotype', Params: { phenotype: 'custom' }, Quantity: 0, source: 'Birth' }, { Stat: 'attribute:strength', Quantity: 600, source: 'Stage 1' }];
@@ -945,7 +945,7 @@ describe('CharacterComponent biology and trait XP', () => {
     component.onWrapUpAdjustments([{ Stat: 'attribute:strength', Quantity: 25, source: 'Wrap-up adjustment' }]);
     expect(component.ledger.level({ Stat: 'attribute:strength' })).toBe(7);
     vitals.startingYear = 3090;
-    stageOne.currentAffiliation = { primary: { Id: 'affiliation:other', Tags: [] } };
+    stageOne.currentAffiliation = new Affiliation({ Id: 'affiliation:other', Tags: [] } as never);
     expect(component.ledger.level({ Stat: 'attribute:strength' })).toBe(7);
     expect(component.ledger.phenotype.problems).toEqual([]);
     vitals.yearOfBirth = 3060;

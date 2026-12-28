@@ -3,7 +3,27 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { provideTestRules } from '../../../rules-engine/testing/fixtures';
 import { ReqPipe } from '../../../utils/requirement.pipe';
 import { ReqDisplayComponent } from '../../../utils/reqs/requirement-display.component';
-import { WrapUpStatRowComponent, type WrapUpStatRow } from './wrap-up-stat-row.component';
+import { WrapUpStatRow, WrapUpStatRowComponent } from './wrap-up-stat-row.component';
+
+describe('WrapUpStatRow', () => {
+  it('holds stat display state and guarded XP actions', () => {
+    const run = vi.fn();
+    const row = new WrapUpStatRow(
+      'Might',
+      'Level 1 (125 XP)',
+      [{ req: { Stat: 'attribute:might', Op: '>=', Level: 2 }, source: 'Stage 2', met: false }],
+      [{ source: 'Training', Quantity: 150 }],
+      { enabled: true, title: 'Raise to Minimum (+75 XP)', run },
+      { enabled: false, title: 'Cannot optimize', run: vi.fn() },
+    );
+    expect(row.label).toBe('Might');
+    expect(row.levelText).toBe('Level 1 (125 XP)');
+    expect(row.increase.enabled).toBe(true);
+    row.increase.run();
+    expect(run).toHaveBeenCalledOnce();
+    expect(row.decrease.enabled).toBe(false);
+  });
+});
 
 describe('WrapUpStatRowComponent', () => {
   const row: WrapUpStatRow = {

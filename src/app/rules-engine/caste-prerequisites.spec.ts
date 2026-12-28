@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { evaluate } from './evaluate';
 import { Rules } from './rules';
 import { bundledRules } from './rules-files';
-import { affiliationTags } from '../chargen/stages/affiliation';
+import { Affiliation } from '../chargen/stages/affiliation';
 
 const rules = new Rules(bundledRules);
 const year = rules.year(3135)!;
 const primary = rules.affiliations(rules.year(3090)!, { birthYear: 3090, campaignYear: 3135 }).find(a => a.Id === 'affiliation:draconis-combine')!;
 const subaffiliation = primary.Subaffiliations.find(s => s.Id === 'subaffiliation:nova-cat-district')!;
-const tags = (id: string) => affiliationTags({ primary, subaffiliation, overlay: subaffiliation.Overlays!.find(o => o.Id === `caste:${id}`)! });
+const tags = (id: string) => new Affiliation(primary, subaffiliation, subaffiliation.Overlays!.find(o => o.Id === `caste:${id}`)!).tags();
 
 describe('TankWarrior', () => {
   const caste = (birthYear: number, campaignYear: number) =>
