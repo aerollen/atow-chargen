@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, Input, inject } from '@angular/core';
-import { Award, toAward } from '../../../../rules-engine/experience';
+import { Award } from '../../../../rules-engine/experience';
 import { Citation } from '../../../../rules-engine/rules-data';
 import { RulesService } from '../../../../rules-engine/rules.service';
+import { DefaultExp } from './default-exp';
 
 /** The experience every character starts with. */
 @Component({
@@ -22,12 +23,7 @@ export class DefaultExpComponent {
 
   constructor() {
     this.defaultExperienceCitation = this.rules.files.defaults.Citation;
-    this.defaultExperience = this.rules.files.defaults.Experience.flatMap(entry => {
-      if ('Or' in entry || 'Pick' in entry || 'Set' in entry) throw new Error('Default experience must name single stats');
-      const award = toAward(this.rules.catalog, entry, entry.Quantity);
-      if (!award) throw new Error(`Default experience '${entry.Stat}' leaves a parameter to choose`);
-      return [award];
-    });
+    this.defaultExperience = new DefaultExp(this.rules).awards();
   }
 
   get subtotal(): number {

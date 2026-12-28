@@ -7,8 +7,11 @@ export class DefaultExp implements AwardSource {
   constructor(private readonly rules: Rules) {}
 
   awards(): Award[] {
-    return this.rules.files.defaults.Experience
-      .map(entry => 'Stat' in entry ? toAward(this.rules.catalog, entry, entry.Quantity) : undefined)
-      .filter((award): award is Award => award !== undefined);
+    return this.rules.files.defaults.Experience.flatMap(entry => {
+      if ('Or' in entry || 'Pick' in entry || 'Set' in entry) throw new Error('Default experience must name single stats');
+      const award = toAward(this.rules.catalog, entry, entry.Quantity);
+      if (!award) throw new Error(`Default experience '${entry.Stat}' leaves a parameter to choose`);
+      return [award];
+    });
   }
 }
