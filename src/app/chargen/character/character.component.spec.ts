@@ -10,7 +10,8 @@ import { RngService } from '../../utils/rng.service';
 import { CharacterComponent } from './character.component';
 import { SavedCharacter, parseSavedCharacter } from '../../character/saved';
 import { QueryList } from '@angular/core';
-import { Stage3Component } from '../stages/stage3/stage3.component';
+import { availableSchools, Stage3Component } from '../stages/stage3/stage3.component';
+import { EvaluationContext } from '../../rules-engine/evaluate';
 import { availableModules, civilianJobFieldMatches, ModuleStageComponent } from '../stages/module-stage/module-stage.component';
 import { applicable } from '../../rules-engine/experience';
 import { affiliationLanguages } from '../stages/affiliation';
@@ -39,6 +40,60 @@ async function newCharacter() {
   await settle(fixture);
   return fixture;
 }
+
+describe('Major Periphery State character persistence (core p. 58)', () => {
+  beforeEach(() => TestBed.configureTestingModule({ imports: [AppModule], providers: [
+    provideTestRules(bundledRules), { provide: RngService, useValue: { Roll: () => 3 } }
+  ] }));
+
+  it.each([
+    ['Circinus Federation', 'English German Spanish', 'trait:toughness', 300],
+    ['Magistracy of Canopus', 'English Greek Romanian Spanish Urdu', 'trait:gregarious', 50],
+    ['Marian Hegemony', 'Latin French German Greek Spanish Swedish', 'skill:strategy', 5],
+    ['Outworlds Alliance', 'English French Japanese', 'trait:equipped', -55],
+    ['Taurian Concordat', 'English French Spanish', 'attribute:willpower', 150]
+  ] as const)('restores %s and routes Periphery Covert awards', async (origin, languages, Stat, Quantity) => {
+    const view = await newCharacter();
+    await type(view, '#startingYear', '3076', 'change');
+    await type(view, '#startingAge', '25', 'change');
+    await chooseText(view, 'app-stage0 #aff', 'Major Periphery State');
+    await chooseText(view, 'app-stage0 #subaff', origin);
+    await fillChoices(view, one(view, 'app-stage0'));
+    const source = view.componentInstance;
+    expect(source.stageZero?.isComplete).toBe(true);
+    expect(source.affiliationExperience).toContainEqual({ Stat, Quantity });
+    expect(source.affiliationExperience).toContainEqual({ Stat: 'trait:equipped', Quantity: -50 });
+    const loaded = await newCharacter();
+    expect(loaded.componentInstance.restore(source.snapshot()!)).toEqual([]);
+    await settle(loaded);
+    expect(loaded.componentInstance.affiliationExperience).toEqual(source.affiliationExperience);
+    const stage = loaded.componentInstance.stageOne!;
+    const rules = TestBed.inject(RulesService);
+    expect(affiliationLanguages(rules, stage.currentAffiliation, stage.bindings).map(r => r.Params?.['subskill'])).toEqual(languages.split(' '));
+    const trained = { ...stage.context, tags: [...stage.context.tags, 'school:police-academy' as const] };
+    const covert = availableModules(rules, rules.year(3076)!, 4, trained, {}).find(m => m.Id === 'module-4:covert-operations')!;
+    expect(applicable(covert.Experience, trained)).toContainEqual({ Stat: 'skill:interrogation', Quantity: 65 });
+    expect(applicable(covert.Experience, { ...trained, tags: [...trained.tags, 'choice:covert-independent-current'] }))
+      .not.toContainEqual({ Stat: 'skill:interrogation', Quantity: 65 });
+  });
+
+  it('requires Marian Citizenship for non-Slave childhood, two Stage 2 schools and all Stage 3', () => {
+    const rules = TestBed.inject(RulesService);
+    const year = rules.year(3076)!;
+    const context = { registry: rules.tags, known: 'all' as const, tags: ['subaffiliation:marian-hegemony', 'location:periphery'] as const };
+    const citizen = (level: number): EvaluationContext => ({
+      ...context, stats: { catalog: rules.catalog, totals: () => [], level: ref => ref.Stat === 'trait:citizenship' ? level : undefined }
+    });
+    const modules = (stage: number, level: number) => availableModules(rules, year, stage, citizen(level), {}).map(m => m.Id);
+    expect(modules(1, 0)).toEqual(['module-1:slave']);
+    expect(modules(1, 2).length).toBeGreaterThan(1);
+    const restricted = ['module-2:military-school', 'module-2:preparatory-school'];
+    expect(modules(2, 2)).toEqual(expect.arrayContaining(restricted));
+    expect(modules(2, 0)).toEqual(modules(2, 2).filter(id => !restricted.includes(id)));
+    expect(availableSchools(rules.schools(year), citizen(0), {})).toEqual([]);
+    expect(availableSchools(rules.schools(year), citizen(2), {}).length).toBeGreaterThan(0);
+  });
+});
 
 describe('Free Worlds League character persistence', () => {
   it.each(['Marik Commonwealth', 'Principality of Regulus', 'Duchy of Oriente', 'Duchy of Andurien', 'Other FWL Worlds'])('restores %s and routes Covert Operations (core p. 56)', async origin => {

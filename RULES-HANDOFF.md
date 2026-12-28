@@ -10,13 +10,15 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 ## Completed
 
+- N01/M13: [Major Periphery State](../atow-transcripts/rules/atimeofwar/affiliations.md#major-periphery-state) (core p. 58, PDF page 20) covers the 3076 campaign snapshot only. All five origins restore and trigger Periphery Covert awards with Police Academy supplied. Corrected Marian Strategy to +5 and the ban to all Stage 3 modules. Treat Citizen as Citizenship (+2 TP); require it for non-Slave childhood, Military School, Preparatory School and all Stage 3 via ordinary stat prerequisites. Other eras remain separate.
+
 - A05/N01/F13: Verified core pp. 54–56 and 142. Lyran Alliance and five provinces are selectable in the 3076 snapshot, including Covert routing. Liao uses the eight-language FedSuns/Lyran union for its core package. All 57 Master Skills rows match the catalog; base TN now derives from complexity. Scrounge remains unsourced. F13 now applies provisional Age of War dates at Stage 3 entry (see Era Rules & Historical Transitions).
 
 - M20/F02: To Serve and Protect filters to held Police Officer, Police Tactical Officer and Detective skills. Service pools held skills on both option and standalone paths; no Field allows any four distinct skills. Solaris VII Games excludes Officer Training and filters known Military skills, including repeats. Missing records or uncertain Tech membership leave manual choices. Changed Fields clear stale picks; existing saves retain their format.
 
 - M20/F02/F04: Tour pools held Military skills; Covert also includes Intelligence/Police. Civilian Job requires four picks from a single Field; earlier picks narrow later lists. Concrete subskills remain distinct. Changes clear incompatible picks, restore reports unavailable choices and saves retain separate parameter values. Incomplete records retain manual membership review, counts and distinctness.
 
-- M13/F08/E17: In 3076 the bundled Capellan, Combine, FedSuns, FRR, FWL, Lyran and order origins trigger Covert packages. Terran Hegemony and Periphery remain open. This checks award routing, not training eligibility. Independent remains a replacement.
+- M13/F08/E17: In 3076 the bundled Capellan, Combine, FedSuns, FRR, FWL, Lyran and order origins trigger Covert packages. Major Periphery now routes too; Terran Hegemony remains open. This checks award routing, not training eligibility. Independent remains a replacement.
 - [Core transcript](../atow-transcripts/rules/atimeofwar.md) lines 2324/2331, 2902, 3226, 3373 and 3549–3557: both Trueborn ProtoMech branches and pilot training award EI Neural Implant. The Field and training check that subtype. Covert Implant/Prosthetic (+50) restores from the old generic option key; Lost Limb (−50) and standalone Guerilla Prosthetic remain distinct. Generic implants do not count as EI.
 
 - S02: Companion p. 77 confirms existing half/third allocation rules. Corrected transcript footnotes and roll 8 label; F10 results and modifier corrections are recorded below.
@@ -32,7 +34,7 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 - Covert Operations' Free Worlds League package is encoded for both timeline states, including its two opposite-sign trait choices. `Or` experience options can override the common XP quantity, retain existing saved-choice keys, and reflect the selected XP in module subtotals. The core League origin is selectable for campaigns 3076–3079.
 
-- Covert Operations adds complete conditional ComStar/Word of Blake/Terran, Free Rasalhague, Lyran and Periphery packages for both timeline states, with source-award tests. Free Rasalhague is selectable in the core 3076 snapshot. ComStar and Word of Blake are selectable orders; Terran Hegemony is still planned; Periphery likewise requires a source that grants its location tag. Open or closed subskill choices use the existing parameter selector. Existing saved choice indices are preserved by appending entries.
+- Covert Operations adds complete conditional ComStar/Word of Blake/Terran, Free Rasalhague, Lyran and Periphery packages for both timeline states, with source-award tests. Free Rasalhague is selectable in the core 3076 snapshot. ComStar and Word of Blake are selectable orders; Terran Hegemony is still planned; Major Periphery grants the Periphery location tag. Open or closed subskill choices use the existing parameter selector. Existing saved choice indices are preserved by appending entries.
 
 - Covert Operations now allows zero through six distinct +25 XP awards from held Military or Intelligence/Police Fields, checking concrete skills when provenance is known. Its former unrestricted 150-XP allocation remains visible and saved for old characters, but must be explicitly converted to complete the module; new counts round-trip and old allocations are not silently discarded.
 
@@ -189,7 +191,7 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 **F10:** [Companion pp. 76–77](../atow-transcripts/rules/atimeofwar/character-creation.md#random-life-events-table) uses starting XP, named affiliations and tags through the rolling stage. Event XP changes stats, not the spending pool. Vitals includes a separate single-roll points-only calculator. Full points-only creation is F12.
 
-**Next blocker: Major Periphery (N01/M13).** Check core packages and school restrictions against print, then exercise Periphery Covert awards from a selectable origin. Distinguish the Companion Minor Periphery event modifier.
+**Next: Minor Periphery (N01/F10).** Verify the core packages and school exceptions against print. Exercise the Companion −1 modifier from actual Minor origins, excluding Major and Deep Periphery.
 
 **Free Worlds League (N01/M13):** [Core p. 56](../atow-transcripts/rules/atimeofwar/affiliations.md#free-worlds-league) gives Regulan History, +215 Combat Sense for Andurien and two other skills for Other FWL Worlds. All five origins round-trip. League birth applies −100 Reputation once on acquiring Implant/Prosthetic at +1 TP, not for fractional awards. [FM Fallen Factions](../atow-transcripts/rules/fieldmanual3085/role-playing.md#fallen-factions) says unavailable after 3079 but also refers to campaigns before dissolution; use 3079 inclusive for the core campaign profile. Earlier eras, advancement across dissolution and successor packages remain separate. Police Academy training unlocks League Covert awards; Independent replaces them.
 
@@ -300,6 +302,8 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 * `archetypes.json`: Independent sourcing for archetype packages and scoring beyond application guidance
 
 ## Verification and working state
+
+N01/M13 Major Periphery: full verification passed (781 tests, 58 files, production build) with an 8 GiB Node heap. Budget and AJV warnings remain. Transcript navigation reports two unrelated equipment TOC errors for Power Packs and Rechargers.
 
 Run `npm run rules:inventory` to compare bundled counts with the audit table, validate references and flag orphaned overlay sets. Uncited books are advisory; this does not establish source coverage.
 

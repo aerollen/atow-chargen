@@ -87,13 +87,23 @@ export function protoMechTrainingRequirement(year: number | undefined): Requirem
   return year !== undefined && year > 3080 ? protoMechClans : undefined;
 }
 
-function trainingPrereq<T extends { Prereq?: Requirement }>(item: T, year: Year): T {
-  const restriction = protoMechTrainingRequirement(year);
+function withPrereq<T extends { Prereq?: Requirement }>(item: T, restriction: Requirement | undefined): T {
   if (!restriction) return item;
   return { ...item, Prereq: item.Prereq ? { And: [item.Prereq, restriction] } : restriction };
 }
 export type SchoolLevelView = { Id: string, Label: string, Duration: number, Fields: Field[] };
 export type School = Omit<SchoolInfo, 'Levels'> & { Id: TagId, Levels: SchoolLevelView[], trainingNote?: string };
+
+/** Core p. 58: Marian noncitizens must take Slave and cannot attend the listed schools. */
+export function marianPrereqs<T extends Module | School>(choices: T[], tags: readonly TagId[], stage: number): T[] {
+  if (!tags.includes('subaffiliation:marian-hegemony') || stage > 3) return choices;
+  const citizenship: Requirement = { Stat: 'trait:citizenship', Op: '>=', Level: 2 };
+  return choices.map(choice => {
+    if (stage === 1 && choice.Id === 'module-1:slave') return choice;
+    if (stage === 2 && choice.Id !== 'module-2:military-school' && choice.Id !== 'module-2:preparatory-school') return choice;
+    return withPrereq(choice, citizenship);
+  });
+}
 
 // XTRO: Primitives volumes and pages. Demonstrated development, not school opening dates.
 const battleMechDevelopment: Partial<Record<TagId, number>> = {
@@ -310,7 +320,7 @@ export class Rules {
       if (aerospace) options.push(...this.navalSchooling(aerospace));
     }
     const resolve = <T extends ModuleInfo | ModuleOption>(choice: T) => ({
-      ...(choice.FieldAwards?.some(g => g.Field === 'field:clan-protomech-warrior') ? trainingPrereq(choice, year) : choice),
+      ...(choice.FieldAwards?.some(g => g.Field === 'field:clan-protomech-warrior') ? withPrereq(choice, protoMechTrainingRequirement(year)) : choice),
       Experience: this.moduleExperience(choice)
     });
     return { ...resolve(info), Stage: entity.Stage, Options: options.map(resolve) };
@@ -370,7 +380,7 @@ export class Rules {
   fields(year: Year): Field[] {
     return this.files.fields.Fields.flatMap(entity => {
       const field = present(entity, year);
-      return field?.Id === 'field:clan-protomech-warrior' ? trainingPrereq(field, year) : field ?? [];
+      return field?.Id === 'field:clan-protomech-warrior' ? withPrereq(field, protoMechTrainingRequirement(year)) : field ?? [];
     });
   }
 

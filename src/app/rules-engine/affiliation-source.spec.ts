@@ -13,6 +13,15 @@ const affiliation = (id: string, year: number) => rules.affiliations(rules.year(
 const sub = (id: string, year: number) => affiliation('federated-suns', year).Subaffiliations.find(item => item.Id === `subaffiliation:${id}`)!;
 
 describe('affiliation source boundaries', () => {
+  it('limits the core Major Periphery snapshot to campaign 3076, not birth year (core p. 58)', () => {
+    for (const campaignYear of [3075, 3076, 3077]) {
+      const birthYear = campaignYear - 25;
+      const primary = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear }).find(a => a.Id === 'affiliation:major-periphery');
+      expect(primary?.Cost).toBe(campaignYear === 3076 ? 100 : undefined);
+    }
+    expect(rules.affiliations(rules.year(3076)!, { birthYear: 3076, campaignYear: 3101 }).some(a => a.Id === 'affiliation:major-periphery')).toBe(false);
+  });
+
   // Core p. 56; FM:3085 Fallen Factions says unavailable after 3079.
   it('offers the Free Worlds League only in the core campaign window', () => {
     for (const campaignYear of [3075, 3076, 3077, 3078, 3079, 3080, 3081]) {

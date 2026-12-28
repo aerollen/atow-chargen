@@ -3,7 +3,7 @@ import { Observable, Subscription } from 'rxjs';
 import { EvaluationContext, evaluate } from '../../../rules-engine/evaluate';
 import { Award, Bindings, experienceTotal } from '../../../rules-engine/experience';
 import { Experience, ModuleFieldAward, OptionEntry, Requirement } from '../../../rules-engine/rules-data';
-import { Field, Module, ModuleOption } from '../../../rules-engine/rules';
+import { Field, marianPrereqs, Module, ModuleOption } from '../../../rules-engine/rules';
 import { kindOf } from '../../../rules-engine/catalog';
 import { StatRef } from '../../../rules-engine/catalog';
 import { matches, resolveBindings } from '../../../rules-engine/xp';
@@ -108,7 +108,7 @@ export function merchantFieldPicksValid(awards: readonly Award[], count: number,
 export function availableModules(
   rules: RulesService, year: Year, stage: number, context: EvaluationContext, bindings: Bindings, previousTags: readonly TagId[] = []
 ): Module[] {
-  let choices = rules.modules(year, stage, context.years?.campaign);
+  let choices = marianPrereqs(rules.modules(year, stage, context.years?.campaign), context.tags, stage);
   if (context.tags.includes('rule:comstar-no-military'))
     choices = choices.filter(m => m.Id !== 'module-2:military-school' && m.Id !== 'module-4:tour-of-duty');
   if (hybridNative(context.tags)) {

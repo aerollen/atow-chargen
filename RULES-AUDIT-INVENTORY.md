@@ -51,12 +51,12 @@ This identifies the earlier audit snapshot; after the verified Ice Hellion, Star
 | 817 | Mica Majority | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 825 | Niops Association | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 833 | Rim Collection | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 863 | **Major Periphery State** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 882 | Circinus Federation | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 891 | Magistracy of Canopus | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 900 | Marian Hegemony | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 910 | Outworlds Alliance | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 919 | Taurian Concordat | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 863 | **Major Periphery State** | **3076 campaign** — [Major Periphery State](../atow-transcripts/rules/atimeofwar/affiliations.md#major-periphery-state), 100 XP, Equipped −50, three +15 picks. All five origins restore and route Covert. |
+| 882 | Circinus Federation | Three +20 skill picks. |
+| 891 | Magistracy of Canopus | Includes Fronc Reaches. |
+| 900 | Marian Hegemony | Latin primary; Strategy +5. Citizenship required outside Slave in Stage 1, for Military and Preparatory Schools and all Stage 3. |
+| 910 | Outworlds Alliance | Equipped −55 in addition to parent −50. |
+| 919 | Taurian Concordat | Includes Calderon Protectorate. |
 | 948 | **Deep Periphery** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 968 | Hanseatic League | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 977 | Castilian Principalities | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |

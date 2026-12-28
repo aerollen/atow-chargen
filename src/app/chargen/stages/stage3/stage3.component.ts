@@ -3,7 +3,7 @@ import { Observable, Subscription } from 'rxjs';
 import { EvaluationContext } from '../../../rules-engine/evaluate';
 import { Award, Bindings, experienceTotal, fieldExperience } from '../../../rules-engine/experience';
 import { Citation, Experience, Requirement, SchoolLevelDefinition } from '../../../rules-engine/rules-data';
-import { Field, School, SchoolLevelView } from '../../../rules-engine/rules';
+import { Field, marianPrereqs, School, SchoolLevelView } from '../../../rules-engine/rules';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId, isTagId } from '../../../rules-engine/tags/tags';
 import { Year } from '../../../rules-engine/year';
@@ -24,7 +24,8 @@ function schoolContext(context: EvaluationContext, school: School): EvaluationCo
 export function availableSchools(schools: School[], context: EvaluationContext, bindings: Bindings): School[] {
   const restricted = context.tags.includes('rule:comstar-no-military') || hybridNative(context.tags) &&
     (context.years?.campaign ?? context.years?.module ?? 0) > 3080;
-  return availableChoices(restricted ? schools.filter(s => !s.Tags?.includes('class:warrior')) : schools, context, bindings);
+  const choices = restricted ? schools.filter(s => !s.Tags?.includes('class:warrior')) : schools;
+  return availableChoices(marianPrereqs(choices, context.tags, 3), context, bindings);
 }
 
 export function schoolCanStart(

@@ -711,6 +711,7 @@
   "Bindings": [
     {"Id":"attribute","Label":"Selected effect attribute"},
     {"Id":"affiliation","Label":"The affiliation's sub-skill"},
+    {"Id":"primary-language","Label":"The affiliation's primary language"},
     {"Id":"syndicate","Label":"Criminal organization"},
     {"Id":"syndicate-language","Label":"Criminal organization's language"}
   ]

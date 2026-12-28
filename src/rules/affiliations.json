@@ -168,6 +168,19 @@
       {"Stat":"skill:interest","Params":{"subskill":"Clan Remembrance"},"Quantity":5},
       {"Stat":"skill:negotiation","Quantity":10},{"Stat":"skill:protocol","Params":{"subskill":"Alliance"},"Quantity":10}
     ],"Citation":{"Book":"book:era-report-3145","Page":190}}}]},
+    {"Id":"affiliation:major-periphery","CampaignProfiles":[
+      {"From":3076,"Through":3076,"MinAge":0,"RulesYear":3076},
+      {"From":3077,"Through":3145,"MinAge":0,"RulesYear":3077}
+    ],"Timeline":[{"From":3076,"Add":{
+      "Label":"Major Periphery State","Cost":100,"Tags":["location:periphery"],
+      "Bindings":{"primary-language":"English"},
+      "PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":{"Bind":"primary-language"}}},
+      "Protocol":{"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}}},
+      "Experience":[
+        {"Stat":"trait:equipped","Quantity":-50},
+        {"Pick":{"Count":3,"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":15}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":58,"Notes":["Canopus includes the Fronc Reaches; Taurian Concordat includes the Calderon Protectorate."]}
+    }},{"From":3077,"Remove":true}]},
     {"Id":"affiliation:lyran-alliance","Timeline":[{"From":3076,"Add":{
       "Label":"Lyran Alliance",
       "Cost":150,
@@ -915,6 +928,79 @@
         {"Pick":{"Count":3,"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},{"AnyOf":"skill"}]},"Quantity":15}
       ],"Citation":{"Book":"book:field-manual-3085","Page":236}
     }},{"From":3145,"Remove":true}]},
+    {"Id":"subaffiliation:circinus-federation","Parent":"affiliation:major-periphery","Timeline":[{"From":3076,"Add":{
+      "Label":"Circinus Federation","Bindings":{"affiliation":"Circinus"},
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"German"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}}],
+      "Experience":[
+        {"Stat":"attribute:strength","Quantity":100},
+        {"Stat":"attribute:body","Quantity":75},
+        {"Stat":"attribute:intelligence","Quantity":-100},
+        {"Stat":"attribute:willpower","Quantity":70},
+        {"Stat":"trait:illiterate","Quantity":-75},
+        {"Stat":"trait:reputation","Quantity":-200},
+        {"Stat":"trait:toughness","Quantity":300},
+        {"Stat":"trait:wealth","Quantity":-125},
+        {"Pick":{"Count":3,"Options":[{"Stat":"skill:animal-handling","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:martial-arts"},{"Stat":"skill:medtech","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:small-arms"},{"Stat":"skill:streetwise","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:survival","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:tracking","Params":{"subskill":{"Choose":true}}}]},"Quantity":20}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":58}
+    }},{"From":3077,"Remove":true}]},
+    {"Id":"subaffiliation:magistracy-of-canopus","Parent":"affiliation:major-periphery","Timeline":[{"From":3076,"Add":{
+      "Label":"Magistracy of Canopus","Bindings":{"affiliation":"Magistracy"},
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"Greek"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Romanian"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Urdu"}}}],
+      "Experience":[
+        {"Stat":"attribute:charisma","Quantity":100},
+        {"Stat":"attribute:edge","Quantity":50},
+        {"Stat":"trait:gregarious","Quantity":50},
+        {"Stat":"trait:illiterate","Quantity":-25},
+        {"Stat":"trait:reputation","Quantity":-125},
+        {"Stat":"trait:wealth","Quantity":25},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Magistracy"},"Quantity":15},
+        {"Or":[{"Stat":"skill:acting"},{"Stat":"skill:medtech","Params":{"subskill":{"Choose":true}}}],"Quantity":15}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":58}
+    }},{"From":3077,"Remove":true}]},
+    {"Id":"subaffiliation:marian-hegemony","Parent":"affiliation:major-periphery","Timeline":[{"From":3076,"Add":{
+      "Label":"Marian Hegemony","Bindings":{"affiliation":"Marian","primary-language":"Latin"},
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"French"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"German"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Greek"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Swedish"}}}],
+      "Experience":[
+        {"Stat":"attribute:willpower","Quantity":100},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Paranoid"},"Quantity":-50},
+        {"Stat":"trait:connections","Quantity":25},
+        {"Stat":"trait:reputation","Quantity":-150},
+        {"Stat":"trait:toughness","Quantity":125},
+        {"Stat":"skill:interest","Params":{"subskill":"Marian History"},"Quantity":15},
+        {"Stat":"skill:interest","Params":{"subskill":"Roman History"},"Quantity":10},
+        {"Stat":"skill:language","Params":{"subskill":"Latin"},"Quantity":15},
+        {"Stat":"skill:protocol","Params":{"subskill":"Marian"},"Quantity":10},
+        {"Stat":"skill:strategy","Quantity":5}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":58}
+    }},{"From":3077,"Remove":true}]},
+    {"Id":"subaffiliation:outworlds-alliance","Parent":"affiliation:major-periphery","Timeline":[{"From":3076,"Add":{
+      "Label":"Outworlds Alliance","Bindings":{"affiliation":"Outworlds"},
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"French"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Japanese"}}}],
+      "Experience":[
+        {"Stat":"attribute:edge","Quantity":75},
+        {"Stat":"trait:equipped","Quantity":-55},
+        {"Stat":"trait:g-tolerance","Quantity":125},
+        {"Stat":"trait:wealth","Quantity":-75},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Outworlds"},"Quantity":10},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Or":[{"Stat":"skill:martial-arts"},{"Stat":"skill:medtech","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:small-arms"}],"Quantity":15}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":58}
+    }},{"From":3077,"Remove":true}]},
+    {"Id":"subaffiliation:taurian-concordat","Parent":"affiliation:major-periphery","Timeline":[{"From":3076,"Add":{
+      "Label":"Taurian Concordat","Bindings":{"affiliation":"Taurian"},
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"French"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}}],
+      "Experience":[
+        {"Stat":"attribute:willpower","Quantity":150},
+        {"Stat":"attribute:edge","Quantity":50},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Distrust FedSuns"},"Quantity":-75},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Stubborn"},"Quantity":-75},
+        {"Stat":"skill:martial-arts","Quantity":10},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:small-arms","Quantity":15},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Taurian"},"Quantity":15},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":5}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":58}
+    }},{"From":3077,"Remove":true}]},
     {"Id":"subaffiliation:alarion-province","Parent":"affiliation:lyran-alliance","Timeline":[{"From":3076,"Add":{
       "Label":"Alarion Province",
       "Experience":[
