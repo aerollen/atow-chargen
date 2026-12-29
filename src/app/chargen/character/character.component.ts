@@ -221,9 +221,10 @@ export class CharacterComponent implements AfterViewInit {
   get ghostBearPilotSkills() {
     if (!this.stageTwo?.grantedTags.includes('field:clan-aerospace-warrior') ||
         !(this.stageZero?.birthAffiliation?.tags() ?? []).includes('affiliation:clan-ghost-bear') ||
-        this.ledger.phenotype.id !== 'phenotype:mechwarrior' || !this.vitals?.age.startingYear) return undefined;
-    const field = this.rules.fields(this.vitals.age.startingYear).find(f => f.Id === 'field:clan-aerospace-warrior');
-    return field?.Skills.flatMap(s => 'Stat' in s ? [{ key: this.rules.catalog.key(s), label: this.rules.catalog.label(s) }] : []);
+        this.ledger.phenotype.fieldAptitudeField !== 'field:clan-mechwarrior') return undefined;
+    // Golden Century, Clan Notes: substitute only an existing aptitude, using the Sibko Field's rules year.
+    const grant = this.stageTwo.currentOption?.FieldAwards?.find(g => g.Field === 'field:clan-aerospace-warrior');
+    return grant && this.rules.grantedField(grant).Skills.flatMap(s => 'Stat' in s ? [{ key: this.rules.catalog.key(s), label: this.rules.catalog.label(s) }] : []);
   }
 
   aptitudeModifier(award: Award): number | undefined {
@@ -398,6 +399,12 @@ export class CharacterComponent implements AfterViewInit {
     this.RealLife = this.RealLife.slice(0, -1);
     this.tabs.close();
     this.ref.detectChanges();
+  }
+
+  /** Campaigns have disjoint origins. Clear the previous path before the summary reads it. */
+  campaignChanged(): void {
+    this.stageZero?.clearOrigin();
+    this.resetRealLife();
   }
 
   /** Drops the real-life stages, which may no longer fit after stage 2. */

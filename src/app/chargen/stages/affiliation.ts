@@ -34,12 +34,19 @@ export class Affiliation implements TagSource, BindingSource {
     return { ...(this.primary.Bindings ?? {}), ...(this.subaffiliation?.Bindings ?? {}) };
   }
 
+  /** Secondary language restrictions apply to both birth language and Clan XP. */
+  unavailableLanguages(rules: Rules): StatRef[] {
+    const context = { registry: rules.tags, tags: this.tags(), known: 'all' as const };
+    return (this.subaffiliation?.SecondaryLanguages ?? [])
+      .filter(option => option.Prereq && evaluate(option.Prereq, context) !== true)
+      .map(option => option.Language);
+  }
+
   /** Languages available from this affiliation and any additional order. */
   languages(rules: Rules, bindings: Bindings, order?: PrimaryAffiliation): StatRef[] {
-    const context = { registry: rules.tags, tags: this.tags(), known: 'all' as const };
-    const extras = (this.subaffiliation?.SecondaryLanguages ?? [])
-      .filter(option => !option.Prereq || evaluate(option.Prereq, context) === true)
-      .map(option => option.Language);
+    const unavailable = this.unavailableLanguages(rules);
+    const extras = (this.subaffiliation?.SecondaryLanguages ?? []).map(option => option.Language)
+      .filter(language => !unavailable.includes(language));
     const refs = [
       this.primary.PrimaryLanguage,
       ...(this.primary.AdditionalPrimaryLanguages ?? []),

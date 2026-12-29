@@ -80,6 +80,7 @@ export type SavedSchoolStage = SavedStageCommon & {
 export type SavedStage = SavedModuleStage | SavedSchoolStage;
 
 export type SavedVitals = {
+  goldenCentury?: boolean,
   name: string,
   startingYear: number,
   startingAge: number,

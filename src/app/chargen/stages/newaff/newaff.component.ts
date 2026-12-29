@@ -25,6 +25,7 @@ export class NewaffComponent {
   @Input({ required: true }) currentYear!: Year | undefined;
   @Input() birthYear?: Year;
   @Input() campaignYear?: Year;
+  @Input() goldenCentury = false;
 
   @Output() complete = new EventEmitter<Award[]>();
   @Output() changed = new EventEmitter<void>();
@@ -48,12 +49,12 @@ export class NewaffComponent {
 
   private get choices(): PrimaryAffiliation[] {
     const year = this.currentYear;
-    const key = JSON.stringify([year, this.birthYear, this.campaignYear, this.excludedAffiliations]);
+    const key = JSON.stringify([year, this.birthYear, this.campaignYear, this.goldenCentury, this.excludedAffiliations]);
     if (this.cache?.key !== key) {
       this.cache = {
         key,
         affiliations: year === undefined ? [] : this.rules.affiliations(year,
-          this.birthYear !== undefined && this.campaignYear !== undefined ? { birthYear: this.birthYear, campaignYear: this.campaignYear } : undefined,
+          this.birthYear !== undefined && this.campaignYear !== undefined ? { birthYear: this.birthYear, campaignYear: this.campaignYear, goldenCentury: this.goldenCentury } : undefined,
           this.excludedAffiliations)
       };
     }
@@ -83,6 +84,10 @@ export class NewaffComponent {
 
   get bindings() {
     return this.currentAffiliation?.bindings() ?? {};
+  }
+
+  get unavailableLanguages() {
+    return this.currentAffiliation?.unavailableLanguages(this.rules) ?? [];
   }
 
   serviceYear?: number;
@@ -148,7 +153,6 @@ export class NewaffComponent {
     this.onSubaffiliationChanged();
     if (saved.subaffiliation === 'subaffiliation:victoria-commonality' && (this.subaff.exp?.orChoices?.length ?? 0) > saved.subaffiliationExperience.or.length)
       report('Choose Victoria’s Canopian language; the previous saved award used an unresolved TODO.');
-    this.subaff.exp?.restore(saved.subaffiliationExperience, report);
     if (saved.overlay && this.overlay) {
       const index = this.overlay.subaffiliations.findIndex(item => item.Id === saved.overlay);
       if (index < 0) report(`the caste '${saved.overlay}' isn't offered`);
@@ -159,6 +163,8 @@ export class NewaffComponent {
         if (saved.overlayExperience) this.overlay.exp?.restore(saved.overlayExperience, report);
       }
     } else if (this.overlays.length) report('a caste selection is required');
+    // Golden Century: the caste determines which secondary language XP can be restored.
+    this.subaff.exp?.restore(saved.subaffiliationExperience, report);
     this.checkForComplete();
   }
 

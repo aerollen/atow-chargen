@@ -133,15 +133,15 @@ This identifies the earlier audit snapshot; after the verified S07 Golden Centur
 
 | Line | Source section | Identity coverage / processing disposition |
 | ---: | --- | --- |
-| 41 | **Homeworld Clan (All Clans) / Golden Century** | **Partial N03** — 2800–2950 base XP, English and trait restrictions tested. Not selectable; campaign scope and Clan/caste choices remain open. F06/F07 birth effects tested independently. |
-| 67 | Blood Spirit | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 75 | Burrock | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 83 | Cloud Cobra | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 91 | Coyote | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 98 | Fire Mandrill | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 106 | Ghost Bear | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 115 | Goliath Scorpion | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 124 | Hell's Horses | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 41 | **Homeworld Clan (All Clans) / Golden Century** | **Partial N03** — opt-in 2800–2950 campaign, English, base XP and trait restrictions tested. Dark Caste and further Clans open. F06/F07 birth effects tested independently. |
+| 67 | Blood Spirit | **Selectable** — package and eight core caste choices tested. Warrior (Other) round-trips at both campaign boundaries. |
+| 75 | Burrock | **Selectable** — package and eight core castes tested; Hate Clan Blood Spirit −50 XP round-trips. |
+| 83 | Cloud Cobra | **Selectable** — package and eight core castes tested; Theology specialty round-trips. |
+| 91 | Coyote | **Selectable** — package, four trait alternatives and eight core castes tested; Technician aptitude and Survival choices round-trip. |
+| 98 | Fire Mandrill | **Selectable** — package, six languages and eight core castes tested. Non-WIL penalty, Sixth Sense or Natural Aptitude, language and Tactics specialty round-trip. |
+| 106 | Ghost Bear | **Selectable** — Advanced Elemental from 2871, Compulsions change in 2922. Art, caste and single-skill pilot aptitude round-trip. Historical Fighter Pilot skill list unverified separately from the Sibko grant. |
+| 115 | Goliath Scorpion | **Selectable** — eight castes, four trait alternatives and fixed XP tested. Warrior-only Battle Language and civilian Russian +10 XP round-trip independently of birth language. |
+| 124 | Hell's Horses | **Selectable, provisional** — Advanced Elemental from 2871. Both sides of the 2922 penalty change round-trip; S07 printed wording conflict remains open. |
 | 133 | Ice Hellion | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 141 | Jade Falcon | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 149 | Mongoose | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
@@ -506,7 +506,7 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | Core Stage 4, lines 2904–3794 | M16 links syndicate awards with manual affiliation/language review. Named core modules present; explicit faction subpackages/choice restrictions/repetition exceptions incomplete. M11–M22. |
 | Age of War Life Modules, lines 125–134 | Excludes Clan/ComStar/Solaris Stage 1–4 modules and HPG Technician/Battle Armor fields; Stage 3 MechWarrior/Anti-'Mech availability uses eight provisional thresholds, an Outworlds exclusion and GM review for unknown dates (`F13`). |
 | 2750 Life Modules, lines 582–710 | DOME present, with placeholder field prerequisites; Born Mercenary Brat partly modified; Stage 2 Mercenary Brat modification missing; Slave GM permission, LAM combined training and SLDF prerequisites need work. |
-| Golden Century Life Modules, lines 252–291 | Some module availability timelines exist; affiliations/castes/phenotype history absent or incomplete. Need campaign-specific restrictions, not globally suppressing Inner Sphere modules by calendar year. |
+| [Golden Century Life Modules](../atow-transcripts/rules/eradigestgoldencentury.md#life-modules) | Some module availability timelines exist. Check restrictions against the Homeworld campaign selection rather than suppressing Inner Sphere modules by calendar year. |
 | 3052 Life Modules/Final Adjustments, lines 746–757 | ProtoMech dates partly represented; anti-faction guidance and pre-3053 Inner Sphere battle-armor rebate exception need explicit disposition. |
 | 3062 Life Modules/Final Adjustments, lines 849–862 | Standard modules reused, but affiliation history and era-appropriate finalization guidance not certified. |
 | FM3085 Life Modules/Final Adjustments, lines 2743–2765 | Standard modules reused; no-XP anti-Blakist trait and Republic vehicle exchange need separate mechanics. |

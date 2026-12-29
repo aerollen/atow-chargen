@@ -4,6 +4,7 @@ import { Character } from '../../../character/character';
 import { CharacterAge } from '../../../character/character-age';
 import { ArchetypeId, Vitals } from '../../../rules-engine/rules-data';
 import { RulesService } from '../../../rules-engine/rules.service';
+import { goldenCenturyYear } from '../../../rules-engine/rules';
 import { Year } from '../../../rules-engine/year';
 import { pointsOnlyEvent } from '../../../rules-engine/life-events';
 import { Report, SavedVitals } from '../../../character/saved';
@@ -34,10 +35,12 @@ export class VitalsComponent implements OnInit {
   @ViewChild('birthYear') birthYear!: ElementRef<HTMLInputElement>;
   @Output() archtypeChanged = new EventEmitter<ArchetypeId>();
   @Output() characterChanged = new EventEmitter<Character>();
+  @Output() campaignChanged = new EventEmitter<void>();
   @Output() startingYearChanged = new ReplaySubject<Year>(1);
   @Output() birthYearChanged = new ReplaySubject<Year>(1);
 
   readonly limits: Vitals;
+  readonly goldenCenturyYear = goldenCenturyYear;
 
   private readonly ref = inject(ChangeDetectorRef);
   private readonly rules = inject(RulesService);
@@ -90,10 +93,18 @@ export class VitalsComponent implements OnInit {
     this.ref.detectChanges();
   }
 
+  selectGoldenCentury(enabled: boolean): void {
+    if (enabled === this.character.goldenCentury) return;
+    this.character.goldenCentury = enabled;
+    this.campaignChanged.emit();
+    this.characterChanged.emit(this.character);
+  }
+
   startYearChanged(): void {
     this.age.startingYear = this.startYear.nativeElement.valueAsNumber;
     this.startYear.nativeElement.valueAsNumber = this.age.startingYear;
-    this.characterChanged.emit(this.character);
+    if (this.character.goldenCentury && !goldenCenturyYear(this.age.startingYear)) this.selectGoldenCentury(false);
+    else this.characterChanged.emit(this.character);
     this.startingYearChanged.next(this.age.startingYear);
     this.ref.detectChanges();
   }
@@ -102,6 +113,7 @@ export class VitalsComponent implements OnInit {
     return {
       name: this.character.Name,
       startingYear: this.age.startingYear,
+      ...(this.character.goldenCentury ? { goldenCentury: true } : {}),
       startingAge: this.age.startingAge,
       targetExperience: this.targetExperience,
       ...(this.character.archetype ? { archetype: this.character.archetype } : {})
@@ -111,6 +123,8 @@ export class VitalsComponent implements OnInit {
   restore(saved: SavedVitals, report: Report): void {
     this.character.Name = saved.name;
     this.age.startingYear = saved.startingYear;
+    this.character.goldenCentury = !!saved.goldenCentury && goldenCenturyYear(this.age.startingYear);
+    if (saved.goldenCentury && !this.character.goldenCentury) report('Golden Century requires a campaign year from 2800 through 2950');
     this.age.startingAge = saved.startingAge;
     this.character.targetExperience = saved.targetExperience;
     if (saved.archetype && this.archtypes.includes(saved.archetype)) this.character.archetype = saved.archetype;

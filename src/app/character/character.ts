@@ -31,6 +31,7 @@ export type SourcedCharacterAward = Award & { source: string };
 
 export class Character {
   public Name = '';
+  goldenCentury = false;
 
   public Experience: Subject<Award> = new Subject();
 

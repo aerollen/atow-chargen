@@ -1,7 +1,8 @@
 import { Award, Bindings, bindExperience, bindRequirement, experienceTotal } from './experience';
 import { PrimaryAffiliation, Subaffiliation } from './rules';
 import { TagId } from './tags/tags';
-import { resolveBindings } from './xp';
+import { matches, resolveBindings } from './xp';
+import { StatRef } from './catalog';
 
 /** Era Report 3145 p. 192: only training after joining ComStar counts. */
 export function comStarMilitaryAwards(stages: readonly { affiliation: { primary: PrimaryAffiliation }, grantedTags: readonly TagId[] }[]): Award[] {
@@ -12,7 +13,8 @@ export function comStarMilitaryAwards(stages: readonly { affiliation: { primary:
 
 /** The XP and prerequisites supplied by an affiliation, with its bindings applied. */
 export class AffiliationBenefits {
-  constructor(readonly affiliation: PrimaryAffiliation | Subaffiliation, readonly inheritedBindings: Bindings = {}) {}
+  constructor(readonly affiliation: PrimaryAffiliation | Subaffiliation, readonly inheritedBindings: Bindings = {},
+    private readonly unavailableLanguages: readonly StatRef[] = []) {}
 
   private get bindings(): Bindings {
     return { ...this.inheritedBindings, ...this.affiliation.Bindings };
@@ -24,7 +26,11 @@ export class AffiliationBenefits {
   }
 
   get experience() {
-    return bindExperience(this.affiliation.Experience, this.bindings);
+    const awards = bindExperience(this.affiliation.Experience, this.bindings);
+    if (!this.unavailableLanguages.length) return awards;
+    return awards.map(entry => 'Or' in entry
+      ? { ...entry, Or: entry.Or.filter(option => !this.unavailableLanguages.some(language => matches(language, option))) }
+      : entry);
   }
 
   get flexibleExperience() {

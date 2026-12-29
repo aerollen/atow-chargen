@@ -26,6 +26,7 @@ import { EMPTY_EXPERIENCE, Report, SavedStage0 } from '../../../character/saved'
 export class Stage0Component {
   @Input({ required: true }) startingYear!: Year;
   @Input() campaignYear?: Year;
+  @Input() goldenCentury = false;
   /** Not a requirement yet; it will drive suggestions. */
   @Input() archtype?: ArchetypeId;
 
@@ -146,6 +147,14 @@ export class Stage0Component {
       language: this.langsel?.snapshot() ?? {},
       ...(this.selectedPhenotype ? { phenotype: this.selectedPhenotype } : {})
     };
+  }
+
+  clearOrigin(): void {
+    this.selectedPhenotype = undefined;
+    if (this.aff?.aff) {
+      this.aff.aff.currentAffiliationIndex = undefined;
+      this.aff.onAffiliationChanged();
+    }
   }
 
   restore(saved: SavedStage0, report: Report): void {

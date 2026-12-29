@@ -36,6 +36,7 @@ export abstract class StageComponent {
   @Input() priorTags: readonly TagId[] = [];
   @Input({ required: true }) birthYear!: Year;
   @Input() campaignYear?: Year;
+  @Input() goldenCentury = false;
 
   @Output() complete = new EventEmitter<Award[]>();
   @Output() changed = new EventEmitter<void>();

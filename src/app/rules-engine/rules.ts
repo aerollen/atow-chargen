@@ -12,7 +12,12 @@ import { expandExperience, fieldExperience } from './experience';
 
 export type Subaffiliation = SubaffiliationInfo & { Id: TagId, Parent: TagId };
 export type PrimaryAffiliation = AffiliationInfo & { Id: TagId, Subaffiliations: Subaffiliation[] };
-export type AffiliationContext = { birthYear: number, campaignYear: number };
+export type AffiliationContext = { birthYear: number, campaignYear: number, goldenCentury?: boolean };
+
+/** Era Digest: Golden Century, Creating Characters in the Golden Century. */
+export function goldenCenturyYear(year: number): boolean {
+  return year >= 2800 && year <= 2950;
+}
 
 /** ER:3145 p. 189 gates birth; Dark Age p. 25 adds a separate early-campaign penalty. */
 function casteAtCreation(overlay: AffiliationOverlay, birth: number, campaign: number): AffiliationOverlay[] {
@@ -254,11 +259,15 @@ export class Rules {
   }
 
   affiliations(year: Year, context?: AffiliationContext, excluded: readonly TagId[] = []): PrimaryAffiliation[] {
+    const homeworlds = context?.goldenCentury && goldenCenturyYear(context.campaignYear);
     return this.files.affiliations.Affiliations.flatMap(entity => {
+      // Affiliation Restrictions: the campaign selects the package, even for earlier births.
+      if (homeworlds && entity.Id !== 'affiliation:homeworld-clan') return [];
       const age = context && context.campaignYear - context.birthYear;
       const profile = context && age !== undefined && age >= 0 ? entity.CampaignProfiles?.find(p =>
         context.campaignYear >= p.From && context.campaignYear <= p.Through && age >= p.MinAge && (p.MaxAge === undefined || age <= p.MaxAge)) : undefined;
-      const rulesYear = profile ? this.year(profile.RulesYear) ?? year : year;
+      const rulesYear = homeworlds ? this.year(context.campaignYear) ?? year : profile ? this.year(profile.RulesYear) ?? year : year;
+      if (!homeworlds && entity.Id === 'affiliation:homeworld-clan' && goldenCenturyYear(rulesYear)) return [];
       const affiliation = present(entity, rulesYear);
       if (!affiliation || excluded.includes(affiliation.Id)) return [];
       const subaffiliations = this.files.affiliations.Subaffiliations
@@ -292,8 +301,6 @@ export class Rules {
             casteAtCreation(overlay, context?.birthYear ?? year, context?.campaignYear ?? year));
           return [{ ...info, ...(overlays.length || info.Overlays ? { Overlays: overlays } : {}), Parent: sub.Parent }];
         });
-      // Golden Century: the shared base alone cannot supply a Clan and caste.
-      if (entity.Id === 'affiliation:homeworld-clan' && rulesYear >= 2800 && rulesYear <= 2950 && !subaffiliations.length) return [];
       return [{ ...affiliation, Subaffiliations: subaffiliations }];
     });
   }

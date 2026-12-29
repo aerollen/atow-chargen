@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewCh
 import { Award, AwardChange, Bindings } from '../../../../rules-engine/experience';
 import { AffiliationBenefits } from '../../../../rules-engine/affiliation-benefits';
 import { Subaffiliation } from '../../../../rules-engine/rules';
+import { StatRef } from '../../../../rules-engine/catalog';
 import { ExpComponent } from '../../../../utils/exp/exp.component';
 
 @Component({
@@ -26,6 +27,7 @@ export class SubaffComponent {
   get subaffiliations(): Subaffiliation[] { return this.items; }
   /** The values the affiliation supplies to `{ Bind }` parameters. */
   @Input() bindings: Bindings = {};
+  @Input() unavailableLanguages: readonly StatRef[] = [];
   @Output() subaffiliationChanged = new EventEmitter<Subaffiliation | undefined>();
   @Output() choice = new EventEmitter<AwardChange>();
 
@@ -48,7 +50,7 @@ export class SubaffComponent {
   }
 
   get benefits(): AffiliationBenefits | undefined {
-    return this.currentSubaffiliation && new AffiliationBenefits(this.currentSubaffiliation, this.bindings);
+    return this.currentSubaffiliation && new AffiliationBenefits(this.currentSubaffiliation, this.bindings, this.unavailableLanguages);
   }
 
   currentSubaffiliationChanged(): void {

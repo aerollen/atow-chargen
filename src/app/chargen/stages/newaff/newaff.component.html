@@ -5,6 +5,7 @@
     (choice)="checkForComplete()" />
 
   <app-stage0-subaff #subaff
+    [unavailableLanguages]="unavailableLanguages"
     [subaffiliations]="aff.currentAffiliation?.Subaffiliations ?? []"
     [bindings]="aff.currentAffiliation?.Bindings ?? {}"
     (subaffiliationChanged)="onSubaffiliationChanged()"

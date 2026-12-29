@@ -14,6 +14,124 @@ const affiliation = (id: string, year: number) => rules.affiliations(rules.year(
 const sub = (id: string, year: number) => affiliation('federated-suns', year).Subaffiliations.find(item => item.Id === `subaffiliation:${id}`)!;
 
 describe('affiliation source boundaries', () => {
+  // Era Digest: Golden Century, Ghost Bear, Hell's Horses and Notes. Both changes say "after".
+  it.each([2800, 2869, 2870, 2871, 2920, 2921, 2922, 2950])('resolves Golden Century Ghost Bear and Hell’s Horses in campaign %i', campaignYear => {
+    const birthYear = campaignYear - 25;
+    const [home] = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear, goldenCentury: true });
+    const bear = home.Subaffiliations.find(s => s.Label === 'Ghost Bear')!;
+    expect(bear.Tags).toContain('affiliation:clan-ghost-bear');
+    const hate = (trigger: string, Quantity: number) => ({ Stat: 'trait:compulsion', Params: { trigger }, Quantity });
+    expect(bear.Experience).toEqual([
+      { Stat: 'attribute:strength', Quantity: 25 }, { Stat: 'attribute:body', Quantity: 25 },
+      { Stat: 'attribute:intelligence', Quantity: -50 }, { Stat: 'attribute:willpower', Quantity: -50 },
+      ...(campaignYear > 2921 ? [hate("Hate Hell's Horses", -200)] :
+        [hate("Distrust Hell's Horses", -100), hate('Hate Clan Wolf', -100)]),
+      { Stat: 'trait:exceptional-attribute', Params: { attribute: 'attribute:strength' }, Quantity: 50 },
+      { Stat: 'trait:patient', Quantity: 80 }, { Stat: 'trait:slow-learner', Quantity: -50 },
+      { Stat: 'skill:art', Params: choose, Quantity: 10 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Ghost Bear' }, Quantity: 10 }
+    ]);
+    const horses = home.Subaffiliations.find(s => s.Id === 'subaffiliation:clan-hells-horses-homeworld')!;
+    expect(horses.Tags).toContain('affiliation:clan-hells-horses');
+    // S07: the printed note names Ghost Bear, but the asterisk marks Hate Ghost Bears.
+    expect(horses.Citation?.Notes?.join()).toContain('Ghost Bear hatred');
+    expect(horses.Experience).toEqual([
+      { Stat: 'attribute:strength', Quantity: 50 }, { Stat: 'attribute:body', Quantity: 50 },
+      { Stat: 'attribute:willpower', Quantity: 25 },
+      ...(campaignYear > 2921 ? [hate('Hate Ghost Bears', -200)] : [
+        hate('Hate Fire Mandrill', -100), { Stat: 'trait:reputation', Quantity: -50 }, { Stat: 'trait:impatient', Quantity: -50 }
+      ]),
+      { Stat: 'trait:equipped', Quantity: 25 }, { Stat: 'trait:toughness', Quantity: 40 },
+      { Stat: 'skill:melee-weapons', Quantity: 10 }, { Stat: 'skill:navigation', Params: { subskill: 'ground' }, Quantity: 15 },
+      { Stat: 'skill:protocol', Params: { subskill: "Hell's Horses" }, Quantity: 10 },
+      { Stat: 'skill:survival', Params: { subskill: 'Desert' }, Quantity: 15 },
+      { Stat: 'skill:tactics', Params: { subskill: 'infantry' }, Quantity: 10 }
+    ]);
+    for (const clan of [bear, horses])
+      expect(clan.Overlays?.map(o => o.Id)).toEqual(['caste:scientist', 'caste:technician', 'caste:merchant',
+        'caste:laborer', 'caste:mechwarrior', 'caste:elemental', 'caste:aerospace', 'caste:warrior-other',
+        ...(campaignYear > 2870 ? ['caste:elemental-advanced'] : [])]);
+  });
+
+  // Era Digest: Golden Century, Affiliation Restrictions and Homeworld Clan; core p. 61.
+  it.each([2799, 2800, 2801, 2949, 2950, 2951])('limits only Golden Century campaigns in %i', campaignYear => {
+    const birthYear = campaignYear - 25;
+    const year = rules.year(birthYear)!;
+    const context = { birthYear, campaignYear };
+    const ordinary = rules.affiliations(year, context);
+    expect(ordinary.some(a => a.Id === 'affiliation:homeworld-clan')).toBe(false);
+    const choices = rules.affiliations(year, { ...context, goldenCentury: true });
+    if (campaignYear < 2800 || campaignYear > 2950) return expect(choices).toEqual(ordinary);
+    expect(choices.map(a => a.Id)).toEqual(['affiliation:homeworld-clan']);
+    const clan = (id: string) => choices[0].Subaffiliations.find(s => s.Id === 'subaffiliation:clan-' + id)!;
+    expect(clan('blood-spirit').Experience).toEqual([
+      { Stat: 'attribute:body', Quantity: 25 }, { Stat: 'attribute:willpower', Quantity: 50 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Hate Clan Burrock' }, Quantity: -40 },
+      { Stat: 'trait:equipped', Quantity: -25 },
+      { Stat: 'skill:interest', Params: { subskill: 'Clan History' }, Quantity: 25 },
+      { Stat: 'skill:martial-arts', Quantity: 15 }, { Stat: 'skill:small-arms', Quantity: 15 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Blood Spirit' }, Quantity: 10 }
+    ]);
+    expect(clan('burrock').Experience).toEqual([
+      { Stat: 'attribute:intelligence', Quantity: 50 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Hate Clan Blood Spirit' }, Quantity: -50 },
+      { Stat: 'trait:equipped', Quantity: -50 }, { Stat: 'skill:negotiation', Quantity: 5 },
+      { Stat: 'skill:perception', Quantity: 10 }, { Stat: 'skill:protocol', Params: { subskill: 'Burrock' }, Quantity: 10 }
+    ]);
+    expect(clan('cloud-cobra').Experience).toEqual([
+      { Stat: 'attribute:intelligence', Quantity: 40 }, { Stat: 'attribute:willpower', Quantity: 40 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Religious Faith' }, Quantity: -75 },
+      { Stat: 'trait:equipped', Quantity: -35 }, { Stat: 'trait:patient', Quantity: 75 },
+      { Stat: 'skill:interest', Params: { subskill: { Choose: 'Theology/{}' } }, Quantity: 20 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Cloud Cobra' }, Quantity: 10 }
+    ]);
+    expect(clan('coyote').Experience).toEqual([
+      { Stat: 'attribute:intelligence', Quantity: 50 }, { Stat: 'attribute:willpower', Quantity: -20 },
+      { Or: [{ Stat: 'trait:custom-vehicle' }, { Stat: 'trait:natural-aptitude', Params: { skill: 'skill:computers' } },
+        { Stat: 'trait:natural-aptitude', Params: { skill: 'skill:technician', ...choose } }, { Stat: 'trait:vehicle-level' }], Quantity: 20 },
+      { Stat: 'skill:interest', Params: { subskill: 'Coyote Rituals' }, Quantity: 10 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Coyote' }, Quantity: 10 },
+      { Stat: 'skill:survival', Params: choose, Quantity: 5 }
+    ]);
+    const mandrill = clan('fire-mandrill');
+    const languages = ['Chinese', 'French', 'German', 'Japanese', 'Russian', 'Spanish'];
+    expect(mandrill.SecondaryLanguages).toEqual(languages.map(subskill => ({ Language: { Stat: 'skill:language', Params: { subskill } } })));
+    expect(mandrill.Experience).toEqual([
+      { Stat: 'attribute:willpower', Quantity: 25 },
+      { Or: ['strength', 'body', 'dexterity', 'reflexes', 'intelligence', 'charisma', 'edge'].map(id => ({ Stat: 'attribute:' + id })), Quantity: -20 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Fire Mandrill Fanaticism' }, Quantity: -25 },
+      { Stat: 'trait:enemy', Params: { identity: 'Rival Kindraa' }, Quantity: -25 },
+      { Stat: 'trait:reputation', Quantity: -50 },
+      { Or: [{ Stat: 'trait:combat-sense' }, { Stat: 'trait:exceptional-attribute', Params: { attribute: { Choose: true } } },
+        { Stat: 'trait:fast-learner' }, { Stat: 'trait:natural-aptitude', Params: { skill: { Choose: true } } }, { Stat: 'trait:sixth-sense' }], Quantity: 100 },
+      { Stat: 'skill:language', Params: { subskill: { Choose: languages } }, Quantity: 20 },
+      { Stat: 'skill:martial-arts', Quantity: 15 }, { Stat: 'skill:protocol', Params: { subskill: 'Fire Mandrill' }, Quantity: 10 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Kindraa' }, Quantity: 15 },
+      { Or: [{ Stat: 'skill:leadership' }, { Stat: 'skill:melee-weapons' }, { Stat: 'skill:negotiation' },
+        { Stat: 'skill:perception' }, { Stat: 'skill:tactics', Params: choose }], Quantity: 10 }
+    ]);
+    const scorpion = clan('goliath-scorpion');
+    const russian = { Stat: 'skill:language', Params: { subskill: 'Russian' } };
+    const battle = { Stat: 'skill:language', Params: { subskill: 'Goliath Scorpion Battle Language' } };
+    expect(scorpion.SecondaryLanguages).toEqual([{ Language: russian }, { Language: battle, Prereq: { Tag: 'caste:warrior' } }]);
+    expect(scorpion.Experience).toEqual([
+      { Stat: 'attribute:dexterity', Quantity: 50 }, { Stat: 'attribute:intelligence', Quantity: 50 },
+      { Stat: 'attribute:willpower', Quantity: -50 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Necrosia Addiction' }, Quantity: -75 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Nostalgic' }, Quantity: -25 },
+      { Or: [{ Stat: 'trait:exceptional-attribute', Params: { attribute: 'attribute:intelligence' } },
+        { Stat: 'trait:natural-aptitude', Params: { skill: 'skill:gunnery', ...choose } },
+        { Stat: 'trait:natural-aptitude', Params: { skill: 'skill:melee-weapons' } },
+        { Stat: 'trait:natural-aptitude', Params: { skill: 'skill:interest', ...choose } }], Quantity: 50 },
+      { Stat: 'skill:interest', Params: { subskill: 'Star League History' }, Quantity: 20 },
+      { Or: [russian, battle], Quantity: 10 },
+      { Stat: 'skill:melee-weapons', Quantity: 10 }, { Stat: 'skill:protocol', Params: { subskill: 'Goliath Scorpion' }, Quantity: 10 }
+    ]);
+    for (const id of ['blood-spirit', 'burrock', 'cloud-cobra', 'coyote', 'fire-mandrill', 'goliath-scorpion'])
+      expect(clan(id).Overlays?.map(o => o.Id)).toEqual(['caste:scientist', 'caste:technician', 'caste:merchant',
+        'caste:laborer', 'caste:mechwarrior', 'caste:elemental', 'caste:aerospace', 'caste:warrior-other']);
+  });
+
   // Era Digest: Golden Century, Homeworld Clan (All Clans) and Notes.
   it.each([2799, 2800, 2801, 2949, 2950, 2951])('bounds the Golden Century Homeworld base in %i', year => {
     const entity = bundledRules.affiliations.Affiliations.find(a => a.Id === 'affiliation:homeworld-clan')!;

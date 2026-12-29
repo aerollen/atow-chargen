@@ -64,6 +64,120 @@ async function restoreOrigin(primary: string, origin: string, campaign = '3076')
   return loaded.componentInstance;
 }
 
+describe('Golden Century character persistence', () => {
+  beforeEach(configureBundledOrigins);
+
+  // Era Digest: Golden Century, Goliath Scorpion. Language/Secondary is separate from the birth language.
+  it('restores Battle Language XP only for warriors and removes it on a caste change', async () => {
+    const view = await newCharacter();
+    await type(view, '#startingYear', '2900', 'change');
+    one<HTMLInputElement>(view, '#goldenCentury').click();
+    await settle(view);
+    await chooseText(view, '#aff', 'Homeworld Clan');
+    await chooseText(view, '#subaff', 'Goliath Scorpion');
+    await chooseText(view, '#caste', 'MechWarrior');
+    const battle = 'Goliath Scorpion Battle Language';
+    const [trait, language] = all<HTMLSelectElement>(view, 'app-stage0 app-stage0-subaff select[title="or"]');
+    expect(optionTexts(language)).toEqual(['Russian', battle]);
+    await choose(view, trait, 4);
+    await chooseText(view, language, battle);
+    await chooseText(view, 'li.lang select[title="or"]', battle);
+    await fillChoices(view, one(view, 'app-stage0'));
+    expect(view.componentInstance.stageZero?.isComplete).toBe(true);
+    const parsed = parseSavedCharacter(JSON.stringify(view.componentInstance.snapshot()));
+    if ('problems' in parsed) throw new Error(parsed.problems.join());
+    const loaded = await newCharacter();
+    const character = loaded.componentInstance;
+    expect(character.restore(parsed.character)).toEqual([]);
+    await settle(loaded);
+    const secondary = (subskill: string) => ({ Stat: 'skill:language', Params: { subskill }, Quantity: 10 });
+    expect(character.affiliationExperience).toContainEqual(secondary(battle));
+    expect(character.stageZero?.language?.Params?.['subskill']).toBe(battle);
+    const aptitude = { Stat: 'trait:natural-aptitude', Params: { skill: 'skill:interest', subskill: 'Test' }, Quantity: 50 };
+    expect(character.affiliationExperience).toContainEqual(aptitude);
+    await chooseText(loaded, '#caste', 'Merchant');
+    expect(character.stageZero?.language?.Params?.['subskill']).not.toBe(battle);
+    expect(character.affiliationExperience).not.toContainEqual(secondary(battle));
+    expect(character.affiliationExperience).toContainEqual(secondary('Russian'));
+    expect(character.affiliationExperience).toContainEqual(aptitude);
+    expect(optionTexts(one(loaded, 'li.lang select[title="or"]'))).toEqual(['English', 'Russian']);
+    await chooseText(loaded, 'li.lang select[title="or"]', 'English');
+    await fillChoices(loaded, one(loaded, 'app-stage0'));
+    const civilian = await newCharacter();
+    expect(civilian.componentInstance.restore(character.snapshot()!)).toEqual([]);
+    await settle(civilian);
+    expect(civilian.componentInstance.affiliationExperience).toEqual(character.affiliationExperience);
+    expect(civilian.componentInstance.stageZero?.language?.Params?.['subskill']).toBe('English');
+  });
+
+  // Era Digest: Golden Century, Homeworld Clan sub-affiliations.
+  it.each([
+    ['Blood Spirit', '2800', { Stat: 'trait:equipped', Quantity: -25 }],
+    ['Blood Spirit', '2950', { Stat: 'trait:equipped', Quantity: -25 }],
+    ['Burrock', '2800', { Stat: 'trait:compulsion', Params: { trigger: 'Hate Clan Blood Spirit' }, Quantity: -50 }],
+    ['Ghost Bear', '2870', { Stat: 'trait:compulsion', Params: { trigger: 'Hate Clan Wolf' }, Quantity: -100 }],
+    ['Ghost Bear', '2922', { Stat: 'trait:compulsion', Params: { trigger: "Hate Hell's Horses" }, Quantity: -200 }],
+    ["Hell's Horses", '2921', { Stat: 'trait:compulsion', Params: { trigger: 'Hate Fire Mandrill' }, Quantity: -100 }],
+    ["Hell's Horses", '2922', { Stat: 'trait:compulsion', Params: { trigger: 'Hate Ghost Bears' }, Quantity: -200 }],
+    ['Cloud Cobra', '2900', { Stat: 'skill:interest', Params: { subskill: 'Theology/Test' }, Quantity: 20 }],
+    ['Fire Mandrill', '2800', { Stat: 'trait:sixth-sense', Quantity: 100 }],
+    ['Fire Mandrill', '2950', { Stat: 'trait:natural-aptitude', Params: { skill: 'skill:computers' }, Quantity: 100 }],
+    ['Coyote', '2950', { Stat: 'trait:natural-aptitude', Params: { skill: 'skill:technician', subskill: 'aeronautics' }, Quantity: 20 }]
+  ] as const)('restores %s and its core caste in %s', async (clan, campaign, award) => {
+    const view = await newCharacter();
+    await type(view, '#startingYear', campaign, 'change');
+    await type(view, '#startingAge', '25', 'change');
+    one<HTMLInputElement>(view, '#goldenCentury').click();
+    await settle(view);
+    await chooseText(view, 'app-stage0 #aff', 'Homeworld Clan');
+    await chooseText(view, 'app-stage0 #subaff', clan);
+    const advanced = (clan === 'Ghost Bear' || clan === "Hell's Horses") && campaign === '2922';
+    await chooseText(view, 'app-stage0 #caste', advanced ? 'Elemental (Advanced)' : 'Warrior (Other)');
+    if (clan === 'Coyote') await choose(view, 'app-stage0 app-stage0-subaff select[title="or"]', 3);
+    if (clan === 'Fire Mandrill') {
+      const scope = 'app-stage0 app-stage0-subaff';
+      const [attribute, trait, skill] = all<HTMLSelectElement>(view, scope + ' select[title="or"]');
+      await choose(view, attribute, 7);
+      await choose(view, trait, campaign === '2800' ? 5 : 4);
+      if (campaign === '2950') await chooseText(view, scope + ' app-or-exp app-stat-choice select', 'Computers');
+      await choose(view, skill, 5);
+    }
+    await fillChoices(view, one(view, 'app-stage0'));
+    const source = view.componentInstance;
+    expect(source.stageZero?.isComplete).toBe(true);
+    const loaded = await newCharacter();
+    const parsed = parseSavedCharacter(JSON.stringify(source.snapshot()));
+    if ('problems' in parsed) throw new Error(parsed.problems.join());
+    expect(loaded.componentInstance.restore(parsed.character)).toEqual([]);
+    await settle(loaded);
+    expect(one<HTMLInputElement>(loaded, '#goldenCentury').checked).toBe(true);
+    expect(loaded.componentInstance.affiliationExperience).toEqual(source.affiliationExperience);
+    expect(source.affiliationExperience).toEqual(expect.arrayContaining([
+      { Stat: 'trait:compulsion', Params: { trigger: 'Distrust of Inner Sphere' }, Quantity: -200 },
+      award, { Stat: 'trait:reputation', Quantity: advanced ? 100 : -75 }
+    ]));
+    if (clan === 'Ghost Bear') expect(loaded.componentInstance.affiliationExperience).toContainEqual({
+      Stat: 'skill:art', Params: { subskill: 'Test' }, Quantity: 10
+    });
+    if (clan === 'Coyote') expect(loaded.componentInstance.affiliationExperience).toContainEqual({
+      Stat: 'skill:survival', Params: { subskill: 'Test' }, Quantity: 5
+    });
+    if (clan === 'Fire Mandrill') expect(loaded.componentInstance.affiliationExperience).toEqual(expect.arrayContaining([
+      { Stat: 'attribute:edge', Quantity: -20 },
+      { Stat: 'skill:language', Params: { subskill: 'Chinese' }, Quantity: 20 },
+      { Stat: 'skill:tactics', Params: { subskill: 'infantry' }, Quantity: 10 }
+    ]));
+    if (campaign === '2950') {
+      await type(loaded, '#startingYear', '2951', 'change');
+      expect(loaded.componentInstance.snapshot()?.vitals.goldenCentury).toBeUndefined();
+    } else {
+      one<HTMLInputElement>(loaded, '#goldenCentury').click();
+      await settle(loaded);
+    }
+    expect(loaded.componentInstance.stageZero?.currentAffiliation).toBeUndefined();
+  });
+});
+
 describe('Rim Worlds Republic character persistence', () => {
   beforeEach(configureBundledOrigins);
 
@@ -455,20 +569,32 @@ it.each([3134, 3135, 3136])('restores TankWarrior Cavalry training and aptitude 
 }, 30000);
 
 describe('Dominion origins', () => {
-  it('substitutes one Fighter Pilot skill for Ghost Bear MechWarrior aptitude', async () => {
+  it.each([2924, 2925, 2926, 3145])('substitutes one Fighter Pilot skill for Ghost Bear MechWarrior aptitude in %i', async campaign => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const view = await newCharacter();
     const component = view.componentInstance;
-    await type(view, '#startingYear', '3145', 'change');
+    await type(view, '#startingYear', String(campaign), 'change');
     await type(view, '#startingAge', '24', 'change');
 
-    await chooseText(view, 'app-stage0 #aff', 'Rasalhague Dominion');
-    await chooseText(view, 'app-stage0 #subaff', 'Ghost Bear Clansman');
+    if (campaign < 2951) {
+      one<HTMLInputElement>(view, '#goldenCentury').click();
+      await settle(view);
+    }
+    await chooseText(view, 'app-stage0 #aff', campaign < 2951 ? 'Homeworld Clan' : 'Rasalhague Dominion');
+    await chooseText(view, 'app-stage0 #subaff', campaign < 2951 ? 'Ghost Bear' : 'Ghost Bear Clansman');
     await chooseText(view, 'app-stage0 #caste', 'Aerospace');
     await fillChoices(view, one(view, 'app-stage0'));
     await chooseText(view, '#bkg1', 'Trueborn Crèche');
     const phenotype = one<HTMLSelectElement>(view, 'app-module-stage select[title="or"]');
     await choose(view, phenotype, 3);
+    if (campaign === 2925) {
+      const first = one(view, 'app-module-stage');
+      await fillChoices(view, first);
+      one<HTMLInputElement>(view, 'app-module-stage #accept').click();
+      await settle(view);
+      await fillChoices(view, first);
+      expect(component.stageOne?.isComplete).toBe(true);
+    }
     await chooseText(view, '#bkg2', 'Trueborn Sibko');
     await chooseText(view, '#bkgopt2', 'Aerospace');
 
@@ -476,6 +602,12 @@ describe('Dominion origins', () => {
     expect(reqs).toContain('mechwarrior');
     expect(JSON.stringify(component.stageTwo!.optionReq)).toContain('mechwarrior');
     expect(component.ledger.phenotype.id).toBe('phenotype:mechwarrior');
+    // Golden Century Phenotypes: no Field Aptitude through birth year 2900.
+    if (campaign - 24 <= 2900) {
+      expect(component.ghostBearPilotSkills).toBeUndefined();
+      expect(component.aptitudeModifier({ Stat: 'skill:gunnery', Params: { subskill: 'aerospace' }, Quantity: 80 })).toBe(0);
+      return;
+    }
     expect(component.ghostBearPilotSkills).toHaveLength(5);
 
     await choose(view, one(view, '#pilot-aptitude'), 1);
@@ -484,6 +616,15 @@ describe('Dominion origins', () => {
     expect(component.aptitudeModifier({ Stat: 'skill:piloting', Params: { subskill: 'aerospace' }, Quantity: 80 })).toBe(0);
     expect(component.aptitudeModifier({ Stat: 'skill:gunnery', Params: { subskill: 'mech' }, Quantity: 80 })).toBe(0);
     expect(component.snapshot()?.ghostBearPilotSkill).toBe(component.ghostBearPilotSkills![0].key);
+    if (campaign === 2925) {
+      const loaded = await newCharacter();
+      const saved = parseSavedCharacter(JSON.stringify(component.snapshot()));
+      if ('problems' in saved) throw new Error(saved.problems.join());
+      expect(loaded.componentInstance.restore(saved.character)).toEqual([]);
+      await settle(loaded);
+      expect(loaded.componentInstance.ghostBearPilotSkill).toBe(component.ghostBearPilotSkill);
+      expect(loaded.componentInstance.aptitudeModifier({ Stat: 'skill:gunnery', Params: { subskill: 'aerospace' }, Quantity: 80 })).toBe(-1);
+    }
   });
 
   it('restores a Rasalhague native with both primary languages and no caste', async () => {

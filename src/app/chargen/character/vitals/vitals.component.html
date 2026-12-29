@@ -1,6 +1,10 @@
 <form>
   <span class="wrapper"><label for="name">Name</label><input id="name" type="text" [value]="character.Name" #name (change)="nameChanged(name)"/></span>
   <span class="wrapper"><label for="startingYear">Starting Year</label><input id="startingYear" type="number" [min]="limits.EarliestYear + limits.MinimumAge" [max]="limits.LatestYear" [placeholder]="limits.StartingYear" [valueAsNumber]="age.startingYear" class="num" (change)="startYearChanged()" #startYear /></span>
+  @if (goldenCenturyYear(age.startingYear)) {
+    <label><input id="goldenCentury" type="checkbox" #homeworlds [checked]="character.goldenCentury"
+      (change)="selectGoldenCentury(homeworlds.checked)" /> Golden Century (Clan Homeworlds)</label>
+  }
   <span class="wrapper"><label for="startingAge">Starting Age</label><input id="startingAge" type="number" [min]="limits.MinimumAge" [placeholder]="limits.StartingAge" [valueAsNumber]="age.startingAge" class="num" (change)="ageChanged()" #startAge/></span>
   <span class="wrapper"><label for="targetExperience">Target Experience</label><input id="targetExperience" type="number" [min]="limits.MinimumTargetExperience" [placeholder]="limits.TargetExperience" [valueAsNumber]="targetExperience" class="num" (change)="targetExperienceChanged(targetExperienceInput)" #targetExperienceInput/></span>
   <span class="wrapper"><label for="birthYear">Birth Year</label><input id="birthYear" type="number" [max]="age.maxBirthYear" [min]="limits.EarliestYear" [valueAsNumber]="age.yearOfBirth" (change)="yearOfBirthChanged()" #birthYear class="num"></span>

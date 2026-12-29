@@ -20,7 +20,7 @@
         } @else if (ledger.phenotype.fieldAptitude; as aptitude) {
           <p>Field Aptitude: {{ aptitude }}@if (ledger.phenotype.aptitudeSuppressed) { (no TN modifier before 3135) } @else if (aptitudeUnresolved) { (field mapping unresolved for this year) }</p>
         }
-        <app-vitals #vitals [character]="character" />
+        <app-vitals #vitals [character]="character" (campaignChanged)="campaignChanged()" />
         @if (rank.visible) {
           <label for="rank-track">Rank</label>
           <select id="rank-track" [ngModel]="character.rankTrack" (ngModelChange)="character.rankTrack = $event">
@@ -68,14 +68,14 @@
   <!-- Stages are in the order they happen, so each binds to the ones before it; the column shows the latest first. -->
   <div class="main column">
     <div class="river-stages" appRevealScroll [hidden]="!tabs.stages.active">
-      <app-stage0 #stageZero [legacyPhenotype]="legacyPhenotype" [startingYear]="vitals.age.yearOfBirth" [campaignYear]="vitals.age.startingYear" [archtype]="character.archetype" />
+      <app-stage0 #stageZero [legacyPhenotype]="legacyPhenotype" [startingYear]="vitals.age.yearOfBirth" [campaignYear]="vitals.age.startingYear" [goldenCentury]="character.goldenCentury" [archtype]="character.archetype" />
       @if (stageZero.currentAffiliation; as affiliation) {
         <app-module-stage #stageOne data-reveal-section [stage]="1" [startingYear]="vitals.birthYearChanged" [birthYear]="vitals.age.yearOfBirth"
-          [campaignYear]="vitals.age.startingYear"
+          [campaignYear]="vitals.age.startingYear" [goldenCentury]="character.goldenCentury"
           [hidden]="!stageZero.isComplete" [affiliation]="affiliation"
           [lifeEventModifiers]="modifiersFor(vitals.age.yearOfBirth, affiliation, stageOne)" />
         <app-module-stage #stageTwo data-reveal-section [stage]="2" [startingYear]="stageOne.affYearChanged" [birthYear]="vitals.age.yearOfBirth"
-          [campaignYear]="vitals.age.startingYear"
+          [campaignYear]="vitals.age.startingYear" [goldenCentury]="character.goldenCentury"
           [hidden]="!stageOne.isComplete" [affiliation]="stageOne.currentAffiliation" [priorTags]="tagsThrough(stageOne)"
           [lifeEventModifiers]="modifiersFor(stageOne.changeYear, stageOne.currentAffiliation, stageTwo)"
           (selectionChanged)="resetRealLife()" />
@@ -83,7 +83,7 @@
           <div class="real-life" [hidden]="!stageTwo.isComplete">
             @for (rl of RealLife; track rl.id) {
               @if (rl.stage === 3) {
-              <app-stage3 #realLife data-reveal-section [startingYear]="rl.previous.affYearChanged" [campaignYear]="vitals.age.startingYear"
+              <app-stage3 #realLife data-reveal-section [startingYear]="rl.previous.affYearChanged" [campaignYear]="vitals.age.startingYear" [goldenCentury]="character.goldenCentury"
                 [birthYear]="vitals.age.yearOfBirth" [affiliation]="rl.previous.currentAffiliation"
                 [priorTags]="tagsThrough(rl.previous)"
                 [lifeEventModifiers]="modifiersFor(rl.previous.changeYear, rl.previous.currentAffiliation, realLife)" />
@@ -94,7 +94,7 @@
                 [internshipSkills]="internshipSkillsThrough(rl.previous)"
                 [careerFieldSkills]="careerFieldsThrough(rl.previous)"
                 [careerFieldIds]="careerFieldIdsThrough(rl.previous)"
-                [campaignYear]="vitals.age.startingYear"
+                [campaignYear]="vitals.age.startingYear" [goldenCentury]="character.goldenCentury"
                 [birthYear]="vitals.age.yearOfBirth" [affiliation]="rl.previous.currentAffiliation"
                 [priorTags]="tagsThrough(rl.previous)"
                 [lifeEventModifiers]="modifiersFor(rl.previous.changeYear, rl.previous.currentAffiliation, realLife)" />

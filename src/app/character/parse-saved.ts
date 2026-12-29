@@ -123,6 +123,7 @@ const schema = {
       properties: {
         name: { type: 'string' },
         startingYear: { type: 'number' },
+        goldenCentury: { type: 'boolean' },
         startingAge: { type: 'number' },
         targetExperience: { type: 'number' },
         archetype: { type: 'string' }
