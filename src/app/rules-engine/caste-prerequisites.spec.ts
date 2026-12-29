@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { evaluate } from './evaluate';
+import { fieldAptitudeModifier, resolvePhenotype } from './phenotypes';
 import { Rules } from './rules';
 import { bundledRules } from './rules-files';
 import { Affiliation } from '../chargen/stages/affiliation';
@@ -21,6 +22,23 @@ describe('TankWarrior', () => {
       expect(!!caste(birth, 3145)).toBe(birth > 3106);
     expect(caste(3106, 3123)).toBeUndefined();
     expect(caste(3107, 3123)).toBeDefined();
+  });
+
+  // Dark Age p. 25 applies the penalty by campaign year.
+  it.each([3134, 3135, 3136])('resolves Cavalry aptitude and Reputation in %i', campaign => {
+    const birth = campaign - 24;
+    const overlay = caste(birth, campaign)!;
+    const context = { registry: rules.tags, tags: [overlay.Id, ...(overlay.Tags ?? [])], known: 'all' as const };
+    const phenotype = resolvePhenotype(rules.catalog, 'mechwarrior', { year: birth, context });
+    expect(phenotype.fieldAptitudeField).toBe('field:clan-cavalry');
+    const fields = rules.fields(rules.year(campaign)!);
+    const gun = { Stat: 'skill:gunnery', Params: { subskill: 'ground' } } as const;
+    for (const skill of [gun, { Stat: 'skill:artillery' } as const])
+      expect(fieldAptitudeModifier(phenotype, fields, skill, [gun])).toBe(campaign < 3135 ? 0 : -1);
+    for (const subskill of ['mech', 'sea'])
+      expect(fieldAptitudeModifier(phenotype, fields, { Stat: 'skill:gunnery', Params: { subskill } }, [gun])).toBe(0);
+    const penalties = overlay.Experience.filter(x => 'Stat' in x && x.Stat === 'trait:reputation' && x.Quantity === -50);
+    expect(penalties).toHaveLength(campaign < 3135 ? 2 : 1);
   });
 
   it('reserves the Trueborn Cavalry branch for TankWarriors', () => {

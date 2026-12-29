@@ -5,7 +5,7 @@ import { AppModule } from '../../../app.module';
 import { Affiliation } from '../affiliation';
 import { provideTestRules, testRules, year } from '../../../rules-engine/testing/fixtures';
 import { TagId } from '../../../rules-engine/tags/tags';
-import { all, chooseText, one, optionTexts, settle } from '../../../testing/dom';
+import { all, chooseText, fillChoices, one, optionTexts, settle } from '../../../testing/dom';
 import { RngService } from '../../../utils/rng.service';
 import { schoolCanStart, Stage3Component } from './stage3.component';
 import { bundledRules } from '../../../rules-engine/rules-files';
@@ -280,5 +280,38 @@ describe('Field limits and restore', () => {
     vi.spyOn(component, 'currentSchool', 'get').mockReturnValue({ ...restoredSchool, Id: 'school:university' });
     expect(component.universityFieldSkills).toEqual(universitySkills);
     expect(component.isComplete).toBe(true);
+  });
+});
+
+describe('career Field sources', () => {
+  it.each([
+    ['Solaris Internship', 'Communications', 'field:communications'],
+    ['Police Academy', 'Police Officer', 'field:police-officer']
+  ] as const)('restores the Field granted by %s', async (school, label, id) => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const rules = TestBed.inject(RulesService);
+    const year = rules.year(3076)!;
+    const view = TestBed.createComponent(Stage3Component);
+    view.componentRef.setInput('startingYear', new BehaviorSubject(year));
+    view.componentRef.setInput('campaignYear', rules.year(3100));
+    view.componentRef.setInput('birthYear', rules.year(3050));
+    view.componentRef.setInput('affiliation', new Affiliation(rules.affiliations(year).find(a => a.Id === 'affiliation:invading-clan')!));
+    view.componentRef.setInput('priorTags', ['residence:solaris-vii']);
+    await settle(view);
+    await chooseText(view, '#bkg3', school);
+    await chooseText(view, '#field-0', label);
+    await fillChoices(view);
+    const stage = view.componentInstance;
+    const skills = stage.acquiredFieldSkills;
+    stage.restore(stage.snapshot(), message => { throw new Error(message); });
+    expect(stage.acquiredFieldIds).toEqual([id]);
+    expect(stage.acquiredFieldSkills).toEqual(skills);
+    if (id === 'field:communications') {
+      expect(stage.internshipFieldSkills).toEqual(skills[0]);
+      expect(stage.internshipFieldSkills).toHaveLength(6);
+    } else {
+      expect(skills[0].length).toBeGreaterThanOrEqual(4);
+      expect(stage.internshipFieldSkills).toEqual([]);
+    }
   });
 });

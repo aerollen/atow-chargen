@@ -69,6 +69,7 @@ Match existing style: short `/** */` on exported types and functions, sparse lin
 - `TODO` marks deferred judgment: a possible refactor or analysis that isn't backlog work but is worth weighing when someone is in that code. State the question and when it becomes worth acting on. When you touch code with a TODO, check it's still valid: resolve it if your change would otherwise worsen it or the fix is small and in scope, update it if out of date, delete it if it no longer applies. Real follow-up work goes in `BACKLOG.md` or the audit. No `"TODO"` values in `src/rules/` (a test enforces this for affiliations).
 
 ## Boundaries
+- Use the GitHub plugin for remote requests when supported. For GitHub operations that require remote Git on this Windows machine, request elevation on the first attempt. Sandboxed Git cannot access Windows Credential Manager and may flash a sign-in prompt. Keep local Git commands sandboxed.
 - Don't run `npm run publish`, `ghpage`, `cleanup` or `copy` (they deploy or delete output; Windows PowerShell).
 - Don't edit generated files: `src/rules/schema/` (use `rules:schema`) or `docs/` (published site build, written by `copy`).
 - Ask before adding dependencies, changing the rules schema shape, or editing CI or `.github/`.

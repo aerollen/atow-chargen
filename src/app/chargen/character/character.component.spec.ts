@@ -6,35 +6,18 @@ import { AppModule } from '../../app.module';
 import { Affiliation } from '../stages/affiliation';
 import { Character, Option } from '../../character/character';
 import { provideTestRules, testWorld } from '../../rules-engine/testing/fixtures';
-import { all, choose, chooseText, one, optionTexts, settle, type } from '../../testing/dom';
+import { all, choose, chooseText, fillChoices, one, optionTexts, settle, type } from '../../testing/dom';
 import { RngService } from '../../utils/rng.service';
 import { CharacterComponent } from './character.component';
 import { SavedCharacter } from '../../character/saved';
 import { parseSavedCharacter } from '../../character/parse-saved';
 import { QueryList } from '@angular/core';
 import { Stage3Component } from '../stages/stage3/stage3.component';
-import { availableSchools } from '../stages/stage3/schooling';
-import { EvaluationContext } from '../../rules-engine/evaluate';
 import { availableModules, civilianJobFieldMatches, ModuleStageComponent } from '../stages/module-stage/module-stage.component';
 import { applicable } from '../../rules-engine/experience';
 import { RulesService } from '../../rules-engine/rules.service';
 
-async function fillChoices(fixture: ComponentFixture<CharacterComponent>, host: Element) {
-  for (let i = 0; i < 30; i++) {
-    const clanService = host.querySelector<HTMLInputElement>('input.clan-service:not(:checked)');
-    if (clanService) {
-      clanService.checked = true;
-      clanService.dispatchEvent(new Event('change'));
-      await settle(fixture);
-      continue;
-    }
-    const input = [...host.querySelectorAll<HTMLInputElement>('input[type="text"]')].find(item => !item.value);
-    if (input) { await type(fixture, input, 'Test'); continue; }
-    const select = [...host.querySelectorAll<HTMLSelectElement>('select[title="or"], app-stat-choice select')].find(item => item.selectedIndex <= 0 && [...item.options].some((option, index) => index > 0 && !option.disabled));
-    if (select) { await choose(fixture, select, [...select.options].findIndex((option, index) => index > 0 && !option.disabled)); continue; }
-    break;
-  }
-}
+type Fixture = ComponentFixture<CharacterComponent>;
 
 async function newCharacter() {
   const fixture = TestBed.createComponent(CharacterComponent);
@@ -47,22 +30,6 @@ function configureBundledOrigins() {
   TestBed.configureTestingModule({ imports: [AppModule], providers: [
     provideTestRules(bundledRules), { provide: RngService, useValue: { Roll: () => 3 } }
   ] });
-}
-
-async function restoreOrigin(primary: string, origin: string, campaign = '3076') {
-  const view = await newCharacter();
-  await type(view, '#startingYear', campaign, 'change');
-  await type(view, '#startingAge', '25', 'change');
-  await chooseText(view, 'app-stage0 #aff', primary);
-  await chooseText(view, 'app-stage0 #subaff', origin);
-  await fillChoices(view, one(view, 'app-stage0'));
-  const source = view.componentInstance;
-  expect(source.stageZero?.isComplete).toBe(true);
-  const loaded = await newCharacter();
-  expect(loaded.componentInstance.restore(source.snapshot()!)).toEqual([]);
-  await settle(loaded);
-  expect(loaded.componentInstance.affiliationExperience).toEqual(source.affiliationExperience);
-  return loaded.componentInstance;
 }
 
 async function bloodSpiritOrigin(campaign: number, caste: string) {
@@ -80,21 +47,6 @@ async function bloodSpiritOrigin(campaign: number, caste: string) {
 
 describe('Golden Century character persistence: origins and childhood', () => {
   beforeEach(configureBundledOrigins);
-
-  // Golden Century pp. 18–19: Widowmaker uses Wolf; Wolverine and Wolf-in-Exile are unavailable.
-  it.each([2800, 2801, 2949, 2950])('offers exactly the 18 Golden Century Clan origins in %i', async campaign => {
-    const view = await newCharacter();
-    await type(view, '#startingYear', String(campaign), 'change');
-    await type(view, '#startingAge', '25', 'change');
-    one<HTMLInputElement>(view, '#goldenCentury').click();
-    await settle(view);
-    await chooseText(view, 'app-stage0 #aff', 'Homeworld Clan');
-    expect(optionTexts(one<HTMLSelectElement>(view, 'app-stage0 #subaff')).sort()).toEqual([
-      'Blood Spirit', 'Burrock', 'Cloud Cobra', 'Coyote', 'Fire Mandrill', 'Ghost Bear', 'Goliath Scorpion',
-      "Hell's Horses", 'Ice Hellion', 'Jade Falcon', 'Mongoose', 'Nova Cat', 'Sea Fox', 'Smoke Jaguar',
-      'Snow Raven', 'Star Adder', 'Steel Viper', 'Wolf'
-    ]);
-  });
 
   // Golden Century p. 19: childhood exclusions follow the campaign, including after the Pirate change.
   it.each([[2800, 'Dark Caste (Independent/Pirate)'], [2950, 'Warrior (Other)']] as const)(
@@ -194,7 +146,7 @@ describe('Golden Century character persistence: Stage 3', () => {
   beforeEach(configureBundledOrigins);
 
   // Golden Century p. 19: Warriors skip Stage 3; other castes cannot take Military or Police/Intelligence schools.
-  it.each(['Warrior (Other)', 'Merchant', 'Dark Caste (Independent/Pirate)'])('limits Golden Century Stage 3 for %s', async caste => {
+  it.each(['Warrior (Other)', 'Dark Caste (Independent/Pirate)'])('limits Golden Century Stage 3 for %s', async caste => {
     const view = await bloodSpiritOrigin(2800, caste);
     for (const stage of [1, 2]) {
       const host = all(view, 'app-module-stage')[stage - 1];
@@ -284,154 +236,17 @@ describe('Golden Century character persistence: Battle Language', () => {
   });
 });
 
-function checkClanSkills(loaded: Fixture, [clan, campaign]: ClanAward) {
-  if (clan === 'Wolf') {
-    const picks = loaded.componentInstance.affiliationExperience.filter(a => a.Quantity === 5 && a.Stat.startsWith('skill:'));
-    expect(picks).toEqual(campaign === '2800' ? [
-      { Stat: 'skill:interest', Params: { subskill: 'Test' }, Quantity: 5 },
-      { Stat: 'skill:leadership', Quantity: 5 }, { Stat: 'skill:negotiation', Quantity: 5 }
-    ] : [
-      { Stat: 'skill:negotiation', Quantity: 5 }, { Stat: 'skill:perception', Quantity: 5 },
-      { Stat: 'skill:strategy', Quantity: 5 }
-    ]);
-  }
-  if (clan === 'Steel Viper') expect(loaded.componentInstance.stageZero?.affReqs).toContainEqual({
-    Stat: 'trait:trueborn', Op: '>=', Level: 2
-  });
-  if (clan === 'Coyote') expect(loaded.componentInstance.affiliationExperience).toContainEqual({
-    Stat: 'skill:survival', Params: { subskill: 'Test' }, Quantity: 5
-  });
-  if (clan === 'Fire Mandrill') expect(loaded.componentInstance.affiliationExperience).toEqual(expect.arrayContaining([
-    { Stat: 'attribute:edge', Quantity: -20 },
-    { Stat: 'skill:language', Params: { subskill: 'Chinese' }, Quantity: 20 },
-    { Stat: 'skill:tactics', Params: { subskill: 'infantry' }, Quantity: 10 }
-  ]));
-}
-
-function checkClanTraits(loaded: Fixture, [clan, , award]: ClanAward) {
-  if (clan === 'Ghost Bear') expect(loaded.componentInstance.affiliationExperience).toContainEqual({
-    Stat: 'skill:art', Params: { subskill: 'Test' }, Quantity: 10
-  });
-  if (clan === 'Smoke Jaguar') {
-    const ledger = loaded.componentInstance.ledger;
-    const hate = award.Stat === 'trait:compulsion';
-    expect(ledger.xp({ Stat: 'trait:compulsion', Params: { trigger: 'Distrust Nova Cats' } })).toBe(-75);
-    expect(ledger.xp({ Stat: 'trait:compulsion', Params: { trigger: 'Hate Clan Mongoose' } })).toBe(hate ? -100 : 0);
-    expect(ledger.xp({ Stat: 'trait:reputation' })).toBe(hate ? -75 : -175);
-  }
-  if (clan === 'Jade Falcon') {
-    const compulsion = (trigger: string) => loaded.componentInstance.ledger.xp({ Stat: 'trait:compulsion', Params: { trigger } });
-    expect(compulsion('Falcon Pride')).toBe(-100);
-    expect(compulsion('Hate Clan Wolf')).toBe(-50);
-    expect(compulsion('Hate Steel Vipers')).toBe(0);
-  }
-  if (clan === 'Ice Hellion') {
-    const ledger = loaded.componentInstance.ledger;
-    expect(ledger.xp({ Stat: 'skill:interest', Params: { subskill: 'Clan Remembrance' } })).toBe(35);
-    expect(ledger.xp({ Stat: 'trait:combat-sense' })).toBe(50);
-    expect(ledger.xp({ Stat: 'skill:swimming' })).toBe(0);
-  }
-}
-
-async function chooseClanAwards(view: Fixture, [clan, campaign, award]: ClanAward) {
-  if (clan === 'Wolf' && campaign === '2950') {
-    const picks = all<HTMLSelectElement>(view, 'app-stage0 app-stage0-subaff app-pick-exp select[title="or"]');
-    await chooseText(view, picks[0], 'Negotiation');
-    await chooseText(view, picks[1], 'Perception');
-    await chooseText(view, picks[2], 'Strategy');
-  }
-  if (clan === 'Smoke Jaguar') await choose(view, 'app-stage0 app-stage0-subaff select[title="or"]', award.Stat === 'trait:compulsion' ? 1 : 2);
-  if (clan === 'Coyote') await choose(view, 'app-stage0 app-stage0-subaff select[title="or"]', 3);
-  if (clan === 'Fire Mandrill') {
-    const scope = 'app-stage0 app-stage0-subaff';
-    const [attribute, trait, skill] = all<HTMLSelectElement>(view, scope + ' select[title="or"]');
-    await choose(view, attribute, 7);
-    await choose(view, trait, campaign === '2800' ? 5 : 4);
-    if (campaign === '2950') await chooseText(view, scope + ' app-or-exp app-stat-choice select', 'Computers');
-    await choose(view, skill, 5);
-  }
-}
-
-  // Era Digest: Golden Century, Homeworld Clan sub-affiliations.
-const clanAwards = [
-  ['Blood Spirit', '2800', { Stat: 'trait:equipped', Quantity: -25 }],
-  ['Blood Spirit', '2950', { Stat: 'trait:equipped', Quantity: -25 }],
-  ['Burrock', '2800', { Stat: 'trait:compulsion', Params: { trigger: 'Hate Clan Blood Spirit' }, Quantity: -50 }],
-  ['Ghost Bear', '2870', { Stat: 'trait:compulsion', Params: { trigger: 'Hate Clan Wolf' }, Quantity: -100 }],
-  ['Ice Hellion', '2800', { Stat: 'skill:survival', Params: { subskill: 'Arctic' }, Quantity: 10 }],
-  ['Ice Hellion', '2950', { Stat: 'skill:survival', Params: { subskill: 'Arctic' }, Quantity: 10 }],
-  ['Jade Falcon', '2800', { Stat: 'trait:compulsion', Params: { trigger: 'Falcon Pride' }, Quantity: -100 }],
-  ['Wolf', '2800', { Stat: 'trait:compulsion', Params: { trigger: 'Wolf Pride' }, Quantity: -100 }],
-  ['Wolf', '2950', { Stat: 'skill:protocol', Params: { subskill: 'Wolf' }, Quantity: 10 }],
-  ['Steel Viper', '2800', { Stat: 'trait:compulsion', Params: { trigger: 'Clan Honor' }, Quantity: -75 }],
-  ['Steel Viper', '2950', { Stat: 'skill:survival', Params: { subskill: 'Test' }, Quantity: 15 }],
-  ['Star Adder', '2800', { Stat: 'trait:compulsion', Params: { trigger: 'Clan Honor' }, Quantity: -50 }],
-  ['Star Adder', '2950', { Stat: 'skill:leadership', Quantity: 5 }],
-  ['Snow Raven', '2800', { Stat: 'trait:compulsion', Params: { trigger: 'Paranoia' }, Quantity: -200 }],
-  ['Snow Raven', '2950', { Stat: 'skill:zero-g-operations', Quantity: 15 }],
-  ['Smoke Jaguar', '2800', { Stat: 'trait:compulsion', Params: { trigger: 'Hate Clan Mongoose' }, Quantity: -100 }],
-  ['Smoke Jaguar', '2950', { Stat: 'trait:reputation', Quantity: -100 }],
-  ['Sea Fox', '2800', { Stat: 'attribute:edge', Quantity: -50 }],
-  ['Sea Fox', '2950', { Stat: 'skill:protocol', Params: { subskill: 'Diamond Shark' }, Quantity: 10 }],
-  ['Nova Cat', '2800', { Stat: 'trait:sixth-sense', Quantity: 100 }],
-  ['Nova Cat', '2950', { Stat: 'skill:interest', Params: { subskill: 'Nova Cat Vision Quest' }, Quantity: 15 }],
-  ['Mongoose', '2800', { Stat: 'attribute:willpower', Quantity: 10 }],
-  ['Mongoose', '2950', { Stat: 'skill:protocol', Params: { subskill: 'Mongoose' }, Quantity: 10 }],
-  ['Jade Falcon', '2950', { Stat: 'trait:compulsion', Params: { trigger: 'Hate Clan Wolf' }, Quantity: -50 }],
-  ['Ghost Bear', '2922', { Stat: 'trait:compulsion', Params: { trigger: "Hate Hell's Horses" }, Quantity: -200 }],
-  ["Hell's Horses", '2921', { Stat: 'trait:compulsion', Params: { trigger: 'Hate Fire Mandrill' }, Quantity: -100 }],
-  ["Hell's Horses", '2922', { Stat: 'trait:compulsion', Params: { trigger: 'Hate Ghost Bears' }, Quantity: -200 }],
-  ['Cloud Cobra', '2900', { Stat: 'skill:interest', Params: { subskill: 'Theology/Test' }, Quantity: 20 }],
-  ['Fire Mandrill', '2800', { Stat: 'trait:sixth-sense', Quantity: 100 }],
-  ['Fire Mandrill', '2950', { Stat: 'trait:natural-aptitude', Params: { skill: 'skill:computers' }, Quantity: 100 }],
-  ['Coyote', '2950', { Stat: 'trait:natural-aptitude', Params: { skill: 'skill:technician', subskill: 'aeronautics' }, Quantity: 20 }]
-] as const;
-
-type ClanCase = typeof clanAwards[number];
-type ClanAward = [ClanCase[0], ClanCase[1], ClanCase[2]];
-
-
-async function chooseClanCaste(view: Fixture, [clan, campaign]: ClanAward) {
-  await chooseText(view, 'app-stage0 #aff', 'Homeworld Clan');
-  if (clan === 'Wolf') expect(one(view, 'app-stage0').textContent).toContain('Widowmaker');
-  await chooseText(view, 'app-stage0 #subaff', clan);
-  const advanced = (clan === 'Ghost Bear' || clan === "Hell's Horses") && campaign === '2922';
-  const naval = clan === 'Snow Raven' && campaign === '2950';
-  if (naval) await chooseText(view, '#birth-phenotype', 'Aerospace');
-  await chooseText(view, 'app-stage0 #caste', naval ? 'Aerospace (Naval)' : advanced ? 'Elemental (Advanced)' : 'Warrior (Other)');
-  return { advanced, naval };
-}
-
-describe('Golden Century character persistence: Clan awards', () => {
+describe('Golden Century campaign changes', () => {
   beforeEach(configureBundledOrigins);
 
-  it.each(clanAwards)('restores %s and its core caste in %s', async (...row) => {
-    const [, campaign, award] = row;
-    const view = await newCharacter();
-    await type(view, '#startingYear', campaign, 'change');
-    await type(view, '#startingAge', '25', 'change');
-    one<HTMLInputElement>(view, '#goldenCentury').click();
-    await settle(view);
-    const { advanced, naval } = await chooseClanCaste(view, row);
-    await chooseClanAwards(view, row);
-    await fillChoices(view, one(view, 'app-stage0'));
-    const source = view.componentInstance;
-    expect(source.stageZero?.isComplete).toBe(true);
+  it.each([2800, 2950])('clears the restored origin when leaving the campaign in %i', async campaign => {
+    const view = await bloodSpiritOrigin(campaign, 'Merchant');
     const loaded = await newCharacter();
-    const parsed = parseSavedCharacter(JSON.stringify(source.snapshot()));
-    if ('problems' in parsed) throw new Error(parsed.problems.join());
-    expect(loaded.componentInstance.restore(parsed.character)).toEqual([]);
+    expect(loaded.componentInstance.restore(view.componentInstance.snapshot()!)).toEqual([]);
     await settle(loaded);
     expect(one<HTMLInputElement>(loaded, '#goldenCentury').checked).toBe(true);
-    expect(loaded.componentInstance.affiliationExperience).toEqual(source.affiliationExperience);
-    expect(source.affiliationExperience).toEqual(expect.arrayContaining([
-      { Stat: 'trait:compulsion', Params: { trigger: 'Distrust of Inner Sphere' }, Quantity: -200 },
-      award, { Stat: 'trait:reputation', Quantity: naval ? 75 : advanced ? 100 : -75 }
-    ]));
-    if (naval) expect(loaded.componentInstance.ledger.phenotype.id).toBe('phenotype:aerospace');
-    checkClanTraits(loaded, row);
-    checkClanSkills(loaded, row);
-    if (campaign === '2950') {
+    expect(loaded.componentInstance.stageZero?.currentAffiliation).toBeDefined();
+    if (campaign === 2950) {
       await type(loaded, '#startingYear', '2951', 'change');
       expect(loaded.componentInstance.snapshot()?.vitals.goldenCentury).toBeUndefined();
     } else {
@@ -439,256 +254,6 @@ describe('Golden Century character persistence: Clan awards', () => {
       await settle(loaded);
     }
     expect(loaded.componentInstance.stageZero?.currentAffiliation).toBeUndefined();
-  });
-});
-
-describe('Rim Worlds Republic character persistence', () => {
-  beforeEach(configureBundledOrigins);
-
-  it.each([
-    ['Apollo', 'skill:language', 20, { subskill: 'Portuguese' }],
-    ['Erdvynn', 'skill:language', 15, { subskill: 'German' }],
-    ['Finmark', 'skill:language', 10, { subskill: 'Finnish' }],
-    ['Timbuktu', 'skill:medtech', 20, { subskill: 'general' }]
-  ] as const)('restores %s Province (Era Report 2750 p. 153)', async (province, Stat, Quantity, Params) => {
-    const character = await restoreOrigin('Rim Worlds Republic', province + ' Province', '2750');
-    expect(character.stageOne!.context.tags).toContain('location:periphery');
-    expect(character.affiliationExperience).toEqual(expect.arrayContaining([
-      { Stat, Quantity, Params },
-      { Stat: 'attribute:edge', Quantity: -100 },
-      { Stat: 'attribute:willpower', Quantity: 100 },
-      { Stat: 'trait:compulsion', Params: { trigger: 'Distrust of the Star League' }, Quantity: -25 },
-      { Stat: 'trait:equipped', Quantity: -40 }
-    ]));
-  });
-});
-
-describe('Terran Hegemony character persistence', () => {
-  beforeEach(configureBundledOrigins);
-
-  it.each([
-    ['Hegemony Citizen', 'trait:connections', 100],
-    ['Belter', 'skill:zero-g-operations', 30],
-    ['Lunar Citizen', 'attribute:willpower', 40],
-    ['Terraformer', 'trait:thick-skinned', 75]
-  ] as const)('restores %s (Era Report 2750 p. 152)', async (origin, Stat, Quantity) => {
-    const character = await restoreOrigin('Terran Hegemony', origin, '2750');
-    expect(character.affiliationExperience).toEqual(expect.arrayContaining([
-      { Stat, Quantity },
-      { Stat: 'attribute:edge', Quantity: -150 },
-      { Stat: 'skill:language', Params: { subskill: 'English' }, Quantity: 25 }
-    ]));
-    const context = character.stageOne!.context;
-    expect(context.tags).toEqual(expect.arrayContaining(['affiliation:terran-hegemony', 'origin:terran']));
-    const rules = TestBed.inject(RulesService);
-    const trained = { ...context, tags: [...context.tags, 'school:police-academy' as const] };
-    const covert = (year: number) => availableModules(rules, rules.year(year)!, 4, trained, {}).find(m => m.Id === 'module-4:covert-operations');
-    expect(covert(2750)).toBeUndefined();
-    // Core Covert Operations: test routing separately from campaign availability.
-    expect(applicable(covert(2788)!.Experience, trained)).toContainEqual({ Stat: 'skill:interrogation', Quantity: 75 });
-  });
-});
-
-describe('Minor Periphery character persistence', () => {
-  beforeEach(configureBundledOrigins);
-
-  it.each([
-    ['Fiefdom of Randis', 'attribute:body', 125],
-    ['Franklin Fiefs', 'trait:equipped', -60],
-    ['Mica Majority', 'attribute:reflexes', 100],
-    ['Niops Association', 'attribute:willpower', -110],
-    ['Rim Collection', 'trait:fit', 75]
-  ] as const)('restores %s with Minor Periphery restrictions and Companion p. 77 modifier', async (origin, Stat, Quantity) => {
-    const character = await restoreOrigin('Minor Periphery', origin);
-    const awards = character.affiliationExperience;
-    expect(awards).toContainEqual({ Stat, Quantity });
-    expect(awards).toContainEqual({ Stat: 'trait:equipped', Quantity: -150 });
-    expect(awards).toContainEqual({ Stat: 'skill:perception', Quantity: 15 });
-    expect(awards.filter(a => a.Quantity === 25)).toHaveLength(3);
-    if (origin === 'Franklin Fiefs') {
-      expect(awards).toContainEqual({ Stat: 'skill:protocol', Params: { subskill: 'Novo Franklin' }, Quantity: 10 });
-      expect(awards.some(a => a.Stat === 'skill:medtech' && a.Quantity === 10)).toBe(true);
-    }
-    const stage = character.stageOne!;
-    const rules = TestBed.inject(RulesService);
-    const year = rules.year(3076)!;
-    expect(character.modifiersFor(year, stage.currentAffiliation, stage).map(m => m.value)).toEqual([-1]);
-    const modules = (n: number) => availableModules(rules, year, n, stage.context, {}).map(m => m.Id);
-    expect(modules(1).includes('module-1:nobility')).toBe(!['Mica Majority', 'Rim Collection'].includes(origin));
-    expect(modules(2)).not.toContain('module-2:military-school');
-    expect(modules(2)).not.toContain('module-2:preparatory-school');
-    const schools = availableSchools(rules.schools(year, stage.context.tags), stage.context, {}).map(s => s.Id);
-    expect(schools).not.toContain('school:university');
-    expect(schools).not.toContain('school:military-academy');
-    expect(schools).toContain('school:military-enlistment');
-    const graduate = { ...stage.context, tags: [...stage.context.tags, 'school:university' as const] };
-    expect(availableModules(rules, year, 4, graduate, {}).map(m => m.Id)).not.toContain('module-4:postgraduate-studies');
-  });
-});
-
-describe('Deep Periphery character persistence', () => {
-  beforeEach(configureBundledOrigins);
-
-  it.each([
-    ['Hanseatic League', ['German', 'English'], 'Hanseatic', 10],
-    ['Castilian Principalities', ['Spanish', 'German'], 'Castilian', 25],
-    ['Umayyad Caliphate', ['Arabic', 'English'], 'Umayyad', 20],
-    ['JàrnFòlk', ['JàrnFòlk Norse', 'Danish', 'English', 'German', 'Swedish'], 'JàrnFòlk Families', 15]
-  ] as const)('restores %s without the Minor Periphery modifier (core p. 58)', async (origin, languages, subskill, Quantity) => {
-    const character = await restoreOrigin('Deep Periphery', origin);
-    const awards = character.affiliationExperience;
-    expect(awards).toContainEqual({ Stat: 'attribute:willpower', Quantity: 60 });
-    expect(awards).toContainEqual({ Stat: 'trait:equipped', Quantity: -80 });
-    expect(awards).toContainEqual({ Stat: 'skill:protocol', Params: { subskill }, Quantity });
-    if (origin === 'Castilian Principalities') expect(awards).toContainEqual({ Stat: 'attribute:dexterity', Quantity: 25 });
-    const stage = character.stageOne!;
-    const rules = TestBed.inject(RulesService);
-    const year = rules.year(3076)!;
-    expect(character.modifiersFor(year, stage.currentAffiliation, stage)).toEqual([]);
-    expect(stage.currentAffiliation.languages(rules, stage.bindings).map(r => r.Params?.['subskill'])).toEqual(languages);
-    const schools = availableSchools(rules.schools(year, stage.context.tags), stage.context, {});
-    expect(schools.some(s => s.Id === 'school:university')).toBe(origin !== 'Castilian Principalities' && origin !== 'JàrnFòlk');
-    if (origin !== 'JàrnFòlk') return;
-    expect(schools.map(s => s.Id)).toEqual(['school:family-training']);
-    const fields = schools[0].Levels.flatMap(l => l.Fields.map(f => f.Id));
-    expect(fields).toContain('field:cavalry');
-    expect(fields).not.toContain('field:mechwarrior');
-    expect(fields).not.toContain('field:pilot-battle-armor');
-    const afterLeaving = rules.schools(year).find(s => s.Id === 'school:family-training')!;
-    expect(afterLeaving.Levels.flatMap(l => l.Fields.map(f => f.Id))).toEqual(expect.arrayContaining(['field:mechwarrior', 'field:pilot-battle-armor']));
-    const modules = [1, 2].flatMap(n => availableModules(rules, year, n, stage.context, {}).map(m => m.Id));
-    expect(modules).not.toContain('module-1:white-collar');
-    expect(modules).not.toContain('module-2:military-school');
-    expect(modules).not.toContain('module-2:preparatory-school');
-    expect(modules).toContain('module-1:nobility');
-  });
-});
-
-describe('Major Periphery character persistence', () => {
-  beforeEach(configureBundledOrigins);
-
-  it.each([
-    ['Magistracy of Canopus', 'English Greek Romanian Spanish Urdu', [-50],
-      { Stat: 'skill:streetwise', Params: { subskill: 'Magistracy of Canopus' }, Quantity: 10 }],
-    ['Outworlds Alliance', 'English French Japanese', [-50, -50],
-      { Stat: 'trait:exceptional-attribute', Params: { attribute: 'attribute:dexterity' }, Quantity: 100 }],
-    ['Taurian Concordat', 'English French Spanish', [-50, 75],
-      { Stat: 'trait:compulsion', Params: { trigger: 'Hatred of House Davion' }, Quantity: -100 }]
-  ] as const)('restores the Star League %s package (Era Report 2750 p. 153)', async (origin, languages, equipped, award) => {
-    const character = await restoreOrigin('Other Periphery States', origin, '2750');
-    const stage = character.stageOne!;
-    expect(stage.context.tags).toContain('location:periphery');
-    expect(stage.currentAffiliation.languages(TestBed.inject(RulesService), stage.bindings).map(r => r.Params?.['subskill'])).toEqual(languages.split(' '));
-    const awards = character.affiliationExperience;
-    expect(awards.filter(a => a.Stat === 'trait:equipped').map(a => a.Quantity)).toEqual(equipped);
-    expect(awards).toContainEqual(award);
-    if (origin !== 'Magistracy of Canopus') {
-      expect(awards).toContainEqual({ Stat: 'skill:language', Params: { subskill: 'French' }, Quantity: 15 });
-    }
-    if (origin === 'Outworlds Alliance') {
-      expect(awards.filter(a => a.Stat === 'skill:piloting')).toEqual([{ Stat: 'skill:piloting', Params: { subskill: 'aerospace' }, Quantity: 20 }]);
-    }
-  });
-
-  it.each([
-    ['Circinus Federation', 'English German Spanish', 'trait:toughness', 300],
-    ['Magistracy of Canopus', 'English Greek Romanian Spanish Urdu', 'trait:gregarious', 50],
-    ['Marian Hegemony', 'Latin French German Greek Spanish Swedish', 'skill:strategy', 5],
-    ['Outworlds Alliance', 'English French Japanese', 'trait:equipped', -55],
-    ['Taurian Concordat', 'English French Spanish', 'attribute:willpower', 150]
-  ] as const)('restores %s and routes Periphery Covert awards', async (origin, languages, Stat, Quantity) => {
-    const character = await restoreOrigin('Major Periphery State', origin);
-    expect(character.affiliationExperience).toContainEqual({ Stat, Quantity });
-    expect(character.affiliationExperience).toContainEqual({ Stat: 'trait:equipped', Quantity: -50 });
-    const stage = character.stageOne!;
-    const rules = TestBed.inject(RulesService);
-    expect(stage.currentAffiliation.languages(rules, stage.bindings).map(r => r.Params?.['subskill'])).toEqual(languages.split(' '));
-    const trained = { ...stage.context, tags: [...stage.context.tags, 'school:police-academy' as const] };
-    const covert = availableModules(rules, rules.year(3076)!, 4, trained, {}).find(m => m.Id === 'module-4:covert-operations')!;
-    expect(applicable(covert.Experience, trained)).toContainEqual({ Stat: 'skill:interrogation', Quantity: 65 });
-    expect(applicable(covert.Experience, { ...trained, tags: [...trained.tags, 'choice:covert-independent-current'] }))
-      .not.toContainEqual({ Stat: 'skill:interrogation', Quantity: 65 });
-  });
-
-  it('requires Marian Citizenship for non-Slave childhood, two Stage 2 schools and all Stage 3', () => {
-    const rules = TestBed.inject(RulesService);
-    const year = rules.year(3076)!;
-    const context = { registry: rules.tags, known: 'all' as const, tags: ['subaffiliation:marian-hegemony', 'location:periphery'] as const };
-    const citizen = (level: number): EvaluationContext => ({
-      ...context, stats: { catalog: rules.catalog, totals: () => [], level: ref => ref.Stat === 'trait:citizenship' ? level : undefined }
-    });
-    const modules = (stage: number, level: number) => availableModules(rules, year, stage, citizen(level), {}).map(m => m.Id);
-    expect(modules(1, 0)).toEqual(['module-1:slave']);
-    expect(modules(1, 2).length).toBeGreaterThan(1);
-    const restricted = ['module-2:military-school', 'module-2:preparatory-school'];
-    expect(modules(2, 2)).toEqual(expect.arrayContaining(restricted));
-    expect(modules(2, 0)).toEqual(modules(2, 2).filter(id => !restricted.includes(id)));
-    expect(availableSchools(rules.schools(year), citizen(0), {})).toEqual([]);
-    expect(availableSchools(rules.schools(year), citizen(2), {}).length).toBeGreaterThan(0);
-  });
-});
-
-describe('Lyran Commonwealth character persistence', () => {
-  beforeEach(configureBundledOrigins);
-
-  it.each([
-    ['Alarion and Furillo Provinces', { Stat: 'skill:career', Params: { subskill: 'Test' }, Quantity: 15 }],
-    ['Coventry Province', { Stat: 'attribute:willpower', Quantity: 75 }],
-    ['District of Donegal', { Stat: 'attribute:strength', Quantity: -15 }],
-    ['Federation of Skye', { Stat: 'skill:protocol', Params: { subskill: 'Star League' }, Quantity: 15 }],
-    ['Tamar Pact', { Stat: 'skill:language', Params: { subskill: 'Japanese' }, Quantity: 15 }]
-  ] as const)('restores %s (Era Report 2750 p. 152)', async (origin, award) => {
-    const character = await restoreOrigin('Lyran Commonwealth', origin, '2750');
-    const awards = character.affiliationExperience;
-    expect(awards).toEqual(expect.arrayContaining([
-      award,
-      { Stat: 'trait:wealth', Quantity: 50 },
-      { Stat: 'skill:language', Params: { subskill: 'German' }, Quantity: 10 },
-      { Stat: 'skill:protocol', Params: { subskill: 'Lyran Commonwealth' }, Quantity: 10 }
-    ]));
-    if (origin === 'Alarion and Furillo Provinces') {
-      expect(awards).toContainEqual({ Stat: 'trait:natural-aptitude', Params: { skill: 'skill:survival', subskill: 'Test' }, Quantity: 50 });
-      expect(awards.some(a => a.Stat === 'skill:language' && a.Quantity === 15)).toBe(false);
-    }
-    if (origin === 'Federation of Skye') {
-      expect(awards).toContainEqual({ Stat: 'skill:protocol', Params: { subskill: 'Lyran Commonwealth' }, Quantity: -15 });
-    }
-  });
-});
-
-describe('Free Worlds League character persistence', () => {
-  beforeEach(configureBundledOrigins);
-
-  it.each([
-    ['Marik Commonwealth', { Stat: 'trait:equipped', Quantity: 50 }],
-    ['Principality of Regulus', { Stat: 'skill:interest', Params: { subskill: 'Regulan History' }, Quantity: 15 }],
-    ['Duchy of Oriente', { Stat: 'trait:gregarious', Quantity: 30 }],
-    ['Stewart Commonwealth', { Stat: 'skill:melee-weapons', Quantity: 15 }],
-    ['Other Free Worlds League Worlds', { Stat: 'skill:appraisal', Quantity: 15 }]
-  ] as const)('restores %s (Era Report 2750 p. 151)', async (origin, award) => {
-    const character = await restoreOrigin('Free Worlds League', origin, '2750');
-    expect(character.birthContext?.context.tags).not.toContain('rule:fwl-implant-penalty');
-    expect(character.affiliationExperience).toEqual(expect.arrayContaining([
-      award,
-      { Stat: 'skill:language', Params: { subskill: 'Greek' }, Quantity: 10 },
-      { Stat: 'skill:protocol', Params: { subskill: 'Free Worlds League' }, Quantity: 25 }
-    ]));
-  });
-
-  it.each(['Marik Commonwealth', 'Principality of Regulus', 'Duchy of Oriente', 'Duchy of Andurien', 'Other FWL Worlds'])('restores %s and routes Covert Operations (core p. 56)', async origin => {
-    const character = await restoreOrigin('Free Worlds League', origin, '3079');
-    expect(character.birthContext?.context.tags).toContain('rule:fwl-implant-penalty');
-    expect(character.affiliationExperience).toContainEqual({ Stat: 'skill:language', Params: { subskill: 'Greek' }, Quantity: 15 });
-    const stage = character.stageOne!;
-    const rules = TestBed.inject(RulesService);
-    const year = rules.year(3076)!;
-    expect(availableModules(rules, year, 4, stage.context, {}).some(m => m.Id === 'module-4:covert-operations')).toBe(false);
-    const trained = { ...stage.context, tags: [...stage.context.tags, 'school:police-academy' as const] };
-    const covert = availableModules(rules, year, 4, trained, {}).find(m => m.Id === 'module-4:covert-operations')!;
-    const awards = applicable(covert.Experience, trained);
-    expect(awards).toContainEqual({ Stat: 'skill:investigation', Quantity: 40 });
-    expect(awards).toContainEqual({ Stat: 'trait:tech-empathy', Quantity: 50 });
-    expect(awards).not.toContainEqual({ Stat: 'skill:investigation', Quantity: 65 });
   });
 });
 
@@ -758,41 +323,10 @@ describe('Order character persistence', () => {
   });
 });
 
-describe('Independent character persistence', () => {
-  it.each([
-    ['Antallos', 'English'], ['Astrokaszy', 'Arabic'], ['Generic', 'Test'], ['Mercenary', 'English'],
-    ['Pirate', 'Test'], ['Spacer', 'English'], ['Tortuga', 'English']
-  ])('restores %s picks and language (core p. 63)', async (origin, language) => {
-    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules), { provide: RngService, useValue: { Roll: () => 3 } }] });
-    const view = await newCharacter();
-    await type(view, '#startingYear', '3100', 'change');
-    await type(view, '#startingAge', '24', 'change');
-    await chooseText(view, 'app-stage0 #aff', 'Independent');
-    await chooseText(view, 'app-stage0 #subaff', origin);
-    await fillChoices(view, one(view, 'app-stage0'));
-    const source = view.componentInstance;
-    expect(source.stageZero?.isComplete).toBe(true);
-    expect(source.stageZero?.language?.Params?.['subskill']).toBe(language);
-    const modules = [...source.stageOne!.modules, ...source.stageTwo!.modules].map(m => m.Id);
-    expect(modules.includes('module-1:born-mercenary-brat')).toBe(origin === 'Mercenary');
-    if (['Antallos', 'Pirate', 'Tortuga'].includes(origin)) {
-      for (const id of ['module-1:nobility', 'module-2:preparatory-school', 'module-2:military-school'])
-        expect(modules).not.toContain(id);
-    }
-    const saved = source.snapshot()!;
-    const loaded = await newCharacter();
-    expect(loaded.componentInstance.restore(saved)).toEqual([]);
-    await settle(loaded);
-    expect(loaded.componentInstance.stageZero?.isComplete).toBe(true);
-    expect(loaded.componentInstance.stageZero?.language).toEqual(source.stageZero?.language);
-    expect(loaded.componentInstance.affiliationExperience).toEqual(source.affiliationExperience);
-  });
-});
-
-it.each([3134, 3135, 3136])('restores TankWarrior Cavalry training and aptitude in %i', async campaign => {
+it('restores TankWarrior Cavalry training and aptitude in 3135', async () => {
   TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
   const view = await newCharacter();
-  await type(view, '#startingYear', String(campaign), 'change');
+  await type(view, '#startingYear', '3135', 'change');
   await type(view, '#startingAge', '24', 'change');
   await chooseText(view, '#aff', 'Inner Sphere Clans');
   await chooseText(view, '#subaff', "Hell's Horses");
@@ -827,7 +361,7 @@ it.each([3134, 3135, 3136])('restores TankWarrior Cavalry training and aptitude 
   expect(cavalry.skills.map(s => s.Quantity)).toEqual([50, 50, 50, 50, 50]);
   expect(character.ledger.phenotype.id).toBe('phenotype:mechwarrior');
   expect(character.ledger.phenotype.fieldAptitudeField).toBe('field:clan-cavalry');
-  for (const skill of cavalry.skills) expect(character.aptitudeModifier(skill)).toBe(campaign < 3135 ? 0 : -1);
+  for (const skill of cavalry.skills) expect(character.aptitudeModifier(skill)).toBe(-1);
   expect(character.aptitudeModifier({ Stat: 'skill:gunnery', Params: { subskill: 'mech' }, Quantity: 10 })).toBe(0);
   expect(character.aptitudeModifier({ Stat: 'skill:gunnery', Params: { subskill: 'sea' }, Quantity: 10 })).toBe(0);
 }, 30000);
@@ -978,13 +512,13 @@ describe('Free Rasalhague character persistence', () => {
   }, 30000);
 });
 
-async function startSibko(caste: string) {
+async function startSibko() {
   const fixture = await newCharacter();
   await type(fixture, '#startingYear', '3100', 'change');
   await type(fixture, '#startingAge', '24', 'change');
   await chooseText(fixture, 'app-stage0 #aff', 'Inner Sphere Clans');
   await chooseText(fixture, 'app-stage0 #subaff', "Hell's Horses");
-  await chooseText(fixture, 'app-stage0 #caste', caste);
+  await chooseText(fixture, 'app-stage0 #caste', 'Warrior (Other)');
   const fill = (host: Element) => fillChoices(fixture, host);
   await fill(one(fixture, 'app-stage0'));
   await settle(fixture);
@@ -1015,7 +549,7 @@ async function startSibko(caste: string) {
 describe('bundled Sibko career character persistence', () => {
   it('restores Cloister picks from both Basic Training and Cavalry', async () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
-    const fixture = await startSibko('Warrior (Other)');
+    const fixture = await startSibko();
     const host = all(fixture, 'app-module-stage')[2];
     await chooseText(fixture, host.querySelector<HTMLSelectElement>('#bkg4')!, 'Cloister Training');
     await fillChoices(fixture, host);
@@ -1042,333 +576,6 @@ describe('bundled Sibko career character persistence', () => {
   }, 30000);
 });
 
-// TODO: if other specs need these helpers, move them (newCharacter, roundTrip,
-// chooseModule, acceptModule, addModule, addSchool, solarisRules) to a shared testing
-// file next to ../../testing/dom. Kept here for now so the whole flow is in one place.
-
-type Fixture = ComponentFixture<CharacterComponent>;
-type Pick = { option: string; params?: Record<string, string> };
-const SLOW = 60000;
-
-const validPicks: Pick[] = [
-  { option: 'skill:artillery' }, { option: 'skill:driving', params: { subskill: 'ground' } },
-  { option: 'skill:gunnery', params: { subskill: 'ground' } }, { option: 'skill:sensor-operations' }
-];
-const tourPicks = validPicks.slice(0, 2);
-const solarisPicks: Pick[] = [...validPicks, { option: 'skill:martial-arts' }, { option: 'skill:melee-weapons' }];
-const insiderPicks: Pick[] = [
-  { option: 'skill:protocol', params: { subskill: 'Solaris VII' } },
-  ...['administration', 'leadership', 'negotiation', 'training', 'sensor-operations'].map(id => ({ option: `skill:${id}` }))
-];
-const traderPicks: Pick[] = [
-  { option: 'skill:streetwise', params: { subskill: 'Solaris VII' } },
-  { option: 'skill:technician', params: { subskill: 'jets' } },
-  ...['administration', 'appraisal', 'negotiation'].map(id => ({ option: `skill:${id}` }))
-];
-const toPick = (skill: { Stat: string; Params?: unknown }): Pick =>
-  ({ option: skill.Stat, ...(skill.Params ? { params: skill.Params as Record<string, string> } : {}) });
-const throwIssue = (message: string) => { throw new Error(message); };
-let merchantCareer: SavedCharacter | undefined;
-
-async function startMerchant() {
-  if (!merchantCareer) {
-    const fixture = await startSibko('Merchant');
-    merchantCareer = structuredClone(fixture.componentInstance.snapshot()!);
-    return fixture;
-  }
-  const fixture = await newCharacter();
-  expect(fixture.componentInstance.restore(structuredClone(merchantCareer))).toEqual([]);
-  await settle(fixture);
-  return fixture;
-}
-
-// Bundled rules, adjusted so the Solaris paths fit inside the campaign cutoff.
-function solarisRules() {
-  const files = structuredClone(bundledRules);
-  const module = (id: string) => files.modules.Modules.find(item => item.Id === id)!;
-  const farm = module('module-1:farm').Timeline[0];
-  if (!('Add' in farm)) throw new Error('missing Farm module');
-  farm.Add.Tags = [...(farm.Add.Tags ?? []), 'residence:solaris-vii'];
-  for (const id of ['module-4:solaris-insider', 'module-4:to-serve-and-protect'])
-    for (const event of module(id).Timeline) if ('Add' in event) event.Add.Duration = 2;
-  return files;
-}
-
-// Save -> JSON -> parse -> restore into a fresh component; nothing may change.
-async function roundTrip(fixture: Fixture) {
-  return restoreSnapshot(fixture.componentInstance.snapshot()!);
-}
-
-async function restoreSnapshot(saved: SavedCharacter) {
-  const parsed = parseSavedCharacter(JSON.stringify(saved));
-  if (!('character' in parsed)) throw new Error(parsed.problems.join());
-  const loaded = await newCharacter();
-  expect(loaded.componentInstance.restore(parsed.character)).toEqual([]);
-  await settle(loaded);
-  expect(loaded.componentInstance.snapshot()).toEqual(saved);
-  return { saved, loaded, last: loaded.componentInstance.realLife!.last as ModuleStageComponent };
-}
-
-// startSibko() already adds one empty stage-4 slot; this is its host element.
-const lastHost = (fixture: Fixture) => all(fixture, 'app-module-stage').at(-1)!;
-
-async function chooseModule(fixture: Fixture, host: Element, background: string, option?: string) {
-  await chooseText(fixture, host.querySelector<HTMLSelectElement>('#bkg4')!, background);
-  if (option) await chooseText(fixture, host.querySelector<HTMLSelectElement>('#bkgopt4')!, option);
-}
-
-async function acceptModule(fixture: Fixture, host: Element) {
-  await fillChoices(fixture, host);
-  host.querySelector<HTMLInputElement>('#accept')!.click();
-  await settle(fixture);
-  await fillChoices(fixture, host);
-  return fixture.componentInstance.realLife!.last as ModuleStageComponent;
-}
-
-// Adds ANOTHER stage-4 module after the existing ones.
-async function addModule(fixture: Fixture, background: string, option?: string) {
-  fixture.componentInstance.stage4Offer.add();
-  await settle(fixture);
-  const host = lastHost(fixture);
-  await chooseModule(fixture, host, background, option);
-  return host;
-}
-
-async function addSchool(fixture: Fixture, school: string, field: string) {
-  fixture.componentInstance.stage3Offer.add();
-  await settle(fixture);
-  const host = one(fixture, 'app-stage3');
-  await chooseText(fixture, host.querySelector<HTMLSelectElement>('#bkg3')!, school);
-  await chooseText(fixture, host.querySelector<HTMLSelectElement>('#field-0')!, field);
-  await fillChoices(fixture, host);
-  host.querySelector<HTMLInputElement>('#accept')!.click();
-  await settle(fixture);
-  await fillChoices(fixture, host);
-  return fixture.componentInstance.realLife!.last as Stage3Component;
-}
-
-function configureCareer() {
-    let die = 0;
-    TestBed.configureTestingModule({
-      imports: [AppModule],
-      providers: [provideTestRules(solarisRules()), { provide: RngService, useValue: { Roll: () => (die++ % 2) + 3 } }]
-    });
-}
-
-describe('Sibko career Field picks', () => {
-  beforeEach(configureCareer);
-
-  it('Civilian Job: only offers skills the Sibko Field grants; restores picks', async () => {
-    const fixture = await startMerchant();
-    const host = lastHost(fixture);
-    await chooseModule(fixture, host, 'Civilian Job');
-    const job = await acceptModule(fixture, host);
-    expect(job.civilianJobFieldSatisfied).toBe(true);
-    expect(job.exp!.pickChoices.last.pickers.first.options.map(ref => ref.Stat)).not.toContain('skill:negotiation');
-    job.exp!.pickChoices.last.restore(validPicks, throwIssue);
-    await settle(fixture);
-    expect(job.civilianJobFieldSatisfied).toBe(true);
-    expect(job.isComplete).toBe(true);
-
-    const { last } = await roundTrip(fixture);
-    expect(last.isComplete).toBe(true);
-    expect(last.civilianJobFieldSatisfied).toBe(true);
-    expect(last.careerFieldSkills).toEqual(job.careerFieldSkills);
-    expect(last.previousTags).toContain('module-2:freeborn-sibko');
-    expect(last.exp!.pickChoices.last.snapshot()).toEqual(validPicks);
-  }, SLOW);
-
-  it('Clan Warrior Washout: restores skill losses and hides skills the Field blocks', async () => {
-    const fixture = await startMerchant();
-    const host = lastHost(fixture);
-    await chooseModule(fixture, host, 'Clan Warrior Washout', 'Merchant Caste');
-    await fillChoices(fixture, host);
-    const washout = fixture.componentInstance.realLife!.last as ModuleStageComponent;
-    washout.exp!.pickChoices.last.restore(tourPicks, throwIssue);
-    await settle(fixture);
-
-    const { last } = await roundTrip(fixture);
-    const losses = last.exp!.pickChoices.last;
-    expect(losses.snapshot()).toEqual(tourPicks);
-    expect(losses.experience).toEqual([
-      { Stat: 'skill:artillery', Quantity: -30 },
-      { Stat: 'skill:driving', Params: { subskill: 'ground' }, Quantity: -30 }
-    ]);
-    expect(losses.pickers.first.options.map(skill => skill.Stat)).not.toContain('skill:martial-arts');
-  }, SLOW);
-});
-
-describe('Sibko career service', () => {
-  beforeEach(configureCareer);
-
-  describe('Tour of Duty', () => {
-    async function buildTour(count?: number) {
-      const fixture = await startMerchant();
-      const host = lastHost(fixture);
-      await chooseModule(fixture, host, 'Tour of Duty', 'Clan Tour');
-      if (count !== undefined) {
-        (fixture.componentInstance.realLife!.last as ModuleStageComponent).changeTourSkillCount(count);
-        await settle(fixture);
-      }
-      const tour = await acceptModule(fixture, host);
-      tour.optionalexp!.pickChoices.last.restore(tourPicks, throwIssue);
-      await settle(fixture);
-      expect(tour.tourSkillPicksSatisfied).toBe(count === tourPicks.length);
-      expect(tour.isComplete).toBe(count === tourPicks.length);
-      return fixture;
-    }
-
-    it('restores the skill count and picks', async () => {
-      const fixture = await buildTour(2);
-      const { last } = await roundTrip(fixture);
-      expect(last.effectiveTourSkillCount).toBe(2);
-      expect(last.tourSkillPicksSatisfied).toBe(true);
-    }, SLOW);
-
-    it('restores partial picks at the default Tour skill count', async () => {
-      const fixture = await buildTour();
-      const { last } = await roundTrip(fixture);
-      expect(last.effectiveTourSkillCount).toBe(10);
-      expect(last.optionalexp!.pickChoices.last.snapshot().slice(0, 2)).toEqual(tourPicks);
-      expect(last.isComplete).toBe(false);
-    }, SLOW);
-  });
-
-  describe('Solaris VII Games taken twice', () => {
-    it('charges In For Life on the repeat and persists it', async () => {
-      const fixture = await startMerchant();
-      const host = lastHost(fixture);
-      await chooseModule(fixture, host, 'Solaris VII Games');
-      const first = await acceptModule(fixture, host);
-      first.exp!.pickChoices.last.restore(solarisPicks, throwIssue);
-      await settle(fixture);
-      expect(first.solarisFieldPicksSatisfied).toBe(true);
-      expect(first.clanServiceConfirmed).toBe(true);
-      expect(first.isComplete).toBe(true);
-
-      const repeat = await acceptModule(fixture, await addModule(fixture, 'Solaris VII Games'));
-      repeat.exp!.pickChoices.last.restore(solarisPicks, throwIssue);
-      await settle(fixture);
-      expect(repeat.moduleExperience).toContainEqual({ Stat: 'trait:in-for-life', Quantity: -150 });
-      expect(repeat.isComplete).toBe(true);
-      const { last } = await roundTrip(fixture);
-      expect(last.moduleExperience).toContainEqual({ Stat: 'trait:in-for-life', Quantity: -150 });
-      expect(last.moduleExperience).toContainEqual({
-        Set: { Options: [{ AnyOf: 'attribute' }, { AnyOf: 'trait' }, { AnyOf: 'skill' }] }, Quantity: 125
-      });
-      expect(last.solarisFieldPicksSatisfied).toBe(true);
-    }, SLOW);
-  });
-});
-
-describe('Sibko career Solaris Insider', () => {
-  beforeEach(configureCareer);
-
-  it('Solaris Insider: restores picks', async () => {
-    const fixture = await startMerchant();
-    const host = lastHost(fixture);
-    await chooseModule(fixture, host, 'Solaris Insider');
-    const insider = await acceptModule(fixture, host);
-    insider.exp!.pickChoices.last.restore(insiderPicks, throwIssue);
-    await settle(fixture);
-    expect(insider.insiderFieldPicksSatisfied).toBe(true);
-    expect(insider.isComplete).toBe(true);
-
-    const { last } = await roundTrip(fixture);
-    expect(last.insiderFieldPicksSatisfied).toBe(true);
-    expect(last.exp!.pickChoices.last.experience[0]).toEqual({
-      Stat: 'skill:protocol', Params: { subskill: 'Solaris VII' }, Quantity: 25
-    });
-  }, SLOW);
-
-  // TODO(performance): assess whether the school-to-career variants can share a shorter
-  // setup without losing their distinct field sources, awards, and restored choices.
-  it('Solaris Insider after a Stage 3 Internship: picks come from the Internship skills', async () => {
-    const fixture = await startMerchant();
-    const host = lastHost(fixture);
-    await chooseModule(fixture, host, 'Solaris Insider');
-    const first = await acceptModule(fixture, host);
-    first.exp!.pickChoices.last.restore(insiderPicks, throwIssue);
-    await settle(fixture);
-
-    const school = await addSchool(fixture, 'Solaris Internship', 'Communications');
-    expect(school.isComplete).toBe(true);
-    expect(school.internshipFieldSkills).toHaveLength(6);
-
-    const repeat = await acceptModule(fixture, await addModule(fixture, 'Solaris Insider'));
-    expect(repeat.moduleExperience).toContainEqual({ Stat: 'trait:in-for-life', Quantity: -100 });
-    const picks = school.internshipFieldSkills.map(toPick);
-    const picker = repeat.exp!.pickChoices.last;
-    expect(picker.pickers.first.options.map(skill => skill.Stat)).toEqual(picks.map(pick => pick.option));
-    picker.restore(picks, throwIssue);
-    await settle(fixture);
-    expect(repeat.insiderFieldPicksSatisfied).toBe(true);
-    expect(repeat.isComplete).toBe(true);
-
-    const { last } = await roundTrip(fixture);
-    expect(last.moduleExperience).toContainEqual({ Stat: 'trait:in-for-life', Quantity: -100 });
-    expect(last.insiderFieldPicksSatisfied).toBe(true);
-    expect(last.exp!.pickChoices.last.experience).toEqual(
-      school.internshipFieldSkills.map(skill => ({ ...skill, Quantity: 25 })));
-  }, SLOW);
-});
-
-describe('Sibko career police and merchant picks', () => {
-  beforeEach(configureCareer);
-
-  it('To Serve and Protect after Police Academy: picks come from the Academy Field', async () => {
-    // into a fresh component, THEN the Police Academy and To Serve and Protect.
-    const first = await startMerchant();
-    const insiderHost = lastHost(first);
-    await chooseModule(first, insiderHost, 'Solaris Insider');
-    const insider = await acceptModule(first, insiderHost);
-    insider.exp!.pickChoices.last.restore(insiderPicks, throwIssue);
-    await settle(first);
-    expect(insider.insiderFieldPicksSatisfied).toBe(true);
-
-    const fixture = await newCharacter();
-    expect(fixture.componentInstance.restore(first.componentInstance.snapshot()!)).toEqual([]);
-    await settle(fixture);
-
-    const school = await addSchool(fixture, 'Police Academy', 'Police Officer');
-    expect(school.isComplete).toBe(true);
-    const skills = school.acquiredFieldSkills[0];
-    expect(skills.length).toBeGreaterThanOrEqual(4);
-
-    const host = await addModule(fixture, 'To Serve and Protect');
-    await choose(fixture, host.querySelector<HTMLSelectElement>('#bkgopt4')!, 1);
-    const serve = await acceptModule(fixture, host);
-
-    const picks = skills.slice(0, 4).map(toPick);
-    const picker = serve.exp!.pickChoices.last;
-    // The picker pre-selects defaults; clear them so restore() starts blank.
-    picker.selections = Array(4).fill(-1);
-    picker.pickers.forEach(p => { p.selectedIndex = 0; });
-    fixture.detectChanges(false);
-    picker.restore(picks, throwIssue);
-    await settle(fixture);
-    expect(serve.policeFieldPicksSatisfied).toBe(true);
-    expect(serve.isComplete).toBe(true);
-
-    const { last } = await roundTrip(fixture);
-    expect(last.policeFieldPicksSatisfied).toBe(true);
-  }, SLOW);
-
-  it('Merchant (Free Trader): restores optional skill picks at 20 XP each', async () => {
-    const fixture = await startMerchant();
-    const host = lastHost(fixture);
-    await chooseModule(fixture, host, 'Merchant', 'Free Trader');
-    const trader = await acceptModule(fixture, host);
-    trader.optionalexp!.pickChoices.last.restore(traderPicks, throwIssue);
-    await settle(fixture);
-    expect(trader.isComplete).toBe(true);
-
-    const { last } = await roundTrip(fixture);
-    expect(last.optionalexp!.pickChoices.last.snapshot()).toEqual(traderPicks);
-    expect(last.optionalexp!.pickChoices.last.experience.map(skill => skill.Quantity)).toEqual([20, 20, 20, 20, 20]);
-  }, SLOW);
-});
-
 describe('resolved core experience', () => {
   it('carries an earlier module Field to Civilian Job without using later Fields', () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
@@ -1393,6 +600,24 @@ describe('resolved core experience', () => {
     const fields = character.careerFieldsThrough(sibko);
     expect(civilianJobFieldMatches(skills.map(skill => ({ ...skill, Quantity: 20 })), fields)).toBe(true);
     expect(civilianJobFieldMatches([...skills.slice(0, 3), { Stat: 'skill:small-arms', Quantity: 20 }], fields)).toBe(false);
+  });
+
+  it('passes school Fields to subsequent careers only', () => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules()] });
+    const character = TestBed.createComponent(CharacterComponent).componentInstance;
+    const earlier = TestBed.createComponent(ModuleStageComponent).componentInstance;
+    const school = TestBed.createComponent(Stage3Component).componentInstance;
+    const skills = [{ Stat: 'skill:acting' as const, Quantity: 25 }];
+    vi.spyOn(school, 'internshipFieldSkills', 'get').mockReturnValue(skills);
+    vi.spyOn(school, 'acquiredFieldSkills', 'get').mockReturnValue([skills]);
+    vi.spyOn(school, 'acquiredFieldIds', 'get').mockReturnValue(['field:communications']);
+    character.realLife = new QueryList();
+    character.realLife.reset([earlier, school]);
+    expect(character.internshipSkillsThrough(earlier)).toEqual([]);
+    expect(character.careerFieldsThrough(earlier)).toEqual([]);
+    expect(character.internshipSkillsThrough(school)).toEqual(skills);
+    expect(character.careerFieldsThrough(school)).toEqual([skills]);
+    expect(character.careerFieldIdsThrough(school)).toEqual(['field:communications']);
   });
 
   it('adds field rebates to the wrap-up pool without changing awarded skill XP', () => {

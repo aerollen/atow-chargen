@@ -32,6 +32,36 @@ Give each state value one owner. Expose read-only Observables, keep writable Sub
 - Review remaining imperative update paths across the app and document why any exceptions remain. Keep rule calculations deterministic and independent of subscription order.
 - Run the full Angular suite, `npm run rules:verify` and `npm run roundtrip-characters`.
 
+## Epic — Load and combine rules by scope
+
+**Status:** Deferred. Decide whether rules collections and their tests belong in separate projects here or in a separate repository.
+
+Split the [bundled rules](src/app/rules-engine/rules-files.ts) into independently loadable collections. Keep the character generator small enough to build and test without the full published catalog.
+
+| Scope | Applies to |
+| --- | --- |
+| Core | Every setting and era |
+| Setting | One setting across its eras |
+| Era | One era within a setting |
+| Campaign | One campaign within a setting and era |
+| House | Any rule the group chooses to add, replace or disable across these scopes |
+
+### Work items and acceptance criteria
+
+1. **Classify existing rules.** Start with a rule shared across eras and an era-specific exception. Define the shared behavior once and keep each exception in its owning collection.
+
+2. **Load and combine collections.** Resolve core, setting, era and campaign rules in order, then apply selected house rules. Validate dependencies and report conflicting overrides. Switching collections must remove choices and effects unique to the previous selection.
+
+3. **Use the rules engine.** Express behavior through existing rule data, prerequisites and awards wherever possible. Put reusable mechanics in the engine and keep collection-specific decisions out of UI components.
+
+4. **Move tests with their rules.** Compare separate projects with a separate repository using the first migrated collection. Move source-specific fixtures and regression tests alongside each collection and verify them against the engine. Preserve coverage of awards, exclusions and era boundaries.
+
+5. **Minimize chargen dependencies.** Reuse [testWorld](src/app/rules-engine/testing/fixtures.ts) for engine, UI and persistence tests. Keep only the data and integration tests needed to verify loading, composition and character creation. Demonstrate that chargen tests pass without the full catalog.
+
+6. **Restore the same rules.** Record which collections a character uses. Verify save and restore with a campaign and house rules enabled. Report missing collections before applying a different set of rules.
+
+Coordinate with [User-defined homebrew content](#user-defined-homebrew-content) and [GM campaign requirements](#gm-campaign-requirements).
+
 ## TankWarrior eligibility alternatives (F01)
 
 **Status:** Deferred campaign options. Default to birth in 3107 or later ([ER:3145 p. 189](../atow-transcripts/rules/erareport3145/affiliations.md#inner-sphere-clans)). At minimum age 16 this implies 3123 for eligibility, not a blanket campaign unlock or completion of required Stage 4.
@@ -388,11 +418,12 @@ Show how each stat, skill and EXP total was calculated.
 
 **Status:** Deferred.
 
-Keep several characters in the browser and recover unfinished work.  This could probably be done via a browsers persistant storage.
+Use persistent browser storage to resume an unfinished character on the next visit. Reuse the current draft format and restore flow. Support multiple characters in the browser.
 
 ### Acceptance criteria
 
-- Changes are saved automatically.
+- Changes are saved automatically, including incomplete choices.
+- Reloading the page or reopening the app in the same browser profile automatically restores the last active draft, including the current stage and any restoration notices.
 - Characters can be created, renamed, duplicated and deleted, with confirmation before deletion.
 - Storage failures are reported.
 - JSON export remains available as a backup.

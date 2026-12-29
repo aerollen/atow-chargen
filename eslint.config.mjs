@@ -17,7 +17,7 @@ const noFilenameTitle = {
           callee = callee.callee ?? callee.tag;
         }
         while (callee.type === "MemberExpression") callee = callee.object;
-        if (!["describe", "it", "test"].includes(callee.name)) return;
+        if (!["it", "test"].includes(callee.name)) return;
         const text = title.type === "TemplateLiteral" && !title.expressions.length
           ? title.quasis[0].value.cooked : title.value;
         if (typeof text === "string" && names.has(titleKey(text))) {
@@ -39,7 +39,7 @@ export default [
     rules: {
       "local/no-filename-title": "error",
       "no-restricted-syntax": ["error", {
-        selector: "CallExpression[callee.name=/^(describe|it|test)$/] > Literal.arguments[value=/^[A-Z][a-zA-Z0-9]*Component( |$)/]",
+        selector: "CallExpression[callee.name=/^(it|test)$/] > Literal.arguments[value=/^[A-Z][a-zA-Z0-9]*Component( |$)/]",
         message: "Name the behavior, not the component already identified by the spec file.",
       }],
       "max-lines-per-function": ["warn", { max: 80, skipBlankLines: true, skipComments: true }],

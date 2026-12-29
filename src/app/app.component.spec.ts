@@ -25,11 +25,17 @@ const loadFile = async (fixture: Awaited<ReturnType<typeof create>>, text: strin
   await settle(fixture);
 };
 
-describe('startup and panels', () => {
+describe('AppComponent', () => {
   beforeEach(setup);
 
   afterEach(cleanup);
 
+  describe('startup and panels', startupAndPanels);
+
+  describe('file handling', fileHandling);
+});
+
+function startupAndPanels() {
   it('should create the app', async () => {
     const fixture = await create();
     expect(fixture.componentInstance.title).toEqual('atow');
@@ -58,13 +64,9 @@ describe('startup and panels', () => {
     expect(actions.hidden).toBe(false);
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
   });
-});
+}
 
-describe('file handling', () => {
-  beforeEach(setup);
-
-  afterEach(cleanup);
-
+function fileHandling() {
   it('saves the character as a JSON file named after them', async () => {
     const fixture = await create();
     one<HTMLInputElement>(fixture, '#newchar').click();
@@ -124,4 +126,4 @@ describe('file handling', () => {
     expect(fileName(' Kai  O\'Neil ')).toBe('Kai-O-Neil');
     expect(fileName('')).toBe('character');
   });
-});
+}

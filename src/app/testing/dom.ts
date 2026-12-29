@@ -56,3 +56,21 @@ export async function type(fixture: ComponentFixture<unknown>, input: HTMLInputE
 export function optionTexts(select: HTMLSelectElement): string[] {
   return [...select.options].filter(option => !option.hidden).map(option => option.textContent?.trim() ?? '');
 }
+
+/** Complete required form choices that are incidental to a stage scenario. */
+export async function fillChoices(fixture: ComponentFixture<unknown>, host: Element = root(fixture)) {
+  for (let i = 0; i < 30; i++) {
+    const clanService = host.querySelector<HTMLInputElement>('input.clan-service:not(:checked)');
+    if (clanService) {
+      clanService.checked = true;
+      clanService.dispatchEvent(new Event('change'));
+      await settle(fixture);
+      continue;
+    }
+    const input = [...host.querySelectorAll<HTMLInputElement>('input[type="text"]')].find(item => !item.value);
+    if (input) { await type(fixture, input, 'Test'); continue; }
+    const select = [...host.querySelectorAll<HTMLSelectElement>('select[title="or"], app-stat-choice select')].find(item => item.selectedIndex <= 0 && [...item.options].some((option, index) => index > 0 && !option.disabled));
+    if (select) { await choose(fixture, select, [...select.options].findIndex((option, index) => index > 0 && !option.disabled)); continue; }
+    break;
+  }
+}

@@ -907,8 +907,7 @@ describe('service and trade', () => {
   });
 });
 
-async function startSolarisInsider() {
-  TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+async function startSolarisInsider(internship?: Award[]) {
   const rules = TestBed.inject(RulesService);
   const view = TestBed.createComponent(ModuleStageComponent);
   view.componentRef.setInput('stage', 4);
@@ -917,12 +916,42 @@ async function startSolarisInsider() {
   view.componentRef.setInput('campaignYear', 3100);
   const primary = rules.affiliations(rules.year(3076)!).find(item => item.Id === 'affiliation:invading-clan')!;
   view.componentRef.setInput('affiliation', new Affiliation(primary));
+  if (internship) {
+    view.componentRef.setInput('priorTags', ['school:solaris-internship', 'module-4:solaris-insider']);
+    view.componentRef.setInput('internshipSkills', internship);
+  }
   await settle(view);
   await chooseText(view, '#bkg4', 'Solaris Insider');
   return view;
 }
 
 describe('Solaris Insider', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+  });
+
+  it('restores the Solaris Insider Protocol subskill and its XP', async () => {
+    const view = await startSolarisInsider();
+    const stage = view.componentInstance;
+    const report = (message: string) => { throw new Error(message); };
+    const savedPicks = [
+      { option: 'skill:protocol' as const, params: { subskill: 'Solaris VII' } },
+      ...['administration', 'leadership', 'negotiation', 'training', 'sensor-operations'].map(id => ({ option: `skill:${id}` as const }))
+    ];
+    stage.exp!.pickChoices.last.restore(savedPicks, report);
+    stage.restore(stage.snapshot(), report);
+    expect(stage.insiderFieldPicksSatisfied).toBe(true);
+    expect(stage.exp!.pickChoices.last.experience[0]).toEqual({
+      Stat: 'skill:protocol', Params: { subskill: 'Solaris VII' }, Quantity: 25
+    });
+    const internship = stage.exp!.pickChoices.last.experience;
+    const repeat = (await startSolarisInsider(internship)).componentInstance;
+    repeat.exp!.pickChoices.last.restore(savedPicks, report);
+    repeat.restore(repeat.snapshot(), report);
+    expect(repeat.exp!.pickChoices.last.experience).toEqual(internship);
+    expect(repeat.moduleExperience).toContainEqual({ Stat: 'trait:in-for-life', Quantity: -100 });
+  });
+
   it('uses Solaris Insider fallback fields only without an Internship and preserves the source repeat penalty', async () => {
     const view = await startSolarisInsider();
     const picks = view.componentInstance.exp!.pickChoices.last;
@@ -984,7 +1013,15 @@ describe('civilian and Solaris skills', () => {
     view.componentRef.setInput('careerFieldSkills', [skills]);
     await settle(view);
     await chooseText(view, '#bkg4', 'Civilian Job');
-    const picks = view.componentInstance.exp!.pickChoices.last;
+    const stage = view.componentInstance;
+    const saved = skills.map(skill => ({ option: skill.Stat }));
+    const report = (message: string) => { throw new Error(message); };
+    stage.exp!.pickChoices.last.restore(saved, report);
+    stage.restore(stage.snapshot(), report);
+    const picks = stage.exp!.pickChoices.last;
+    expect(picks.snapshot()).toEqual(saved);
+    expect(picks.pickers.first.options.map(skill => skill.Stat)).not.toContain('skill:negotiation');
+    expect(stage.civilianJobFieldSatisfied).toBe(true);
     const reports: string[] = [];
     picks.restore([{ option: 'skill:small-arms' }, ...skills.slice(1).map(skill => ({ option: skill.Stat }))], issue => reports.push(issue));
     await settle(view);
@@ -993,7 +1030,7 @@ describe('civilian and Solaris skills', () => {
     expect(view.componentInstance.isComplete).toBe(false);
   });
 
-  it('checks Solaris picks from Military Fields, excluding Officer Training and deferring ambiguous Tech Fields', async () => {
+  async function solarisGames(repeated: boolean) {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const rules = TestBed.inject(RulesService);
     const view = TestBed.createComponent(ModuleStageComponent);
@@ -1003,12 +1040,32 @@ describe('civilian and Solaris skills', () => {
     view.componentRef.setInput('campaignYear', 3100);
     const primary = rules.affiliations(rules.year(3076)!).find(item => item.Id === 'affiliation:invading-clan')!;
     view.componentRef.setInput('affiliation', new Affiliation(primary));
-    view.componentRef.setInput('priorTags', ['field:clan-cavalry', 'field:officer-training']);
+    view.componentRef.setInput('priorTags', ['field:clan-cavalry', 'field:officer-training', ...(repeated ? ['module-4:solaris-vii-games'] : [])]);
     view.componentRef.setInput('careerFieldIds', ['field:clan-cavalry', 'field:officer-training']);
-    const cavalry = ['artillery', 'driving', 'gunnery', 'sensor-operations', 'tactics', 'small-arms'].map(id => ({ Stat: `skill:${id}` as const }));
+    const cavalry = ['artillery', 'martial-arts', 'melee-weapons', 'sensor-operations', 'running', 'small-arms'].map(id => ({ Stat: `skill:${id}` as const }));
     view.componentRef.setInput('careerFieldSkills', [cavalry, [{ Stat: 'skill:leadership' }]]);
     await settle(view);
     await chooseText(view, '#bkg4', 'Solaris VII Games');
+    return { view, cavalry };
+  }
+
+  it('restores the Military Field picks and repeat penalty for Solaris VII Games', async () => {
+    const { view, cavalry } = await solarisGames(true);
+    const stage = view.componentInstance;
+    const report = (message: string) => { throw new Error(message); };
+    const saved = cavalry.map(skill => ({ option: skill.Stat }));
+    stage.exp!.pickChoices.last.restore(saved, report);
+    stage.restore(stage.snapshot(), report);
+    expect(stage.exp!.pickChoices.last.snapshot()).toEqual(saved);
+    expect(stage.solarisFieldPicksSatisfied).toBe(true);
+    expect(stage.moduleExperience).toContainEqual({ Stat: 'trait:in-for-life', Quantity: -150 });
+    expect(stage.moduleExperience).toContainEqual({
+      Set: { Options: [{ AnyOf: 'attribute' }, { AnyOf: 'trait' }, { AnyOf: 'skill' }] }, Quantity: 125
+    });
+  });
+
+  it('checks Solaris picks from Military Fields, excluding Officer Training and deferring ambiguous Tech Fields', async () => {
+    const { view, cavalry } = await solarisGames(false);
     const picks = view.componentInstance.exp!.pickChoices.last;
     expect(picks.pickers.first.options).toEqual(cavalry);
     expect(view.componentInstance.solarisFieldProvenanceComplete).toBe(true);
@@ -1092,6 +1149,15 @@ describe('Tour of Duty', () => {
     await chooseText(first, '#bkg4', 'Tour of Duty');
     await chooseText(first, '#bkgopt4', 'Clan Tour');
     expect(first.componentInstance.effectiveTourSkillCount).toBe(10);
+    const report = (message: string) => { throw new Error(message); };
+    const partial = [{ option: 'skill:artillery' }];
+    first.componentInstance.optionalexp!.pickChoices.last.restore(partial, report);
+    const loaded = await make();
+    loaded.componentInstance.restore(first.componentInstance.snapshot(), report);
+    expect(loaded.componentInstance.effectiveTourSkillCount).toBe(10);
+    expect(loaded.componentInstance.optionalexp!.pickChoices.last.snapshot()[0]).toEqual(partial[0]);
+    expect(loaded.componentInstance.tourSkillPicksSatisfied).toBe(false);
+    expect(loaded.componentInstance.isComplete).toBe(false);
     first.componentInstance.changeTourSkillCount(1);
     await settle(first);
     await checkTourSkillChanges(first);

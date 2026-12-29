@@ -176,6 +176,12 @@ describe('Golden Century origins', () => {
     const choices = rules.affiliations(year, { ...context, goldenCentury: true });
     if (campaignYear < 2800 || campaignYear > 2950) return expect(choices).toEqual(ordinary);
     expect(choices.map(a => a.Id)).toEqual(['affiliation:homeworld-clan']);
+    // Golden Century pp. 18–19: Widowmaker uses Wolf; Wolverine and Wolf-in-Exile are unavailable.
+    expect(choices[0].Subaffiliations.map(s => s.Label).sort()).toEqual([
+      'Blood Spirit', 'Burrock', 'Cloud Cobra', 'Coyote', 'Fire Mandrill', 'Ghost Bear', 'Goliath Scorpion',
+      "Hell's Horses", 'Ice Hellion', 'Jade Falcon', 'Mongoose', 'Nova Cat', 'Sea Fox', 'Smoke Jaguar',
+      'Snow Raven', 'Star Adder', 'Steel Viper', 'Wolf'
+    ]);
     const clan = (id: string) => choices[0].Subaffiliations.find(s => s.Id === 'subaffiliation:clan-' + id)!;
     checkEarlyClanAwards(clan);
     checkClanLanguageChoices(clan);
