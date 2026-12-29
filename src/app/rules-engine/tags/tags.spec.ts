@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TagRegistry, isTagId, tagId } from './tags';
 
-describe('tags', () => {
+describe('tag identifiers and implications', () => {
   it('builds namespaced ids from display names', () => {
     expect(tagId('affiliation', "Alpha's Beta-Gamma  League")).toBe('affiliation:alphas-beta-gamma-league');
     expect(tagId('Stage 4', 'Délta / Epsilon')).toBe('stage-4:delta-epsilon');

@@ -22,17 +22,20 @@ it('shows a points-only result without changing the starting allotment', async (
 });
 
 /* The test setting's limits: years 1 to 200, starting in 100 at age 20, at least 16. */
-describe('VitalsComponent', () => {
-  let component: VitalsComponent;
-  let fixture: ComponentFixture<VitalsComponent>;
+let component: VitalsComponent;
 
-  beforeEach(async () => {
-    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules()] });
-    fixture = TestBed.createComponent(VitalsComponent);
-    component = fixture.componentInstance;
-    fixture.componentRef.setInput('character', new Character({ Option: Option.Create }));
-    await settle(fixture);
-  });
+let fixture: ComponentFixture<VitalsComponent>;
+
+const setup = async () => {
+  TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules()] });
+  fixture = TestBed.createComponent(VitalsComponent);
+  component = fixture.componentInstance;
+  fixture.componentRef.setInput('character', new Character({ Option: Option.Create }));
+  await settle(fixture);
+};
+
+describe('age and year', () => {
+  beforeEach(setup);
 
   it('starts from the rules’ defaults and limits', () => {
     expect(component.age.startingYear).toBe(100);
@@ -80,6 +83,10 @@ describe('VitalsComponent', () => {
     component.age.startingAge = 10;
     expect(component.age.startingAge).toBe(16);
   });
+});
+
+describe('name and archetype', () => {
+  beforeEach(setup);
 
   it('persists a changed character name and emits the character', async () => {
     let emitted: Character | undefined;
@@ -150,6 +157,10 @@ describe('VitalsComponent', () => {
     expect(component.character.archetype).toBeUndefined();
     expect(problems).toContain("the archetype 'archetype:missing' isn't offered");
   });
+});
+
+describe('birth year constraints', () => {
+  beforeEach(setup);
 
   describe('keeps the birth year before the starting year', () => {
     it('when the birth year changes', () => {

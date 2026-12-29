@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SetExpAllocation } from './set-exp-allocation';
 
-describe('SetExpAllocation', () => {
+describe('XP pool distribution', () => {
   it('tracks allocated XP, remaining pool, and completion', () => {
     const allocation = new SetExpAllocation(100);
     expect(allocation.remaining()).toBe(100);

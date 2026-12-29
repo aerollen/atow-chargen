@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FieldPicks } from './field-picks';
 
-describe('FieldPicks', () => {
+describe('distinct Field selections', () => {
   it('tracks distinct picks and reports completion', () => {
     const picks = new FieldPicks(2);
     expect(picks.isComplete()).toBe(false);

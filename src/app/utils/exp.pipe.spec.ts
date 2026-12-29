@@ -4,7 +4,7 @@ import { ExpPipe } from './exp.pipe';
 import { RulesService } from '../rules-engine/rules.service';
 import { TestBed } from '@angular/core/testing';
 
-describe('ExpPipe', () => {
+describe('signed XP labels', () => {
   let pipe: ExpPipe;
 
   beforeEach(() => {  

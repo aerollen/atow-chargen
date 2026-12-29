@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { StatChoice } from './stat-choice';
 
-describe('StatChoice', () => {
+describe('required stat parameters', () => {
   it('tracks required parameter selections and completion', () => {
     const empty = new StatChoice([]);
     expect(empty.isComplete()).toBe(true);

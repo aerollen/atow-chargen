@@ -1,6 +1,6 @@
 import { CharacterAge } from './character-age';
 
-describe('CharacterAge', () => {
+describe('age and birth year limits', () => {
   it('preserves birth year when the starting year changes and clamps age', () => {
     const age = new CharacterAge({ earliest: 2400, latest: 3150 }, 16, 3050, 20);
     age.startingYear = 3060;

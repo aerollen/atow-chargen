@@ -32,7 +32,7 @@ describe('LifeEventDraft', () => {
   });
 });
 
-describe('LifeEventModifiers', () => {
+describe('accepting and restoring modifiers', () => {
   it('freezes selected modifiers on acceptance and restores them', () => {
     const modifiers = new LifeEventModifiers();
     const suggested = [{ label: 'Luck', value: 1 }];

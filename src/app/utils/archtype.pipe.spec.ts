@@ -4,7 +4,7 @@ import { RulesService } from '../rules-engine/rules.service';
 import { testRules } from '../rules-engine/testing/fixtures';
 import { ArchtypePipe } from './archtype.pipe';
 
-describe('ArchtypePipe', () => {
+describe('archetype labels', () => {
   let pipe: ArchtypePipe;
 
   beforeEach(() => {

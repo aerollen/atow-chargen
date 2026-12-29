@@ -137,22 +137,35 @@ it('offers and restores Officer Training before a grade is chosen, retaining the
   }
 });
 
-describe('Stage3Component', () => {
-  let fixture: ComponentFixture<Stage3Component>;
-  let component: Stage3Component;
+let fixture: ComponentFixture<Stage3Component>;
 
-  const [north] = testRules().affiliations(year(100));
+let component: Stage3Component;
 
-  const create = async (priorTags: TagId[] = [], ending = 200) => {
-    fixture = TestBed.createComponent(Stage3Component);
-    component = fixture.componentInstance;
-    fixture.componentRef.setInput('startingYear', new BehaviorSubject(100));
-    fixture.componentRef.setInput('campaignYear', year(ending));
-    fixture.componentRef.setInput('affiliation', new Affiliation(north));
-    fixture.componentRef.setInput('priorTags', priorTags);
-    fixture.componentRef.setInput('birthYear', 82);
-    await settle(fixture);
-  };
+const [north] = testRules().affiliations(year(100));
+
+const create = async (priorTags: TagId[] = [], ending = 200) => {
+  fixture = TestBed.createComponent(Stage3Component);
+  component = fixture.componentInstance;
+  fixture.componentRef.setInput('startingYear', new BehaviorSubject(100));
+  fixture.componentRef.setInput('campaignYear', year(ending));
+  fixture.componentRef.setInput('affiliation', new Affiliation(north));
+  fixture.componentRef.setInput('priorTags', priorTags);
+  fixture.componentRef.setInput('birthYear', 82);
+  await settle(fixture);
+};
+
+const button = (text: string) => all<HTMLButtonElement>(fixture, 'button').find(element => element.textContent?.trim() === text);
+
+const setup = () => {
+  let die = 0;
+  TestBed.configureTestingModule({
+    imports: [AppModule],
+    providers: [provideTestRules(), { provide: RngService, useValue: { Roll: () => (die++ % 2) + 3 } }]
+  });
+};
+
+describe('school and Field access', () => {
+  beforeEach(setup);
 
   it('uses the shared campaign year input and responds to changes', async () => {
     await create([], 103);
@@ -162,16 +175,6 @@ describe('Stage3Component', () => {
     await settle(fixture);
     expect(component.context.years?.campaign).toBe(101);
     expect(component.isComplete).toBe(false);
-  });
-
-  const button = (text: string) => all<HTMLButtonElement>(fixture, 'button').find(element => element.textContent?.trim() === text);
-
-  beforeEach(() => {
-    let die = 0;
-    TestBed.configureTestingModule({
-      imports: [AppModule],
-      providers: [provideTestRules(), { provide: RngService, useValue: { Roll: () => (die++ % 2) + 3 } }]
-    });
   });
 
   it('starts with a field of the first level', async () => {
@@ -215,6 +218,10 @@ describe('Stage3Component', () => {
     expect(component.affYear).toBe(105);
     expect(component.grantedTags).toContain('field-level:advanced');
   });
+});
+
+describe('Field limits and restore', () => {
+  beforeEach(setup);
 
   it('removes a field and any that needed its level', async () => {
     await create();

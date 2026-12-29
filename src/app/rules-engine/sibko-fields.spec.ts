@@ -5,7 +5,7 @@ import { moduleFieldRequirements, separateFieldRebate } from '../chargen/stages/
 import { validateRules } from './validate';
 import { evaluate } from './evaluate';
 
-describe('Sibko field awards', () => {
+describe('naval and specialist awards', () => {
   it.each([['freeborn', 200], ['trueborn', 150]] as const)('funds %s naval schooling from flexible XP', (kind, pool) => {
     const rules = new Rules(bundledRules);
     const module = rules.modules(rules.year(3076)!, 2).find(m => m.Id === `module-2:${kind}-sibko`)!;
@@ -26,6 +26,7 @@ describe('Sibko field awards', () => {
       expect(requirements[0]).toMatchObject({ And: expect.not.arrayContaining([{ Tag: 'field:pilot-dropship' }]) });
     }
   });
+
   it.each([2870, 2871, 2872])('limits advanced Elemental training to eligible Clans after 2870 (%i)', year => {
     const rules = new Rules(bundledRules);
     const sibko = rules.modules(rules.year(year)!, 2).find(m => m.Id === 'module-2:trueborn-sibko')!;
@@ -42,6 +43,7 @@ describe('Sibko field awards', () => {
     expect(allowed('affiliation:clan-hells-horses')).toBeUndefined();
     expect(allowed('affiliation:clan-snow-raven')).toBe(false);
   });
+
   it('backs every bundled module Field tag with an unconditional explicit Field award', () => {
     const findings: string[] = [];
     for (const module of bundledRules.modules.Modules) {
@@ -49,15 +51,16 @@ describe('Sibko field awards', () => {
         for (const event of entity.Timeline) {
           const info = 'Add' in event ? event.Add : 'Set' in event ? event.Set : undefined;
           if (!info) continue;
-          for (const tag of (info.Tags ?? []).filter(tag => tag.startsWith('field:'))) {
+          info.Tags?.filter(tag => tag.startsWith('field:')).forEach(tag => {
             if (!info.FieldAwards?.some(award => award.Field === tag)) findings.push(`${module.Id}/${entity.Id}: ${tag} has no explicit award`);
             if (info.Experience?.some(entry => entry.If)) findings.push(`${module.Id}/${entity.Id}: ${tag} has conditional rows`);
-          }
+          });
         }
       }
     }
     expect(findings).toEqual([]);
   });
+
   it('derives Sibko awards from the shared field definition', () => {
     const files = structuredClone(bundledRules);
     const basic = files.fields.Fields.find(field => field.Id === 'field:clan-basic-training')!;
@@ -75,6 +78,9 @@ describe('Sibko field awards', () => {
     expect(module.Experience).toContainEqual({ Stat: 'skill:running', Quantity: 30 });
     expect(module.Experience).not.toContainEqual({ Stat: 'skill:martial-arts', Quantity: 30 });
   });
+});
+
+describe('Field definitions', () => {
   it('reports field awards that cannot be resolved', () => {
     const files = structuredClone(bundledRules);
     const module = files.modules.Modules.find(entry => entry.Id === 'module-2:freeborn-sibko')!;
@@ -83,6 +89,7 @@ describe('Sibko field awards', () => {
     first.Add.FieldAwards![0].RulesYear = 2800;
     expect(validateRules(new Rules(files)).join()).toContain('field:clan-basic-training');
   });
+
   it('defines the core Clan training fields and their source skills', () => {
     const rules = new Rules(bundledRules);
     const fields = rules.fields(rules.year(3076)!);
@@ -96,6 +103,7 @@ describe('Sibko field awards', () => {
     expect(aerospace.Skills).toHaveLength(5);
     expect(protomech.Skills).toHaveLength(5);
   });
+
   it('includes Artillery and all five Cavalry field rebates', () => {
     const rules = new Rules(bundledRules);
     const sibko = rules.modules(rules.year(3076)!, 2).find(module => module.Id === 'module-2:freeborn-sibko')!;
@@ -103,6 +111,7 @@ describe('Sibko field awards', () => {
     expect(cavalry.Experience).toContainEqual({ Stat: 'skill:artillery', Quantity: 50 });
     expect(cavalry.Experience.find(entry => 'Set' in entry)?.Quantity).toBe(286);
   });
+
   it('records field identities for Sibko training branches', () => {
     const rules = new Rules(bundledRules);
     for (const id of ['module-2:freeborn-sibko', 'module-2:trueborn-sibko']) {
@@ -114,6 +123,7 @@ describe('Sibko field awards', () => {
       expect(sibko.Options.find(option => option.Id === 'mechwarrior')!.Tags).toContain('field:clan-mechwarrior');
     }
   });
+
   it('applies shared field requirements while exempting freeborn phenotype only', () => {
     const rules = new Rules(bundledRules);
     const elemental = rules.fields(rules.year(3076)!).find(field => field.Id === 'field:clan-elemental')!;
@@ -123,6 +133,9 @@ describe('Sibko field awards', () => {
     expect(JSON.stringify(freeborn)).toContain('attribute:body');
     expect(JSON.stringify(trueborn)).toContain('trait:phenotype');
   });
+});
+
+describe('rebates and flexible awards', () => {
   it('keeps Infantry Basic Training distinct from Clan Basic Training', () => {
     const rules = new Rules(bundledRules);
     const infantry = rules.fields(rules.year(3076)!).find(field => field.Id === 'field:infantry')!;
@@ -130,6 +143,7 @@ describe('Sibko field awards', () => {
     expect(evaluate(requirement, { registry: rules.tags, tags: ['field:clan-basic-training'], known: 'all' })).toBe(false);
     expect(evaluate(requirement, { registry: rules.tags, tags: ['field:basic-training'], known: 'all' })).toBe(true);
   });
+
   it('applies both Advanced Elemental attribute penalties (core p. 69)', () => {
     const rules = new Rules(bundledRules);
     const sibko = rules.modules(rules.year(3076)!, 2).find(m => m.Id === 'module-2:trueborn-sibko')!;
@@ -148,6 +162,7 @@ describe('Sibko field awards', () => {
     expect(separateFieldRebate(option.Experience, 86, false).find(entry => 'Set' in entry)?.Quantity).toBe(200);
     expect(separateFieldRebate(option.Experience, 86, true).find(entry => 'Set' in entry)?.Quantity).toBe(286);
   });
+
   it.each([
     ['freeborn-sibko', 'aerospace', 200], ['freeborn-sibko', 'cavalry', 200],
     ['freeborn-sibko', 'elemental', 100], ['freeborn-sibko', 'infantry-non-elemental', 150], ['freeborn-sibko', 'mechwarrior', 150],

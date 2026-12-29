@@ -6,7 +6,7 @@ import { provideTestRules } from '../../../rules-engine/testing/fixtures';
 import { chooseText, one, optionTexts, type } from '../../../testing/dom';
 import { NewaffComponent } from './newaff.component';
 
-describe('NewaffComponent', () => {
+describe('changing affiliation', () => {
   let fixture: ComponentFixture<NewaffComponent>;
   let component: NewaffComponent;
   let completions: Award[][];
@@ -74,7 +74,11 @@ describe('NewaffComponent', () => {
   });
 });
 
-describe('NewaffComponent campaign context', () => {
+const setup = () => TestBed.configureTestingModule({ imports: [AppModule] });
+
+describe('recruitment and naval caste', () => {
+  beforeEach(setup);
+
   it('limits Independent/Mercenary to Stage 0 and restores its other Skill (core p. 63)', async () => {
     const fixture = TestBed.createComponent(NewaffComponent);
     fixture.componentRef.setInput('currentYear', 3076);
@@ -127,6 +131,10 @@ describe('NewaffComponent campaign context', () => {
     expect(origin.reqs).toContainEqual({ Stat: 'trait:phenotype', Params: { phenotype: 'aerospace' }, Present: true });
     expect(JSON.stringify(origin.reqs)).not.toContain('Sum');
   });
+});
+
+describe('Jade Falcon', () => {
+  beforeEach(setup);
 
   it('restores the younger Jade Falcon package with its Survival choice and caste', async () => {
     const make = () => {
@@ -186,7 +194,10 @@ describe('NewaffComponent campaign context', () => {
       expect(component.serviceYearValid).toBe(year <= 3075);
     }
   });
-  beforeEach(() => TestBed.configureTestingModule({ imports: [AppModule] }));
+});
+
+describe('Clan castes', () => {
+  beforeEach(setup);
 
   it('carries Steel Viper Trueborn into requirements only for a Warrior selection', async () => {
     const fixture = TestBed.createComponent(NewaffComponent);
@@ -251,6 +262,10 @@ describe('NewaffComponent campaign context', () => {
     expect(restored.componentInstance.currentAffiliation?.overlay?.Id).toBe('caste:merchant');
     expect(restored.componentInstance.experience).toContainEqual({ Stat: 'attribute:charisma', Quantity: 75 });
   });
+});
+
+describe('Mystic and Capellan choices', () => {
+  beforeEach(setup);
 
   it('marks Mystic as requiring GM permission without blocking its selection', async () => {
     const fixture = TestBed.createComponent(NewaffComponent);

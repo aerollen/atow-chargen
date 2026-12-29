@@ -5,7 +5,7 @@ import { ReqPipe } from '../../../utils/requirement.pipe';
 import { ReqDisplayComponent } from '../../../utils/reqs/requirement-display.component';
 import { WrapUpStatRow, WrapUpStatRowComponent } from './wrap-up-stat-row.component';
 
-describe('WrapUpStatRow', () => {
+describe('XP action limits', () => {
   it('holds stat display state and guarded XP actions', () => {
     const run = vi.fn();
     const row = new WrapUpStatRow(
@@ -25,7 +25,7 @@ describe('WrapUpStatRow', () => {
   });
 });
 
-describe('WrapUpStatRowComponent', () => {
+describe('stat details and XP adjustments', () => {
   const row: WrapUpStatRow = {
     increase: { enabled: true, title: 'Raise to Minimum (+75 XP)', run: vi.fn() },
     decrease: { enabled: true, title: 'Optimize +25 XP', run: vi.fn() },

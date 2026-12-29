@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { testRules } from '../../../rules-engine/testing/fixtures';
 import { CharacterVitals } from './character-vitals';
 
-describe('CharacterVitals', () => {
+describe('starting XP and vitals restoration', () => {
   it('enforces minimum starting XP and round-trips vitals', () => {
     const vitals = new CharacterVitals(testRules().vitals);
     vitals.setStartingXp(1000);

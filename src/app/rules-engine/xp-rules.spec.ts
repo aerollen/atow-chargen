@@ -7,7 +7,7 @@ import { XpLedger } from './xp';
 
 const catalog = new Catalog(bundledRules.catalog);
 
-describe('purchased levels and optimization (core rules)', () => {
+describe('traits and provenance', () => {
   it('requires the full Alternate ID cost and all bundled traits declare their levels', () => {
     expect(catalog.level('trait:alternative-id', 100)).toBe(0);
     expect(catalog.level('trait:alternative-id', 200)).toBe(2);
@@ -87,7 +87,9 @@ describe('purchased levels and optimization (core rules)', () => {
     expect(catalog.level('trait:slow-learner', -300)).toBe(-3);
     expect(catalog.level('trait:poor-vision', -100)).toBe(0);
   });
+});
 
+describe('learning and caps', () => {
   it('applies negative learning traits at their signed purchased levels', () => {
     const slow = new XpLedger(catalog).add({ Stat: 'trait:slow-learner' }, -300);
     const gremlins = new XpLedger(catalog).add({ Stat: 'trait:gremlins' }, -300);
@@ -165,7 +167,9 @@ describe('purchased levels and optimization (core rules)', () => {
     expect(new XpLedger(catalog).add({ Stat: 'trait:poor-vision' }, -100)
       .excessXp({ Stat: 'trait:poor-vision' })).toBe(100);
   });
+});
 
+describe('refunds and cancellation', () => {
   it('refunds positive XP for all negative traits, keeping flexible traits', () => {
     expect(resolveOpposedTraits(catalog, [{ Stat: 'trait:bloodmark', Quantity: 50 }]))
       .toEqual({ awards: [], refundedXp: 50 });
@@ -227,7 +231,9 @@ describe('purchased levels and optimization (core rules)', () => {
       { Stat: 'skill:language', Params: { subskill: 'Japanese' }, Quantity: 52 }]).awards
       .some(a => a.Stat === 'trait:illiterate')).toBe(false);
   });
+});
 
+describe('aptitude and skill classification', () => {
   it('prices Natural Aptitude for its selected skill, not any legal TP value', () => {
     const ref = { Stat: 'trait:natural-aptitude' as const, Params: { skill: 'skill:computers' } };
     const ledger = new XpLedger(catalog).add(ref, 300);

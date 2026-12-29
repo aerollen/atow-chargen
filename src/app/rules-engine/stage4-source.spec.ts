@@ -11,7 +11,7 @@ const moduleAt = (id: string, year = 3076) => rules.modules(rules.year(year)!, 4
 const choose = { subskill: { Choose: true as const } };
 const conditional = (tag: string) => ({ And: [{ Tag: tag }, { Not: { Tag: 'choice:covert-independent-current' } }] });
 
-describe('Stage 4 source awards', () => {
+describe('module eligibility', () => {
   it.each([2784, 3076, 3101])('allows Cloister without Sibko, Washout or held Fields in %i', year => {
     const module = moduleAt('cloister-training', year);
     const ledger = new XpLedger(rules.catalog);
@@ -24,6 +24,7 @@ describe('Stage 4 source awards', () => {
     expect(evaluate(module.Prereq!, { ...ctx, tags: [...tags] })).toBe(true);
     if (year < 3101) expect(module.Citation?.Page).toBe(75);
   });
+
   it('resolves Covert faction awards from bundled core affiliations', () => {
     const entries = moduleAt('covert-operations').Experience.filter(entry => entry.If);
     const reachable = rules.affiliations(rules.year(3076)!).filter(primary =>
@@ -81,7 +82,9 @@ describe('Stage 4 source awards', () => {
       expect(tour.Duration).toBe(duration);
     }
   );
+});
 
+describe('careers and service', () => {
   it.each([2788, 2951, 3076])('replaces normal Covert affiliation awards with the complete Independent package in %s', year => {
     const entries = moduleAt('covert-operations', year).Experience;
     const ctx = { registry: rules.tags, tags: ['choice:covert-independent-current', 'affiliation:federated-suns'] as const, known: 'all' as const };
@@ -99,6 +102,7 @@ describe('Stage 4 source awards', () => {
       { Stat: 'skill:streetwise', Params: choose, Quantity: 35 }, { Stat: 'skill:tactics', Params: choose, Quantity: 35 }
     ]));
   });
+
   it.each([['clan-warrior-washout', 3076], ['cloister-training', 2784], ['cloister-training', 2831], ['cloister-training', 3101], ['postgraduate-studies', 3076], ['protomech-pilot-training', 3076]] as const)('rejects repeating %s in %s', (id, year) => {
     const prereq = moduleAt(id, year).Prereq!;
     expect(JSON.stringify(prereq)).toContain(JSON.stringify({ Not: { Tag: `module-4:${id}` } }));
@@ -106,6 +110,7 @@ describe('Stage 4 source awards', () => {
     expect(evaluate(noRepeat, { registry: rules.tags, tags: [], known: 'all' })).toBe(true);
     expect(evaluate(noRepeat, { registry: rules.tags, tags: [`module-4:${id}`], known: 'all' })).toBe(false);
   });
+
   it.each([2788, 2951, 3076])('offers the complete Free Worlds League Covert package in %s', year => {
     const entries = moduleAt('covert-operations', year).Experience.filter(entry => entry.If && evaluate(entry.If, { registry: rules.tags, tags: ['affiliation:free-worlds-league'], known: 'all' }) === true).map(({ If: _, ...entry }) => entry);
     expect(entries).toHaveLength(16);
@@ -122,6 +127,7 @@ describe('Stage 4 source awards', () => {
       { Stat: 'skill:swimming', Quantity: 50 }, { Stat: 'skill:tracking', Params: choose, Quantity: 65 }
     ]));
   });
+
   it.each([2788, 2951, 3076])('applies complete Covert faction packages in %s', year => {
     const packages: [string[], [string, number, string?][]][] = [
       [['affiliation:comstar', 'affiliation:word-of-blake', 'affiliation:terran-hegemony'], [
@@ -151,6 +157,9 @@ describe('Stage 4 source awards', () => {
       }
     }
   });
+});
+
+describe('awards and prerequisites', () => {
   it('uses the Word of Blake package with replacement compulsions for post-3101 ComStar', () => {
     const core = moduleAt('comstar-word-of-blake-service', 3076);
     const word = core.Options.find(option => option.Id === 'word-of-blake-service')!;
@@ -164,20 +173,24 @@ describe('Stage 4 source awards', () => {
     }
     expect(rules.modules(rules.year(3101)!, 4).find(item => item.Id === 'module-4:comstar-word-of-blake-service')).toBeUndefined();
   });
+
   it('permits Solaris VII Games after relevant combat training Fields', () => {
     const req = moduleAt('solaris-vii-games').Prereq!;
     for (const tag of ['field:cavalry', 'field:mechwarrior', 'field:pilot-battle-armor', 'field:clan-cavalry', 'field:clan-mechwarrior', 'field:clan-elemental'] as const)
       expect(evaluate(req, { registry: rules.tags, tags: [tag], known: 'all' })).toBe(true);
     expect(evaluate(req, { registry: rules.tags, tags: ['field:doctor'], known: 'all' })).toBe(false);
   });
+
   it.each([2799, 2951, 3076])('gives Agitator Toughness in %s', year => {
     expect(moduleAt('agitator', year).Experience).toContainEqual({ Stat: 'trait:toughness', Quantity: 80 });
   });
+
   it('gives Explorer the correct martial and melee awards', () => {
     expect(moduleAt('explorer').Experience).toEqual(expect.arrayContaining([
       { Stat: 'skill:martial-arts', Quantity: 25 }, { Stat: 'skill:melee-weapons', Quantity: 30 }
     ]));
   });
+
   it('permits a Clan scientist Explorer and rejects other Clan castes', () => {
     const ledger = new XpLedger(rules.catalog);
     const ctx = { registry: rules.tags, known: 'all' as const, stats: { catalog: rules.catalog, totals: ledger.totals } };
@@ -185,6 +198,7 @@ describe('Stage 4 source awards', () => {
     expect(evaluate(prereq, { ...ctx, tags: ['location:clan', 'caste:scientist'] })).toBe(true);
     expect(evaluate(prereq, { ...ctx, tags: ['location:clan'] })).toBe(false);
   });
+
   it.each([2799, 2951, 3076])('uses Covert Operations source cost and awards in %s', year => {
     const module = moduleAt('covert-operations', year);
     expect(module.Cost).toBe(900);
@@ -196,6 +210,7 @@ describe('Stage 4 source awards', () => {
       { Stat: 'trait:rank', Quantity: 50, If: conditional('affiliation:federated-suns') }
     ]));
   });
+
   it('uses Organized Crime source awards and conditional Clan restrictions', () => {
     const module = moduleAt('organized-crime');
     const clan = { registry: rules.tags, tags: ['location:clan'] as const, known: 'all' as const };

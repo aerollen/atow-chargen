@@ -14,7 +14,7 @@ const events: TimelineEvent<Info>[] = [
   { From: 2700, Add: { Label: 'Thing Again', Cost: 90 } }
 ];
 
-describe('timeline', () => {
+describe('effective state by year', () => {
   it('restores the state effective in an earlier year, including Set and Unset', () => {
     const history: TimelineEvent<Info>[] = [
       ...events.slice(0, 3), { From: 2700, Restore: 2550 }, { From: 2701, Set: { Cost: 175 } },

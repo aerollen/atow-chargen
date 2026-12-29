@@ -4,7 +4,7 @@ import { Catalog } from './catalog';
 import { bundledRules } from './rules-files';
 import { XpLedger } from './xp';
 
-describe('Natural Aptitude', () => {
+describe('skill and subskill matching', () => {
   it('matches an active aptitude to only its selected skill and subskill', () => {
     const catalog = new Catalog(bundledRules.catalog);
     const ledger = XpLedger.fromAwards(catalog, [

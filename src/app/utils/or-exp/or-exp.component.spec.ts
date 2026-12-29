@@ -8,26 +8,31 @@ import { all, choose, one, optionTexts } from '../../testing/dom';
 import { OrExpComponent } from './or-exp.component';
 import { bundledRules } from '../../rules-engine/rules-files';
 
-describe('OrExpComponent', () => {
-  let fixture: ComponentFixture<OrExpComponent>;
-  let component: OrExpComponent;
-  let changes: AwardChange[];
-  let picks: number[];
+let fixture: ComponentFixture<OrExpComponent>;
 
-  const create = (options: StatRef[], inputs: Record<string, unknown> = {}) => {
-    fixture = TestBed.createComponent(OrExpComponent);
-    component = fixture.componentInstance;
-    fixture.componentRef.setInput('options', options);
-    fixture.componentRef.setInput('quantity', 25);
-    Object.entries(inputs).forEach(([name, value]) => fixture.componentRef.setInput(name, value));
-    changes = [];
-    picks = [];
-    component.choice.subscribe(change => changes.push(change));
-    component.picked.subscribe(index => picks.push(index));
-    fixture.detectChanges();
-  };
+let component: OrExpComponent;
 
-  beforeEach(() => TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules()] }));
+let changes: AwardChange[];
+
+let picks: number[];
+
+const create = (options: StatRef[], inputs: Record<string, unknown> = {}) => {
+  fixture = TestBed.createComponent(OrExpComponent);
+  component = fixture.componentInstance;
+  fixture.componentRef.setInput('options', options);
+  fixture.componentRef.setInput('quantity', 25);
+  Object.entries(inputs).forEach(([name, value]) => fixture.componentRef.setInput(name, value));
+  changes = [];
+  picks = [];
+  component.choice.subscribe(change => changes.push(change));
+  component.picked.subscribe(index => picks.push(index));
+  fixture.detectChanges();
+};
+
+const setup = () => TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules()] });
+
+describe('selection and XP', () => {
+  beforeEach(setup);
 
   it('automatically selects and displays a sole option as text', () => {
     create([{ Stat: 'attribute:might' }]);
@@ -77,6 +82,10 @@ describe('OrExpComponent', () => {
     await choose(fixture, 'select[title="or"]', 1);
     expect(component.experience).toEqual({ Stat: 'attribute:might', Quantity: 50 });
   });
+});
+
+describe('restoration and parameters', () => {
+  beforeEach(setup);
 
   it('reports and clears a legacy TODO language while retaining the new open choice', () => {
     TestBed.resetTestingModule();

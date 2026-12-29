@@ -6,7 +6,7 @@ import { provideTestRules, testRules, year } from '../../../../rules-engine/test
 import { chooseText, one } from '../../../../testing/dom';
 import { AffComponent } from './aff.component';
 
-describe('AffComponent', () => {
+describe('affiliation XP', () => {
   let fixture: ComponentFixture<AffComponent>;
   let component: AffComponent;
   let changes: (PrimaryAffiliation | undefined)[];

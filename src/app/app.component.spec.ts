@@ -6,24 +6,29 @@ import { AppModule } from './app.module';
 import { provideTestRules } from './rules-engine/testing/fixtures';
 import { one, settle } from './testing/dom';
 
-describe('AppComponent', () => {
-  beforeEach(() => TestBed.configureTestingModule({
-    imports: [RouterTestingModule, AppModule],
-    providers: [provideTestRules()]
-  }));
-  afterEach(() => vi.restoreAllMocks());
+const setup = () => TestBed.configureTestingModule({
+  imports: [RouterTestingModule, AppModule],
+  providers: [provideTestRules()]
+});
 
-  const create = async () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    await settle(fixture);
-    return fixture;
-  };
+const cleanup = () => vi.restoreAllMocks();
 
-  /** Loads text as if the player picked a file holding it. */
-  const loadFile = async (fixture: Awaited<ReturnType<typeof create>>, text: string, name = 'someone.json') => {
-    await fixture.componentInstance.characterActions.load(new File([text], name));
-    await settle(fixture);
-  };
+const create = async () => {
+  const fixture = TestBed.createComponent(AppComponent);
+  await settle(fixture);
+  return fixture;
+};
+
+/** Loads text as if the player picked a file holding it. */
+const loadFile = async (fixture: Awaited<ReturnType<typeof create>>, text: string, name = 'someone.json') => {
+  await fixture.componentInstance.characterActions.load(new File([text], name));
+  await settle(fixture);
+};
+
+describe('startup and panels', () => {
+  beforeEach(setup);
+
+  afterEach(cleanup);
 
   it('should create the app', async () => {
     const fixture = await create();
@@ -53,6 +58,12 @@ describe('AppComponent', () => {
     expect(actions.hidden).toBe(false);
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
   });
+});
+
+describe('file handling', () => {
+  beforeEach(setup);
+
+  afterEach(cleanup);
 
   it('saves the character as a JSON file named after them', async () => {
     const fixture = await create();

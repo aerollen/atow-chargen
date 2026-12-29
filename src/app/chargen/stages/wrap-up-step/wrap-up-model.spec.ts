@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { WrapUp } from './wrap-up-model';
 
-describe('WrapUp', () => {
+describe('XP adjustments and restoration', () => {
   it('tracks XP adjustments and round-trips through snapshot and restore', () => {
     const wrapUp = new WrapUp();
     wrapUp.addAdjustment({ Stat: 'attr:str', Quantity: 25 });

@@ -47,5 +47,6 @@ test('shared overlay sets have consumers', () => {
       for (const ref of info?.AdditionalOverlaySets ?? []) used.add(typeof ref === 'string' ? ref : ref.Id);
     }
   }
-  expect(files.affiliations.OverlaySets?.map(set => set.Id).filter(id => !used.has(id)) ?? []).toEqual([]);
+  const defined = (files.affiliations.OverlaySets ?? []).map(set => set.Id);
+  expect(defined.filter(id => !used.has(id))).toEqual([]);
 });

@@ -5,7 +5,7 @@ import { Requirement } from '../../rules-engine/rules-data';
 import { provideTestRules } from '../../rules-engine/testing/fixtures';
 import { ReqDisplayComponent } from './requirement-display.component';
 
-describe('ReqDisplayComponent', () => {
+describe('requirement groups', () => {
   let fixture: ComponentFixture<ReqDisplayComponent>;
   let component: ReqDisplayComponent;
 

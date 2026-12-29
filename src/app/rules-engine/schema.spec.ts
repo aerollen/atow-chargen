@@ -3,7 +3,7 @@ import { bundledRules } from './rules-files';
 import { rulesSchemas } from './schema';
 import { testRulesFiles, testWorld } from './testing/fixtures';
 
-describe('rule file schemas', () => {
+describe('ratings and costs', () => {
   it('validates skill ratings and skill-dependent trait costs', () => {
     const parser = new RulesParser(rulesSchemas(bundledRules));
     const check = (extra: object) => parser.problems('catalog', {
@@ -25,7 +25,9 @@ describe('rule file schemas', () => {
     expect(check({ LevelsBySkill: { Basic: [3], Advanced: [5], Tiered: [5] } })).toEqual([]);
     expect(check({ LevelsBySkill: { Basic: [3], Advanced: [5] } })).not.toEqual([]);
   });
+});
 
+describe('invalid data', () => {
   describe('flag mistakes in', () => {
     const parser = new RulesParser(rulesSchemas(testRulesFiles));
     const { Vitals, Stages } = testRulesFiles.defaults;
@@ -111,7 +113,9 @@ describe('rule file schemas', () => {
       expect(modules({ Label: 'Camp', Cost: 10, Experience: [] })).not.toEqual([]);
     });
   });
+});
 
+describe('loading', () => {
   it('are what loading checks the rule files against', () => {
     const parser = new RulesParser(rulesSchemas(testWorld));
     expect(parser.parse(testWorld)).toEqual(testWorld);

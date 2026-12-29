@@ -7,26 +7,26 @@ import { ReqPipe } from '../../../utils/requirement.pipe';
 import { WrapUpStepComponent } from './wrap-up-step.component';
 import { WrapUpStatRowComponent } from './wrap-up-stat-row.component';
 
-describe('trait instance wrap-up', () => {
-  async function setup() {
-    await TestBed.configureTestingModule({
-      declarations: [WrapUpStepComponent, WrapUpStatRowComponent, ReqDisplayComponent, ReqPipe],
-      providers: [provideTestRules(bundledRules)],
-    }).compileComponents();
-    const fixture = TestBed.createComponent(WrapUpStepComponent);
-    fixture.componentRef.setInput('Reqs', []);
-    fixture.componentRef.setInput('BaseAwards', [
-      { Stat: 'trait:exceptional-attribute', Params: { attribute: 'attribute:strength' }, Quantity: 150, source: 'Stage 1' },
-      { Stat: 'trait:exceptional-attribute', Params: { attribute: 'attribute:dexterity' }, Quantity: 200, source: 'Stage 2' },
-      { Stat: 'trait:enemy', Params: { identity: 'Rival A' }, Quantity: -125, source: 'Stage 1' },
-      { Stat: 'trait:enemy', Params: { identity: 'Rival B' }, Quantity: -100, source: 'Stage 2' },
-      { Stat: 'trait:natural-aptitude', Params: { skill: 'skill:computers' }, Quantity: 300, source: 'Stage 1' },
-    ]);
-    fixture.componentRef.setInput('XpPool', 0);
-    fixture.detectChanges();
-    return fixture;
-  }
+async function setup() {
+  await TestBed.configureTestingModule({
+    declarations: [WrapUpStepComponent, WrapUpStatRowComponent, ReqDisplayComponent, ReqPipe],
+    providers: [provideTestRules(bundledRules)],
+  }).compileComponents();
+  const fixture = TestBed.createComponent(WrapUpStepComponent);
+  fixture.componentRef.setInput('Reqs', []);
+  fixture.componentRef.setInput('BaseAwards', [
+    { Stat: 'trait:exceptional-attribute', Params: { attribute: 'attribute:strength' }, Quantity: 150, source: 'Stage 1' },
+    { Stat: 'trait:exceptional-attribute', Params: { attribute: 'attribute:dexterity' }, Quantity: 200, source: 'Stage 2' },
+    { Stat: 'trait:enemy', Params: { identity: 'Rival A' }, Quantity: -125, source: 'Stage 1' },
+    { Stat: 'trait:enemy', Params: { identity: 'Rival B' }, Quantity: -100, source: 'Stage 2' },
+    { Stat: 'trait:natural-aptitude', Params: { skill: 'skill:computers' }, Quantity: 300, source: 'Stage 1' },
+  ]);
+  fixture.componentRef.setInput('XpPool', 0);
+  fixture.detectChanges();
+  return fixture;
+}
 
+describe('purchases and reversals', () => {
   it('displays and optimizes each instance independently, retaining source and parameters', async () => {
     const fixture = await setup();
     const component = fixture.componentInstance;
@@ -86,7 +86,9 @@ describe('trait instance wrap-up', () => {
     expect(dexterity().totalXp).toBe(200);
     expect(component.remainingXpPool).toBe(50);
   });
+});
 
+describe('instance identity', () => {
   it('uses the correct instance and fully valid purchase level to match requirements', async () => {
     const fixture = await setup();
     fixture.componentRef.setInput('XpPool', 200);
@@ -137,7 +139,9 @@ describe('trait instance wrap-up', () => {
     expect(component.TraitSummaries.find(item => item.key === enemy.key)?.totalXp).toBe(-125);
     expect(component.remainingXpPool).toBe(0);
   });
+});
 
+describe('optimization and requirements', () => {
   it('does not optimize a learning trait if that would reduce an attained skill level', async () => {
     const fixture = await setup();
     fixture.componentRef.setInput('BaseAwards', [

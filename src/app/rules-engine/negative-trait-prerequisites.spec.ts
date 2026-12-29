@@ -25,12 +25,23 @@ function check(req: Requirement, trait: `trait:${string}`, xp: number): boolean 
     stats: { catalog: rules.catalog, totals: ledger.totals } });
 }
 
-describe('source-based negative-trait restrictions', () => {
+const modules = [
+  ['module-2:high-school', 'trait:illiterate'],
+  ['module-2:preparatory-school', 'trait:illiterate'],
+  ['module-2:spacer-family', 'trait:tds'],
+  ['module-4:combat-correspondent', 'trait:combat-paralysis'],
+  ['module-4:covert-operations', 'trait:combat-paralysis'],
+  ['module-4:explorer', 'trait:tds'],
+  ['module-4:travel', 'trait:tds']
+] as const;
+
+describe('module requirements', () => {
   it('limits Think Tank flexible XP to traits and skills, not attributes', () => {
     const module = rules.modules(year, 4).find(item => item.Id === 'module-4:think-tank')!;
     const pool = module.Experience.find(entry => 'Set' in entry);
     expect(pool && 'Set' in pool && pool.Set.Options).toEqual([{ AnyOf: 'trait' }, { AnyOf: 'skill' }]);
   });
+
   it('includes both Civilian Job Interest awards', () => {
     const module = rules.modules(year, 4).find(item => item.Id === 'module-4:civilian-job')!;
     expect(module.Experience.filter(entry => 'Stat' in entry && entry.Stat === 'skill:interest')).toEqual([
@@ -38,20 +49,13 @@ describe('source-based negative-trait restrictions', () => {
       { Stat: 'skill:interest', Params: { subskill: { Choose: true } }, Quantity: 50 }
     ]);
   });
+
   it('sets Preparatory School’s aggregate trait cap on its flexible pool', () => {
     const module = rules.modules(year, 2).find(item => item.Id === 'module-2:preparatory-school')!;
     const pool = module.Experience.find(entry => 'Set' in entry);
     expect(pool && 'Set' in pool && pool.Set.GroupLimits).toEqual([{ Kind: 'trait', Limit: 80 }]);
   });
-  const modules = [
-    ['module-2:high-school', 'trait:illiterate'],
-    ['module-2:preparatory-school', 'trait:illiterate'],
-    ['module-2:spacer-family', 'trait:tds'],
-    ['module-4:combat-correspondent', 'trait:combat-paralysis'],
-    ['module-4:covert-operations', 'trait:combat-paralysis'],
-    ['module-4:explorer', 'trait:tds'],
-    ['module-4:travel', 'trait:tds']
-  ] as const;
+
   it.each(modules)('%s excludes the attained %s trait', (id, trait) => {
     const module = rules.modules(year, id.startsWith('module-2:') ? 2 : 4).find(item => item.Id === id)!;
     const req = restriction(module.Prereq!, trait)!;
@@ -80,7 +84,9 @@ describe('source-based negative-trait restrictions', () => {
     expect(check(req, trait, 0)).toBe(true);
     expect(check(req, trait, -100)).toBe(false);
   });
+});
 
+describe('training and service', () => {
   it.each(['trait:combat-paralysis', 'trait:glass-jaw', 'trait:lost-limb', 'trait:poor-hearing',
     'trait:poor-vision', 'trait:slow-learner'] as const)('ProtoMech training excludes %s', trait => {
     const module = rules.modules(year, 4).find(item => item.Id === 'module-4:protomech-pilot-training')!;

@@ -10,27 +10,31 @@ import { Rules } from '../../rules-engine/rules';
 import { fieldExperience } from '../../rules-engine/experience';
 import { civilianJobFieldMatches } from '../../chargen/stages/module-stage/module-stage.component';
 
-describe('ExpComponent', () => {
-  let fixture: ComponentFixture<ExpComponent>;
-  let component: ExpComponent;
-  let completed: number;
+let fixture: ComponentFixture<ExpComponent>;
 
-  const entries: Experience[] = [
-    { Stat: 'attribute:might', Quantity: 25 },
-    { Stat: 'skill:craft', Quantity: 20 },
-    { Or: [{ Stat: 'attribute:wit' }, { Stat: 'trait:fortune' }], Quantity: 10 },
-    { Pick: { Count: 1, Options: [{ AnyOf: 'attribute' }] }, Quantity: 15 }
-  ];
+let component: ExpComponent;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules()] });
-    fixture = TestBed.createComponent(ExpComponent);
-    component = fixture.componentInstance;
-    fixture.componentRef.setInput('values', entries);
-    completed = 0;
-    component.completed.subscribe(() => completed++);
-    fixture.detectChanges();
-  });
+let completed: number;
+
+const entries: Experience[] = [
+  { Stat: 'attribute:might', Quantity: 25 },
+  { Stat: 'skill:craft', Quantity: 20 },
+  { Or: [{ Stat: 'attribute:wit' }, { Stat: 'trait:fortune' }], Quantity: 10 },
+  { Pick: { Count: 1, Options: [{ AnyOf: 'attribute' }] }, Quantity: 15 }
+];
+
+const setup = () => {
+  TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules()] });
+  fixture = TestBed.createComponent(ExpComponent);
+  component = fixture.componentInstance;
+  fixture.componentRef.setInput('values', entries);
+  completed = 0;
+  component.completed.subscribe(() => completed++);
+  fixture.detectChanges();
+};
+
+describe('entries and completion', () => {
+  beforeEach(setup);
 
   it('shows a row for each entry, with plain awards given at once', async () => {
     expect(component.rows.map(row => row.kind)).toEqual(['award', 'choice', 'or', 'pick']);
@@ -77,6 +81,10 @@ describe('ExpComponent', () => {
     expect(issues).toEqual([]);
     expect(restored.componentInstance.rowExperience).toEqual(expected);
   });
+});
+
+describe('changes and flexible XP', () => {
+  beforeEach(setup);
 
   it('keeps choices when given the same entries again', async () => {
     await choose(fixture, 'app-stat-choice select', 1);

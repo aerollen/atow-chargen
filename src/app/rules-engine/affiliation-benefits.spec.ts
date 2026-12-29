@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { AffiliationBenefits } from './affiliation-benefits';
 import { testRules, year } from './testing/fixtures';
 
-describe('AffiliationBenefits', () => {
+describe('affiliation XP and bindings', () => {
   it('binds affiliation experience and totals its awards', () => {
     const affiliation = testRules().affiliations(year(100))[0];
     const benefits = new AffiliationBenefits(affiliation);

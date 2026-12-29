@@ -5,7 +5,7 @@ import { provideTestRules, testWorld } from '../../../../rules-engine/testing/fi
 import { all, one } from '../../../../testing/dom';
 import { DefaultExpComponent } from './default-exp.component';
 
-describe('DefaultExpComponent', () => {
+describe('starting XP', () => {
   let fixture: ComponentFixture<DefaultExpComponent>;
 
   const create = (files = testWorld) => {

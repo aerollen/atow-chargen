@@ -3,7 +3,7 @@ import { testRules } from '../../../rules-engine/testing/fixtures';
 import { Affiliation } from '../affiliation';
 import { ModuleStage } from './module-stage-model';
 
-describe('ModuleStage', () => {
+describe('module availability', () => {
   const rules = testRules();
   const start = rules.year(rules.years.earliest)!;
   const north = rules.affiliations(start).find(a => a.Id === 'affiliation:north')!;

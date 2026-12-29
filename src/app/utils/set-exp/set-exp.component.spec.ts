@@ -7,7 +7,32 @@ import { all, choose, one } from '../../testing/dom';
 import { withinGroupLimits } from '../../rules-engine/xp-allocation';
 import { SetExpComponent } from './set-exp.component';
 
-describe('SetExpComponent', () => {
+let fixture: ComponentFixture<SetExpComponent>;
+
+let component: SetExpComponent;
+
+let changes: AwardChange[];
+
+const create = (limit: number, options: StatOption[]) => {
+  fixture = TestBed.createComponent(SetExpComponent);
+  component = fixture.componentInstance;
+  fixture.componentRef.setInput('limit', limit);
+  fixture.componentRef.setInput('options', options);
+  fixture.componentRef.setInput('enlist', false);
+  changes = [];
+  component.choice.subscribe(change => changes.push(change));
+  fixture.detectChanges();
+};
+
+const selects = () => all<HTMLSelectElement>(fixture, 'select[title="or"]');
+
+const counters = () => all<HTMLInputElement>(fixture, 'input.counter');
+
+const setup = () => TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules()] });
+
+describe('shared limits', () => {
+  beforeEach(setup);
+
   it('applies a shared cap across different traits without limiting other kinds', () => {
     const limits = [{ Kind: 'trait', Limit: 80 }];
     const awards = [{ Stat: 'trait:wealth' as const, Quantity: 50 }, { Stat: 'trait:rank' as const, Quantity: 30 }, { Stat: 'skill:running' as const, Quantity: 80 }];
@@ -15,25 +40,6 @@ describe('SetExpComponent', () => {
     expect(withinGroupLimits([{ ...awards[0], Quantity: 51 }, ...awards.slice(1)], limits)).toBe(false);
     expect(withinGroupLimits(awards, [])).toBe(true);
   });
-  let fixture: ComponentFixture<SetExpComponent>;
-  let component: SetExpComponent;
-  let changes: AwardChange[];
-
-  const create = (limit: number, options: StatOption[]) => {
-    fixture = TestBed.createComponent(SetExpComponent);
-    component = fixture.componentInstance;
-    fixture.componentRef.setInput('limit', limit);
-    fixture.componentRef.setInput('options', options);
-    fixture.componentRef.setInput('enlist', false);
-    changes = [];
-    component.choice.subscribe(change => changes.push(change));
-    fixture.detectChanges();
-  };
-
-  const selects = () => all<HTMLSelectElement>(fixture, 'select[title="or"]');
-  const counters = () => all<HTMLInputElement>(fixture, 'input.counter');
-
-  beforeEach(() => TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules()] }));
 
   it('puts all the XP in one stat by default', async () => {
     create(50, [{ Stat: 'attribute:might' }, { Stat: 'attribute:wit' }]);
@@ -78,6 +84,10 @@ describe('SetExpComponent', () => {
     expect(component.isComplete).toBe(true);
     expect(component.snapshot()).toEqual(saved);
   });
+});
+
+describe('caps and transfers', () => {
+  beforeEach(setup);
 
   it('caps a stat at its limit and offers the rest to another stat', async () => {
     create(50, [{ Stat: 'attribute:might', Limit: 30 }, { Stat: 'attribute:wit' }]);
@@ -134,6 +144,10 @@ describe('SetExpComponent', () => {
     await choose(fixture, selects()[1], 2);
     expect(component.experience).toEqual([{ Stat: 'attribute:might', Quantity: -25 }, { Stat: 'attribute:wit', Quantity: -15 }]);
   });
+});
+
+describe('destinations and restoration', () => {
+  beforeEach(setup);
 
   it.each([1, -1])('counts only valid destinations and shows one remainder row (sign %i)', async sign => {
     create(sign * 50, [{ Stat: 'attribute:might' }, { Stat: 'attribute:wit' }, { Stat: 'skill:running' }]);
@@ -207,6 +221,10 @@ describe('SetExpComponent', () => {
     edit(0, 5);
     expect(component.isComplete).toBe(true);
   });
+});
+
+describe('unavailable selections', () => {
+  beforeEach(setup);
 
   it('reports a saved stat the list no longer offers', () => {
     create(50, [{ Stat: 'attribute:might' }]);

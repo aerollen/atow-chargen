@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { OrExpChoice } from './or-exp-choice';
 
-describe('OrExpChoice', () => {
+describe('automatic and manual choices', () => {
   it('auto-selects a sole option and tracks manual selection', () => {
     const sole = new OrExpChoice(['English']);
     expect(sole.selected()).toBe('English');

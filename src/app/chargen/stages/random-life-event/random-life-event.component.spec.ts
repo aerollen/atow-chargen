@@ -7,29 +7,33 @@ import { all, one, type } from '../../../testing/dom';
 import { RngService } from '../../../utils/rng.service';
 import { RandomLifeEventComponent } from './random-life-event.component';
 
-describe('RandomLifeEventComponent', () => {
-  let fixture: ComponentFixture<RandomLifeEventComponent>;
-  let component: RandomLifeEventComponent;
-  let rolls: number[];
+let fixture: ComponentFixture<RandomLifeEventComponent>;
 
-  const create = (stage: number, dice: number[], modifiers: SuggestedModifier[] = []) => {
-    rolls = [...dice];
-    fixture = TestBed.createComponent(RandomLifeEventComponent);
-    component = fixture.componentInstance;
-    fixture.componentRef.setInput('stage', stage);
-    fixture.componentRef.setInput('suggestedModifiers', modifiers);
-    fixture.detectChanges();
-  };
+let component: RandomLifeEventComponent;
 
-  const accept = async () => {
-    one<HTMLInputElement>(fixture, '#accept').click();
-    fixture.detectChanges();
-  };
+let rolls: number[];
 
-  beforeEach(() => TestBed.configureTestingModule({
-    imports: [AppModule],
-    providers: [provideTestRules(), { provide: RngService, useValue: { Roll: () => rolls.shift() ?? 1 } }]
-  }));
+const create = (stage: number, dice: number[], modifiers: SuggestedModifier[] = []) => {
+  rolls = [...dice];
+  fixture = TestBed.createComponent(RandomLifeEventComponent);
+  component = fixture.componentInstance;
+  fixture.componentRef.setInput('stage', stage);
+  fixture.componentRef.setInput('suggestedModifiers', modifiers);
+  fixture.detectChanges();
+};
+
+const accept = async () => {
+  one<HTMLInputElement>(fixture, '#accept').click();
+  fixture.detectChanges();
+};
+
+const setup = () => TestBed.configureTestingModule({
+  imports: [AppModule],
+  providers: [provideTestRules(), { provide: RngService, useValue: { Roll: () => rolls.shift() ?? 1 } }]
+});
+
+describe('rolls and modifiers', () => {
+  beforeEach(setup);
 
   it('rolls the dice the table asks for and reads the outcome', async () => {
     create(1, [3, 4]);
@@ -86,6 +90,10 @@ describe('RandomLifeEventComponent', () => {
     expect(component.appliedModifiers).toEqual([modifiers[1]]);
     expect(choices().every(input => input.disabled)).toBe(true);
   });
+});
+
+describe('rerolls and XP', () => {
+  beforeEach(setup);
 
   it('starts custom modifiers at zero, then applies and restores nonzero values', async () => {
     create(2, [3, 4]);
@@ -148,6 +156,10 @@ describe('RandomLifeEventComponent', () => {
     expect(one(fixture, 'h4:has([role="status"])').classList.contains('incomplete')).toBe(false);
     expect(all(fixture, '.allocation-progress')).toHaveLength(0);
   });
+});
+
+describe('allocation and restore', () => {
+  beforeEach(setup);
 
   it('marks only the over-budget pool heading incomplete', async () => {
     create(2, [6, 6]);

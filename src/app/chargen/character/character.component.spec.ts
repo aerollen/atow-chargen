@@ -78,7 +78,7 @@ async function bloodSpiritOrigin(campaign: number, caste: string) {
   return view;
 }
 
-describe('Golden Century character persistence', () => {
+describe('Golden Century character persistence: origins and childhood', () => {
   beforeEach(configureBundledOrigins);
 
   // Golden Century pp. 18–19: Widowmaker uses Wolf; Wolverine and Wolf-in-Exile are unavailable.
@@ -137,6 +137,10 @@ describe('Golden Century character persistence', () => {
     await chooseText(view, '#bkg1', 'Farm');
     expect(optionTexts(one(view, '#bkg2'))).toContain('Mercenary Brat');
   });
+});
+
+describe('Golden Century character persistence: Dark Caste', () => {
+  beforeEach(configureBundledOrigins);
 
   // Golden Century p. 18; core pp. 53, 63: Clan birth, no caste XP, final Independent/Pirate.
   it.each([2800, 2950])('restores a Dark Caste change without offering Independent at birth in %i', async campaign => {
@@ -184,6 +188,10 @@ describe('Golden Century character persistence', () => {
     expect(character.affiliationExperience).toContainEqual({ Stat: 'trait:equipped', Quantity: -25 });
     expect(character.affiliationExperience.some(a => a.Stat === 'skill:acting')).toBe(false);
   });
+});
+
+describe('Golden Century character persistence: Stage 3', () => {
+  beforeEach(configureBundledOrigins);
 
   // Golden Century p. 19: Warriors skip Stage 3; other castes cannot take Military or Police/Intelligence schools.
   it.each(['Warrior (Other)', 'Merchant', 'Dark Caste (Independent/Pirate)'])('limits Golden Century Stage 3 for %s', async caste => {
@@ -226,6 +234,10 @@ describe('Golden Century character persistence', () => {
     const blocked = await newCharacter();
     expect(blocked.componentInstance.restore(saved)).toContainEqual(expect.stringContaining("the school 'school:police-academy' isn't offered"));
   });
+});
+
+describe('Golden Century character persistence: Battle Language', () => {
+  beforeEach(configureBundledOrigins);
 
   // Era Digest: Golden Century, Goliath Scorpion. Language/Secondary is separate from the birth language.
   it('restores Battle Language XP only for warriors and removes it on a caste change', async () => {
@@ -252,11 +264,12 @@ describe('Golden Century character persistence', () => {
     await settle(loaded);
     const secondary = (subskill: string) => ({ Stat: 'skill:language', Params: { subskill }, Quantity: 10 });
     expect(character.affiliationExperience).toContainEqual(secondary(battle));
-    expect(character.stageZero?.language?.Params?.['subskill']).toBe(battle);
+    const birthLanguage = (component: typeof character) => component.stageZero?.language?.Params?.['subskill'];
+    expect(birthLanguage(character)).toBe(battle);
     const aptitude = { Stat: 'trait:natural-aptitude', Params: { skill: 'skill:interest', subskill: 'Test' }, Quantity: 50 };
     expect(character.affiliationExperience).toContainEqual(aptitude);
     await chooseText(loaded, '#caste', 'Merchant');
-    expect(character.stageZero?.language?.Params?.['subskill']).not.toBe(battle);
+    expect(birthLanguage(character)).not.toBe(battle);
     expect(character.affiliationExperience).not.toContainEqual(secondary(battle));
     expect(character.affiliationExperience).toContainEqual(secondary('Russian'));
     expect(character.affiliationExperience).toContainEqual(aptitude);
@@ -267,71 +280,140 @@ describe('Golden Century character persistence', () => {
     expect(civilian.componentInstance.restore(character.snapshot()!)).toEqual([]);
     await settle(civilian);
     expect(civilian.componentInstance.affiliationExperience).toEqual(character.affiliationExperience);
-    expect(civilian.componentInstance.stageZero?.language?.Params?.['subskill']).toBe('English');
+    expect(birthLanguage(civilian.componentInstance)).toBe('English');
   });
+});
+
+function checkClanSkills(loaded: Fixture, [clan, campaign]: ClanAward) {
+  if (clan === 'Wolf') {
+    const picks = loaded.componentInstance.affiliationExperience.filter(a => a.Quantity === 5 && a.Stat.startsWith('skill:'));
+    expect(picks).toEqual(campaign === '2800' ? [
+      { Stat: 'skill:interest', Params: { subskill: 'Test' }, Quantity: 5 },
+      { Stat: 'skill:leadership', Quantity: 5 }, { Stat: 'skill:negotiation', Quantity: 5 }
+    ] : [
+      { Stat: 'skill:negotiation', Quantity: 5 }, { Stat: 'skill:perception', Quantity: 5 },
+      { Stat: 'skill:strategy', Quantity: 5 }
+    ]);
+  }
+  if (clan === 'Steel Viper') expect(loaded.componentInstance.stageZero?.affReqs).toContainEqual({
+    Stat: 'trait:trueborn', Op: '>=', Level: 2
+  });
+  if (clan === 'Coyote') expect(loaded.componentInstance.affiliationExperience).toContainEqual({
+    Stat: 'skill:survival', Params: { subskill: 'Test' }, Quantity: 5
+  });
+  if (clan === 'Fire Mandrill') expect(loaded.componentInstance.affiliationExperience).toEqual(expect.arrayContaining([
+    { Stat: 'attribute:edge', Quantity: -20 },
+    { Stat: 'skill:language', Params: { subskill: 'Chinese' }, Quantity: 20 },
+    { Stat: 'skill:tactics', Params: { subskill: 'infantry' }, Quantity: 10 }
+  ]));
+}
+
+function checkClanTraits(loaded: Fixture, [clan, , award]: ClanAward) {
+  if (clan === 'Ghost Bear') expect(loaded.componentInstance.affiliationExperience).toContainEqual({
+    Stat: 'skill:art', Params: { subskill: 'Test' }, Quantity: 10
+  });
+  if (clan === 'Smoke Jaguar') {
+    const ledger = loaded.componentInstance.ledger;
+    const hate = award.Stat === 'trait:compulsion';
+    expect(ledger.xp({ Stat: 'trait:compulsion', Params: { trigger: 'Distrust Nova Cats' } })).toBe(-75);
+    expect(ledger.xp({ Stat: 'trait:compulsion', Params: { trigger: 'Hate Clan Mongoose' } })).toBe(hate ? -100 : 0);
+    expect(ledger.xp({ Stat: 'trait:reputation' })).toBe(hate ? -75 : -175);
+  }
+  if (clan === 'Jade Falcon') {
+    const compulsion = (trigger: string) => loaded.componentInstance.ledger.xp({ Stat: 'trait:compulsion', Params: { trigger } });
+    expect(compulsion('Falcon Pride')).toBe(-100);
+    expect(compulsion('Hate Clan Wolf')).toBe(-50);
+    expect(compulsion('Hate Steel Vipers')).toBe(0);
+  }
+  if (clan === 'Ice Hellion') {
+    const ledger = loaded.componentInstance.ledger;
+    expect(ledger.xp({ Stat: 'skill:interest', Params: { subskill: 'Clan Remembrance' } })).toBe(35);
+    expect(ledger.xp({ Stat: 'trait:combat-sense' })).toBe(50);
+    expect(ledger.xp({ Stat: 'skill:swimming' })).toBe(0);
+  }
+}
+
+async function chooseClanAwards(view: Fixture, [clan, campaign, award]: ClanAward) {
+  if (clan === 'Wolf' && campaign === '2950') {
+    const picks = all<HTMLSelectElement>(view, 'app-stage0 app-stage0-subaff app-pick-exp select[title="or"]');
+    await chooseText(view, picks[0], 'Negotiation');
+    await chooseText(view, picks[1], 'Perception');
+    await chooseText(view, picks[2], 'Strategy');
+  }
+  if (clan === 'Smoke Jaguar') await choose(view, 'app-stage0 app-stage0-subaff select[title="or"]', award.Stat === 'trait:compulsion' ? 1 : 2);
+  if (clan === 'Coyote') await choose(view, 'app-stage0 app-stage0-subaff select[title="or"]', 3);
+  if (clan === 'Fire Mandrill') {
+    const scope = 'app-stage0 app-stage0-subaff';
+    const [attribute, trait, skill] = all<HTMLSelectElement>(view, scope + ' select[title="or"]');
+    await choose(view, attribute, 7);
+    await choose(view, trait, campaign === '2800' ? 5 : 4);
+    if (campaign === '2950') await chooseText(view, scope + ' app-or-exp app-stat-choice select', 'Computers');
+    await choose(view, skill, 5);
+  }
+}
 
   // Era Digest: Golden Century, Homeworld Clan sub-affiliations.
-  it.each([
-    ['Blood Spirit', '2800', { Stat: 'trait:equipped', Quantity: -25 }],
-    ['Blood Spirit', '2950', { Stat: 'trait:equipped', Quantity: -25 }],
-    ['Burrock', '2800', { Stat: 'trait:compulsion', Params: { trigger: 'Hate Clan Blood Spirit' }, Quantity: -50 }],
-    ['Ghost Bear', '2870', { Stat: 'trait:compulsion', Params: { trigger: 'Hate Clan Wolf' }, Quantity: -100 }],
-    ['Ice Hellion', '2800', { Stat: 'skill:survival', Params: { subskill: 'Arctic' }, Quantity: 10 }],
-    ['Ice Hellion', '2950', { Stat: 'skill:survival', Params: { subskill: 'Arctic' }, Quantity: 10 }],
-    ['Jade Falcon', '2800', { Stat: 'trait:compulsion', Params: { trigger: 'Falcon Pride' }, Quantity: -100 }],
-    ['Wolf', '2800', { Stat: 'trait:compulsion', Params: { trigger: 'Wolf Pride' }, Quantity: -100 }],
-    ['Wolf', '2950', { Stat: 'skill:protocol', Params: { subskill: 'Wolf' }, Quantity: 10 }],
-    ['Steel Viper', '2800', { Stat: 'trait:compulsion', Params: { trigger: 'Clan Honor' }, Quantity: -75 }],
-    ['Steel Viper', '2950', { Stat: 'skill:survival', Params: { subskill: 'Test' }, Quantity: 15 }],
-    ['Star Adder', '2800', { Stat: 'trait:compulsion', Params: { trigger: 'Clan Honor' }, Quantity: -50 }],
-    ['Star Adder', '2950', { Stat: 'skill:leadership', Quantity: 5 }],
-    ['Snow Raven', '2800', { Stat: 'trait:compulsion', Params: { trigger: 'Paranoia' }, Quantity: -200 }],
-    ['Snow Raven', '2950', { Stat: 'skill:zero-g-operations', Quantity: 15 }],
-    ['Smoke Jaguar', '2800', { Stat: 'trait:compulsion', Params: { trigger: 'Hate Clan Mongoose' }, Quantity: -100 }],
-    ['Smoke Jaguar', '2950', { Stat: 'trait:reputation', Quantity: -100 }],
-    ['Sea Fox', '2800', { Stat: 'attribute:edge', Quantity: -50 }],
-    ['Sea Fox', '2950', { Stat: 'skill:protocol', Params: { subskill: 'Diamond Shark' }, Quantity: 10 }],
-    ['Nova Cat', '2800', { Stat: 'trait:sixth-sense', Quantity: 100 }],
-    ['Nova Cat', '2950', { Stat: 'skill:interest', Params: { subskill: 'Nova Cat Vision Quest' }, Quantity: 15 }],
-    ['Mongoose', '2800', { Stat: 'attribute:willpower', Quantity: 10 }],
-    ['Mongoose', '2950', { Stat: 'skill:protocol', Params: { subskill: 'Mongoose' }, Quantity: 10 }],
-    ['Jade Falcon', '2950', { Stat: 'trait:compulsion', Params: { trigger: 'Hate Clan Wolf' }, Quantity: -50 }],
-    ['Ghost Bear', '2922', { Stat: 'trait:compulsion', Params: { trigger: "Hate Hell's Horses" }, Quantity: -200 }],
-    ["Hell's Horses", '2921', { Stat: 'trait:compulsion', Params: { trigger: 'Hate Fire Mandrill' }, Quantity: -100 }],
-    ["Hell's Horses", '2922', { Stat: 'trait:compulsion', Params: { trigger: 'Hate Ghost Bears' }, Quantity: -200 }],
-    ['Cloud Cobra', '2900', { Stat: 'skill:interest', Params: { subskill: 'Theology/Test' }, Quantity: 20 }],
-    ['Fire Mandrill', '2800', { Stat: 'trait:sixth-sense', Quantity: 100 }],
-    ['Fire Mandrill', '2950', { Stat: 'trait:natural-aptitude', Params: { skill: 'skill:computers' }, Quantity: 100 }],
-    ['Coyote', '2950', { Stat: 'trait:natural-aptitude', Params: { skill: 'skill:technician', subskill: 'aeronautics' }, Quantity: 20 }]
-  ] as const)('restores %s and its core caste in %s', async (clan, campaign, award) => {
+const clanAwards = [
+  ['Blood Spirit', '2800', { Stat: 'trait:equipped', Quantity: -25 }],
+  ['Blood Spirit', '2950', { Stat: 'trait:equipped', Quantity: -25 }],
+  ['Burrock', '2800', { Stat: 'trait:compulsion', Params: { trigger: 'Hate Clan Blood Spirit' }, Quantity: -50 }],
+  ['Ghost Bear', '2870', { Stat: 'trait:compulsion', Params: { trigger: 'Hate Clan Wolf' }, Quantity: -100 }],
+  ['Ice Hellion', '2800', { Stat: 'skill:survival', Params: { subskill: 'Arctic' }, Quantity: 10 }],
+  ['Ice Hellion', '2950', { Stat: 'skill:survival', Params: { subskill: 'Arctic' }, Quantity: 10 }],
+  ['Jade Falcon', '2800', { Stat: 'trait:compulsion', Params: { trigger: 'Falcon Pride' }, Quantity: -100 }],
+  ['Wolf', '2800', { Stat: 'trait:compulsion', Params: { trigger: 'Wolf Pride' }, Quantity: -100 }],
+  ['Wolf', '2950', { Stat: 'skill:protocol', Params: { subskill: 'Wolf' }, Quantity: 10 }],
+  ['Steel Viper', '2800', { Stat: 'trait:compulsion', Params: { trigger: 'Clan Honor' }, Quantity: -75 }],
+  ['Steel Viper', '2950', { Stat: 'skill:survival', Params: { subskill: 'Test' }, Quantity: 15 }],
+  ['Star Adder', '2800', { Stat: 'trait:compulsion', Params: { trigger: 'Clan Honor' }, Quantity: -50 }],
+  ['Star Adder', '2950', { Stat: 'skill:leadership', Quantity: 5 }],
+  ['Snow Raven', '2800', { Stat: 'trait:compulsion', Params: { trigger: 'Paranoia' }, Quantity: -200 }],
+  ['Snow Raven', '2950', { Stat: 'skill:zero-g-operations', Quantity: 15 }],
+  ['Smoke Jaguar', '2800', { Stat: 'trait:compulsion', Params: { trigger: 'Hate Clan Mongoose' }, Quantity: -100 }],
+  ['Smoke Jaguar', '2950', { Stat: 'trait:reputation', Quantity: -100 }],
+  ['Sea Fox', '2800', { Stat: 'attribute:edge', Quantity: -50 }],
+  ['Sea Fox', '2950', { Stat: 'skill:protocol', Params: { subskill: 'Diamond Shark' }, Quantity: 10 }],
+  ['Nova Cat', '2800', { Stat: 'trait:sixth-sense', Quantity: 100 }],
+  ['Nova Cat', '2950', { Stat: 'skill:interest', Params: { subskill: 'Nova Cat Vision Quest' }, Quantity: 15 }],
+  ['Mongoose', '2800', { Stat: 'attribute:willpower', Quantity: 10 }],
+  ['Mongoose', '2950', { Stat: 'skill:protocol', Params: { subskill: 'Mongoose' }, Quantity: 10 }],
+  ['Jade Falcon', '2950', { Stat: 'trait:compulsion', Params: { trigger: 'Hate Clan Wolf' }, Quantity: -50 }],
+  ['Ghost Bear', '2922', { Stat: 'trait:compulsion', Params: { trigger: "Hate Hell's Horses" }, Quantity: -200 }],
+  ["Hell's Horses", '2921', { Stat: 'trait:compulsion', Params: { trigger: 'Hate Fire Mandrill' }, Quantity: -100 }],
+  ["Hell's Horses", '2922', { Stat: 'trait:compulsion', Params: { trigger: 'Hate Ghost Bears' }, Quantity: -200 }],
+  ['Cloud Cobra', '2900', { Stat: 'skill:interest', Params: { subskill: 'Theology/Test' }, Quantity: 20 }],
+  ['Fire Mandrill', '2800', { Stat: 'trait:sixth-sense', Quantity: 100 }],
+  ['Fire Mandrill', '2950', { Stat: 'trait:natural-aptitude', Params: { skill: 'skill:computers' }, Quantity: 100 }],
+  ['Coyote', '2950', { Stat: 'trait:natural-aptitude', Params: { skill: 'skill:technician', subskill: 'aeronautics' }, Quantity: 20 }]
+] as const;
+
+type ClanCase = typeof clanAwards[number];
+type ClanAward = [ClanCase[0], ClanCase[1], ClanCase[2]];
+
+
+async function chooseClanCaste(view: Fixture, [clan, campaign]: ClanAward) {
+  await chooseText(view, 'app-stage0 #aff', 'Homeworld Clan');
+  if (clan === 'Wolf') expect(one(view, 'app-stage0').textContent).toContain('Widowmaker');
+  await chooseText(view, 'app-stage0 #subaff', clan);
+  const advanced = (clan === 'Ghost Bear' || clan === "Hell's Horses") && campaign === '2922';
+  const naval = clan === 'Snow Raven' && campaign === '2950';
+  if (naval) await chooseText(view, '#birth-phenotype', 'Aerospace');
+  await chooseText(view, 'app-stage0 #caste', naval ? 'Aerospace (Naval)' : advanced ? 'Elemental (Advanced)' : 'Warrior (Other)');
+  return { advanced, naval };
+}
+
+describe('Golden Century character persistence: Clan awards', () => {
+  beforeEach(configureBundledOrigins);
+
+  it.each(clanAwards)('restores %s and its core caste in %s', async (...row) => {
+    const [, campaign, award] = row;
     const view = await newCharacter();
     await type(view, '#startingYear', campaign, 'change');
     await type(view, '#startingAge', '25', 'change');
     one<HTMLInputElement>(view, '#goldenCentury').click();
     await settle(view);
-    await chooseText(view, 'app-stage0 #aff', 'Homeworld Clan');
-    if (clan === 'Wolf') expect(one(view, 'app-stage0').textContent).toContain('Widowmaker');
-    await chooseText(view, 'app-stage0 #subaff', clan);
-    const advanced = (clan === 'Ghost Bear' || clan === "Hell's Horses") && campaign === '2922';
-    const naval = clan === 'Snow Raven' && campaign === '2950';
-    if (naval) await chooseText(view, '#birth-phenotype', 'Aerospace');
-    await chooseText(view, 'app-stage0 #caste', naval ? 'Aerospace (Naval)' : advanced ? 'Elemental (Advanced)' : 'Warrior (Other)');
-    if (clan === 'Wolf' && campaign === '2950') {
-      const picks = all<HTMLSelectElement>(view, 'app-stage0 app-stage0-subaff app-pick-exp select[title="or"]');
-      await chooseText(view, picks[0], 'Negotiation');
-      await chooseText(view, picks[1], 'Perception');
-      await chooseText(view, picks[2], 'Strategy');
-    }
-    if (clan === 'Smoke Jaguar') await choose(view, 'app-stage0 app-stage0-subaff select[title="or"]', award.Stat === 'trait:compulsion' ? 1 : 2);
-    if (clan === 'Coyote') await choose(view, 'app-stage0 app-stage0-subaff select[title="or"]', 3);
-    if (clan === 'Fire Mandrill') {
-      const scope = 'app-stage0 app-stage0-subaff';
-      const [attribute, trait, skill] = all<HTMLSelectElement>(view, scope + ' select[title="or"]');
-      await choose(view, attribute, 7);
-      await choose(view, trait, campaign === '2800' ? 5 : 4);
-      if (campaign === '2950') await chooseText(view, scope + ' app-or-exp app-stat-choice select', 'Computers');
-      await choose(view, skill, 5);
-    }
+    const { advanced, naval } = await chooseClanCaste(view, row);
+    await chooseClanAwards(view, row);
     await fillChoices(view, one(view, 'app-stage0'));
     const source = view.componentInstance;
     expect(source.stageZero?.isComplete).toBe(true);
@@ -347,49 +429,8 @@ describe('Golden Century character persistence', () => {
       award, { Stat: 'trait:reputation', Quantity: naval ? 75 : advanced ? 100 : -75 }
     ]));
     if (naval) expect(loaded.componentInstance.ledger.phenotype.id).toBe('phenotype:aerospace');
-    if (clan === 'Ghost Bear') expect(loaded.componentInstance.affiliationExperience).toContainEqual({
-      Stat: 'skill:art', Params: { subskill: 'Test' }, Quantity: 10
-    });
-    if (clan === 'Smoke Jaguar') {
-      const ledger = loaded.componentInstance.ledger;
-      const hate = award.Stat === 'trait:compulsion';
-      expect(ledger.xp({ Stat: 'trait:compulsion', Params: { trigger: 'Distrust Nova Cats' } })).toBe(-75);
-      expect(ledger.xp({ Stat: 'trait:compulsion', Params: { trigger: 'Hate Clan Mongoose' } })).toBe(hate ? -100 : 0);
-      expect(ledger.xp({ Stat: 'trait:reputation' })).toBe(hate ? -75 : -175);
-    }
-    if (clan === 'Jade Falcon') {
-      const compulsion = (trigger: string) => loaded.componentInstance.ledger.xp({ Stat: 'trait:compulsion', Params: { trigger } });
-      expect(compulsion('Falcon Pride')).toBe(-100);
-      expect(compulsion('Hate Clan Wolf')).toBe(-50);
-      expect(compulsion('Hate Steel Vipers')).toBe(0);
-    }
-    if (clan === 'Ice Hellion') {
-      const ledger = loaded.componentInstance.ledger;
-      expect(ledger.xp({ Stat: 'skill:interest', Params: { subskill: 'Clan Remembrance' } })).toBe(35);
-      expect(ledger.xp({ Stat: 'trait:combat-sense' })).toBe(50);
-      expect(ledger.xp({ Stat: 'skill:swimming' })).toBe(0);
-    }
-    if (clan === 'Wolf') {
-      const picks = loaded.componentInstance.affiliationExperience.filter(a => a.Quantity === 5 && a.Stat.startsWith('skill:'));
-      expect(picks).toEqual(campaign === '2800' ? [
-        { Stat: 'skill:interest', Params: { subskill: 'Test' }, Quantity: 5 },
-        { Stat: 'skill:leadership', Quantity: 5 }, { Stat: 'skill:negotiation', Quantity: 5 }
-      ] : [
-        { Stat: 'skill:negotiation', Quantity: 5 }, { Stat: 'skill:perception', Quantity: 5 },
-        { Stat: 'skill:strategy', Quantity: 5 }
-      ]);
-    }
-    if (clan === 'Steel Viper') expect(loaded.componentInstance.stageZero?.affReqs).toContainEqual({
-      Stat: 'trait:trueborn', Op: '>=', Level: 2
-    });
-    if (clan === 'Coyote') expect(loaded.componentInstance.affiliationExperience).toContainEqual({
-      Stat: 'skill:survival', Params: { subskill: 'Test' }, Quantity: 5
-    });
-    if (clan === 'Fire Mandrill') expect(loaded.componentInstance.affiliationExperience).toEqual(expect.arrayContaining([
-      { Stat: 'attribute:edge', Quantity: -20 },
-      { Stat: 'skill:language', Params: { subskill: 'Chinese' }, Quantity: 20 },
-      { Stat: 'skill:tactics', Params: { subskill: 'infantry' }, Quantity: 10 }
-    ]));
+    checkClanTraits(loaded, row);
+    checkClanSkills(loaded, row);
     if (campaign === '2950') {
       await type(loaded, '#startingYear', '2951', 'change');
       expect(loaded.componentInstance.snapshot()?.vitals.goldenCentury).toBeUndefined();
@@ -791,35 +832,39 @@ it.each([3134, 3135, 3136])('restores TankWarrior Cavalry training and aptitude 
   expect(character.aptitudeModifier({ Stat: 'skill:gunnery', Params: { subskill: 'sea' }, Quantity: 10 })).toBe(0);
 }, 30000);
 
+async function chooseGhostBearPilot(view: Fixture, campaign: number) {
+  await type(view, '#startingYear', String(campaign), 'change');
+  await type(view, '#startingAge', '24', 'change');
+
+  if (campaign < 2951) {
+    one<HTMLInputElement>(view, '#goldenCentury').click();
+    await settle(view);
+  }
+  await chooseText(view, 'app-stage0 #aff', campaign < 2951 ? 'Homeworld Clan' : 'Rasalhague Dominion');
+  await chooseText(view, 'app-stage0 #subaff', campaign < 2951 ? 'Ghost Bear' : 'Ghost Bear Clansman');
+  await chooseText(view, 'app-stage0 #caste', 'Aerospace');
+  await fillChoices(view, one(view, 'app-stage0'));
+  await chooseText(view, '#bkg1', 'Trueborn Crèche');
+  const phenotype = one<HTMLSelectElement>(view, 'app-module-stage select[title="or"]');
+  await choose(view, phenotype, 3);
+  if (campaign === 2925) {
+    const first = one(view, 'app-module-stage');
+    await fillChoices(view, first);
+    one<HTMLInputElement>(view, 'app-module-stage #accept').click();
+    await settle(view);
+    await fillChoices(view, first);
+    expect(view.componentInstance.stageOne?.isComplete).toBe(true);
+  }
+  await chooseText(view, '#bkg2', 'Trueborn Sibko');
+  await chooseText(view, '#bkgopt2', 'Aerospace');
+}
+
 describe('Dominion origins', () => {
   it.each([2924, 2925, 2926, 3145])('substitutes one Fighter Pilot skill for Ghost Bear MechWarrior aptitude in %i', async campaign => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const view = await newCharacter();
     const component = view.componentInstance;
-    await type(view, '#startingYear', String(campaign), 'change');
-    await type(view, '#startingAge', '24', 'change');
-
-    if (campaign < 2951) {
-      one<HTMLInputElement>(view, '#goldenCentury').click();
-      await settle(view);
-    }
-    await chooseText(view, 'app-stage0 #aff', campaign < 2951 ? 'Homeworld Clan' : 'Rasalhague Dominion');
-    await chooseText(view, 'app-stage0 #subaff', campaign < 2951 ? 'Ghost Bear' : 'Ghost Bear Clansman');
-    await chooseText(view, 'app-stage0 #caste', 'Aerospace');
-    await fillChoices(view, one(view, 'app-stage0'));
-    await chooseText(view, '#bkg1', 'Trueborn Crèche');
-    const phenotype = one<HTMLSelectElement>(view, 'app-module-stage select[title="or"]');
-    await choose(view, phenotype, 3);
-    if (campaign === 2925) {
-      const first = one(view, 'app-module-stage');
-      await fillChoices(view, first);
-      one<HTMLInputElement>(view, 'app-module-stage #accept').click();
-      await settle(view);
-      await fillChoices(view, first);
-      expect(component.stageOne?.isComplete).toBe(true);
-    }
-    await chooseText(view, '#bkg2', 'Trueborn Sibko');
-    await chooseText(view, '#bkgopt2', 'Aerospace');
+    await chooseGhostBearPilot(view, campaign);
 
     const reqs = JSON.stringify(component.stageTwo!.reqs);
     expect(reqs).toContain('mechwarrior');
@@ -1324,7 +1369,7 @@ describe('Sibko career police and merchant picks', () => {
   }, SLOW);
 });
 
-describe('CharacterComponent resolved core experience', () => {
+describe('resolved core experience', () => {
   it('carries an earlier module Field to Civilian Job without using later Fields', () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const character = TestBed.createComponent(CharacterComponent).componentInstance;
@@ -1381,7 +1426,7 @@ describe('CharacterComponent resolved core experience', () => {
   });
 });
 
-describe('CharacterComponent biology and trait XP', () => {
+describe('biology and trait XP', () => {
   it('retains raw purchases when phenotype and cap-trait rules are edited', () => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const component = TestBed.createComponent(CharacterComponent).componentInstance;
@@ -1507,7 +1552,7 @@ describe('CharacterComponent biology and trait XP', () => {
     return { loaded: second.componentInstance, problems };
   };
 
-  describe('CharacterComponent experience', () => {
+  describe('experience', () => {
     beforeEach(setupCharacter);
 
     it('starts with the XP every character gets and what every character must meet', () => {
@@ -1596,7 +1641,7 @@ describe('CharacterComponent biology and trait XP', () => {
     });
   });
 
-  describe('CharacterComponent childhood and life events', () => {
+  describe('childhood and life events', () => {
     beforeEach(setupCharacter);
 
     it('recalculates the wrap-up pool when target experience changes', async () => {
@@ -1686,7 +1731,7 @@ describe('CharacterComponent biology and trait XP', () => {
     });
   });
 
-  describe('CharacterComponent real-life stages', () => {
+  describe('real-life stages', () => {
     beforeEach(setupCharacter);
 
     it('adds real-life stages after childhood, one at a time', async () => {
@@ -1754,7 +1799,7 @@ describe('CharacterComponent biology and trait XP', () => {
     });
   });
 
-  describe('CharacterComponent wrap-up eligibility', () => {
+  describe('wrap-up eligibility', () => {
     beforeEach(setupCharacter);
 
     it('offers Wrap-up after childhood even when another stage fits', async () => {
@@ -1769,7 +1814,7 @@ describe('CharacterComponent biology and trait XP', () => {
     });
   });
 
-  describe('CharacterComponent training and eligibility', () => {
+  describe('training and eligibility', () => {
     beforeEach(setupCharacter);
 
     it('requires an explicit officer choice for Officer Training and restores the selected track', async () => {
@@ -1851,7 +1896,7 @@ describe('CharacterComponent biology and trait XP', () => {
     });
   });
 
-  describe('CharacterComponent affiliations and stage labels', () => {
+  describe('affiliations and stage labels', () => {
     beforeEach(setupCharacter);
 
     it('halves both affiliations’ XP when the character changes affiliation in stage 2', async () => {
@@ -1892,7 +1937,7 @@ describe('CharacterComponent biology and trait XP', () => {
     });
   });
 
-  describe('CharacterComponent saving and loading', () => {
+  describe('saving and loading', () => {
     beforeEach(setupCharacter);
 
     it('persists raw wrap-up XP adjustments without duplicating them on reload', async () => {
@@ -1980,7 +2025,7 @@ describe('CharacterComponent biology and trait XP', () => {
   });
 }
 
-describe('Character birth phenotype persistence', () => {
+describe('birth phenotype persistence', () => {
   it('reloads raw purchased XP and zero-XP identity without applying the modifier or refund twice', async () => {
     const files = structuredClone(testWorld);
     files.catalog.Stats.push({ Id: 'trait:phenotype', Label: 'Phenotype', Levels: [0], Params: { phenotype: { Entities: 'phenotypes' } } });

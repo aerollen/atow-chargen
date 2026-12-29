@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { testRules } from '../../../../rules-engine/testing/fixtures';
 import { AffChoice } from './aff-choice';
 
-describe('AffChoice', () => {
+describe('primary affiliation choices', () => {
   const rules = testRules();
   const start = rules.year(rules.years.earliest)!;
   const north = rules.affiliations(start).find(a => a.Id === 'affiliation:north')!;

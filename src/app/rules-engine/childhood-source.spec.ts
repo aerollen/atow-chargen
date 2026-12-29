@@ -10,7 +10,7 @@ const experience = (id: string, stage: number) => rules.modules(year, stage).fin
 const choose = { subskill: { Choose: true as const } };
 const affiliation = { subskill: { Bind: 'affiliation' } };
 
-describe('core childhood modules against source awards', () => {
+describe('campaign restrictions', () => {
   // Golden Century p. 19: use campaign year, not the childhood module's year.
   it.each([2799, 2800, 2801, 2949, 2950, 2951])('limits childhood exclusions to opted-in campaigns in %i', campaign => {
     for (const stage of [1, 2]) {
@@ -73,6 +73,9 @@ describe('core childhood modules against source awards', () => {
       }
     }
   });
+});
+
+describe('childhood awards', () => {
   it('includes Fit in the Fugitives trait choice', () => {
     const choice = experience('module-1:fugitives', 1).find(entry => 'Or' in entry && entry.Quantity === 100);
     expect(choice && 'Or' in choice && choice.Or.map(ref => ref.Stat)).toEqual([

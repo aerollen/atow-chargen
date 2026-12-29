@@ -22,7 +22,7 @@ const context = (tags: EvaluationContext['tags'], known: string[], ledger?: XpLe
 
 const might = (Level: number): Requirement => ({ Stat: 'attribute:might', Op: '>=', Level });
 
-describe('evaluate', () => {
+describe('requirement evaluation', () => {
   it('answers tag requirements from held tags, including implied ones', () => {
     const alpha = context(['origin:alpha'], ['origin', 'place']);
     expect(evaluate({ Tag: 'origin:alpha' }, alpha)).toBe(true);

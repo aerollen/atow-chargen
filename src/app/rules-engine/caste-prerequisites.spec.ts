@@ -56,7 +56,7 @@ describe('TankWarrior', () => {
   });
 });
 
-describe('caste prerequisites', () => {
+describe('service eligibility by caste', () => {
   it('permits Scientist Caste Service for scientists, but not technicians or warriors', () => {
     const req = rules.modules(year, 4).find(m => m.Id === 'module-4:scientist-caste-service')!.Prereq!;
     const eligible = (id: string) => evaluate(req, { registry: rules.tags, tags: tags(id), known: 'all' });

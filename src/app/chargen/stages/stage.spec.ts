@@ -6,7 +6,7 @@ import { testRules, year } from '../../rules-engine/testing/fixtures';
 import { Affiliation } from './affiliation';
 import { Stage } from './stage-model';
 
-describe('Stage', () => {
+describe('stage choices and awards', () => {
   const rules = testRules();
   const start = rules.year(rules.years.earliest)!;
   const north = rules.affiliations(start).find(a => a.Id === 'affiliation:north')!;

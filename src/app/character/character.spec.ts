@@ -4,7 +4,7 @@ import { Character, Option } from './character';
 import { describe, expect, it } from 'vitest';
 import { testRules } from '../rules-engine/testing/fixtures';
 
-describe('Character', () => {
+describe('character state', () => {
   it('creates a new character with a name and experience stream', () => {
     const character = new Character({ Option: Option.Create });
 
@@ -56,7 +56,9 @@ describe('Character', () => {
     expect(first.archetype).toBe('archetype:hero');
     expect(second.archetype).toBeUndefined();
   });
+});
 
+describe('affiliation resolution', () => {
   it('resolves currentAffiliation, affiliationExperience, and sourcedBaseAwards across stages', () => {
     const rules = testRules();
     const start = rules.year(rules.years.earliest)!;

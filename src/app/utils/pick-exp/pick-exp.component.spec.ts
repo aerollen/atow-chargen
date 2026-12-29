@@ -6,25 +6,29 @@ import { provideTestRules } from '../../rules-engine/testing/fixtures';
 import { all, choose, type } from '../../testing/dom';
 import { PickExpComponent } from './pick-exp.component';
 
-describe('PickExpComponent', () => {
-  let fixture: ComponentFixture<PickExpComponent>;
-  let component: PickExpComponent;
-  let completed: number;
+let fixture: ComponentFixture<PickExpComponent>;
 
-  const create = (count: number, options: StatOption[]) => {
-    fixture = TestBed.createComponent(PickExpComponent);
-    component = fixture.componentInstance;
-    fixture.componentRef.setInput('count', count);
-    fixture.componentRef.setInput('options', options);
-    fixture.componentRef.setInput('quantity', 15);
-    completed = 0;
-    component.completed.subscribe(() => completed++);
-    fixture.detectChanges();
-  };
+let component: PickExpComponent;
 
-  const selects = () => all<HTMLSelectElement>(fixture, 'select[title="or"]');
+let completed: number;
 
-  beforeEach(() => TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules()] }));
+const create = (count: number, options: StatOption[]) => {
+  fixture = TestBed.createComponent(PickExpComponent);
+  component = fixture.componentInstance;
+  fixture.componentRef.setInput('count', count);
+  fixture.componentRef.setInput('options', options);
+  fixture.componentRef.setInput('quantity', 15);
+  completed = 0;
+  component.completed.subscribe(() => completed++);
+  fixture.detectChanges();
+};
+
+const selects = () => all<HTMLSelectElement>(fixture, 'select[title="or"]');
+
+const setup = () => TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules()] });
+
+describe('Field and subskill choices', () => {
+  beforeEach(setup);
 
   it('narrows later picks to one Field, preserving distinct subskills and clearing stale choices', () => {
     const wood = { Stat: 'skill:craft', Params: { subskill: 'wood' } };
@@ -60,6 +64,10 @@ describe('PickExpComponent', () => {
     expect(component.snapshot()).toEqual([wood, {}]);
     expect(component.pickers.last.options).toEqual([craft, wit]);
   });
+});
+
+describe('distinct picks', () => {
+  beforeEach(setup);
 
   it('asks once for each pick and gives XP in each stat picked', async () => {
     create(2, [{ Stat: 'attribute:might' }, { Stat: 'attribute:wit' }, { Stat: 'trait:fortune' }]);

@@ -1,6 +1,6 @@
 import { Rank } from './rank';
 
-describe('Rank', () => {
+describe('grades and training requirements', () => {
   it('exposes grades and training problems', () => {
     expect(new Rank('officer', 4, true).grade).toBe('O1');
     expect(new Rank('enlisted', 12, false).grade).toBe('E12');

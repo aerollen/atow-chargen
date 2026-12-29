@@ -8,22 +8,26 @@ import { all, choose, chooseText, one, optionTexts, type } from '../../testing/d
 import { StatChoiceComponent } from './stat-choice.component';
 import { bundledRules } from '../../rules-engine/rules-files';
 
-describe('StatChoiceComponent', () => {
-  let fixture: ComponentFixture<StatChoiceComponent>;
-  let component: StatChoiceComponent;
-  let changes: AwardChange[];
+let fixture: ComponentFixture<StatChoiceComponent>;
 
-  const create = (ref: StatRef, quantity = 20) => {
-    fixture = TestBed.createComponent(StatChoiceComponent);
-    component = fixture.componentInstance;
-    fixture.componentRef.setInput('ref', ref);
-    fixture.componentRef.setInput('quantity', quantity);
-    changes = [];
-    component.choice.subscribe(change => changes.push(change));
-    fixture.detectChanges();
-  };
+let component: StatChoiceComponent;
 
-  beforeEach(() => TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules()] }));
+let changes: AwardChange[];
+
+const create = (ref: StatRef, quantity = 20) => {
+  fixture = TestBed.createComponent(StatChoiceComponent);
+  component = fixture.componentInstance;
+  fixture.componentRef.setInput('ref', ref);
+  fixture.componentRef.setInput('quantity', quantity);
+  changes = [];
+  component.choice.subscribe(change => changes.push(change));
+  fixture.detectChanges();
+};
+
+const setup = () => TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules()] });
+
+describe('parameter choices', () => {
+  beforeEach(setup);
 
   it('is complete at once when nothing is left to choose', async () => {
     create({ Stat: 'skill:craft', Params: { subskill: 'wood' } });
@@ -73,6 +77,10 @@ describe('StatChoiceComponent', () => {
     expect(component.experience).toBeUndefined();
     expect(changes.at(-1)).toEqual({ add: [], remove: [{ Stat: 'trait:vow', Params: { trigger: 'Oath to the crown' }, Quantity: -100 }] });
   });
+});
+
+describe('saved selections', () => {
+  beforeEach(setup);
 
   it('rejects saved values that do not match the required template', () => {
     create({ Stat: 'trait:vow', Params: { trigger: { Choose: 'Oath to {}' } } }, 100);

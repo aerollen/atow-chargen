@@ -15,7 +15,7 @@ it('moves Language/Affiliation awards into appended choices without changing Pro
   expect(affiliationLanguageAwards(entries, languages)).toEqual([otherChoice, entries[2], { Or: languages, Quantity: 10 }]);
 });
 
-describe('Stage0Component', () => {
+describe('birth language and starting XP', () => {
   let fixture: ComponentFixture<Stage0Component>;
   let component: Stage0Component;
   let completions: number;

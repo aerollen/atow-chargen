@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { XpAllocation, XpAllocationRow, XpPool } from './xp-allocation';
 import { SetExpAllocation } from '../utils/set-exp/set-exp-allocation';
 
-describe('XpAllocationRow', () => {
+describe('signed shares', () => {
   it.each([1, -1])('exposes the same signed-pool contract for both allocation models (sign %i)', sign => {
     const named = new SetExpAllocation(sign * 50);
     named.set('might', sign * 30);
@@ -37,6 +37,7 @@ describe('XpAllocationRow', () => {
     root.groupLimits = [{ Kind: 'attribute', Limit: 49 }];
     expect(root.isComplete()).toBe(false);
   });
+
   it.each([1, -1])('caps a selected stat and tracks the remaining XP (sign %i)', sign => {
     const row = new XpAllocationRow();
     row.limit = sign * 50;
@@ -57,7 +58,9 @@ describe('XpAllocationRow', () => {
     row.select(1);
     expect(row.quantity).toBe(sign * 30);
   });
+});
 
+describe('selection and completion', () => {
   it('ignores disabled options when calculating an unselected cap', () => {
     const row = new XpAllocationRow();
     row.limit = 100;

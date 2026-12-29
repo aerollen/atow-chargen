@@ -59,7 +59,7 @@ describe('catalog-defined wrap-up actions', () => {
   });
 });
 
-describe('WrapUpStepComponent with core trait rules', () => {
+describe('core trait requirements and purchases', () => {
   it('protects a stage requirement satisfied by a free phenotype trait', async () => {
     await TestBed.configureTestingModule({ declarations: [WrapUpStepComponent, WrapUpStatRowComponent, ReqDisplayComponent, ReqPipe], providers: [provideTestRules(bundledRules)] }).compileComponents();
     const fixture = TestBed.createComponent(WrapUpStepComponent);
@@ -73,6 +73,7 @@ describe('WrapUpStepComponent with core trait rules', () => {
     expect(glass.increase.enabled).toBe(false);
     expect(fixture.componentInstance.remainingXpPool).toBe(300);
   });
+
   it('charges once to remove a free phenotype drawback and restores it on undo', async () => {
     await TestBed.configureTestingModule({ declarations: [WrapUpStepComponent, WrapUpStatRowComponent, ReqDisplayComponent, ReqPipe], providers: [provideTestRules(bundledRules)] }).compileComponents();
     const fixture = TestBed.createComponent(WrapUpStepComponent);
@@ -91,6 +92,7 @@ describe('WrapUpStepComponent with core trait rules', () => {
     expect(component.remainingXpPool).toBe(300);
     expect(glass().level).toBe(-3);
   });
+
   it('allows undoing a purchase that cancels a phenotype drawback through its opposing trait', async () => {
     await TestBed.configureTestingModule({ declarations: [WrapUpStepComponent, WrapUpStatRowComponent, ReqDisplayComponent, ReqPipe], providers: [provideTestRules(bundledRules)] }).compileComponents();
     const fixture = TestBed.createComponent(WrapUpStepComponent);
@@ -107,6 +109,7 @@ describe('WrapUpStepComponent with core trait rules', () => {
     expect(component.remainingXpPool).toBe(300);
     expect(component.TraitSummaries.find(item => item.ref.Stat === 'trait:glass-jaw')?.level).toBe(-3);
   });
+
   it('uses effective requirements, translated ceilings and a visible birth-source breakdown', async () => {
     await TestBed.configureTestingModule({ declarations: [WrapUpStepComponent, WrapUpStatRowComponent, ReqDisplayComponent, ReqPipe], providers: [provideTestRules(bundledRules)] }).compileComponents();
     const fixture = TestBed.createComponent(WrapUpStepComponent);
@@ -129,6 +132,9 @@ describe('WrapUpStepComponent with core trait rules', () => {
     expect(row()).toMatchObject({ totalXp: 700, effectiveLevel: 9, increase: { enabled: false } });
     expect(component.remainingXpPool).toBe(750);
   });
+});
+
+describe('core trait removal and optimization', () => {
   it.each([[100, false], [101, true]] as const)(
     'accounts for removing Illiterate when buying Language 4 with %s XP', async (pool, affordable) => {
       await TestBed.configureTestingModule({
@@ -185,25 +191,29 @@ describe('WrapUpStepComponent with core trait rules', () => {
   });
 });
 
-describe('WrapUpStepComponent', () => {
-  let component: WrapUpStepComponent;
-  let fixture: ComponentFixture<WrapUpStepComponent>;
-  const awards = (...entries: Award[]): Award[] => entries;
+let component: WrapUpStepComponent;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [WrapUpStepComponent, WrapUpStatRowComponent, ReqDisplayComponent, ReqPipe],
-      providers: [provideTestRules()],
-    }).compileComponents();
+let fixture: ComponentFixture<WrapUpStepComponent>;
 
-    fixture = TestBed.createComponent(WrapUpStepComponent);
-    component = fixture.componentInstance;
-    fixture.componentRef.setInput('Reqs', []);
-    fixture.componentRef.setInput('BaseAwards', []);
-    fixture.componentRef.setInput('Adjustments', []);
-    fixture.componentRef.setInput('XpPool', 500);
-    fixture.detectChanges();
-  });
+const awards = (...entries: Award[]): Award[] => entries;
+
+const setup = async () => {
+  await TestBed.configureTestingModule({
+    declarations: [WrapUpStepComponent, WrapUpStatRowComponent, ReqDisplayComponent, ReqPipe],
+    providers: [provideTestRules()],
+  }).compileComponents();
+
+  fixture = TestBed.createComponent(WrapUpStepComponent);
+  component = fixture.componentInstance;
+  fixture.componentRef.setInput('Reqs', []);
+  fixture.componentRef.setInput('BaseAwards', []);
+  fixture.componentRef.setInput('Adjustments', []);
+  fixture.componentRef.setInput('XpPool', 500);
+  fixture.detectChanges();
+};
+
+describe('trait purchases', () => {
+  beforeEach(setup);
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -250,6 +260,10 @@ describe('WrapUpStepComponent', () => {
     expect(component.remainingXpPool).toBe(0);
     expect(component.TraitSummaries.find(item => item.key === row.key)?.totalXp).toBe(100);
   });
+});
+
+describe('skill purchases and reversals', () => {
+  beforeEach(setup);
 
   it('targets the next legal fixed trait level and stops at its maximum', () => {
     const files = structuredClone(bundledRules);
@@ -312,6 +326,10 @@ describe('WrapUpStepComponent', () => {
     expect(component.AttributeSummaries.find(item => item.ref.Stat === 'attribute:might')!.exps)
       .toEqual([{ Stat: 'attribute:might', Quantity: 100, source: 'Stage 0' }]);
   });
+});
+
+describe('targets and adjustments', () => {
+  beforeEach(setup);
 
   it.each([
     ['attribute:might', 25, 1, 100],
@@ -391,6 +409,10 @@ describe('WrapUpStepComponent', () => {
     expect(component.TraitSummaries[0].totalXp).toBe(100);
     expect(component.SkillSummaries[0].totalXp).toBe(20);
   });
+});
+
+describe('section controls', () => {
+  beforeEach(setup);
 
   it('does not remove an attained trait level on a second optimization click', () => {
     fixture.componentRef.setInput('BaseAwards', [{ Stat: 'trait:fortune', Quantity: 145, source: 'Stage 1' }]);
@@ -456,6 +478,10 @@ describe('WrapUpStepComponent', () => {
       expect(summary.reqs.map(entry => entry.source)).toEqual(expected);
     }
   });
+});
+
+describe('parameterized skills and attributes', () => {
+  beforeEach(setup);
 
   it('optimizes and raises separate skill variants using discounted thresholds', () => {
     fixture.componentRef.setInput('BaseAwards', [
@@ -527,6 +553,10 @@ describe('WrapUpStepComponent', () => {
     expect(line.querySelector('.exp-unit')?.textContent?.trim()).toBe('EXP');
     expect(line.querySelector('.exp-source')?.textContent?.trim()).toBe('Stage 1 - Early Childhood');
   });
+});
+
+describe('XP and trait requirements', () => {
+  beforeEach(setup);
 
   it('combines experience entries by provenance and removes zero totals', () => {
     fixture.componentRef.setInput('BaseAwards', [
@@ -588,6 +618,10 @@ describe('WrapUpStepComponent', () => {
       .filter(row => row.querySelector('strong')?.textContent?.trim() === 'Alternative ID');
     expect(traitRows).toHaveLength(0);
   });
+});
+
+describe('requirement display', () => {
+  beforeEach(setup);
 
   it('renders an empty requirement row and trait level controls', () => {
     fixture.componentRef.setInput('BaseAwards', [{
@@ -643,6 +677,10 @@ describe('WrapUpStepComponent', () => {
     expect(component.remainingXpPool).toBe(0);
     expect(component.AttributeSummaries.find(item => item.ref.Stat === 'attribute:might')!.totalXp).toBe(100);
   });
+});
+
+describe('adjustment events', () => {
+  beforeEach(setup);
 
   it('emits adjustments and refunds optimized excess XP', () => {
     const pool = vi.fn();
@@ -712,6 +750,10 @@ describe('WrapUpStepComponent', () => {
       { Stat: 'attribute:might', Quantity: 200, source: 'Requirements' }
     ]);
   });
+});
+
+describe('minimums and limits', () => {
+  beforeEach(setup);
 
   it('disables decrement when reducing would leave the attribute below its minimum', () => {
     fixture.componentRef.setInput('Reqs', [{ Stat: 'attribute:might', Op: '>=', Level: 2 }]);
@@ -793,6 +835,10 @@ describe('WrapUpStepComponent', () => {
     expect(component.remainingXpPool).toBe(0);
     expect(component.AttributeSummaries.find(item => item.ref.Stat === 'attribute:might')!.level).toBe(2);
   });
+});
+
+describe('adjustment resets', () => {
+  beforeEach(setup);
 
   it('clears wrap-up adjustments when the ledger or awards input changes', () => {
     fixture.componentRef.setInput('BaseAwards', awards({ Stat: 'attribute:might', Quantity: 125 }));
