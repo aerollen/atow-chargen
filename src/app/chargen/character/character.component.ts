@@ -385,7 +385,8 @@ export class CharacterComponent implements AfterViewInit {
       return availableSchools(this.rules.schools(year, affiliation?.tags() ?? []), context, bindings)
         .some(school => schoolCanStart(school, first, cutoff - year, context, bindings));
     }
-    return availableModules(this.rules, year, stage, context, bindings, previous.grantedTags)
+    // TODO: this needs a looking at, the eventual goal might be to allow custom settings beyond the current one.  For example I don't know if gothic has a golden century at all!
+    return availableModules(this.rules, year, stage, context, bindings, previous.grantedTags, this.character.goldenCentury)
       .some(module => moduleFits(module, year, vitals.age.yearOfBirth, cutoff, context, bindings));
   }
 

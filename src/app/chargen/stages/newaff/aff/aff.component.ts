@@ -13,6 +13,7 @@ import { ExpComponent } from '../../../../utils/exp/exp.component';
 })
 export class AffComponent {
   @Input() order = false;
+  @Input() showRequirement = true;
 
   private items: PrimaryAffiliation[] = [];
   @Input({ required: true }) set affiliations(value: PrimaryAffiliation[]) {

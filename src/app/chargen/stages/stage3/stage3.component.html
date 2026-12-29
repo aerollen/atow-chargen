@@ -82,19 +82,21 @@
         (changed)="checkForComplete()" (complete)="checkForComplete()" />
     </div>
 
-    <section data-reveal-context>
-      <h3 data-reveal-source>
-        <label for="changeAff3">Change affiliation?</label>
-        <input type="checkbox" id="changeAff3" name="changeAff" [checked]="changeAffState === 'on'" (change)="changeAffChanged()" />
-      </h3>
-      <p>This decision is optional. Characters affiliation change will happen at {{ affYear }} if elected to do so.<wbr />
-        For affiliation change rules {{ affChangeCitation | citation }}
-      </p>
-      @if (changeAffState === 'on') {
-        <app-newaff #newaff data-reveal-section [excludedAffiliations]="excludedAffiliations" [currentYear]="changeYear"
-          [birthYear]="birthYear" [campaignYear]="campaignYear" [goldenCentury]="goldenCentury"
-          (changed)="checkForComplete()" (complete)="onNewaffComplete()" (affiliationChanged)="checkForComplete()" />
-      }
-    </section>
+    @if (canChangeAffiliation) {
+      <section data-reveal-context>
+        <h3 data-reveal-source>
+          <label for="changeAff3">Change affiliation?</label>
+          <input type="checkbox" id="changeAff3" name="changeAff" [checked]="changeAffState === 'on'" (change)="changeAffChanged()" />
+        </h3>
+        <p>This decision is optional. Characters affiliation change will happen at {{ affYear }} if elected to do so.<wbr />
+          For affiliation change rules {{ affChangeCitation | citation }}
+        </p>
+        @if (changeAffState === 'on') {
+          <app-newaff #newaff data-reveal-section [excludedAffiliations]="excludedAffiliations" [currentYear]="changeYear"
+            [birthYear]="birthYear" [campaignYear]="campaignYear" [goldenCentury]="goldenCentury"
+            (changed)="checkForComplete()" (complete)="onNewaffComplete()" (affiliationChanged)="checkForComplete()" />
+        }
+      </section>
+    }
   }
 </div>

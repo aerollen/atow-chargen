@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output, ViewChild, inject } from '@angular/core';
 import { Award } from '../../../rules-engine/experience';
 import { Requirement } from '../../../rules-engine/rules-data';
-import { PrimaryAffiliation, isOrder, protoMechCaste } from '../../../rules-engine/rules';
+import { PrimaryAffiliation, Subaffiliation, isOrder, protoMechCaste } from '../../../rules-engine/rules';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId } from '../../../rules-engine/tags/tags';
 import { Year } from '../../../rules-engine/year';
@@ -25,7 +25,8 @@ export class NewaffComponent {
   @Input({ required: true }) currentYear!: Year | undefined;
   @Input() birthYear?: Year;
   @Input() campaignYear?: Year;
-  @Input() goldenCentury = false;
+  @Input() goldenCentury = false; // TODO: This is poor design
+  @Input() darkCaste?: Subaffiliation; // TODO: This is poor deisgn
 
   @Output() complete = new EventEmitter<Award[]>();
   @Output() changed = new EventEmitter<void>();
@@ -34,12 +35,22 @@ export class NewaffComponent {
   @ViewChild('aff') aff?: AffComponent;
   @ViewChild('subaff') subaff?: SubaffComponent;
   @ViewChild('overlay') overlay?: SubaffComponent;
-  private overlayCache?: { source: unknown, options: import('../../../rules-engine/rules').Subaffiliation[] };
+  private overlayCache?: { source: unknown, transition?: Subaffiliation, options: Subaffiliation[] };
   get overlays() {
     const sub = this.subaff?.currentSubaffiliation;
     const source = sub?.Overlays;
-    if (this.overlayCache?.source !== source) this.overlayCache = { source, options: (source ?? []).map(item => ({ ...item, Parent: sub!.Id })) };
+    const transition = sub?.Parent === 'affiliation:homeworld-clan' ? this.darkCaste : undefined;
+    if (this.overlayCache?.source !== source || this.overlayCache?.transition !== transition) {
+      const options: Subaffiliation[] = (source ?? []).map(item => ({ ...item, Parent: sub!.Id }));
+      if (transition) options.push(transition);
+      this.overlayCache = { source, transition, options };
+    }
     return this.overlayCache?.options ?? [];
+  }
+
+  // TODO: This is crap, not every setting will have a dark caste.
+  get isDarkCaste(): boolean {
+    return !!this.darkCaste && this.overlay?.currentSubaffiliation === this.darkCaste;
   }
 
   private cache?: { key: string, affiliations: PrimaryAffiliation[] };
@@ -74,7 +85,8 @@ export class NewaffComponent {
     const affiliation = this.aff?.currentAffiliation;
     if (!affiliation) return this.choice = undefined;
     const subaffiliation = this.subaff?.currentSubaffiliation;
-    const overlay = this.overlay?.currentSubaffiliation;
+    // TODO: this is crap.
+    const overlay = this.isDarkCaste ? undefined : this.overlay?.currentSubaffiliation;
     if (this.choice?.primary !== affiliation || this.choice.subaffiliation !== subaffiliation || this.choice.overlay !== overlay) {
       this.choice = new Affiliation(affiliation, subaffiliation, overlay);
     }
@@ -116,7 +128,9 @@ export class NewaffComponent {
   }
 
   get reqs(): Requirement[] {
-    return [this.aff?.benefits?.requirement, this.subaff?.benefits?.requirement, this.overlay?.benefits?.requirement].flatMap(req => req ? [req] : []);
+    // TODO: this is crap.
+    const choices = this.isDarkCaste ? [this.overlay] : [this.aff, this.subaff, this.overlay];
+    return choices.flatMap(choice => choice?.benefits?.requirement ?? []);
   }
 
   snapshot(): SavedAffiliation {

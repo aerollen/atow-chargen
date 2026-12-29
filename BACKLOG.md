@@ -1,5 +1,37 @@
 # Backlog
 
+## Epic — Adopt RxJS throughout character generation
+
+**Status:** Deferred. Deliver incrementally, starting with Vitals and stage years. Apply the UI and subscription work to every slice.
+
+Use RxJS as the default for application state, derived values, user actions and asynchronous work across the Angular app. Today, [Vitals](src/app/chargen/character/vitals/vitals.component.ts) emits years from multiple handlers, [stages](src/app/chargen/stages/stage.ts) pass changes downstream, and components manually coordinate recalculation and rendering. Edits, stage changes and restoration should all follow the same update path.
+
+Give each state value one owner. Expose read-only Observables, keep writable Subjects private and compose streams with existing pure rules-engine functions. At UI boundaries, use `toSignal()` to read Observable state and `computed()` to derive memoized, synchronous display values. Reuse Angular and RxJS without adding a state management dependency.
+
+### Work items and acceptance criteria
+
+1. **Vitals and character inputs.** Route edits, resets and restored values through the same state streams. Derive age, birth year and campaign year together. Verify each edit produces consistent values without publishing intermediate combinations.
+
+2. **Stage year propagation.** Derive each stage's start year from its predecessor and duration. New stages receive the latest year immediately. Adding, removing or changing a stage updates all successors and disconnects obsolete subscriptions.
+
+3. **Eligibility and stage dependencies.** Combine years, affiliation, phenotype, campaign options and prior choices. Verify available modules, schools and Fields update even when the year stays fixed. Preserve valid choices, clear invalid ones and recompute completion.
+
+4. **Pickers and life events.** Drive Or, Pick, Set and parameter choices from current selections and available awards. Verify remaining picks, exclusions and validation update after edits. Reopening a view or subscribing again must never reroll an event or duplicate an award.
+
+5. **XP and wrap-up.** Derive awards, attribute, trait and skill totals, spending and remaining XP from current selections. Verify replacing or removing a choice reverses exactly its effects. Check individual awards and exclusions as well as totals.
+
+6. **Rendering and change detection.** Bind templates directly to streams with the async pipe. Where the UI needs derived values, use `toSignal()` and `computed()` for values such as a summary of remaining picks. Remove redundant manual refreshes and `detectChanges()` calls. Verify that changing any input to a computed value updates the rendered result without an extra user action. Check choices, totals and validation after edits.
+
+7. **Subscription lifecycle.** Audit all components and services for manual subscriptions, nested subscriptions and publicly writable streams. Use `takeUntilDestroyed()` for component-owned effects and `switchMap` when replacing a source. Verify repeated creation, replacement and teardown leave no stale listeners or duplicate effects.
+
+8. **Save, restore and autosave.** Coordinate load, reset and save actions with consistent character snapshots. Preserve current-format round-trips, incomplete drafts and restoration notices. Evaluate autosave separately within this item. If enabled, test that pending writes cannot overwrite a newly loaded character or persist a partial restore.
+
+### Epic completion
+
+- Write regression tests before each slice. Cover equivalent outcomes from interactive edits and restoration, including seeded life events and repeated stage changes.
+- Review remaining imperative update paths across the app and document why any exceptions remain. Keep rule calculations deterministic and independent of subscription order.
+- Run the full Angular suite, `npm run rules:verify` and `npm run roundtrip-characters`.
+
 ## TankWarrior eligibility alternatives (F01)
 
 **Status:** Deferred campaign options. Default to birth in 3107 or later ([ER:3145 p. 189](../atow-transcripts/rules/erareport3145/affiliations.md#inner-sphere-clans)). At minimum age 16 this implies 3123 for eligibility, not a blanket campaign unlock or completion of required Stage 4.

@@ -197,7 +197,33 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 **F10:** [Companion pp. 76–77](../atow-transcripts/rules/atimeofwar/character-creation.md#random-life-events-table) uses starting XP, named affiliations and tags through the rolling stage. Event XP changes stats, not the spending pool. Vitals includes a separate single-roll points-only calculator. Full points-only creation is F12.
 
-**Next: Golden Century (N03).** Check [Ice Hellion](../atow-transcripts/rules/eradigestgoldencentury.md#ice-hellion), including the additional Clan Remembrance XP and Survival/Arctic. Keep the later Homeworld package separate.
+**Next: Golden Century (N03).** Check [Stage 3](../atow-transcripts/rules/eradigestgoldencentury.md#stage-3): Warriors cannot enter; non-Warriors cannot select Military School, Police Academy or Intelligence Operative Training. Check stage entry, school picker and restore.
+
+N03: [Life Modules](../atow-transcripts/rules/eradigestgoldencentury.md#life-modules), printed p. 19: the campaign opt-in excludes Born Mercenary Brat and Nobility (Stage 1) and Mercenary Brat (Stage 2), even after the Dark Caste change. Checked 2799–2801 and 2949–2951, earlier childhood years, ordinary Capellan choices and restore notices for blocked modules.
+
+N03: [Dark Caste](../atow-transcripts/rules/eradigestgoldencentury.md#homeworld-clan-all-clans--golden-century) is a Stage 0 alternative to caste XP, not a separate birth origin or the Stage 4 module. Keep Clan birth and language; use the [core Pirate](../atow-transcripts/rules/atimeofwar/affiliations.md#pirate) package from the 3076 core snapshot as the final affiliation. [Changing Affiliations](../atow-transcripts/rules/atimeofwar/affiliations.md#changing-affiliations) halves each resolved award and each cost (25 + 25), rounding down. Only final restrictions apply. The existing overlay save holds Pirate picks. No further affiliation picker in this profile. Tested 2800 and 2950, restore and return to a standard caste.
+
+N03: Printed p. 19 bars [Wolverine](../atow-transcripts/rules/eradigestgoldencentury.md#wolverine). All 20 Clan entries reviewed: 18 selectable origins, Widowmaker uses Wolf, Wolverine excluded. The Stage 0 picker matches the full list at 2800, 2801, 2949 and 2950. Mongoose dates and Hell’s Horses wording remain provisional.
+
+N03: [Widowmaker](../atow-transcripts/rules/eradigestgoldencentury.md#widowmaker) requires [Wolf](../atow-transcripts/rules/eradigestgoldencentury.md#wolf), not a separate origin. Printed p. 19 confirms three +5 skill picks, distinct from later Invading Clan awards. Tested picker guidance, exclusion of Widowmaker and Wolf-in-Exile, and restored picks at both campaign endpoints.
+
+N03: [Steel Viper](../atow-transcripts/rules/eradigestgoldencentury.md#steel-viper) reuses the Homeworld timeline and conditional Warrior overlay. Printed p. 19 confirms Survival/Any +15 and Trueborn for all four Warrior sub-castes, not civilians. Tested restored XP and requirements at both campaign endpoints.
+
+N03: [Star Adder](../atow-transcripts/rules/eradigestgoldencentury.md#star-adder) reuses the Homeworld timeline and eight core castes. Printed pp. 18–19 confirm Clan Honor −50 and Leadership +5, distinct from 3048. Tested full XP and restored selections at both campaign endpoints.
+
+N03: [Snow Raven](../atow-transcripts/rules/eradigestgoldencentury.md#snow-raven) reuses the Homeworld timeline and Aerospace-Naval prerequisite. Printed p. 18 gives Paranoia −200 and Zero-G Operations +15, without later Raven Pride. Tested ordinary and Naval restores and phenotype eligibility.
+
+N03: [Smoke Jaguar](../atow-transcripts/rules/eradigestgoldencentury.md#smoke-jaguar) uses eight core castes. Printed p. 18 gives Distrust Nova Cats −75 plus either Hate Clan Mongoose or Reputation −100. Tested both restored choices and their exclusions at opposite campaign endpoints.
+
+N03: [Sea Fox](../atow-transcripts/rules/eradigestgoldencentury.md#sea-fox) uses eight core castes and Protocol/Diamond Shark +10 as printed on p. 18. The 2985 rename is outside 2800–2950. Tested the picker and restored XP at both endpoints. Review Stage 4 Merchant separately: its 2800 prerequisite names Diamond Shark, not Sea Fox.
+
+N03: [Nova Cat](../atow-transcripts/rules/eradigestgoldencentury.md#nova-cat) uses the eight core castes in 2800–2950. Printed p. 18 confirms INT and EDG +25 each, not the later Invading Clan attributes. Tested the full package and restored Sixth Sense and Vision Quest at the campaign endpoints.
+
+N03: Printed p. 18 (PDF page 2) confirms [Mongoose](../atow-transcripts/rules/eradigestgoldencentury.md#mongoose) WIL +10 and [Ice Hellion](../atow-transcripts/rules/eradigestgoldencentury.md#ice-hellion) Combat Sense +50. Corrected the omitted award and transcript range (pp. 17–21). Mongoose uses the digest campaign window, with eight ordinary castes. [Sarna](https://www.sarna.net/wiki/Clan_Mongoose) lists 2807–2868 as faction history, not a character-origin rule. No separate picker cutoff appears in the supplied excerpt. Historical availability and post-absorption origins remain manual review.
+
+N03: [Jade Falcon](../atow-transcripts/rules/eradigestgoldencentury.md#jade-falcon) uses a separate Homeworld identity and the eight ordinary castes. Campaigns 2800 and 2950 round-trip with Falcon Pride −100 and Hate Clan Wolf −50, not the later Invading Clan Hate Steel Vipers award.
+
+N03: [Ice Hellion](../atow-transcripts/rules/eradigestgoldencentury.md#ice-hellion) uses the eight ordinary castes. Campaigns 2800 and 2950 round-trip with Clan Remembrance +35 (+25 Homeworld and +10 Ice Hellion), Survival/Arctic +10 and no later Swimming award.
 
 N03/S07: [Hell’s Horses](../atow-transcripts/rules/eradigestgoldencentury.md#hells-horses) adds Advanced Elemental in campaign 2871. The printed note describes Ghost Bear hatred of Hell’s Horses, but marks Hate Ghost Bears with the asterisk. Pending manual review, apply Hate Fire Mandrill −100, Reputation −50 and Impatient −50 through 2921, replaced by Hate Ghost Bears −200 in 2922. Both packages round-trip. The transcript retains the printed conflict.
 

@@ -1,5 +1,6 @@
 <div>
   <app-stage0-aff #aff data-reveal-source
+    [showRequirement]="!isDarkCaste"
     [affiliations]="affiliations"
     (affiliationChanged)="onAffiliationChanged()"
     (choice)="checkForComplete()" />

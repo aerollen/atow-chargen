@@ -306,8 +306,12 @@ export class Rules {
   }
 
   /** The modules of a stage in a year, including those another stage offers here under a condition. */
-  modules(year: Year, stage: number, campaignYear?: number): Module[] {
+  modules(year: Year, stage: number, campaignYear?: number, goldenCentury = false): Module[] {
+    // Golden Century p. 19: Life Modules, including Clan-born characters now in the Dark Caste.
+    const homeworlds = goldenCentury && campaignYear !== undefined && goldenCenturyYear(campaignYear);
     return this.files.modules.Modules.flatMap(entity => {
+      if (homeworlds && (entity.Id === 'module-1:born-mercenary-brat' || entity.Id === 'module-1:nobility' ||
+          entity.Id === 'module-2:mercenary-brat')) return [];
       const own = entity.Stage === stage ? [undefined] : [];
       const offered = (entity.AlsoOffered ?? []).filter(offer => offer.Stage === stage);
       return [...own, ...offered].flatMap(offer => {

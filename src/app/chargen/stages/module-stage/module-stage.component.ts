@@ -20,10 +20,10 @@ export function moduleFieldRequirements(fields: readonly Field[], tags: readonly
   return fields.filter(field => tags.includes(field.Id)).flatMap(field => {
     const req = field.Prereq;
     if (!req) return [];
-    // Sibko waives prior DropShip training, not the selected Field's stat checks.
+    // TODO: Sibko waives prior DropShip training, not the selected Field's stat checks.  This should be encoded somewhere in the rules json but is hardcoded for now.
     if (field.Id === navalField && 'And' in req)
       return [{ ...req, And: req.And.filter(part => !('Tag' in part && part.Tag === 'field:pilot-dropship')) }];
-    if (!ignorePhenotype) return [req];
+    if (!ignorePhenotype) return [req]; //TODO: This needs to be encoded in the rules json.
     if ('Stat' in req && req.Stat === 'trait:phenotype') return [];
     if (!('And' in req)) return [req];
     return [{ ...req, And: req.And.filter(part => !('Stat' in part && part.Stat === 'trait:phenotype')) }];
@@ -38,10 +38,11 @@ export function separateFieldRebate(entries: readonly Experience[], rebate: numb
 
 /** Core Civilian Job: without any Field, its four-skill award becomes flexible XP. */
 export function civilianJobExperience(entries: readonly Experience[], priorTags: readonly TagId[]): Experience[] {
+  // TODO: this mechanism needs another pass, the behavior is too tied to what setting the game is being played in, a different world like macross or something might have different rules. 
   if (priorTags.some(tag => tag.startsWith('field:'))) return [...entries];
   const index = entries.findIndex(entry => 'Pick' in entry && entry.Quantity === 20 && entry.Pick.Count === 4);
   if (index < 0) return [...entries];
-  return [...entries.slice(0, index), ...entries.slice(index + 1), { Set: { Options: [{ AnyOf: 'attribute' }, { AnyOf: 'trait' }, { AnyOf: 'skill' }] }, Quantity: 80 }];
+  return [...entries.slice(0, index), ...entries.slice(index + 1), { Set: { Options: [{ AnyOf: 'attribute' }, { AnyOf: 'trait' }, { AnyOf: 'skill' }] }, Quantity: 80 /** TODO: I suspect I put this as a placeholder. */ }];
 }
 
 /** Four distinct concrete skills must all be present in the same field. */
@@ -106,9 +107,10 @@ export function merchantFieldPicksValid(awards: readonly Award[], count: number,
 }
 
 export function availableModules(
-  rules: RulesService, year: Year, stage: number, context: EvaluationContext, bindings: Bindings, previousTags: readonly TagId[] = []
+  rules: RulesService, year: Year, stage: number, context: EvaluationContext, bindings: Bindings,
+  previousTags: readonly TagId[] = [], goldenCentury = false
 ): Module[] {
-  let choices = marianPrereqs(rules.modules(year, stage, context.years?.campaign), context.tags, stage);
+  let choices = marianPrereqs(rules.modules(year, stage, context.years?.campaign, goldenCentury), context.tags, stage);
   if (context.tags.includes('rule:comstar-no-military'))
     choices = choices.filter(m => m.Id !== 'module-2:military-school' && m.Id !== 'module-4:tour-of-duty');
   if (hybridNative(context.tags)) {
@@ -281,9 +283,9 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     const year = this.currentStartingYear;
     if (year === undefined) return [];
     const context = this.context;
-    const key = JSON.stringify([year, context.years, context.tags, this.bindings, this.previousTags]);
+    const key = JSON.stringify([year, context.years, this.goldenCentury, context.tags, this.bindings, this.previousTags]);
     if (this.cache?.key !== key) {
-      this.cache = { key, modules: availableModules(this.rules, year, this.stage, context, this.bindings, this.previousTags) };
+      this.cache = { key, modules: availableModules(this.rules, year, this.stage, context, this.bindings, this.previousTags, this.goldenCentury) };
     }
     return this.cache.modules;
   }

@@ -129,11 +129,11 @@ Source: [eradigestgoldencentury.md](../atow-transcripts/rules/eradigestgoldencen
 
 SHA-256: `b4efb452c00c1280915ebf1a0b30779d75de0b601734739e4b220c18c805e9b5`
 
-This identifies the earlier audit snapshot; after the verified S07 Golden Century corrections, the transcript SHA-256 is `0a4736bd1c0fc202105b802c4c1837f3854dc96e79eb695e7b64d7493401c061`.
+This identifies the earlier audit snapshot. The S07 snapshot (`0a4736bd1c0fc202105b802c4c1837f3854dc96e79eb695e7b64d7493401c061`) predates the printed pp. 17–21 range and Ice Hellion Combat Sense corrections.
 
 | Line | Source section | Identity coverage / processing disposition |
 | ---: | --- | --- |
-| 41 | **Homeworld Clan (All Clans) / Golden Century** | **Partial N03** — opt-in 2800–2950 campaign, English, base XP and trait restrictions tested. Dark Caste and further Clans open. F06/F07 birth effects tested independently. |
+| 41 | **Homeworld Clan (All Clans) / Golden Century** | **Partial N03** — opt-in 2800–2950 campaign, English, base XP and trait restrictions tested. All 20 entries reviewed; 18 picker options tested. Dark Caste transition to Independent/Pirate tested at both endpoints; not a birth affiliation. F06/F07 birth effects tested independently. |
 | 67 | Blood Spirit | **Selectable** — package and eight core caste choices tested. Warrior (Other) round-trips at both campaign boundaries. |
 | 75 | Burrock | **Selectable** — package and eight core castes tested; Hate Clan Blood Spirit −50 XP round-trips. |
 | 83 | Cloud Cobra | **Selectable** — package and eight core castes tested; Theology specialty round-trips. |
@@ -142,18 +142,18 @@ This identifies the earlier audit snapshot; after the verified S07 Golden Centur
 | 106 | Ghost Bear | **Selectable** — Advanced Elemental from 2871, Compulsions change in 2922. Art, caste and single-skill pilot aptitude round-trip. Historical Fighter Pilot skill list unverified separately from the Sibko grant. |
 | 115 | Goliath Scorpion | **Selectable** — eight castes, four trait alternatives and fixed XP tested. Warrior-only Battle Language and civilian Russian +10 XP round-trip independently of birth language. |
 | 124 | Hell's Horses | **Selectable, provisional** — Advanced Elemental from 2871. Both sides of the 2922 penalty change round-trip; S07 printed wording conflict remains open. |
-| 133 | Ice Hellion | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 141 | Jade Falcon | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 149 | Mongoose | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 157 | Nova Cat | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 165 | Sea Fox | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 174 | Smoke Jaguar | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 182 | Snow Raven | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 190 | Star Adder | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 198 | Steel Viper | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 206 | Widowmaker | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 210 | Wolf | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 219 | Wolverine | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 133 | Ice Hellion | **Selectable** — printed p. 18 confirms Combat Sense +50, omitted from the earlier transcript. This, Clan Remembrance +35 combined and Survival/Arctic +10 round-trip at both campaign boundaries. |
+| 141 | Jade Falcon | **Selectable** — separate Homeworld package and eight core castes tested. Falcon Pride and Hate Clan Wolf round-trip without the later Hate Steel Vipers award. |
+| 149 | Mongoose | **Selectable, historical dates provisional** — printed p. 18 package including WIL +10, eight ordinary castes and save/restore tested. No separate picker cutoff in the digest rules. |
+| 157 | Nova Cat | **Selectable** — printed p. 18 XP, eight core castes and save/restore tested separately from Invading Clan. |
+| 165 | Sea Fox | **Selectable** — printed p. 18 Sea Fox with Protocol/Diamond Shark +10, eight core castes and save/restore tested. |
+| 174 | Smoke Jaguar | **Selectable** — printed p. 18 XP and eight core castes tested. Both −100 XP choices round-trip independently of Distrust Nova Cats. |
+| 182 | Snow Raven | **Selectable** — printed p. 18 package, eight core castes and Aerospace-only Naval tested, including save/restore. |
+| 190 | Star Adder | **Selectable** — printed pp. 18–19 package, eight core castes and save/restore tested separately from 3048 onward. |
+| 198 | Steel Viper | **Selectable** — printed p. 19 XP, Survival choice and Warrior-only Trueborn prerequisite tested, including save/restore. |
+| 206 | Widowmaker | **Use Wolf** — printed p. 19 directs characters to Wolf. Picker guidance and absence of a separate origin tested. |
+| 210 | Wolf | **Selectable** — printed p. 19 package with eight core castes; two restored three-skill selections cover all five options. No Wolf-in-Exile. |
+| 219 | Wolverine | **Excluded by rule** — printed p. 19 forbids this origin. Exact picker roster tested at 2800, 2801, 2949 and 2950. |
 
 ## Star League era affiliations
 
@@ -506,7 +506,7 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | Core Stage 4, lines 2904–3794 | M16 links syndicate awards with manual affiliation/language review. Named core modules present; explicit faction subpackages/choice restrictions/repetition exceptions incomplete. M11–M22. |
 | Age of War Life Modules, lines 125–134 | Excludes Clan/ComStar/Solaris Stage 1–4 modules and HPG Technician/Battle Armor fields; Stage 3 MechWarrior/Anti-'Mech availability uses eight provisional thresholds, an Outworlds exclusion and GM review for unknown dates (`F13`). |
 | 2750 Life Modules, lines 582–710 | DOME present, with placeholder field prerequisites; Born Mercenary Brat partly modified; Stage 2 Mercenary Brat modification missing; Slave GM permission, LAM combined training and SLDF prerequisites need work. |
-| [Golden Century Life Modules](../atow-transcripts/rules/eradigestgoldencentury.md#life-modules) | Some module availability timelines exist. Check restrictions against the Homeworld campaign selection rather than suppressing Inner Sphere modules by calendar year. |
+| [Golden Century Life Modules](../atow-transcripts/rules/eradigestgoldencentury.md#life-modules) | **Partial N03** — printed p. 19 Stage 1–2 exclusions tested against campaign opt-in, Dark Caste, ordinary play and restore. Stage 3–4 restrictions remain open. |
 | 3052 Life Modules/Final Adjustments, lines 746–757 | ProtoMech dates partly represented; anti-faction guidance and pre-3053 Inner Sphere battle-armor rebate exception need explicit disposition. |
 | 3062 Life Modules/Final Adjustments, lines 849–862 | Standard modules reused, but affiliation history and era-appropriate finalization guidance not certified. |
 | FM3085 Life Modules/Final Adjustments, lines 2743–2765 | Standard modules reused; no-XP anti-Blakist trait and Republic vehicle exchange need separate mechanics. |

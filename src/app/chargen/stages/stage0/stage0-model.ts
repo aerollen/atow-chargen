@@ -13,6 +13,12 @@ export class Stage0 {
     private readonly getSelectedPhenotype: () => string | undefined,
   ) {}
 
+  /** Core p. 53: halve each affiliation cost separately. */
+  changeCosts(final: PrimaryAffiliation) {
+    const birth = this.getBirthAffiliation();
+    return birth && { birth: Math.floor(birth.primary.Cost / 2), final: Math.floor(final.Cost / 2) };
+  }
+
   grantedTags(): TagId[] {
     return this.getBirthAffiliation()?.tags() ?? [];
   }

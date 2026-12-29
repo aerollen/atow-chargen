@@ -136,7 +136,7 @@
       (complete)="checkForComplete()" />
   </div>
 
-  @if (currentModule) {
+  @if (currentModule && canChangeAffiliation) {
     <section data-reveal-context>
       <h3 data-reveal-source><label [for]="'changeAff' + stage">Change affiliation?</label><input type="checkbox" [id]="'changeAff' + stage" name="changeAff" [checked]="changeAffState === 'on'" (change)="changeAffChanged()"/></h3>
       <p>This decision is optional.  Characters affiliation change will happen at {{ affYear }} if elected to do so.<wbr />  For affiliation change rules {{ affChangeCitation | citation }}</p>

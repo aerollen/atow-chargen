@@ -11,6 +11,18 @@ const choose = { subskill: { Choose: true as const } };
 const affiliation = { subskill: { Bind: 'affiliation' } };
 
 describe('core childhood modules against source awards', () => {
+  // Golden Century p. 19: use campaign year, not the childhood module's year.
+  it.each([2799, 2800, 2801, 2949, 2950, 2951])('limits childhood exclusions to opted-in campaigns in %i', campaign => {
+    for (const stage of [1, 2]) {
+      const start = rules.year(campaign - (stage === 1 ? 25 : 15))!;
+      const excluded = stage === 1 ? ['module-1:born-mercenary-brat', 'module-1:nobility'] : ['module-2:mercenary-brat'];
+      const ordinary = rules.modules(start, stage, campaign).map(m => m.Id);
+      expect(ordinary).toEqual(expect.arrayContaining(excluded));
+      const expected = campaign >= 2800 && campaign <= 2950 ? ordinary.filter(id => !excluded.includes(id)) : ordinary;
+      expect(rules.modules(start, stage, campaign, true).map(m => m.Id)).toEqual(expected);
+    }
+  });
+
   it('keeps Born Mercenary Brat core rules outside the verified 2750 snapshot', () => {
     for (const y of [2699, 2749, 2751, 3076, 3131, 3132]) {
       const module = rules.modules(rules.year(y)!, 1).find(item => item.Id === 'module-1:born-mercenary-brat')!;

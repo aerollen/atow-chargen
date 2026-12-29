@@ -84,6 +84,11 @@ export abstract class StageComponent {
     return this.rules.stageText(this.stage)?.Prompt;
   }
 
+  get canChangeAffiliation(): boolean {
+    //TODO: This implementation is crap and will need to be looked at when settings unrelated to the primary one are implemented.  That being said, I think the property itself is good.
+    return !this.goldenCentury;
+  }
+
   get affChangeCitation(): Citation {
     return this.rules.affiliationChangeCitation;
   }
@@ -141,7 +146,7 @@ export abstract class StageComponent {
 
   get isComplete(): boolean {
     const check = this.selectionComplete && !this.trainingProblem && (this.rle?.isComplete ?? false);
-    return this.changeAffState === 'off' ? check : check && (this.newaff?.isComplete ?? false);
+    return !this.canChangeAffiliation || this.changeAffState === 'off' ? check : check && (this.newaff?.isComplete ?? false);
   }
 
   get excludedAffiliations(): TagId[] {
@@ -158,7 +163,10 @@ export abstract class StageComponent {
   protected restoreCommon(saved: { lifeEvent: SavedLifeEvent, newAffiliation?: SavedAffiliation }, report: Report): void {
     this.ref.detectChanges();
     this.rle?.restore(saved.lifeEvent, report);
-    if (saved.newAffiliation) {
+    if (saved.newAffiliation && !this.canChangeAffiliation) {
+      //TODO: This is going to need to be expanded in the future.  Not all settings have a golden century.
+      report('A separate affiliation change is unavailable in a Golden Century campaign.');
+    } else if (saved.newAffiliation) {
       if (this.changeAffState === 'off') this.changeAffChanged();
       this.newaff?.restore(saved.newAffiliation, report);
       this.onNewaffComplete();

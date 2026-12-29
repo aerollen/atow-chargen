@@ -10,7 +10,9 @@
     <div>
       @if (order) { <p>+{{ currentAffiliation.Cost }} XP in addition to the birth affiliation.</p> }
       {{ currentAffiliation.Citation | citation }}
-      <app-requirement-display [requirement]="benefits?.requirement" />
+      @if (showRequirement) {
+        <app-requirement-display [requirement]="benefits?.requirement" />
+      }
     </div>
   }
 </form></span>

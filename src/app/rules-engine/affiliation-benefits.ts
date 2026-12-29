@@ -1,11 +1,30 @@
 import { Award, Bindings, bindExperience, bindRequirement, experienceTotal } from './experience';
-import { PrimaryAffiliation, Subaffiliation } from './rules';
+import { PrimaryAffiliation, Rules, Subaffiliation } from './rules';
 import { TagId } from './tags/tags';
 import { matches, resolveBindings } from './xp';
 import { StatRef } from './catalog';
 
+/** Core p. 53: round each resolved award down, including negative XP. */
+export function affiliationShare(awards: readonly Award[], share: number): Award[] {
+  return share === 0 ? [] : awards.map(award => ({ ...award, Quantity: Math.floor(award.Quantity * share) }));
+}
+
+/** Golden Century p. 18 refers to core p. 63, not the campaign year's Independent roster. */
+export function darkCasteChange(rules: Rules) {
+  // TODO: This really should be encoded in the rules json somehow.
+  const core = rules.year(3076);
+  const primary = core && rules.affiliations(core).find(a => a.Id === 'affiliation:independent');
+  const pirate = primary && primary.Subaffiliations.find(s => s.Id === 'subaffiliation:independent-pirate');
+  if (!primary || !pirate) return undefined;
+  const option: Subaffiliation = {
+    ...pirate, Label: 'Dark Caste (Independent/Pirate)', Experience: [...primary.Experience, ...pirate.Experience]
+  };
+  return { primary, pirate, option };
+}
+
 /** Era Report 3145 p. 192: only training after joining ComStar counts. */
 export function comStarMilitaryAwards(stages: readonly { affiliation: { primary: PrimaryAffiliation }, grantedTags: readonly TagId[] }[]): Award[] {
+  // TODO: This really should be encoded in the rules json somehow.
   const trained = stages.some(stage => stage.affiliation?.primary.Tags?.includes('rule:comstar-military-secret') &&
     stage.grantedTags.some(tag => tag === 'school:military-academy' || tag === 'module-4:tour-of-duty'));
   return trained ? [{ Stat: 'trait:dark-secret', Quantity: -300 }, { Stat: 'trait:in-for-life', Quantity: -300 }] : [];

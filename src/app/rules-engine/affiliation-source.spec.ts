@@ -127,7 +127,97 @@ describe('affiliation source boundaries', () => {
       { Or: [russian, battle], Quantity: 10 },
       { Stat: 'skill:melee-weapons', Quantity: 10 }, { Stat: 'skill:protocol', Params: { subskill: 'Goliath Scorpion' }, Quantity: 10 }
     ]);
-    for (const id of ['blood-spirit', 'burrock', 'cloud-cobra', 'coyote', 'fire-mandrill', 'goliath-scorpion'])
+    // Era Digest: Golden Century p. 18 includes Combat Sense in the Ice Hellion package.
+    expect(clan('ice-hellion').Experience).toEqual([
+      { Stat: 'attribute:dexterity', Quantity: 25 }, { Stat: 'attribute:reflexes', Quantity: 50 },
+      { Stat: 'trait:combat-sense', Quantity: 50 },
+      { Stat: 'trait:impatient', Quantity: -50 }, { Stat: 'trait:reputation', Quantity: -50 },
+      { Stat: 'skill:interest', Params: { subskill: 'Clan Remembrance' }, Quantity: 10 },
+      { Stat: 'skill:martial-arts', Quantity: 10 }, { Stat: 'skill:negotiation', Quantity: 10 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Ice Hellion' }, Quantity: 10 },
+      { Stat: 'skill:survival', Params: { subskill: 'Arctic' }, Quantity: 10 }
+    ]);
+    expect(clan('jade-falcon-homeworld').Experience).toEqual([
+      { Stat: 'attribute:willpower', Quantity: 50 }, { Stat: 'attribute:edge', Quantity: 25 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Falcon Pride' }, Quantity: -100 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Hate Clan Wolf' }, Quantity: -50 },
+      { Stat: 'trait:equipped', Quantity: 20 }, { Stat: 'trait:reputation', Quantity: 100 },
+      { Stat: 'skill:martial-arts', Quantity: 10 }, { Stat: 'skill:negotiation', Quantity: 10 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Jade Falcon' }, Quantity: 10 }
+    ]);
+    expect(clan('mongoose').Experience).toEqual([
+      { Stat: 'attribute:intelligence', Quantity: 25 }, { Stat: 'attribute:charisma', Quantity: 25 },
+      { Stat: 'attribute:willpower', Quantity: 10 }, { Stat: 'trait:connections', Quantity: 25 },
+      { Stat: 'trait:impatient', Quantity: -50 }, { Stat: 'skill:leadership', Quantity: 10 },
+      { Stat: 'skill:negotiation', Quantity: 10 }, { Stat: 'skill:perception', Quantity: 10 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Mongoose' }, Quantity: 10 }
+    ]);
+    expect(clan('nova-cat-homeworld').Experience).toEqual([
+      { Stat: 'attribute:intelligence', Quantity: 25 }, { Stat: 'attribute:edge', Quantity: 25 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Distrust Smoke Jaguars' }, Quantity: -100 },
+      { Stat: 'trait:sixth-sense', Quantity: 100 },
+      { Stat: 'skill:interest', Params: { subskill: 'Nova Cat Vision Quest' }, Quantity: 15 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Nova Cat' }, Quantity: 10 }
+    ]);
+    // Golden Century p. 18 retains Protocol/Diamond Shark before the 2985 name change.
+    const fox = clan('sea-fox-homeworld');
+    expect(fox.Label).toBe('Sea Fox');
+    expect(choices[0].Subaffiliations.map(s => s.Label)).not.toContain('Diamond Shark');
+    expect(fox.Experience).toEqual([
+      { Stat: 'attribute:intelligence', Quantity: 25 }, { Stat: 'attribute:charisma', Quantity: 25 },
+      { Stat: 'attribute:willpower', Quantity: 10 }, { Stat: 'attribute:edge', Quantity: -50 },
+      { Stat: 'trait:connections', Quantity: 25 }, { Stat: 'trait:equipped', Quantity: 25 },
+      { Stat: 'trait:reputation', Quantity: -25 }, { Stat: 'skill:negotiation', Quantity: 15 },
+      { Stat: 'skill:perception', Quantity: 10 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Diamond Shark' }, Quantity: 10 }
+    ]);
+    const raven = clan('snow-raven-homeworld');
+    expect(raven.Experience).toEqual([
+      { Stat: 'attribute:intelligence', Quantity: 25 }, { Stat: 'attribute:willpower', Quantity: 25 },
+      { Stat: 'attribute:charisma', Quantity: 25 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Paranoia' }, Quantity: -200 },
+      { Stat: 'trait:connections', Quantity: 50 }, { Stat: 'trait:equipped', Quantity: 75 },
+      { Stat: 'trait:patient', Quantity: 25 }, { Stat: 'skill:negotiation', Quantity: 15 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Snow Raven' }, Quantity: 20 },
+      { Stat: 'skill:zero-g-operations', Quantity: 15 }
+    ]);
+    expect(choices[0].Subaffiliations.filter(s => s.Overlays?.some(o => o.Id === 'caste:aerospace-naval'))).toEqual([raven]);
+    expect(raven.Overlays?.map(o => o.Id)).toEqual([...clan('blood-spirit').Overlays!.map(o => o.Id), 'caste:aerospace-naval']);
+    expect(clan('smoke-jaguar-homeworld').Experience).toEqual([
+      { Stat: 'attribute:reflexes', Quantity: 50 }, { Stat: 'attribute:willpower', Quantity: 50 },
+      { Stat: 'trait:combat-sense', Quantity: 100 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Distrust Nova Cats' }, Quantity: -75 },
+      { Or: [{ Stat: 'trait:compulsion', Params: { trigger: 'Hate Clan Mongoose' } }, { Stat: 'trait:reputation' }], Quantity: -100 },
+      { Stat: 'skill:leadership', Quantity: 15 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Smoke Jaguar' }, Quantity: 10 }
+    ]);
+    expect(clan('star-adder').Experience).toEqual([
+      { Stat: 'attribute:intelligence', Quantity: 25 }, { Stat: 'attribute:willpower', Quantity: 50 },
+      { Stat: 'attribute:charisma', Quantity: -25 }, { Stat: 'trait:combat-sense', Quantity: 50 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Clan Honor' }, Quantity: -50 },
+      { Stat: 'skill:leadership', Quantity: 5 }, { Stat: 'skill:perception', Quantity: 10 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Star Adder' }, Quantity: 10 }
+    ]);
+    expect(clan('steel-viper').Experience).toEqual([
+      { Stat: 'attribute:intelligence', Quantity: 25 }, { Stat: 'attribute:willpower', Quantity: 50 },
+      { Stat: 'trait:compulsion', Params: { trigger: 'Clan Honor' }, Quantity: -75 },
+      { Stat: 'trait:connections', Quantity: 25 }, { Stat: 'skill:negotiation', Quantity: 10 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Steel Viper' }, Quantity: 15 },
+      { Stat: 'skill:survival', Params: choose, Quantity: 15 }
+    ]);
+    // Golden Century p. 19: Widowmaker characters use Wolf, not a separate origin.
+    expect(choices[0].Subaffiliations.filter(s => /Wolf|Widowmaker/i.test(s.Label)).map(s => s.Label)).toEqual(['Wolf']);
+    expect(clan('wolf-homeworld').Experience).toEqual([
+      { Stat: 'attribute:intelligence', Quantity: 25 }, { Stat: 'attribute:willpower', Quantity: 25 },
+      { Stat: 'attribute:edge', Quantity: 50 }, { Stat: 'trait:compulsion', Params: { trigger: 'Wolf Pride' }, Quantity: -100 },
+      { Stat: 'trait:equipped', Quantity: 50 }, { Stat: 'trait:enemy', Quantity: -100 },
+      { Stat: 'trait:reputation', Quantity: 100 }, { Stat: 'skill:protocol', Params: { subskill: 'Wolf' }, Quantity: 10 },
+      { Pick: { Count: 3, Options: [{ Stat: 'skill:interest', Params: choose }, { Stat: 'skill:leadership' },
+        { Stat: 'skill:negotiation' }, { Stat: 'skill:perception' }, { Stat: 'skill:strategy' }] }, Quantity: 5 }
+    ]);
+    for (const id of ['blood-spirit', 'burrock', 'cloud-cobra', 'coyote', 'fire-mandrill', 'goliath-scorpion',
+      'ice-hellion', 'jade-falcon-homeworld', 'mongoose', 'nova-cat-homeworld', 'sea-fox-homeworld', 'smoke-jaguar-homeworld',
+      'star-adder', 'steel-viper', 'wolf-homeworld'])
       expect(clan(id).Overlays?.map(o => o.Id)).toEqual(['caste:scientist', 'caste:technician', 'caste:merchant',
         'caste:laborer', 'caste:mechwarrior', 'caste:elemental', 'caste:aerospace', 'caste:warrior-other']);
   });
@@ -529,15 +619,19 @@ describe('affiliation source boundaries', () => {
     expect(raven.Experience).toContainEqual({ Stat: 'trait:connections', Quantity: age < 35 ? 65 : 50 });
     expect(raven.Overlays!.map(o => o.Id)).toContain('caste:protomech');
   });
-  it.each([3048, 3052, 3053, 3062, 3076, 3077])('requires Trueborn only for Steel Viper warrior castes in %i', year => {
-    const parent = affiliation(year < 3076 ? 'invading-clan' : 'homeworld-clan', year);
+  it.each([2800, 2950, 3048, 3052, 3053, 3062, 3076, 3077])('requires Trueborn only for Steel Viper warrior castes in %i', year => {
+    const parent = year <= 2950
+      ? rules.affiliations(rules.year(year - 25)!, { birthYear: year - 25, campaignYear: year, goldenCentury: true })[0]
+      : affiliation(year < 3076 ? 'invading-clan' : 'homeworld-clan', year);
     const castes = parent.Subaffiliations.find(s => s.Label === 'Steel Viper')!.Overlays!;
     const ledger = new XpLedger(rules.catalog);
     const ctx = { registry: rules.tags, tags: [], known: 'all' as const, stats: { catalog: rules.catalog, totals: ledger.totals } };
     const warriors = castes.filter(c => rules.tags.closure(c.Id).has('caste:warrior'));
     expect(warriors).toHaveLength(year >= 3076 ? 5 : 4);
     expect(warriors.some(c => c.Id === 'caste:protomech')).toBe(year >= 3076);
-    expect(castes.find(c => c.Id === 'caste:merchant')?.Prereq).toBeUndefined();
+    const civilians = castes.filter(c => !warriors.includes(c));
+    expect(civilians).toHaveLength(4);
+    for (const caste of civilians) expect(caste.Prereq).toBeUndefined();
     for (const caste of warriors) expect(caste.Prereq && evaluate(caste.Prereq, ctx)).toBe(false);
     ledger.add({ Stat: 'trait:trueborn' }, 200);
     for (const caste of warriors) expect(evaluate(caste.Prereq!, ctx)).toBe(true);
@@ -608,8 +702,11 @@ describe('affiliation source boundaries', () => {
   });
   it('requires the Aerospace phenotype for the historical Snow Raven naval caste', () => {
     const catalog = rules.catalog;
-    for (const year of [3048, 3052, 3053, 3062]) {
-      const raven = affiliation('homeworld-clan', year).Subaffiliations.find(item => item.Id === 'subaffiliation:clan-snow-raven-homeworld')!;
+    for (const year of [2800, 2950, 3048, 3052, 3053, 3062]) {
+      const home = year <= 2950
+        ? rules.affiliations(rules.year(year)!, { birthYear: year, campaignYear: year, goldenCentury: true })[0]
+        : affiliation('homeworld-clan', year);
+      const raven = home.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-snow-raven-homeworld')!;
       const req = raven.Overlays!.find(item => item.Id === 'caste:aerospace-naval')!.Prereq!;
       const check = (phenotype?: string) => {
         let ledger = new XpLedger(catalog);

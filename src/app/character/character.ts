@@ -1,6 +1,6 @@
 import { Subject } from 'rxjs';
 import { Affiliation } from '../chargen/stages/affiliation';
-import { comStarMilitaryAwards } from '../rules-engine/affiliation-benefits';
+import { affiliationShare, comStarMilitaryAwards } from '../rules-engine/affiliation-benefits';
 import { Award } from '../rules-engine/experience';
 import { isOrder, Rules } from '../rules-engine/rules';
 import { ArchetypeId, Vitals } from '../rules-engine/rules-data';
@@ -76,14 +76,12 @@ export class Character {
     hasServicePenalty: boolean,
   ): Award[] {
     if (!stageZero?.currentAffiliation) return [];
-    const scale = (awards: readonly Award[], share: number) => share === 0 ? [] :
-      awards.map(award => ({ ...award, Quantity: Math.floor(award.Quantity * share) }));
     let held: Award[] = [...stageZero.affiliationExperience];
     for (const stage of stages) {
       const share = rules.affiliationChangeXp(stage.stage);
       const changed = stage.currentAffiliation.primary.Id !== stage.affiliation.primary.Id;
       if (changed && isOrder(stage.currentAffiliation.primary)) held = [...held, ...stage.affiliationExperience];
-      else if (share && changed) held = [...scale(held, share.Held), ...scale(stage.affiliationExperience, share.New)];
+      else if (share && changed) held = [...affiliationShare(held, share.Held), ...affiliationShare(stage.affiliationExperience, share.New)];
     }
     held = [...held, ...comStarMilitaryAwards(stages)];
     // Birth-origin penalties apply once, outside subsequent affiliation scaling.

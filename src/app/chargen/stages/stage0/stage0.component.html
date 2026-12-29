@@ -54,12 +54,22 @@
       </li>
   </app-stage0-default-exp>
 
+  <!-- TODO: This is crap.  I don't like this info being reported here and I don't like how bound it is to the current setting. -->
+  @if (goldenCentury && aff.currentAffiliation?.primary?.Id === 'affiliation:homeworld-clan') {
+    <p>For a Widowmaker character, select Wolf.</p>
+  }
   <app-newaff #aff
+    [darkCaste]="darkCaste?.option"
     [currentYear]="startingYear"
     [birthYear]="startingYear" [campaignYear]="campaignYear" [goldenCentury]="goldenCentury"
     (changed)="checkForComplete()"
     (complete)="checkForComplete()"
     (affiliationChanged)="checkForComplete()" />
+  <!-- TODO: This is crap.  I don't like this info being reported here and I don't like how bound it is to the current setting. -->
+  @if (darkCasteCosts; as costs) {
+    <p>Dark Caste: you leave your birth Clan for Independent/Pirate. Cost: {{ costs.birth }} XP + {{ costs.final }} XP.
+      Each award shown above counts at half XP, rounded down. Only Pirate restrictions apply.</p>
+  }
   @if (aff.currentAffiliation && aff.orders.length) {
     <app-stage0-aff #order [order]="true" [affiliations]="aff.orders"
       (affiliationChanged)="checkForComplete()" (choice)="checkForComplete()" />

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output, ViewChild, inject } from '@angular/core';
 import { resolvePhenotype } from '../../../rules-engine/phenotypes';
+import { affiliationShare, darkCasteChange } from '../../../rules-engine/affiliation-benefits';
 import { StatRef } from '../../../rules-engine/catalog';
 import { Award, toAward } from '../../../rules-engine/experience';
 import { ArchetypeId, Requirement } from '../../../rules-engine/rules-data';
@@ -72,6 +73,17 @@ export class Stage0Component {
 
   private readonly rules = inject(RulesService);
   private readonly ref = inject(ChangeDetectorRef);
+  private transition?: ReturnType<typeof darkCasteChange>;
+  private pirate?: Affiliation; // TODO: This really should be some sort data encoded in the rules json.
+
+  get darkCaste() {
+    if (!this.goldenCentury) return undefined;
+    return this.transition ??= darkCasteChange(this.rules);
+  }
+
+  get darkCasteCosts() {
+    return this.aff?.isDarkCaste && this.darkCaste && this.model.changeCosts(this.darkCaste.primary);
+  }
 
   /** "Stage 0 - Title", with the title from the rule files. */
   get title(): string {
@@ -87,6 +99,9 @@ export class Stage0Component {
   }
 
   get currentAffiliation(): Affiliation | undefined {
+    if (this.aff?.isDarkCaste && this.darkCaste) {
+      return this.pirate ??= new Affiliation(this.darkCaste.primary, this.darkCaste.pirate);
+    }
     const primary = this.order?.currentAffiliation;
     if (!primary) return this.birthAffiliation;
     if (this.activeOrder?.primary !== primary) this.activeOrder = new Affiliation(primary);
@@ -127,6 +142,7 @@ export class Stage0Component {
   }
 
   get affiliationExperience(): Award[] {
+    if (this.aff?.isDarkCaste) return affiliationShare(this.aff.experience, 0.5);
     return [...(this.aff?.experience ?? []), ...(this.order?.currentAffiliation ? this.order.experience : [])];
   }
 

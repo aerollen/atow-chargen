@@ -369,7 +369,7 @@
           {"Stat":"trait:compulsion","Params":{"trigger":"Distrust of Inner Sphere"},"Quantity":-200},
           {"Stat":"skill:interest","Params":{"subskill":"Clan Remembrance"},"Quantity":25},
           {"Stat":"skill:protocol","Params":{"subskill":"Clan"},"Quantity":25}
-        ],"Citation":{"Book":"book:era-digest-golden-century","Page":0,"Notes":["Homeworld Clan (All Clans) / Golden Century and Notes; Homeworld campaigns only."]}
+        ],"Citation":{"Book":"book:era-digest-golden-century","Page":18,"Notes":["Homeworld Clan (All Clans) / Golden Century and Notes; Homeworld campaigns only."]}
       }},{"From":2951,"Remove":true},{"From":3048,"Add":{
         "Label":"Homeworld Clan","Cost":50,"Tags":["location:clan"],
         "PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},
@@ -1632,7 +1632,7 @@
         {"Stat":"skill:melee-weapons","Quantity":10},{"Stat":"skill:navigation","Params":{"subskill":"ground"},"Quantity":15},
         {"Stat":"skill:protocol","Params":{"subskill":"Hell's Horses"},"Quantity":10},{"Stat":"skill:survival","Params":{"subskill":"Desert"},"Quantity":15},
         {"Stat":"skill:tactics","Params":{"subskill":"infantry"},"Quantity":10}
-      ],"Citation":{"Book":"book:era-digest-golden-century","Page":0,"Notes":[
+      ],"Citation":{"Book":"book:era-digest-golden-century","Page":18,"Notes":[
         "Homeworld Clan: Hell's Horses and Notes. Advanced Elemental after 2870.",
         "Manual review: the printed note describes Ghost Bear hatred of Hell's Horses, but the asterisk marks Hate Ghost Bears. Provisionally use the listed replacements through 2921 and the starred trait from 2922."
       ]}
@@ -1652,7 +1652,14 @@
         {"Stat":"skill:protocol","Params":{"subskill":"Hell's Horses"},"Quantity":15},{"Stat":"skill:survival","Params":{"subskill":"Desert"},"Quantity":15}
       ],"Citation":{"Book":"book:era-report-3052","Page":160,"Notes":["The source's +100 XP cancels the Homeworld parent Hate Invading Clans award; Era Report 3062 page 154 gives the same package through 3062."]}
     }},{"From":3063,"Remove":true}]},
-    {"Id":"subaffiliation:clan-snow-raven-homeworld","Parent":"affiliation:homeworld-clan","Timeline":[{"From":3048,"Add":{
+    {"Id":"subaffiliation:clan-snow-raven-homeworld","Parent":"affiliation:homeworld-clan","Timeline":[{"From":2800,"Add":{
+      "Label":"Snow Raven","Tags":["affiliation:clan-snow-raven"],"OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior","historical-clan-aerospace-naval"],"Experience":[
+        {"Stat":"attribute:intelligence","Quantity":25},{"Stat":"attribute:willpower","Quantity":25},{"Stat":"attribute:charisma","Quantity":25},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Paranoia"},"Quantity":-200},{"Stat":"trait:connections","Quantity":50},
+        {"Stat":"trait:equipped","Quantity":75},{"Stat":"trait:patient","Quantity":25},{"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:protocol","Params":{"subskill":"Snow Raven"},"Quantity":20},{"Stat":"skill:zero-g-operations","Quantity":15}
+      ],"Citation":{"Book":"book:era-digest-golden-century","Page":18}
+    }},{"From":2951,"Remove":true},{"From":3048,"Add":{
       "Label":"Snow Raven","Tags":["affiliation:clan-snow-raven"],"OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior","historical-clan-aerospace-naval"],"Experience":[
         {"Stat":"attribute:intelligence","Quantity":25},{"Stat":"attribute:charisma","Quantity":25},
         {"Stat":"trait:compulsion","Params":{"trigger":"Paranoia"},"Quantity":-50},{"Stat":"trait:compulsion","Params":{"trigger":"Raven Pride"},"Quantity":-100},
@@ -1676,7 +1683,7 @@
         {"Stat":"skill:language","Params":{"subskill":{"Choose":["Chinese","French","German","Japanese","Russian","Spanish"]}},"Quantity":20},
         {"Stat":"skill:martial-arts","Quantity":15},{"Stat":"skill:protocol","Params":{"subskill":"Fire Mandrill"},"Quantity":10},{"Stat":"skill:protocol","Params":{"subskill":"Kindraa"},"Quantity":15},
         {"Or":[{"Stat":"skill:leadership"},{"Stat":"skill:melee-weapons"},{"Stat":"skill:negotiation"},{"Stat":"skill:perception"},{"Stat":"skill:tactics","Params":{"subskill":{"Choose":true}}}],"Quantity":10}
-      ],"Citation":{"Book":"book:era-digest-golden-century","Page":0,"Notes":["Homeworld Clan (All Clans) / Golden Century: Fire Mandrill."]}
+      ],"Citation":{"Book":"book:era-digest-golden-century","Page":18,"Notes":["Homeworld Clan (All Clans) / Golden Century: Fire Mandrill."]}
     }},{"From":2951,"Remove":true},{"From":3048,"Add":{
       "Label":"Fire Mandrill","Tags":["affiliation:clan-fire-mandrill"],"OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],
       "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"Chinese"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"French"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"German"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Japanese"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Russian"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}}],"Experience":[
@@ -1713,7 +1720,7 @@
         {"Stat":"skill:interest","Params":{"subskill":"Star League History"},"Quantity":20},
         {"Or":[{"Stat":"skill:language","Params":{"subskill":"Russian"}},{"Stat":"skill:language","Params":{"subskill":"Goliath Scorpion Battle Language"}}],"Quantity":10},
         {"Stat":"skill:melee-weapons","Quantity":10},{"Stat":"skill:protocol","Params":{"subskill":"Goliath Scorpion"},"Quantity":10}
-      ],"Citation":{"Book":"book:era-digest-golden-century","Page":0,"Notes":["Homeworld Clan (All Clans) / Golden Century: Goliath Scorpion."]}
+      ],"Citation":{"Book":"book:era-digest-golden-century","Page":18,"Notes":["Homeworld Clan (All Clans) / Golden Century: Goliath Scorpion."]}
     }},{"From":2951,"Remove":true},{"From":3048,"Add":{
       "Label":"Goliath Scorpion","Tags":["affiliation:clan-goliath-scorpion"],"OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],
       "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"Russian"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Goliath Scorpion Battle Language"}},"Prereq":{"Tag":"caste:warrior"}}],"Experience":[
@@ -1739,7 +1746,7 @@
         {"Or":[{"Stat":"trait:custom-vehicle"},{"Stat":"trait:natural-aptitude","Params":{"skill":"skill:computers"}},{"Stat":"trait:natural-aptitude","Params":{"skill":"skill:technician","subskill":{"Choose":true}}},{"Stat":"trait:vehicle-level"}],"Quantity":20},
         {"Stat":"skill:interest","Params":{"subskill":"Coyote Rituals"},"Quantity":10},{"Stat":"skill:protocol","Params":{"subskill":"Coyote"},"Quantity":10},
         {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":5}
-      ],"Citation":{"Book":"book:era-digest-golden-century","Page":0,"Notes":["Homeworld Clan (All Clans) / Golden Century: Coyote."]}
+      ],"Citation":{"Book":"book:era-digest-golden-century","Page":18,"Notes":["Homeworld Clan (All Clans) / Golden Century: Coyote."]}
     }},{"From":2951,"Remove":true},{"From":3048,"Add":{
       "Label":"Coyote","OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
         {"Stat":"attribute:intelligence","Quantity":100},{"Stat":"attribute:willpower","Quantity":-60},{"Stat":"attribute:edge","Quantity":25},
@@ -1763,7 +1770,7 @@
         {"Stat":"trait:compulsion","Params":{"trigger":"Religious Faith"},"Quantity":-75},{"Stat":"trait:equipped","Quantity":-35},
         {"Stat":"trait:patient","Quantity":75},{"Stat":"skill:interest","Params":{"subskill":{"Choose":"Theology/{}"}},"Quantity":20},
         {"Stat":"skill:protocol","Params":{"subskill":"Cloud Cobra"},"Quantity":10}
-      ],"Citation":{"Book":"book:era-digest-golden-century","Page":0,"Notes":["Homeworld Clan (All Clans) / Golden Century: Cloud Cobra."]}
+      ],"Citation":{"Book":"book:era-digest-golden-century","Page":18,"Notes":["Homeworld Clan (All Clans) / Golden Century: Cloud Cobra."]}
     }},{"From":2951,"Remove":true},{"From":3048,"Add":{
       "Label":"Cloud Cobra","Tags":["affiliation:clan-cloud-cobra"],"OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
         {"Stat":"attribute:intelligence","Quantity":50},{"Stat":"attribute:willpower","Quantity":50},
@@ -1783,7 +1790,16 @@
         {"Pick":{"Count":1,"Options":[{"AnyOf":"skill","Exclude":["skill:interest","skill:protocol"]}]},"Quantity":10}
       ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["The other skill excludes Interest and Protocol as skill categories. Printed page unverified; carry-forward beyond the core snapshot is provisional."]}
     }}]},
-    {"Id":"subaffiliation:clan-ice-hellion","Parent":"affiliation:homeworld-clan","Timeline":[{"From":3048,"Add":{
+    {"Id":"subaffiliation:clan-ice-hellion","Parent":"affiliation:homeworld-clan","Timeline":[{"From":2800,"Add":{
+      "Label":"Ice Hellion","OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
+        {"Stat":"attribute:dexterity","Quantity":25},{"Stat":"attribute:reflexes","Quantity":50},
+        {"Stat":"trait:combat-sense","Quantity":50},
+        {"Stat":"trait:impatient","Quantity":-50},{"Stat":"trait:reputation","Quantity":-50},
+        {"Stat":"skill:interest","Params":{"subskill":"Clan Remembrance"},"Quantity":10},
+        {"Stat":"skill:martial-arts","Quantity":10},{"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Ice Hellion"},"Quantity":10},{"Stat":"skill:survival","Params":{"subskill":"Arctic"},"Quantity":10}
+      ],"Citation":{"Book":"book:era-digest-golden-century","Page":18,"Notes":["Homeworld Clan (All Clans) / Golden Century: Ice Hellion."]}
+    }},{"From":2951,"Remove":true},{"From":3048,"Add":{
       "Label":"Ice Hellion","OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
         {"Stat":"attribute:dexterity","Quantity":75},{"Stat":"attribute:reflexes","Quantity":100},{"Stat":"attribute:willpower","Quantity":50},{"Stat":"attribute:charisma","Quantity":-75},
         {"Stat":"trait:combat-sense","Quantity":50},{"Stat":"trait:impatient","Quantity":-100},{"Stat":"trait:reputation","Quantity":-95},
@@ -1805,7 +1821,7 @@
         {"Stat":"attribute:intelligence","Quantity":50},{"Stat":"trait:compulsion","Params":{"trigger":"Hate Clan Blood Spirit"},"Quantity":-50},
         {"Stat":"trait:equipped","Quantity":-50},{"Stat":"skill:negotiation","Quantity":5},
         {"Stat":"skill:perception","Quantity":10},{"Stat":"skill:protocol","Params":{"subskill":"Burrock"},"Quantity":10}
-      ],"Citation":{"Book":"book:era-digest-golden-century","Page":0,"Notes":["Homeworld Clan (All Clans) / Golden Century: Burrock."]}
+      ],"Citation":{"Book":"book:era-digest-golden-century","Page":18,"Notes":["Homeworld Clan (All Clans) / Golden Century: Burrock."]}
     }},{"From":2951,"Remove":true},{"From":3048,"Add":{
       "Label":"Burrock","OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
         {"Stat":"attribute:intelligence","Quantity":75},{"Stat":"attribute:willpower","Quantity":-65},
@@ -1829,7 +1845,13 @@
         {"Stat":"skill:perception","Quantity":10},{"Stat":"skill:protocol","Params":{"subskill":"Sea Fox"},"Quantity":10},{"Stat":"skill:zero-g-operations","Quantity":20}
       ],"Citation":{"Book":"book:era-report-3145","Page":188,"Notes":["Rank-based Property and Extra Income limits remain unmodeled."]}
     }}]},
-    {"Id":"subaffiliation:clan-star-adder","Parent":"affiliation:homeworld-clan","Timeline":[{"From":3048,"Add":{
+    {"Id":"subaffiliation:clan-star-adder","Parent":"affiliation:homeworld-clan","Timeline":[{"From":2800,"Add":{
+      "Label":"Star Adder","OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
+        {"Stat":"attribute:intelligence","Quantity":25},{"Stat":"attribute:willpower","Quantity":50},{"Stat":"attribute:charisma","Quantity":-25},
+        {"Stat":"trait:combat-sense","Quantity":50},{"Stat":"trait:compulsion","Params":{"trigger":"Clan Honor"},"Quantity":-50},
+        {"Stat":"skill:leadership","Quantity":5},{"Stat":"skill:perception","Quantity":10},{"Stat":"skill:protocol","Params":{"subskill":"Star Adder"},"Quantity":10}
+      ],"Citation":{"Book":"book:era-digest-golden-century","Page":18,"Notes":["Skills continue on p. 19."]}
+    }},{"From":2951,"Remove":true},{"From":3048,"Add":{
       "Label":"Star Adder","OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
         {"Stat":"attribute:intelligence","Quantity":50},{"Stat":"attribute:willpower","Quantity":50},{"Stat":"attribute:charisma","Quantity":-50},
         {"Stat":"trait:combat-sense","Quantity":50},{"Stat":"trait:compulsion","Params":{"trigger":"Clan Honor"},"Quantity":-100},
@@ -1865,7 +1887,14 @@
         {"Stat":"trait:connections","Quantity":80},{"Stat":"trait:equipped","Quantity":50},{"Stat":"skill:negotiation","Quantity":10},{"Stat":"skill:protocol","Params":{"subskill":"Steel Viper"},"Quantity":15},
         {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":20}
       ],"Citation":{"Book":"book:era-report-3062","Page":154}}},{"From":3063,"Remove":true}]},
-    {"Id":"subaffiliation:clan-steel-viper","Parent":"affiliation:homeworld-clan","Timeline":[{"From":3076,"Add":{
+    {"Id":"subaffiliation:clan-steel-viper","Parent":"affiliation:homeworld-clan","Timeline":[{"From":2800,"Add":{
+      "Label":"Steel Viper","OverlaySet":"core-clan-civilian","AdditionalOverlaySets":[{"Id":"core-clan-warrior","From":2800,"Through":2950,"Prereq":{"Stat":"trait:trueborn","Op":">=","Level":2},"Citation":{"Book":"book:era-digest-golden-century","Page":19}}],"Experience":[
+        {"Stat":"attribute:intelligence","Quantity":25},{"Stat":"attribute:willpower","Quantity":50},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Clan Honor"},"Quantity":-75},{"Stat":"trait:connections","Quantity":25},
+        {"Stat":"skill:negotiation","Quantity":10},{"Stat":"skill:protocol","Params":{"subskill":"Steel Viper"},"Quantity":15},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":15}
+      ],"Citation":{"Book":"book:era-digest-golden-century","Page":19}
+    }},{"From":2951,"Remove":true},{"From":3076,"Add":{
       "Label":"Steel Viper","OverlaySet":"core-clan-civilian","AdditionalOverlaySets":[{"Id":"core-clan-warrior","From":3048,"Through":3175,"Prereq":{"Stat":"trait:trueborn","Op":">=","Level":2},"Citation":{"Book":"book:a-time-of-war","Page":59,"Notes":["Warrior sub-castes require Trueborn; awards on p. 61."]}}],"Experience":[
         {"Stat":"attribute:intelligence","Quantity":75},{"Stat":"attribute:willpower","Quantity":100},{"Stat":"attribute:charisma","Quantity":-50},
         {"Stat":"trait:compulsion","Params":{"trigger":"Clan Honor"},"Quantity":-100},
@@ -1935,6 +1964,56 @@
       {"Stat":"skill:negotiation","Quantity":10},{"Stat":"skill:protocol","Params":{"subskill":"Wolf"},"Quantity":15},
       {"Pick":{"Count":2,"Options":[{"Stat":"skill:language","Params":{"subskill":{"Choose":["German","Swedish"]}}},{"Stat":"skill:perception"},{"Stat":"skill:strategy"},{"Stat":"skill:survival","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:tactics","Params":{"subskill":{"Choose":true}}}]},"Quantity":15}
     ],"Citation":{"Book":"book:era-report-3145","Page":188,"Notes":["Wolf-in-Exile uses the Lyran host affiliation; that separate option remains unmodeled."]}}}]},
+    {"Id":"subaffiliation:clan-wolf-homeworld","Parent":"affiliation:homeworld-clan","Timeline":[{"From":2800,"Add":{
+      "Label":"Wolf","OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
+        {"Stat":"attribute:intelligence","Quantity":25},{"Stat":"attribute:willpower","Quantity":25},{"Stat":"attribute:edge","Quantity":50},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Wolf Pride"},"Quantity":-100},{"Stat":"trait:equipped","Quantity":50},
+        {"Stat":"trait:enemy","Quantity":-100},{"Stat":"trait:reputation","Quantity":100},{"Stat":"skill:protocol","Params":{"subskill":"Wolf"},"Quantity":10},
+        {"Pick":{"Count":3,"Options":[{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:leadership"},{"Stat":"skill:negotiation"},{"Stat":"skill:perception"},{"Stat":"skill:strategy"}]},"Quantity":5}
+      ],"Citation":{"Book":"book:era-digest-golden-century","Page":19,"Notes":["Widowmaker characters use Wolf. Wolf-in-Exile is unavailable."]}
+    }},{"From":2951,"Remove":true}]},
+    {"Id":"subaffiliation:clan-smoke-jaguar-homeworld","Parent":"affiliation:homeworld-clan","Timeline":[{"From":2800,"Add":{
+      "Label":"Smoke Jaguar","Tags":["affiliation:clan-smoke-jaguar"],"OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
+        {"Stat":"attribute:reflexes","Quantity":50},{"Stat":"attribute:willpower","Quantity":50},
+        {"Stat":"trait:combat-sense","Quantity":100},{"Stat":"trait:compulsion","Params":{"trigger":"Distrust Nova Cats"},"Quantity":-75},
+        {"Or":[{"Stat":"trait:compulsion","Params":{"trigger":"Hate Clan Mongoose"}},{"Stat":"trait:reputation"}],"Quantity":-100},
+        {"Stat":"skill:leadership","Quantity":15},{"Stat":"skill:protocol","Params":{"subskill":"Smoke Jaguar"},"Quantity":10}
+      ],"Citation":{"Book":"book:era-digest-golden-century","Page":18}
+    }},{"From":2951,"Remove":true}]},
+    {"Id":"subaffiliation:clan-sea-fox-homeworld","Parent":"affiliation:homeworld-clan","Timeline":[{"From":2800,"Add":{
+      "Label":"Sea Fox","Tags":["affiliation:clan-sea-fox"],"OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
+        {"Stat":"attribute:intelligence","Quantity":25},{"Stat":"attribute:charisma","Quantity":25},
+        {"Stat":"attribute:willpower","Quantity":10},{"Stat":"attribute:edge","Quantity":-50},
+        {"Stat":"trait:connections","Quantity":25},{"Stat":"trait:equipped","Quantity":25},{"Stat":"trait:reputation","Quantity":-25},
+        {"Stat":"skill:negotiation","Quantity":15},{"Stat":"skill:perception","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Diamond Shark"},"Quantity":10}
+      ],"Citation":{"Book":"book:era-digest-golden-century","Page":18,"Notes":["Protocol/Diamond Shark is printed under Sea Fox despite the 2985 name change."]}
+    }},{"From":2951,"Remove":true}]},
+    {"Id":"subaffiliation:clan-nova-cat-homeworld","Parent":"affiliation:homeworld-clan","Timeline":[{"From":2800,"Add":{
+      "Label":"Nova Cat","OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
+        {"Stat":"attribute:intelligence","Quantity":25},{"Stat":"attribute:edge","Quantity":25},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Distrust Smoke Jaguars"},"Quantity":-100},{"Stat":"trait:sixth-sense","Quantity":100},
+        {"Stat":"skill:interest","Params":{"subskill":"Nova Cat Vision Quest"},"Quantity":15},{"Stat":"skill:protocol","Params":{"subskill":"Nova Cat"},"Quantity":10}
+      ],"Citation":{"Book":"book:era-digest-golden-century","Page":18}
+    }},{"From":2951,"Remove":true}]},
+    {"Id":"subaffiliation:clan-mongoose","Parent":"affiliation:homeworld-clan","Timeline":[{"From":2800,"Add":{
+      "Label":"Mongoose","OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
+        {"Stat":"attribute:intelligence","Quantity":25},{"Stat":"attribute:charisma","Quantity":25},{"Stat":"attribute:willpower","Quantity":10},
+        {"Stat":"trait:connections","Quantity":25},{"Stat":"trait:impatient","Quantity":-50},
+        {"Stat":"skill:leadership","Quantity":10},{"Stat":"skill:negotiation","Quantity":10},{"Stat":"skill:perception","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Mongoose"},"Quantity":10}
+      ],"Citation":{"Book":"book:era-digest-golden-century","Page":18,"Notes":["Uses the digest campaign window, not verified Clan existence dates. Review historical availability with the GM."]}
+    }},{"From":2951,"Remove":true}]},
+    {"Id":"subaffiliation:clan-jade-falcon-homeworld","Parent":"affiliation:homeworld-clan","Timeline":[{"From":2800,"Add":{
+      "Label":"Jade Falcon","OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
+        {"Stat":"attribute:willpower","Quantity":50},{"Stat":"attribute:edge","Quantity":25},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Falcon Pride"},"Quantity":-100},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Hate Clan Wolf"},"Quantity":-50},
+        {"Stat":"trait:equipped","Quantity":20},{"Stat":"trait:reputation","Quantity":100},
+        {"Stat":"skill:martial-arts","Quantity":10},{"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Jade Falcon"},"Quantity":10}
+      ],"Citation":{"Book":"book:era-digest-golden-century","Page":18,"Notes":["Homeworld Clan (All Clans) / Golden Century: Jade Falcon."]}
+    }},{"From":2951,"Remove":true}]},
     {"Id":"subaffiliation:clan-jade-falcon","Parent":"affiliation:invading-clan","Timeline":[{"From":3048,"Add":{
       "Label":"Jade Falcon","OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
         {"Stat":"attribute:willpower","Quantity":25},{"Stat":"trait:compulsion","Params":{"trigger":"Falcon Pride"},"Quantity":-75},
@@ -1986,7 +2065,7 @@
         {"Stat":"trait:exceptional-attribute","Params":{"attribute":"attribute:strength"},"Quantity":50},
         {"Stat":"trait:patient","Quantity":80},{"Stat":"trait:slow-learner","Quantity":-50},
         {"Stat":"skill:art","Params":{"subskill":{"Choose":true}},"Quantity":10},{"Stat":"skill:protocol","Params":{"subskill":"Ghost Bear"},"Quantity":10}
-      ],"Citation":{"Book":"book:era-digest-golden-century","Page":0,"Notes":["Homeworld Clan: Ghost Bear and Notes. Advanced Elemental after 2870; Hate Hell's Horses after 2921."]}
+      ],"Citation":{"Book":"book:era-digest-golden-century","Page":18,"Notes":["Homeworld Clan: Ghost Bear and Notes. Advanced Elemental after 2870; Hate Hell's Horses after 2921."]}
     }},{"From":2871,"Set":{"AdditionalOverlaySets":["core-clan-warrior","historical-clan-advanced-elemental"]}},
     {"From":2922,"Set":{"Experience":[
         {"Stat":"attribute:strength","Quantity":25},{"Stat":"attribute:body","Quantity":25},
@@ -2075,7 +2154,7 @@
         {"Stat":"trait:compulsion","Params":{"trigger":"Hate Clan Burrock"},"Quantity":-40},{"Stat":"trait:equipped","Quantity":-25},
         {"Stat":"skill:interest","Params":{"subskill":"Clan History"},"Quantity":25},{"Stat":"skill:martial-arts","Quantity":15},
         {"Stat":"skill:small-arms","Quantity":15},{"Stat":"skill:protocol","Params":{"subskill":"Blood Spirit"},"Quantity":10}
-      ],"Citation":{"Book":"book:era-digest-golden-century","Page":0,"Notes":["Homeworld Clan (All Clans) / Golden Century: Blood Spirit."]}
+      ],"Citation":{"Book":"book:era-digest-golden-century","Page":18,"Notes":["Homeworld Clan (All Clans) / Golden Century: Blood Spirit."]}
     }},{"From":2951,"Remove":true},{"From":3048,"Add":{
       "Label":"Blood Spirit","Tags":["affiliation:clan-blood-spirit"],"OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
         {"Stat":"attribute:body","Quantity":25},{"Stat":"attribute:willpower","Quantity":100},{"Stat":"attribute:charisma","Quantity":-50},
