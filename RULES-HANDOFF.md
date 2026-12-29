@@ -197,7 +197,9 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 **F10:** [Companion pp. 76–77](../atow-transcripts/rules/atimeofwar/character-creation.md#random-life-events-table) uses starting XP, named affiliations and tags through the rolling stage. Event XP changes stats, not the spending pool. Vitals includes a separate single-roll points-only calculator. Full points-only creation is F12.
 
-**Next: Golden Century (N03).** Check [Stage 3](../atow-transcripts/rules/eradigestgoldencentury.md#stage-3): Warriors cannot enter; non-Warriors cannot select Military School, Police Academy or Intelligence Operative Training. Check stage entry, school picker and restore.
+**Next: Golden Century (N03).** Check [Stage 4](../atow-transcripts/rules/eradigestgoldencentury.md#stage-4) module exclusions and date exceptions against campaign opt-in. Distinguish campaign and module dates; preserve ordinary campaigns.
+
+N03: [Stage 3](../atow-transcripts/rules/eradigestgoldencentury.md#stage-3), printed p. 19: Warriors skip this stage. Corrected the transcript to reflect school categories, not the Stage 2 Military School module. The [core Military Schools](../atow-transcripts/rules/atimeofwar/higher-education.md#military-schools) include Family Training and Officer Candidate School alongside Military Academy and Enlistment. These and both Intelligence/Police schools are excluded for non-Warriors. Tested stage offer, picker, permitted and rejected restores, Dark Caste and ordinary school rosters.
 
 N03: [Life Modules](../atow-transcripts/rules/eradigestgoldencentury.md#life-modules), printed p. 19: the campaign opt-in excludes Born Mercenary Brat and Nobility (Stage 1) and Mercenary Brat (Stage 2), even after the Dark Caste change. Checked 2799–2801 and 2949–2951, earlier childhood years, ordinary Capellan choices and restore notices for blocked modules.
 

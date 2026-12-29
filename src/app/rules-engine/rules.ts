@@ -413,8 +413,14 @@ export class Rules {
     });
   }
 
+  /** Golden Century p. 19: Warrior caste characters cannot enter Stage 3. */
+  canEnterStage3(tags: readonly TagId[], goldenCentury: boolean): boolean {
+    return !goldenCentury || !tags.some(tag => this.tags.closure(tag).has('caste:warrior'));
+  }
+
   /** Schools and Fields at entry, using only the current affiliation's tags. */
-  schools(year: Year, tags: readonly TagId[] = []): School[] {
+  schools(year: Year, tags: readonly TagId[] = [], goldenCentury = false): School[] {
+    if (!this.canEnterStage3(tags, goldenCentury)) return [];
     const training = battleMechTraining(year, tags);
     // Core p. 58: leaving the JàrnFòlk restores ordinary school and Field access.
     const jarnfolk = tags.includes('subaffiliation:jarnfolk');
@@ -422,6 +428,8 @@ export class Rules {
     return this.files.schools.Schools.flatMap(entity => {
       const school = present(entity, year);
       if (!school || (jarnfolk && school.Id !== 'school:family-training')) return [];
+      // Golden Century p. 19: core Military Schools include Officer Candidate School.
+      if (goldenCentury && school.Tags?.some(tag => tag === 'class:warrior' || tag === 'school-category:intelligence-police')) return [];
       let trainingNote: string | undefined;
       const levels = this.levels.flatMap(level => {
         const entry = school.Levels[level.Id];

@@ -12,7 +12,8 @@ import { CharacterComponent } from './character.component';
 import { SavedCharacter } from '../../character/saved';
 import { parseSavedCharacter } from '../../character/parse-saved';
 import { QueryList } from '@angular/core';
-import { availableSchools, Stage3Component } from '../stages/stage3/stage3.component';
+import { Stage3Component } from '../stages/stage3/stage3.component';
+import { availableSchools } from '../stages/stage3/schooling';
 import { EvaluationContext } from '../../rules-engine/evaluate';
 import { availableModules, civilianJobFieldMatches, ModuleStageComponent } from '../stages/module-stage/module-stage.component';
 import { applicable } from '../../rules-engine/experience';
@@ -64,6 +65,19 @@ async function restoreOrigin(primary: string, origin: string, campaign = '3076')
   return loaded.componentInstance;
 }
 
+async function bloodSpiritOrigin(campaign: number, caste: string) {
+  const view = await newCharacter();
+  await type(view, '#startingYear', String(campaign), 'change');
+  await type(view, '#startingAge', '25', 'change');
+  one<HTMLInputElement>(view, '#goldenCentury').click();
+  await settle(view);
+  await chooseText(view, '#aff', 'Homeworld Clan');
+  await chooseText(view, '#subaff', 'Blood Spirit');
+  await chooseText(view, '#caste', caste);
+  await fillChoices(view, one(view, 'app-stage0'));
+  return view;
+}
+
 describe('Golden Century character persistence', () => {
   beforeEach(configureBundledOrigins);
 
@@ -85,15 +99,7 @@ describe('Golden Century character persistence', () => {
   // Golden Century p. 19: childhood exclusions follow the campaign, including after the Pirate change.
   it.each([[2800, 'Dark Caste (Independent/Pirate)'], [2950, 'Warrior (Other)']] as const)(
     'enforces childhood exclusions for %i with %s', async (campaign, caste) => {
-      const view = await newCharacter();
-      await type(view, '#startingYear', String(campaign), 'change');
-      await type(view, '#startingAge', '25', 'change');
-      one<HTMLInputElement>(view, '#goldenCentury').click();
-      await settle(view);
-      await chooseText(view, '#aff', 'Homeworld Clan');
-      await chooseText(view, '#subaff', 'Blood Spirit');
-      await chooseText(view, '#caste', caste);
-      await fillChoices(view, one(view, 'app-stage0'));
+      const view = await bloodSpiritOrigin(campaign, caste);
       const childhood = optionTexts(one(view, '#bkg1'));
       expect(childhood).not.toContain('Born Mercenary Brat');
       expect(childhood).not.toContain('Nobility');
@@ -177,6 +183,48 @@ describe('Golden Century character persistence', () => {
     expect(origin.currentAffiliation?.primary.Id).toBe('affiliation:homeworld-clan');
     expect(character.affiliationExperience).toContainEqual({ Stat: 'trait:equipped', Quantity: -25 });
     expect(character.affiliationExperience.some(a => a.Stat === 'skill:acting')).toBe(false);
+  });
+
+  // Golden Century p. 19: Warriors skip Stage 3; other castes cannot take Military or Police/Intelligence schools.
+  it.each(['Warrior (Other)', 'Merchant', 'Dark Caste (Independent/Pirate)'])('limits Golden Century Stage 3 for %s', async caste => {
+    const view = await bloodSpiritOrigin(2800, caste);
+    for (const stage of [1, 2]) {
+      const host = all(view, 'app-module-stage')[stage - 1];
+      await chooseText(view, '#bkg' + stage, 'Farm');
+      await fillChoices(view, host);
+      host.querySelector<HTMLInputElement>('#accept')!.click();
+      await settle(view);
+      await fillChoices(view, host);
+    }
+    const character = view.componentInstance;
+    expect(character.stageTwo?.isComplete).toBe(true);
+    const warrior = caste === 'Warrior (Other)';
+    expect(character.stage3Offer.available).toBe(!warrior);
+    character.stage3Offer.add();
+    await settle(view);
+    if (warrior) {
+      expect(view.nativeElement.querySelector('#bkg3')).toBeNull();
+      const saved = character.snapshot()!;
+      saved.stages.push({ stage: 3, school: 'school:technical-college', fields: [],
+        experience: { or: [], params: [], picks: [], shares: [] }, lifeEvent: saved.stages[1].lifeEvent });
+      const blocked = await newCharacter();
+      expect(blocked.componentInstance.restore(saved)).toContainEqual(expect.stringContaining('Warrior'));
+      expect(blocked.nativeElement.querySelector('#bkg3')).toBeNull();
+      return;
+    }
+    const schools = optionTexts(one(view, '#bkg3'));
+    for (const label of ['Military Academy', 'Military Enlistment', 'Family Training', 'Officer Candidate School',
+      'Police Academy', 'Intelligence Operative Training']) expect(schools).not.toContain(label);
+    await chooseText(view, '#bkg3', 'Technical College');
+    const saved = character.snapshot()!;
+    const loaded = await newCharacter();
+    expect(loaded.componentInstance.restore(saved)).toEqual([]);
+    expect(loaded.componentInstance.snapshot()?.stages[2]).toMatchObject({ school: 'school:technical-college' });
+    const third = saved.stages[2];
+    if (third.stage !== 3) throw new Error('Missing Stage 3');
+    third.school = 'school:police-academy';
+    const blocked = await newCharacter();
+    expect(blocked.componentInstance.restore(saved)).toContainEqual(expect.stringContaining("the school 'school:police-academy' isn't offered"));
   });
 
   // Era Digest: Golden Century, Goliath Scorpion. Language/Secondary is separate from the birth language.

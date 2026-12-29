@@ -3,12 +3,13 @@ import { Observable, Subscription } from 'rxjs';
 import { EvaluationContext } from '../../../rules-engine/evaluate';
 import { Award, Bindings, experienceTotal, fieldExperience } from '../../../rules-engine/experience';
 import { Citation, Experience, Requirement, SchoolLevelDefinition } from '../../../rules-engine/rules-data';
-import { Field, marianPrereqs, School, SchoolLevelView } from '../../../rules-engine/rules';
+import { Field, School, SchoolLevelView } from '../../../rules-engine/rules';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId, isTagId } from '../../../rules-engine/tags/tags';
 import { Year } from '../../../rules-engine/year';
 import { ExpComponent } from '../../../utils/exp/exp.component';
-import { availableChoices, hybridNative, StageComponent } from '../stage';
+import { availableChoices, StageComponent } from '../stage';
+import { Schooling } from './schooling';
 import { EMPTY_EXPERIENCE, Report, SavedField, SavedSchoolStage, SavedStage } from '../../../character/saved';
 
 export type FieldSelection = { level: string, fieldId?: TagId };
@@ -18,13 +19,6 @@ function schoolContext(context: EvaluationContext, school: School): EvaluationCo
   // rather than hiding the field that makes the choice possible.
   return { ...context, tags: [...context.tags, school.Id, ...(school.Tags ?? [])],
     deferredTags: [...(context.deferredTags ?? []), 'rank:officer'] };
-}
-
-export function availableSchools(schools: School[], context: EvaluationContext, bindings: Bindings): School[] {
-  const restricted = context.tags.includes('rule:comstar-no-military') || hybridNative(context.tags) &&
-    (context.years?.campaign ?? context.years?.module ?? 0) > 3080;
-  const choices = restricted ? schools.filter(s => !s.Tags?.includes('class:warrior')) : schools;
-  return availableChoices(marianPrereqs(choices, context.tags, 3), context, bindings);
 }
 
 export function schoolCanStart(
@@ -54,7 +48,7 @@ export class Stage3Component extends StageComponent implements OnChanges, OnInit
   currentSchoolId?: TagId;
   fieldSelections: FieldSelection[] = [];
   private subscription?: Subscription;
-  private cache?: { key: string, schools: School[] };
+  private readonly schooling = new Schooling(this.rules);
   private shownCache = new Map<string, Experience[]>();
 
   get EduCitation(): Citation {
@@ -67,13 +61,7 @@ export class Stage3Component extends StageComponent implements OnChanges, OnInit
 
   /** The schools the character can attend now. */
   get schools(): School[] {
-    const year = this.currentStartingYear;
-    if (year === undefined) return [];
-    const key = JSON.stringify([year, this.context.years, this.context.tags, this.bindings]);
-    if (this.cache?.key !== key) {
-      this.cache = { key, schools: availableSchools(this.rules.schools(year, this.affiliation?.tags() ?? []), this.context, this.bindings) };
-    }
-    return this.cache.schools;
+    return this.schooling.schools(this.currentStartingYear, this.affiliation, this.context, this.bindings, this.goldenCentury);
   }
 
   get currentSchool(): School | undefined {

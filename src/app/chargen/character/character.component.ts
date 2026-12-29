@@ -19,7 +19,8 @@ import { Affiliation } from '../stages/affiliation';
 import { availableModules, moduleFits, ModuleStageComponent } from '../stages/module-stage/module-stage.component';
 import { Year } from '../../rules-engine/year';
 import { stageContext, StageComponent } from '../stages/stage';
-import { availableSchools, schoolCanStart, Stage3Component } from '../stages/stage3/stage3.component';
+import { schoolCanStart, Stage3Component } from '../stages/stage3/stage3.component';
+import { Schooling } from '../stages/stage3/schooling';
 import { Stage0Component } from '../stages/stage0/stage0.component';
 import { VitalsComponent } from './vitals/vitals.component';
 import { SAVED_FORMAT, SAVED_VERSION, SavedCharacter, within } from '../../character/saved';
@@ -66,6 +67,7 @@ export class CharacterComponent implements AfterViewInit {
 
   private readonly ref = inject(ChangeDetectorRef);
   private readonly rules = inject(RulesService);
+  private readonly schooling = new Schooling(this.rules);
 
   readonly tabs = this.createTabs();
 
@@ -382,7 +384,7 @@ export class CharacterComponent implements AfterViewInit {
     const bindings = affiliation?.bindings() ?? {};
     if (stage === 3) {
       const first = this.rules.levels.find(level => level.First);
-      return availableSchools(this.rules.schools(year, affiliation?.tags() ?? []), context, bindings)
+      return this.schooling.schools(year, affiliation, context, bindings, this.character.goldenCentury)
         .some(school => schoolCanStart(school, first, cutoff - year, context, bindings));
     }
     // TODO: this needs a looking at, the eventual goal might be to allow custom settings beyond the current one.  For example I don't know if gothic has a golden century at all!
@@ -462,6 +464,10 @@ export class CharacterComponent implements AfterViewInit {
       }
       if (index >= 2 && previous?.nextStage !== undefined && previous.nextStage !== stage.stage) {
         report(`Stage ${previous.nextStage} must immediately follow ${previous.title}; the remaining stages could not be loaded.`);
+        break;
+      }
+      if (stage.stage === 3 && previous && !this.rules.canEnterStage3(previous.currentAffiliation.tags(), this.character.goldenCentury)) {
+        report('Golden Century Warriors cannot enter Stage 3; the remaining stages could not be loaded.');
         break;
       }
       if (index >= 2 && previous) this.appendRealLife(stage.stage === 3 ? 3 : 4, previous);
