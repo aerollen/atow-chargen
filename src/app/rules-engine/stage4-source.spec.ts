@@ -11,6 +11,17 @@ const moduleAt = (id: string, year = 3076) => rules.modules(rules.year(year)!, 4
 const choose = { subskill: { Choose: true as const } };
 const conditional = (tag: string) => ({ And: [{ Tag: tag }, { Not: { Tag: 'choice:covert-independent-current' } }] });
 
+describe('Star League Covert Operations', () => {
+  it.each([2749, 2750, 2751])('checks the 2750 exception against campaign %i rather than entry year', campaign => {
+    const covert = rules.modules(rules.year(2743)!, 4, campaign).find(m => m.Id === 'module-4:covert-operations');
+    expect(covert).toEqual(campaign === 2750 ? moduleAt('covert-operations', 2788) : undefined);
+  });
+
+  it.each([2787, 2788, 2789])('keeps the ordinary entry timeline in %i', entry => {
+    expect(!!moduleAt('covert-operations', entry)).toBe(entry >= 2788);
+  });
+});
+
 // Golden Century p. 19: campaign opt-in gates the list; training dates use module entry.
 describe('Golden Century Stage 4', () => {
   const roster = (entry: number, campaign: number, enabled = true) =>

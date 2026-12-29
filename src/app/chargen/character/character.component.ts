@@ -10,8 +10,8 @@ import { BirthContext, fieldAptitudeModifier, selectedPhenotype } from '../../ru
 import { naturalAptitudeApplies } from '../../rules-engine/natural-aptitude';
 import { Requirement } from '../../rules-engine/rules-data';
 import { comStarMilitaryAwards } from '../../rules-engine/affiliation-benefits';
-import { externalService, isOrder } from '../../rules-engine/rules';
-import { RulesService } from '../../rules-engine/rules.service';
+import { externalService, isOrder, isProtoMechTraining } from '../../rules-engine/rules';
+import { GOLDEN_CENTURY, RulesService } from '../../rules-engine/rules.service';
 import { TagId } from '../../rules-engine/tags/tags';
 import { XpLedger } from '../../rules-engine/xp';
 import { requirementsForDisplay } from '../../utils/reqs/requirements';
@@ -36,6 +36,10 @@ export type RealLifeStage = { id: number, stage: 3 | 4, previous: StageComponent
  */
 @Component({
   selector: 'app-character',
+  providers: [{ provide: GOLDEN_CENTURY, useFactory: () => {
+    const owner = inject(CharacterComponent);
+    return () => owner.character.goldenCentury;
+  } }],
   templateUrl: './character.component.html',
   styleUrls: ['./character.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -485,6 +489,8 @@ export class CharacterComponent implements AfterViewInit {
     this.wrapUpBaseSignature = JSON.stringify(this.baseAwards.filter(award => award.Stat !== selection?.Stat && !this.rules.catalog.stat(award.Stat)?.AttributeEffects));
     this.wrapUpAdjustments = (saved.adjustments ?? []).filter(award => {
       const issues = this.rules.catalog.validate(award, 'Wrap-up');
+      if (this.character.goldenCentury && award.Quantity > 0 && isProtoMechTraining(award))
+        issues.push('Wrap-up: ProtoMech training is unavailable in the Golden Century.');
       problems.push(...issues);
       return !issues.length;
     });

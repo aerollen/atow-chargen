@@ -115,6 +115,20 @@ type ClanCase = typeof clanAwards[number];
 type ClanAward = [ClanCase[0], ClanCase[1], ClanCase[2]];
 
 
+// ER:3062 p. 154 and core Invading Clan: creation year, not birth, selects Ghost Bear XP.
+it.each([3061, 3062, 3063, 3075, 3076, 3080])('restores the Ghost Bear package for play in %i', async campaign => {
+  const view = originFixture('Invading Clan', 'Ghost Bear', campaign, 21, 'Warrior (Other)');
+  await fillChoices(view);
+  const stage = view.componentInstance;
+  expect(stage.isComplete).toBe(true);
+  const awards = stage.affiliationExperience;
+  stage.restore(stage.snapshot(), message => { throw new Error(message); });
+  expect(stage.affiliationExperience).toEqual(awards);
+  const hate = { Stat: 'trait:compulsion', Params: { trigger: "Hate Hell's Horses" } };
+  expect(awards).toContainEqual({ ...hate, Quantity: campaign <= 3062 ? -50 : -25 });
+  expect(awards).not.toContainEqual({ ...hate, Quantity: campaign <= 3062 ? -25 : -50 });
+});
+
 describe('Golden Century Clan awards', () => {
   it.each(clanAwards)('restores %s and its core caste in %s', async (...row) => {
     const [clan, campaign, award] = row;

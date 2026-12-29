@@ -1,14 +1,17 @@
 import { TestBed } from '@angular/core/testing';
+import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { AppModule } from '../../../app.module';
-import { EvaluationContext } from '../../../rules-engine/evaluate';
+import { evaluate, EvaluationContext } from '../../../rules-engine/evaluate';
 import { applicable } from '../../../rules-engine/experience';
 import { lifeEventModifiers } from '../../../rules-engine/life-events';
 import { bundledRules } from '../../../rules-engine/rules-files';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { provideTestRules } from '../../../rules-engine/testing/fixtures';
-import { fillChoices } from '../../../testing/dom';
-import { availableModules } from '../module-stage/module-stage.component';
+import { chooseText, fillChoices, one, optionTexts, settle } from '../../../testing/dom';
+import { Affiliation } from '../affiliation';
+import { availableModules, ModuleStageComponent } from '../module-stage/module-stage.component';
+import { Stage3Component } from '../stage3/stage3.component';
 import { stageContext } from '../stage-model';
 import { availableSchools } from '../stage3/schooling';
 import { originFixture } from './testing';
@@ -65,11 +68,92 @@ describe('Terran Hegemony origins', () => {
     const context = stage.context;
     expect(context.tags).toEqual(expect.arrayContaining(['affiliation:terran-hegemony', 'origin:terran']));
     const rules = TestBed.inject(RulesService);
-    const trained = { ...context, tags: [...context.tags, 'school:police-academy' as const] };
-    const covert = (year: number) => availableModules(rules, rules.year(year)!, 4, trained, {}).find(m => m.Id === 'module-4:covert-operations');
-    expect(covert(2750)).toBeUndefined();
-    // Core Covert Operations: test routing separately from campaign availability.
-    expect(applicable(covert(2788)!.Experience, trained)).toContainEqual({ Stat: 'skill:interrogation', Quantity: 75 });
+    const academy = availableSchools(rules.schools(rules.year(2741)!, context.tags), context, {})
+      .find(s => s.Id === 'school:police-academy')!;
+    const trained = { ...context, years: { campaign: 2750 }, tags: [...context.tags, academy.Id] };
+    const covert = (ctx: EvaluationContext) => availableModules(rules, rules.year(2744)!, 4, ctx, {})
+      .find(m => m.Id === 'module-4:covert-operations');
+    expect(covert({ ...context, years: trained.years })).toBeUndefined();
+    expect(applicable(covert(trained)!.Experience, trained)).toContainEqual({ Stat: 'skill:interrogation', Quantity: 75 });
+  });
+});
+
+async function selectTraining(affiliation: Affiliation, region: string, campaign: number) {
+  const rules = TestBed.inject(RulesService);
+  const school = TestBed.createComponent(Stage3Component);
+  school.componentRef.setInput('affiliation', affiliation);
+  school.componentRef.setInput('birthYear', rules.year(campaign - 25));
+  school.componentRef.setInput('campaignYear', campaign);
+  school.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(campaign - 9)));
+  await settle(school);
+  const family = region === 'JàrnFòlk';
+  const schools = optionTexts(one(school, '#bkg3'));
+  expect(schools.includes('Police Academy')).toBe(!family);
+  if (affiliation.primary.Label === 'ComStar') expect(schools.includes('Military Academy')).toBe(campaign <= 3081);
+  await chooseText(school, '#bkg3', family ? 'Family Training' : 'Police Academy');
+  await chooseText(school, '#field-0', family ? 'Basic Training' : 'Police Officer');
+  if (family || region === 'Marian Hegemony') {
+    const trait = family ? 'trait:connections' : 'trait:citizenship';
+    const minimum = family ? 1 : 2;
+    const qualifies = (level: number) => evaluate(school.componentInstance.currentSchool!.Prereq!, {
+      ...school.componentInstance.context,
+      stats: { catalog: rules.catalog, totals: () => [], level: ref => ref.Stat === trait ? level : 0 }
+    });
+    expect(qualifies(minimum - 1)).toBe(false);
+    expect(qualifies(minimum)).toBe(true);
+  }
+  school.componentInstance.restore(school.componentInstance.snapshot(), issue => { throw new Error(issue); });
+  expect(school.componentInstance.grantedTags).toContain(family ? 'field:basic-training' : 'field:police-officer');
+  return school.componentInstance.grantedTags;
+}
+
+describe('Covert Operations training paths', () => {
+  // Core Higher Education: Family Training is Military; Police Academy is Intelligence/Police.
+  it.each([
+    ['Terran Hegemony', 'Belter', 2750, 75],
+    ['Word of Blake', 'Crucis March', 3076, 75],
+    ['ComStar', 'Crucis March', 3076, 75],
+    ['ComStar', 'Crucis March', 3081, 75],
+    ['ComStar', 'Crucis March', 3082, 75],
+    ['ComStar', 'Crucis March', 3083, 75],
+    ['Minor Periphery', 'Franklin Fiefs', 3076, 65],
+    ['Major Periphery State', 'Marian Hegemony', 3076, 65],
+    ['Deep Periphery', 'Castilian Principalities', 3076, 65],
+    ['Deep Periphery', 'JàrnFòlk', 3076, 65]
+  ] as const)('restores %s awards after training for a %s origin in %i', async (primary, region, campaign, Quantity) => {
+    const order = primary === 'ComStar' || primary === 'Word of Blake';
+    const birth = originFixture(order ? 'Federated Suns' : primary, region, campaign, 25);
+    await fillChoices(birth);
+    if (order) {
+      await chooseText(birth, '#order', primary);
+      await fillChoices(birth);
+    }
+    expect(birth.componentInstance.isComplete).toBe(true);
+    const affiliation = birth.componentInstance.currentAffiliation!;
+    expect(affiliation.primary.Label).toBe(primary);
+    const rules = TestBed.inject(RulesService);
+    const issues: string[] = [];
+    const training = await selectTraining(affiliation, region, campaign);
+    const work = TestBed.createComponent(ModuleStageComponent);
+    work.componentRef.setInput('affiliation', affiliation);
+    work.componentRef.setInput('birthYear', rules.year(campaign - 25));
+    work.componentRef.setInput('campaignYear', campaign);
+    work.componentRef.setInput('stage', 4);
+    work.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(campaign - 6)));
+    await settle(work);
+    expect(optionTexts(one(work, '#bkg4'))).not.toContain('Covert Operations');
+    work.componentRef.setInput('priorTags', training);
+    await settle(work);
+    await chooseText(work, '#bkg4', 'Covert Operations');
+    const award = { Stat: 'skill:interrogation', Quantity };
+    expect(work.componentInstance.moduleExperience).toContainEqual(award);
+    work.componentInstance.restore(work.componentInstance.snapshot(), issue => issues.push(issue));
+    expect(issues).toEqual([]);
+    expect(work.componentInstance.moduleExperience).toContainEqual(award);
+    if (order) expect(work.componentInstance.moduleExperience).not.toContainEqual({ Stat: 'skill:investigation', Quantity: 65 });
+    work.componentInstance.changeCovertIndependent(true);
+    await settle(work);
+    expect(work.componentInstance.moduleExperience).not.toContainEqual(award);
   });
 });
 
@@ -177,8 +261,9 @@ describe('Major Periphery origins', () => {
     expect(stage.affiliationExperience).toContainEqual({ Stat: 'trait:equipped', Quantity: -50 });
     const rules = TestBed.inject(RulesService);
     expect(stage.currentAffiliation.languages(rules, stage.bindings).map(r => r.Params?.['subskill'])).toEqual(languages.split(' '));
-    const trained = { ...stage.context, tags: [...stage.context.tags, 'school:police-academy' as const] };
-    const covert = availableModules(rules, rules.year(3076)!, 4, trained, {}).find(m => m.Id === 'module-4:covert-operations')!;
+    const training = await selectTraining(stage.currentAffiliation, origin, 3076);
+    const trained = { ...stage.context, tags: [...stage.context.tags, ...training] };
+    const covert = availableModules(rules, rules.year(3070)!, 4, trained, {}).find(m => m.Id === 'module-4:covert-operations')!;
     expect(applicable(covert.Experience, trained)).toContainEqual({ Stat: 'skill:interrogation', Quantity: 65 });
     expect(applicable(covert.Experience, { ...trained, tags: [...trained.tags, 'choice:covert-independent-current'] }))
       .not.toContainEqual({ Stat: 'skill:interrogation', Quantity: 65 });

@@ -12,6 +12,43 @@ const year = rules.year(3080)!;
 const permitted = (requirement: Parameters<typeof evaluate>[0], clan: `affiliation:${string}`, campaign?: number) =>
   evaluate(requirement, { registry: rules.tags, tags: ['location:clan', 'caste:aerospace', clan], known: 'all', years: { campaign } });
 
+// Golden Century p. 19, Notes: no ProtoMech skills or Fields, including optional training.
+describe('Golden Century training', () => {
+  it.each([2800, 2818, 2819, 2820, 2871, 2950])('excludes ProtoMech Fields from available Sibko paths in %i', campaign => {
+    const entry = rules.year(campaign)!;
+    const sibkos = rules.modules(entry, 2, campaign, true).filter(m => m.Id.endsWith('-sibko'));
+    expect(sibkos).toHaveLength(campaign < 2819 ? 1 : 2);
+    for (const sibko of sibkos) {
+      const fields = sibko.Options.flatMap(option => option.FieldAwards?.map(grant => grant.Field) ?? []);
+      expect(fields).not.toContain('field:clan-protomech-warrior');
+      expect(fields).toContain('field:clan-aerospace-warrior');
+      expect(sibko.Options.some(o => o.Id.startsWith('protomech'))).toBe(false);
+      // Core p. 85 supplies the grant; the Digest gives no separate Fighter Pilot list.
+      const aerospace = sibko.Options.find(o => o.Id === 'aerospace')!;
+      const Quantity = sibko.Id === 'module-2:freeborn-sibko' ? 50 : 80;
+      expect(aerospace.Experience).toEqual(expect.arrayContaining([
+        { Stat: 'skill:gunnery', Params: { subskill: 'aerospace' }, Quantity },
+        { Stat: 'skill:navigation', Params: { subskill: 'space' }, Quantity },
+        { Stat: 'skill:piloting', Params: { subskill: 'aerospace' }, Quantity },
+        { Stat: 'skill:sensor-operations', Quantity },
+        { Stat: 'skill:tactics', Params: { subskill: 'space' }, Quantity }
+      ]));
+    }
+    expect(rules.fields(entry).some(f => f.Id === 'field:clan-protomech-warrior')).toBe(false);
+  });
+
+  it.each(['explorer', 'dark-caste'])('limits %s specialties only for opted-in campaigns', id => {
+    const choices = (enabled: boolean) => rules.modules(rules.year(2799)!, 4, 2800, enabled)
+      .find(m => m.Id === 'module-4:' + id)!.Experience.flatMap(e => 'Or' in e ? e.Or : []);
+    for (const Stat of id === 'explorer' ? ['skill:piloting'] : ['skill:piloting', 'skill:gunnery']) {
+      const proto = { Stat, Params: { subskill: 'protomech' } };
+      expect(choices(true)).not.toContainEqual(proto);
+      expect(choices(true)).toContainEqual({ Stat, Params: { subskill: 'mech' } });
+      expect(choices(false)).toContainEqual(proto);
+    }
+  });
+});
+
 describe('ProtoMech training eligibility', () => {
   it.each(['skill:piloting', 'skill:gunnery'] as const)('checks optional %s training without blocking losses or other specialties', Stat => {
     const award = { Stat, Params: { subskill: 'protomech' }, Quantity: 25 };
@@ -53,10 +90,10 @@ describe('ProtoMech training eligibility', () => {
     expect(subaffiliation.Experience).toContainEqual({ Stat: 'attribute:edge', Quantity: 125 });
   });
 
-  it('keeps naval schooling optional for both Sibkos, independent of Snow Raven caste XP', () => {
-    const origin = rules.affiliations(rules.year(3050)!, { birthYear: 3050, campaignYear: 3076 })
-      .find(a => a.Id === 'affiliation:homeworld-clan')!;
-    const raven = origin.Subaffiliations.find(s => s.Id === 'subaffiliation:clan-snow-raven-homeworld')!;
+  it.each([3062, 3076])('keeps naval schooling optional for both Sibkos with Snow Raven caste XP in %i', campaignYear => {
+    const origin = rules.affiliations(rules.year(3050)!, { birthYear: 3050, campaignYear })
+      .find(a => a.Id === (campaignYear === 3062 ? 'affiliation:homeworld-clan' : 'affiliation:invading-clan'))!;
+    const raven = origin.Subaffiliations.find(s => s.Label === 'Snow Raven')!;
     for (const id of ['caste:aerospace', 'caste:aerospace-naval']) {
       const overlay = raven.Overlays!.find(o => o.Id === id)!;
       const tags = new Affiliation(origin, raven, overlay).tags();
@@ -70,10 +107,10 @@ describe('ProtoMech training eligibility', () => {
     }
   });
 
-  it('excludes named Invading Clans and distinguishes Wolf-in-Exile', () => {
-    const parent = rules.affiliations(rules.year(3050)!, { birthYear: 3050, campaignYear: 3075 })
-      .find(a => a.Id === 'affiliation:invading-clan')!;
-    const proto = (name: string) => parent.Subaffiliations.find(s => s.Label === name)!.Overlays!.find(o => o.Id === 'caste:protomech');
+  it.each([3062, 3075])('excludes named Clans and distinguishes Wolf-in-Exile in %i', campaignYear => {
+    const clans = rules.affiliations(rules.year(3050)!, { birthYear: 3050, campaignYear })
+      .flatMap(parent => parent.Subaffiliations);
+    const proto = (name: string) => clans.find(s => s.Label === name)!.Overlays!.find(o => o.Id === 'caste:protomech');
     for (const name of ['Diamond Shark', 'Ghost Bear', 'Steel Viper']) expect(proto(name)).toBeUndefined();
     expect(proto('Wolf')?.Label).toContain('Wolf-in-Exile');
     expect(proto('Jade Falcon')).toBeDefined();
@@ -87,8 +124,8 @@ describe('ProtoMech dates and prerequisites', () => {
       expect(options.some(o => o.Id === 'protomech')).toBe(stage >= 3060);
     }
     for (const campaignYear of [3061, 3062, 3063]) {
-      const parent = rules.affiliations(rules.year(3050)!, { birthYear: 3050, campaignYear }).find(a => a.Id === 'affiliation:homeworld-clan')!;
-      const raven = parent.Subaffiliations.find(s => s.Id === 'subaffiliation:clan-snow-raven-homeworld')!;
+      const raven = rules.affiliations(rules.year(3050)!, { birthYear: 3050, campaignYear })
+        .flatMap(parent => parent.Subaffiliations).find(s => s.Label === 'Snow Raven')!;
       const caste = (id: string) => raven.Overlays!.find(o => o.Id === 'caste:' + id);
       expect(!!caste('protomech')).toBe(campaignYear >= 3062);
       if (campaignYear >= 3062) {

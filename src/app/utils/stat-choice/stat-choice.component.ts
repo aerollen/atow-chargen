@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output, inject} from '@angular/core';
 import { ParamOption, StatRef } from '../../rules-engine/catalog';
 import { Award, AwardChange, OpenParam, fillTemplate, negate, openParams, paramOptions, toAward, withParam } from '../../rules-engine/experience';
-import { RulesService } from '../../rules-engine/rules.service';
+import { isProtoMechTraining } from '../../rules-engine/rules';
+import { GOLDEN_CENTURY, RulesService } from '../../rules-engine/rules.service';
 import { Report, SavedParams } from '../../character/saved';
 
 /**
@@ -36,6 +37,7 @@ export class StatChoiceComponent {
   private last?: Award;
 
   private readonly rules = inject(RulesService);
+  private readonly goldenCentury = inject(GOLDEN_CENTURY, { optional: true });
   private readonly changeDetector = inject(ChangeDetectorRef);
 
   @Input({ required: true })
@@ -74,7 +76,9 @@ export class StatChoiceComponent {
   }
 
   options(param: OpenParam): ParamOption[] | undefined {
-    return paramOptions(this.rules.catalog, param.domain);
+    const options = paramOptions(this.rules.catalog, param.domain);
+    if (param.name !== 'subskill' || !this.goldenCentury?.()) return options;
+    return options?.filter(option => !isProtoMechTraining(withParam(this.ref, param.name, option.Id)));
   }
 
   inputId(param: OpenParam): string {

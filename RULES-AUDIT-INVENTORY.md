@@ -51,13 +51,13 @@ This identifies the earlier audit snapshot; after the verified Ice Hellion, Star
 | 817 | Mica Majority | No Nobility or local Title; Citizenship allowed. |
 | 825 | Niops Association | Equipped +200 stacks with parent −150. |
 | 833 | Rim Collection | Two +10 picks; no Nobility or local Title. |
-| 863 | **Major Periphery State** | **3076 campaign** — [Major Periphery State](../atow-transcripts/rules/atimeofwar/affiliations.md#major-periphery-state), 100 XP, Equipped −50, three +15 picks. All five origins restore and route Covert. |
+| 863 | **Major Periphery State** | **3076 campaign** — [Major Periphery State](../atow-transcripts/rules/atimeofwar/affiliations.md#major-periphery-state), 100 XP, Equipped −50, three +15 picks. All five origins route Covert after restoring Police Academy; Marian Citizenship 2 required. |
 | 882 | Circinus Federation | Three +20 skill picks. |
 | 891 | Magistracy of Canopus | Includes Fronc Reaches. |
 | 900 | Marian Hegemony | Latin primary; Strategy +5. Citizenship required outside Slave in Stage 1, for Military and Preparatory Schools and all Stage 3. |
 | 910 | Outworlds Alliance | Equipped −55 in addition to parent −50. |
 | 919 | Taurian Concordat | Includes Calderon Protectorate. |
-| 948 | **Deep Periphery** | **3076 campaign** — [Deep Periphery](../atow-transcripts/rules/atimeofwar/affiliations.md#deep-periphery), 50 XP, WIL +60, Equipped −80, two +10 picks. All four restore without the Minor modifier. |
+| 948 | **Deep Periphery** | **3076 campaign** — [Deep Periphery](../atow-transcripts/rules/atimeofwar/affiliations.md#deep-periphery), 50 XP, WIL +60, Equipped −80, two +10 picks. All four restore without the Minor modifier. Castilian Police Academy and JàrnFòlk Family Training (Connections 1) lead to Covert. |
 | 968 | Hanseatic League | Wealth reduction to ≤0 TP removes Citizenship and gives Reputation −20 and In For Life −40. |
 | 977 | Castilian Principalities | DEX and Protocol +25 each. Rank capped by Title; no University. |
 | 987 | Umayyad Caliphate | Warriors require Nobility; Officer/MechWarrior require Title. Combat Paralysis gives Reputation −10. |
@@ -105,7 +105,7 @@ This identifies the earlier audit snapshot; after the verified Ice Hellion, Star
 | 1477 | Pirate | Three skills; Title and school restrictions. Nearest-state language check manual. |
 | 1487 | Spacer | Zero-G aptitude and skill; no TDS or Title. Nearest-state language check manual. |
 | 1497 | Tortuga | Taurian/FedSuns language union; −50 Reputation, no Title, Nobility or named schools. |
-| 1522 | **ComStar/Word of Blake** | Core p. 64: ComStar and Word of Blake are two additional orders, not six rank packages. Both require a full birth affiliation; nearest-state choices need review. |
+| 1522 | **ComStar/Word of Blake** | Core p. 64: ComStar and Word of Blake are two additional orders, not six rank packages. Both require a full birth affiliation; both reach Covert via Police Academy without stacking birth-state Covert awards. Nearest-state choices need review. |
 
 ## Age of War era affiliations and restrictions
 
@@ -194,7 +194,7 @@ SHA-256: `5827ae6bbc7b46e74a4f7e6d58e4c4dbf26846e64b695aaa247e6679eb3193d1`
 | 378 | District of Donegal | **Present** — Hatred of House Kurita or Marik −50. |
 | 386 | Federation of Skye | **Present** — Protocol/Lyran Commonwealth −15 and Protocol/Star League +15. |
 | 394 | Tamar Pact | **Present** — Japanese and any Lyran language +15 each. |
-| 408 | [**Terran Hegemony**](../atow-transcripts/rules/erareport2750.md#terran-hegemony) | **Present, partial** — 2750 campaign only (p. 152); manually check non-English second language. |
+| 408 | [**Terran Hegemony**](../atow-transcripts/rules/erareport2750.md#terran-hegemony) | **Present, partial** — 2750 campaign only (p. 152); all four origins route [Covert Operations](../atow-transcripts/rules/erareport2750.md#life-modules) after Police Academy. Manually check non-English second language. |
 | 429 | Hegemony Citizen | **Present** — 2750 snapshot; habitat notes are descriptive. |
 | 437 | Belter | **Present** — 2750 snapshot; habitat notes are descriptive. |
 | 445 | Lunar Citizen | **Present** — 2750 snapshot; habitat notes are descriptive. |
@@ -290,7 +290,7 @@ This identifies the earlier snapshot; after the verified Blood Spirit correction
 | 583 | Marian Hegemony | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 593 | Outworlds Alliance | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 597 | Taurian Concordat | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 627 | **The Clans** | **Partial** — [The Clans](../atow-transcripts/rules/erareport3062.md#the-clans): p. 154 limits these overrides to 3053–3062. The 3063–3075 gap is not an exclusion. |
+| 627 | **The Clans** | **Partial** — [The Clans](../atow-transcripts/rules/erareport3062.md#the-clans): p. 154 limits these overrides to 3053–3062. Core fallback tested for both parents in 3063–3075, including earlier births. FM redirects tested across 3080/3081; precise territorial transition dates remain provisional. |
 | 635 | Diamond Shark | **Present** — Core package. |
 | 639 | Ghost Bear (3053-3062) | **Present** — Era-specific XP. |
 | 647 | Jade Falcon | **Present** — Core package; check service year separately. |
@@ -506,7 +506,7 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | Core Stage 4, lines 2904–3794 | M16 links syndicate awards with manual affiliation/language review. Named core modules present; explicit faction subpackages/choice restrictions/repetition exceptions incomplete. M11–M22. |
 | Age of War Life Modules, lines 125–134 | Excludes Clan/ComStar/Solaris Stage 1–4 modules and HPG Technician/Battle Armor fields; Stage 3 MechWarrior/Anti-'Mech availability uses eight provisional thresholds, an Outworlds exclusion and GM review for unknown dates (`F13`). |
 | 2750 Life Modules, lines 582–710 | DOME present, with placeholder field prerequisites; Born Mercenary Brat partly modified; Stage 2 Mercenary Brat modification missing; Slave GM permission, LAM combined training and SLDF prerequisites need work. |
-| [Golden Century Life Modules](../atow-transcripts/rules/eradigestgoldencentury.md#life-modules) | **Partial N03** — printed p. 19 Stage 1–2 exclusions tested against campaign opt-in, Dark Caste, ordinary play and restore. Stage 3 entry, category exclusions and restore tested. Stage 4 exclusions, Cloister and Seeker entry dates, ordinary rosters and Warrior/Dark Caste restore tested. Historical Fields remain open. |
+| [Golden Century Life Modules](../atow-transcripts/rules/eradigestgoldencentury.md#life-modules) | **Partial N03** — printed p. 19 Stage 1–2 exclusions tested against campaign opt-in, Dark Caste, ordinary play and restore. Stage 3 entry, category exclusions and restore tested. Stage 4 exclusions, Cloister and Seeker entry dates, ordinary rosters and Warrior/Dark Caste restore tested. ProtoMech Field, fixed and flexible skill exclusions and restore covered. Sibko uses the five core Aerospace skills; the Digest does not supply an independent historical list. |
 | 3052 Life Modules/Final Adjustments, lines 746–757 | ProtoMech dates partly represented; anti-faction guidance and pre-3053 Inner Sphere battle-armor rebate exception need explicit disposition. |
 | 3062 Life Modules/Final Adjustments, lines 849–862 | Standard modules reused, but affiliation history and era-appropriate finalization guidance not certified. |
 | FM3085 Life Modules/Final Adjustments, lines 2743–2765 | Standard modules reused; no-XP anti-Blakist trait and Republic vehicle exchange need separate mechanics. |

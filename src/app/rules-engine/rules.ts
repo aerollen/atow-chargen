@@ -1,4 +1,4 @@
-import { Catalog } from './catalog';
+import { Catalog, StatRef } from './catalog';
 import {
   AffiliationChangeXp, AffiliationInfo, AffiliationOverlay, ArchetypeId, Citation, FieldInfo, LifeEventModifierRule, ModuleEntity, ModuleFieldAward, ModuleInfo, ModuleOptionInfo, Requirement,
   Experience, RulesFiles, SchoolInfo, SchoolLevelDefinition, StageText, SubaffiliationInfo, TimelineEntity, Vitals
@@ -17,6 +17,20 @@ export type AffiliationContext = { birthYear: number, campaignYear: number, gold
 /** Era Digest: Golden Century, Creating Characters in the Golden Century. */
 export function goldenCenturyYear(year: number): boolean {
   return year >= 2800 && year <= 2950;
+}
+
+/** ER:3052 and ER:3062 p. 154 select Clan packages by creation year, not birth. */
+function clanPackageYear(id: TagId, campaign: number): number | undefined {
+  // FM:3085, post-Jihad period. Later age profiles have their own date limits.
+  if (campaign < 3048 || campaign > 3100) return undefined;
+  if (id === 'affiliation:invading-clan' || id === 'affiliation:homeworld-clan') {
+    // Core roster fallback, not a migration date for individual Clans.
+    return campaign > 3062 && campaign < 3076 ? 3076 : campaign;
+  }
+  // FM:3085, Inner Sphere Clans: creation after 3080 redirects Ghost Bear and Snow Raven.
+  if (campaign > 3080 && (id === 'affiliation:ghost-bear-dominion' || id === 'affiliation:raven-alliance'))
+    return campaign;
+  return undefined;
 }
 
 // Golden Century p. 19: Life Modules, including Clan-born characters now in the Dark Caste.
@@ -96,6 +110,11 @@ const protoMechClans: Requirement = { Or: [
   { Tag: 'subaffiliation:nova-cat-district' },
   { Tag: 'affiliation:clan-snow-raven' }
 ] };
+
+/** Golden Century p. 19: only the ProtoMech specialties are exclusive to this training. */
+export function isProtoMechTraining(ref: StatRef): boolean {
+  return (ref.Stat === 'skill:gunnery' || ref.Stat === 'skill:piloting') && ref.Params?.['subskill'] === 'protomech';
+}
 
 export function protoMechTrainingRequirement(year: number | undefined): Requirement | undefined {
   return year !== undefined && year > 3080 ? protoMechClans : undefined;
@@ -268,13 +287,15 @@ export class Rules {
 
   affiliations(year: Year, context?: AffiliationContext, excluded: readonly TagId[] = []): PrimaryAffiliation[] {
     const homeworlds = context?.goldenCentury && goldenCenturyYear(context.campaignYear);
+    const campaign = context?.campaignYear ?? year;
     return this.files.affiliations.Affiliations.flatMap(entity => {
       // Affiliation Restrictions: the campaign selects the package, even for earlier births.
       if (homeworlds && entity.Id !== 'affiliation:homeworld-clan') return [];
       const age = context && context.campaignYear - context.birthYear;
       const profile = context && age !== undefined && age >= 0 ? entity.CampaignProfiles?.find(p =>
         context.campaignYear >= p.From && context.campaignYear <= p.Through && age >= p.MinAge && (p.MaxAge === undefined || age <= p.MaxAge)) : undefined;
-      const rulesYear = homeworlds ? this.year(context.campaignYear) ?? year : profile ? this.year(profile.RulesYear) ?? year : year;
+      const packageYear = homeworlds ? campaign : profile?.RulesYear ?? clanPackageYear(entity.Id, campaign);
+      const rulesYear = packageYear === undefined ? year : this.year(packageYear) ?? year;
       if (!homeworlds && entity.Id === 'affiliation:homeworld-clan' && goldenCenturyYear(rulesYear)) return [];
       const affiliation = present(entity, rulesYear);
       if (!affiliation || excluded.includes(affiliation.Id)) return [];
@@ -291,7 +312,6 @@ export class Rules {
             const id = typeof ref === 'string' ? ref : ref.Id;
             const overlays = this.files.affiliations.OverlaySets?.find(set => set.Id === id)?.Overlays ?? [];
             if (typeof ref === 'string') return overlays;
-            const campaign = context?.campaignYear ?? year;
             if (campaign < ref.From || campaign > ref.Through) return [];
             return overlays.map(overlay => ({
               ...overlay, Citation: ref.Citation,
@@ -299,7 +319,7 @@ export class Rules {
             }));
           });
           const aerospace = shared.find(item => item.Id === 'caste:aerospace');
-          const proto = aerospace && protoMechCaste(sub.Parent, sub.Id, context?.campaignYear ?? year, this.tags);
+          const proto = aerospace && protoMechCaste(sub.Parent, sub.Id, campaign, this.tags);
           if (aerospace && proto && (proto.serviceThrough === undefined || !context || context.birthYear <= proto.serviceThrough))
             shared.push({ ...aerospace, Id: 'caste:protomech', Label: proto.label });
           if (!info) return [];
@@ -323,7 +343,10 @@ export class Rules {
       const own = entity.Stage === stage ? [undefined] : [];
       const offered = (entity.AlsoOffered ?? []).filter(offer => offer.Stage === stage);
       return [...own, ...offered].flatMap(offer => {
-        const module = this.module(entity, year);
+        // ER:2750, Life Modules: use core Covert Operations despite its later catalog start.
+        const rulesYear = campaignYear === 2750 && entity.Id === 'module-4:covert-operations'
+          ? this.year(2788) ?? year : year;
+        const module = this.module(entity, rulesYear, homeworlds);
         if (!module) return [];
         const duration = module.CampaignDuration;
         const adjustment = module.CampaignAdjustment;
@@ -345,7 +368,7 @@ export class Rules {
     });
   }
 
-  private module(entity: ModuleEntity, year: Year): Module | undefined {
+  private module(entity: ModuleEntity, year: Year, homeworlds: boolean): Module | undefined {
     const info = present(entity, year);
     if (!info) return undefined;
     const options: ModuleOption[] = (entity.Options ?? []).flatMap(option => {
@@ -358,7 +381,7 @@ export class Rules {
     }
     const resolve = <T extends ModuleInfo | ModuleOption>(choice: T) => ({
       ...(choice.FieldAwards?.some(g => g.Field === 'field:clan-protomech-warrior') ? withPrereq(choice, protoMechTrainingRequirement(year)) : choice),
-      Experience: this.moduleExperience(choice)
+      Experience: this.moduleExperience(choice, homeworlds)
     });
     return { ...resolve(info), Stage: entity.Stage, Options: options.map(resolve) };
   }
@@ -405,13 +428,15 @@ export class Rules {
     return field;
   }
 
-  private moduleExperience(info: ModuleInfo | ModuleOptionInfo) {
+  private moduleExperience(info: ModuleInfo | ModuleOptionInfo, homeworlds: boolean) {
     const entries = expandExperience(info.Experience);
     for (const grant of [...(info.FieldAwards ?? [])].sort((a, b) => b.InsertAt - a.InsertAt)) {
       const field = this.grantedField(grant);
       entries.splice(grant.InsertAt, 0, ...fieldExperience(field.Skills, grant.Quantity));
     }
-    return entries;
+    return homeworlds ? entries.map(entry => 'Or' in entry
+      ? { ...entry, Or: entry.Or.filter(option => !isProtoMechTraining(option)) }
+      : entry) : entries;
   }
 
   fields(year: Year): Field[] {

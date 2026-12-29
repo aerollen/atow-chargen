@@ -1,8 +1,7 @@
 import { EvaluationContext, evaluate, isSatisfied, residual } from '../../rules-engine/evaluate';
 import { Award, Bindings, applicable, bindExperience, bindRequirement } from '../../rules-engine/experience';
-import { protoMechTrainingRequirement } from '../../rules-engine/rules';
+import { isProtoMechTraining, protoMechTrainingRequirement, Rules } from '../../rules-engine/rules';
 import { Experience, Requirement } from '../../rules-engine/rules-data';
-import { Rules } from '../../rules-engine/rules';
 import { TagId } from '../../rules-engine/tags/tags';
 import { Year } from '../../rules-engine/year';
 import { BindingSource } from '../../utils/model';
@@ -29,8 +28,7 @@ export function stageContext(rules: Pick<Rules, 'tags'>, affiliation: Affiliatio
 
 export function invalidProtoMechTraining(awards: readonly Award[], context: EvaluationContext): boolean {
   const requirement = protoMechTrainingRequirement(context.years?.module);
-  return !!requirement && awards.some(a => a.Quantity > 0 && (a.Stat === 'skill:gunnery' || a.Stat === 'skill:piloting')
-    && a.Params?.['subskill'] === 'protomech') && evaluate(requirement, context) === false;
+  return !!requirement && awards.some(a => a.Quantity > 0 && isProtoMechTraining(a)) && evaluate(requirement, context) === false;
 }
 
 export function availableChoices<T extends { Prereq?: Requirement }>(

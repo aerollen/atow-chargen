@@ -846,8 +846,53 @@ describe('specialist castes and invasion', () => {
       expect(evaluate(nova(year)!.Prereq!, context(3100))).toBe(true);
       expect(evaluate(nova(year)!.Prereq!, context(3101))).toBe(false);
     }
-    expect(nova(3063)).toBeUndefined();
-    expect(nova(3075)).toBeUndefined();
+    expect(requireClan(nova(3063)).Experience).toEqual(requireClan(nova(3076)).Experience);
+    expect(requireClan(nova(3075)).Experience).toEqual(requireClan(nova(3076)).Experience);
+  });
+});
+
+// ER:3062 p. 154 limits the overrides to character creation in 3053–3062.
+describe('Clan campaign packages', () => {
+  const clans = (birthYear: number, campaignYear: number) =>
+    rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear })
+      .filter(a => a.Id === 'affiliation:invading-clan' || a.Id === 'affiliation:homeworld-clan');
+
+  it.each([3048, 3052, 3053, 3054, 3059, 3060, 3061, 3062])('uses the %i report even for earlier births', campaign => {
+    const roster = clans(campaign - 24, campaign).flatMap(a => a.Subaffiliations);
+    const clan = (name: string) => roster.find(s => s.Label === name);
+    expect(clan('Burrock') !== undefined).toBe(campaign <= 3059);
+    expect(clan('Smoke Jaguar') !== undefined).toBe(campaign <= 3060);
+    expect(clan('Ghost Bear')?.Citation?.Book).toBe(campaign < 3053 ? 'book:era-report-3052' : 'book:era-report-3062');
+    const nova = affiliation('invading-clan', 3076).Subaffiliations.find(s => s.Label === 'Nova Cat')!;
+    expect(clan('Nova Cat')?.Experience).toEqual(affiliation('invading-clan', campaign).Subaffiliations.find(s => s.Id === nova.Id)?.Experience);
+    if (campaign >= 3061) expect(clan('Nova Cat')?.Experience).toEqual(nova.Experience);
+  });
+
+  it.each([3063, 3064, 3074, 3075, 3076, 3077, 3080])('falls back to core packages in %i without reviving excluded Clans', campaign => {
+    const roster = clans(campaign - 21, campaign);
+    expect(roster).toHaveLength(2);
+    for (const parent of roster) {
+      const core = affiliation(parent.Id.slice('affiliation:'.length), 3076);
+      expect(parent.Subaffiliations.map(s => s.Id)).toEqual(core.Subaffiliations.map(s => s.Id));
+      for (const sub of parent.Subaffiliations) {
+        expect(sub.Experience).toEqual(core.Subaffiliations.find(s => s.Id === sub.Id)!.Experience);
+        expect(sub.Overlays?.map(o => o.Id)).toContain('caste:merchant');
+        expect(['Burrock', 'Smoke Jaguar']).not.toContain(sub.Label);
+      }
+    }
+  });
+
+  // FM:3085, Inner Sphere Clans: creation after 3080 redirects both origins, even for 3062 births.
+  it.each([3080, 3081, 3082, 3083])('routes earlier births to the appropriate Clan parent in %i', campaignYear => {
+    const parents = rules.affiliations(rules.year(3062)!, { birthYear: 3062, campaignYear });
+    const roster = (id: string) => parents.find(p => p.Id === 'affiliation:' + id)?.Subaffiliations ?? [];
+    for (const [name, parent] of [['Ghost Bear', 'ghost-bear-dominion'], ['Snow Raven', 'raven-alliance']]) {
+      expect(roster('invading-clan').some(s => s.Label === name)).toBe(campaignYear <= 3080);
+      expect(roster(parent).some(s => s.Label === name + ' Clansman')).toBe(campaignYear > 3080);
+    }
+    const horses = roster('invading-clan').find(s => s.Label === "Hell's Horses")!;
+    expect(horses.Experience).toContainEqual({ Stat: 'trait:compulsion', Quantity: -25,
+      Params: { trigger: campaignYear <= 3080 ? 'Hate Ghost Bears' : 'Hate Clan Wolf' } });
   });
 });
 
@@ -861,8 +906,8 @@ describe('Clan revisions', () => {
       expect(clan(year)?.Tags).toEqual(core.Tags);
       expect(clan(year)?.Overlays?.map(item => item.Id)).toEqual(expect.arrayContaining(['caste:mechwarrior', 'caste:merchant']));
     }
-    expect(clan(3063)).toBeUndefined();
-    expect(clan(3075)).toBeUndefined();
+    expect(requireClan(clan(3063)).Experience).toEqual(requireClan(clan(3076)).Experience);
+    expect(requireClan(clan(3075)).Experience).toEqual(requireClan(clan(3076)).Experience);
     expect(core.Overlays?.map(item => item.Id)).toContain('caste:mechwarrior');
   });
 
@@ -932,15 +977,15 @@ describe('core Clan packages', () => {
       expect(historical.Overlays?.map(item => item.Id)).toEqual(expect.arrayContaining(['caste:mechwarrior', 'caste:merchant']));
       expect(historical.Citation?.Book).toBe('book:era-report-3052');
     }
-    expect(clan(3063)).toBeUndefined();
-    expect(clan(3075)).toBeUndefined();
+    expect(requireClan(clan(3063)).Experience).toEqual(requireClan(clan(3076)).Experience);
+    expect(requireClan(clan(3075)).Experience).toEqual(requireClan(clan(3076)).Experience);
     expect(core.Overlays?.map(item => item.Id)).toContain('caste:mechwarrior');
   });
 
   it('provides the core Fire Mandrill awards and civilian castes from the core snapshot', () => {
     const mandrill = (year: number) => affiliation('homeworld-clan', year).Subaffiliations.find(item => item.Id === 'subaffiliation:clan-fire-mandrill');
     const attrs = ['strength', 'body', 'dexterity', 'reflexes', 'intelligence', 'charisma', 'edge'].map(id => ({ Stat: `attribute:${id}` }));
-    expect(mandrill(3075)).toBeUndefined();
+    expect(requireClan(mandrill(3075)).Experience).toEqual(requireClan(mandrill(3076)).Experience);
     expect(mandrill(3076)?.Experience).toEqual([
       { Stat: 'attribute:willpower', Quantity: 25 }, { Or: attrs, Quantity: 75 }, { Or: attrs, Quantity: -20 },
       { Stat: 'trait:compulsion', Params: { trigger: 'Fire Mandrill Fanaticism' }, Quantity: -100 },
@@ -962,7 +1007,7 @@ describe('core Clan packages', () => {
 
   it('provides the core Goliath Scorpion package and civilian castes from the core snapshot', () => {
     const scorpion = (year: number) => affiliation('homeworld-clan', year).Subaffiliations.find(item => item.Id === 'subaffiliation:clan-goliath-scorpion');
-    expect(scorpion(3075)).toBeUndefined();
+    expect(requireClan(scorpion(3075)).Experience).toEqual(requireClan(scorpion(3076)).Experience);
     expect(scorpion(3076)?.Experience).toEqual([
       { Stat: 'attribute:dexterity', Quantity: 50 }, { Stat: 'attribute:intelligence', Quantity: 50 },
       { Stat: 'attribute:willpower', Quantity: -50 }, { Stat: 'attribute:edge', Quantity: -50 },
@@ -986,7 +1031,7 @@ describe('core Clan packages', () => {
 
   it('provides the core Coyote package and civilian castes from the core snapshot', () => {
     const coyote = (year: number) => affiliation('homeworld-clan', year).Subaffiliations.find(item => item.Id === 'subaffiliation:clan-coyote');
-    expect(coyote(3075)).toBeUndefined();
+    expect(requireClan(coyote(3075)).Experience).toEqual(requireClan(coyote(3076)).Experience);
     expect(coyote(3076)?.Experience).toEqual([
       { Stat: 'attribute:intelligence', Quantity: 100 }, { Stat: 'attribute:willpower', Quantity: -60 }, { Stat: 'attribute:edge', Quantity: 25 },
       { Stat: 'trait:equipped', Quantity: 25 }, { Stat: 'trait:reputation', Quantity: -60 },
@@ -1006,7 +1051,7 @@ describe('Cloud Cobra and Ice Hellion', () => {
   it('provides the core Cloud Cobra package and civilian castes from the core snapshot', () => {
     const cobra = (year: number) => affiliation('homeworld-clan', year)?.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-cloud-cobra');
     expect(cobra(3047)).toBeUndefined();
-    expect(cobra(3075)).toBeUndefined();
+    expect(requireClan(cobra(3075)).Experience).toEqual(requireClan(cobra(3076)).Experience);
     expect(requireClan(cobra(3076)).Experience).toEqual([
       { Stat: 'attribute:intelligence', Quantity: 50 }, { Stat: 'attribute:willpower', Quantity: 50 },
       { Stat: 'trait:compulsion', Params: { trigger: 'Religious Faith' }, Quantity: -75 },
@@ -1023,14 +1068,14 @@ describe('Cloud Cobra and Ice Hellion', () => {
       expect(requireClan(cobra(year)).Tags).toContain('affiliation:clan-cloud-cobra');
       expect(requireClan(cobra(year)).Overlays?.map(item => item.Id)).toEqual(expect.arrayContaining(['caste:mechwarrior', 'caste:merchant']));
     }
-    expect(cobra(3063)).toBeUndefined();
+    expect(requireClan(cobra(3063)).Experience).toEqual(requireClan(cobra(3076)).Experience);
     expect(cobra(3077)).toBeDefined(); // Provisional carry-forward only.
   });
 
   it('provides the core Ice Hellion package and civilian castes from the core snapshot', () => {
     const hellion = (year: number) => affiliation('homeworld-clan', year)?.Subaffiliations.find(item => item.Id === 'subaffiliation:clan-ice-hellion');
     expect(hellion(3047)).toBeUndefined();
-    expect(hellion(3075)).toBeUndefined();
+    expect(requireClan(hellion(3075)).Experience).toEqual(requireClan(hellion(3076)).Experience);
     expect(requireClan(hellion(3076)).Experience).toEqual([
       { Stat: 'attribute:dexterity', Quantity: 75 }, { Stat: 'attribute:reflexes', Quantity: 100 },
       { Stat: 'attribute:willpower', Quantity: 50 }, { Stat: 'attribute:charisma', Quantity: -75 },
@@ -1047,7 +1092,7 @@ describe('Cloud Cobra and Ice Hellion', () => {
       expect(requireClan(hellion(year)).Experience).toEqual(requireClan(hellion(3076)).Experience);
       expect(requireClan(hellion(year)).Overlays?.map(item => item.Id)).toContain('caste:mechwarrior');
     }
-    expect(hellion(3063)).toBeUndefined();
+    expect(requireClan(hellion(3063)).Experience).toEqual(requireClan(hellion(3076)).Experience);
     expect(hellion(3077)).toBeDefined(); // Provisional carry-forward, not an asserted historical transition.
   });
 
@@ -1102,7 +1147,7 @@ describe('late invasion', () => {
       { Stat: 'skill:streetwise', Params: { subskill: 'Rasalhague' }, Quantity: 5 }
     ]);
     expect(requireClan(ghost(3062)).Overlays?.map(item => item.Id)).toContain('caste:elemental');
-    expect(ghost(3063)).toBeUndefined();
+    expect(requireClan(ghost(3063)).Experience).toEqual(requireClan(ghost(3076)).Experience);
     expect(requireClan(ghost(3076)).Experience).toContainEqual({ Stat: 'trait:slow-learner', Quantity: -50 });
     expect(ghost(3081)).toBeUndefined();
   });
@@ -1129,7 +1174,7 @@ describe('late invasion', () => {
       { Stat: 'skill:protocol', Params: { subskill: 'Star Adder' }, Quantity: 10 }
     ]);
     expect(requireClan(adder(3062)).Overlays?.map(item => item.Id)).toContain('caste:aerospace');
-    expect(adder(3063)).toBeUndefined();
+    expect(requireClan(adder(3063)).Experience).toEqual(requireClan(adder(3076)).Experience);
     expect(requireClan(adder(3076)).Experience).toEqual([
       { Stat: 'attribute:intelligence', Quantity: 50 }, { Stat: 'attribute:willpower', Quantity: 75 }, { Stat: 'attribute:charisma', Quantity: -70 },
       { Stat: 'trait:combat-sense', Quantity: 50 }, { Stat: 'trait:compulsion', Params: { trigger: 'Clan Honor' }, Quantity: -50 },
@@ -1145,7 +1190,7 @@ describe('late invasion', () => {
 describe('Steel Viper and Clan availability', () => {
   it('uses the full core Steel Viper package from the core snapshot', () => {
     const viper = (year: number) => affiliation('homeworld-clan', year).Subaffiliations.find(item => item.Id === 'subaffiliation:clan-steel-viper');
-    expect(viper(3075)).toBeUndefined();
+    expect(requireClan(viper(3075)).Experience).toEqual(requireClan(viper(3076)).Experience);
     expect(viper(3076)?.Experience).toEqual([
       { Stat: 'attribute:intelligence', Quantity: 75 }, { Stat: 'attribute:willpower', Quantity: 100 }, { Stat: 'attribute:charisma', Quantity: -50 },
       { Stat: 'trait:compulsion', Params: { trigger: 'Clan Honor' }, Quantity: -100 },
@@ -1356,7 +1401,9 @@ describe('Blood Spirit and successors', () => {
       expect(entry.Overlays?.map(item => item.Id)).toEqual(expect.arrayContaining(['caste:mechwarrior', 'caste:merchant']));
     }
     expect(blood.Overlays?.map(item => item.Id)).toContain('caste:aerospace');
-    expect(home(3063)!.Subaffiliations.some(item => item.Id === 'subaffiliation:clan-blood-spirit')).toBe(false);
+    const fallback = home(3063)!.Subaffiliations.find(item => item.Id === blood.Id)!;
+    expect(fallback.Experience).not.toEqual(blood.Experience);
+    expect(fallback.Experience).toEqual(home(3076)!.Subaffiliations.find(item => item.Id === blood.Id)!.Experience);
     expect(home(3076)!.Subaffiliations.some(item => item.Id === 'subaffiliation:clan-blood-spirit')).toBe(true);
   });
 
