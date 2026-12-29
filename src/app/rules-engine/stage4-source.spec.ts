@@ -11,6 +11,38 @@ const moduleAt = (id: string, year = 3076) => rules.modules(rules.year(year)!, 4
 const choose = { subskill: { Choose: true as const } };
 const conditional = (tag: string) => ({ And: [{ Tag: tag }, { Not: { Tag: 'choice:covert-independent-current' } }] });
 
+// Golden Century p. 19: campaign opt-in gates the list; training dates use module entry.
+describe('Golden Century Stage 4', () => {
+  const roster = (entry: number, campaign: number, enabled = true) =>
+    rules.modules(rules.year(entry)!, 4, campaign, enabled).map(module => module.Id);
+  const barred = ['agitator', 'combat-correspondent', 'comstar-word-of-blake-service', 'covert-operations',
+    'neer-do-well', 'solaris-insider', 'solaris-vii-games', 'travel'].map(id => 'module-4:' + id);
+
+  // Core p. 78: only the Warrior-Merchant option requires Diamond Shark affiliation.
+  it.each([2799, 2800, 2801, 2950, 2951])('keeps core Merchant routes and ComStar options in %i', entry => {
+    const merchant = moduleAt('merchant', entry);
+    expect(merchant.Prereq).toEqual(moduleAt('merchant', 2799).Prereq);
+    expect(merchant.Options.map(o => o.Id)).toEqual(['free-trader', 'merchant-master', 'deep-periphery-trader', 'diamond-shark-warrior-merchant']);
+    expect(moduleAt('comstar-word-of-blake-service', entry).Options.map(o => o.Id)).toEqual(['comstar-service', 'word-of-blake-service']);
+  });
+
+  it.each([2799, 2800, 2801, 2949, 2950, 2951])('scopes exclusions to opted-in campaigns in %i', campaign => {
+    const entry = campaign - 6;
+    expect(roster(entry, campaign, false)).toEqual(expect.arrayContaining(barred));
+    const offered = roster(entry, campaign);
+    expect(offered).toContain('module-4:dark-caste');
+    expect(offered).not.toContain('module-4:protomech-pilot-training');
+    for (const id of barred) expect(offered.some(choice => choice === id)).toBe(campaign < 2800 || campaign > 2950);
+  });
+
+  it.each([2799, 2829, 2830, 2831, 2832, 2849, 2850, 2851, 2852])('checks training at entry in %i', entry => {
+    const offered = roster(entry, 2900);
+    expect(offered.includes('module-4:cloister-training')).toBe(entry > 2830);
+    expect(offered.includes('module-4:goliath-scorpion-seeker')).toBe(entry > 2850);
+    expect(roster(entry, 2900, false)).toContain('module-4:cloister-training');
+  });
+});
+
 describe('module eligibility', () => {
   it.each([2784, 3076, 3101])('allows Cloister without Sibko, Washout or held Fields in %i', year => {
     const module = moduleAt('cloister-training', year);

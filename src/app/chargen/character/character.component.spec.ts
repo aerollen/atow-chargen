@@ -142,22 +142,52 @@ describe('Golden Century character persistence: Dark Caste', () => {
   });
 });
 
+async function bloodSpiritFarmChildhood(caste: string) {
+  const view = await bloodSpiritOrigin(2800, caste);
+  for (const stage of [1, 2]) {
+    const host = all(view, 'app-module-stage')[stage - 1];
+    await chooseText(view, '#bkg' + stage, 'Farm');
+    await fillChoices(view, host);
+    host.querySelector<HTMLInputElement>('#accept')!.click();
+    await settle(view);
+    await fillChoices(view, host);
+  }
+  expect(view.componentInstance.stageTwo?.isComplete).toBe(true);
+  return view;
+}
+
+describe('Golden Century character persistence: Stage 4', () => {
+  beforeEach(configureBundledOrigins);
+
+  // Golden Century p. 19: even a module begun before 2800 uses the campaign exclusions.
+  it.each(['Warrior (Other)', 'Dark Caste (Independent/Pirate)'])('restores Civilian Job but not Agitator for %s', async caste => {
+    const view = await bloodSpiritFarmChildhood(caste);
+    view.componentInstance.stage4Offer.add();
+    await settle(view);
+    expect(optionTexts(one(view, '#bkg4'))).not.toContain('Agitator');
+    await chooseText(view, '#bkg4', 'Civilian Job');
+    const saved = view.componentInstance.snapshot()!;
+    const loaded = await newCharacter();
+    expect(loaded.componentInstance.restore(saved)).toEqual([]);
+    await settle(loaded);
+    expect(loaded.componentInstance.snapshot()).toEqual(saved);
+    expect(loaded.componentInstance.realLife?.last.experience).toContainEqual({ Stat: 'skill:administration', Quantity: 75 });
+    expect(loaded.componentInstance.Experience).toEqual(view.componentInstance.Experience);
+    const job = saved.stages[2];
+    if (job.stage !== 4) throw new Error('Missing Stage 4');
+    job.module = 'module-4:agitator';
+    const blocked = await newCharacter();
+    expect(blocked.componentInstance.restore(saved)).toContainEqual(expect.stringContaining("the background 'module-4:agitator' isn't offered"));
+  });
+});
+
 describe('Golden Century character persistence: Stage 3', () => {
   beforeEach(configureBundledOrigins);
 
   // Golden Century p. 19: Warriors skip Stage 3; other castes cannot take Military or Police/Intelligence schools.
   it.each(['Warrior (Other)', 'Dark Caste (Independent/Pirate)'])('limits Golden Century Stage 3 for %s', async caste => {
-    const view = await bloodSpiritOrigin(2800, caste);
-    for (const stage of [1, 2]) {
-      const host = all(view, 'app-module-stage')[stage - 1];
-      await chooseText(view, '#bkg' + stage, 'Farm');
-      await fillChoices(view, host);
-      host.querySelector<HTMLInputElement>('#accept')!.click();
-      await settle(view);
-      await fillChoices(view, host);
-    }
+    const view = await bloodSpiritFarmChildhood(caste);
     const character = view.componentInstance;
-    expect(character.stageTwo?.isComplete).toBe(true);
     const warrior = caste === 'Warrior (Other)';
     expect(character.stage3Offer.available).toBe(!warrior);
     character.stage3Offer.add();

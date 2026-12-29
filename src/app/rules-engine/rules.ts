@@ -19,6 +19,14 @@ export function goldenCenturyYear(year: number): boolean {
   return year >= 2800 && year <= 2950;
 }
 
+// Golden Century p. 19: Life Modules, including Clan-born characters now in the Dark Caste.
+const goldenCenturyExclusions = new Set<TagId>([
+  'module-1:born-mercenary-brat', 'module-1:nobility', 'module-2:mercenary-brat',
+  'module-4:agitator', 'module-4:combat-correspondent', 'module-4:comstar-word-of-blake-service',
+  'module-4:covert-operations', 'module-4:neer-do-well', 'module-4:protomech-pilot-training',
+  'module-4:solaris-insider', 'module-4:solaris-vii-games', 'module-4:travel'
+]);
+
 /** ER:3145 p. 189 gates birth; Dark Age p. 25 adds a separate early-campaign penalty. */
 function casteAtCreation(overlay: AffiliationOverlay, birth: number, campaign: number): AffiliationOverlay[] {
   if (overlay.Id !== 'caste:tankwarrior') return [overlay];
@@ -307,11 +315,11 @@ export class Rules {
 
   /** The modules of a stage in a year, including those another stage offers here under a condition. */
   modules(year: Year, stage: number, campaignYear?: number, goldenCentury = false): Module[] {
-    // Golden Century p. 19: Life Modules, including Clan-born characters now in the Dark Caste.
     const homeworlds = goldenCentury && campaignYear !== undefined && goldenCenturyYear(campaignYear);
     return this.files.modules.Modules.flatMap(entity => {
-      if (homeworlds && (entity.Id === 'module-1:born-mercenary-brat' || entity.Id === 'module-1:nobility' ||
-          entity.Id === 'module-2:mercenary-brat')) return [];
+      // Cloister uses entry year; the Seeker timeline already starts in 2851.
+      if (homeworlds && (goldenCenturyExclusions.has(entity.Id) ||
+          (entity.Id === 'module-4:cloister-training' && year <= 2830))) return [];
       const own = entity.Stage === stage ? [undefined] : [];
       const offered = (entity.AlsoOffered ?? []).filter(offer => offer.Stage === stage);
       return [...own, ...offered].flatMap(offer => {

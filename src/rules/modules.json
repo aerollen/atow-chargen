@@ -3328,9 +3328,7 @@
               "Notes": ["Added subskill option for Prestidigitation because none was listed."]
             }
           }
-        },
-        {"From":2800,"Remove":true},
-        {"From":2951,"Restore":2398}
+        }
       ]
     },
     {
@@ -3427,9 +3425,7 @@
               "Notes": ["Continued on page 76.","Renamed Technician subskill from Electrical to Electronics."]
             }
           }
-        },
-        {"From":2800,"Remove":true},
-        {"From":2951,"Restore":2398}
+        }
       ]
     },
     {
@@ -3670,9 +3666,7 @@
             ],
             "Citation": {"Book":"book:a-time-of-war","Page":76}
           }
-        },
-        {"From":2800,"Remove":true},
-        {"From":2951,"Restore":2788}
+        }
       ]
     },
     {
@@ -3903,24 +3897,7 @@
           }
         },
         {"From":2400,"Remove":true},
-        {"From":2571,"Restore":2398},
-        {"From":2800,"Set":{"Prereq":{"Tag":"affiliation:clan-diamond-shark"}}},
-        {
-          "From": 2951,
-          "Set": {
-            "Prereq": {
-              "Or": [
-                {"Tag":"field:merchant"},
-                {
-                  "And": [
-                    {"Stat":"skill:negotiation","Op":">=","Exp":50},
-                    {"Stat":"skill:administration","Op":">=","Exp":50}
-                  ]
-                }
-              ]
-            }
-          }
-        }
+        {"From":2571,"Restore":2398}
       ],
       "Options": [
         {
@@ -3951,9 +3928,7 @@
               }
             },
             {"From":2400,"Remove":true},
-            {"From":2571,"Restore":2398},
-            {"From":2800,"Remove":true},
-            {"From":2951,"Restore":2398}
+            {"From":2571,"Restore":2398}
           ]
         },
         {
@@ -3985,9 +3960,7 @@
               }
             },
             {"From":2400,"Remove":true},
-            {"From":2571,"Restore":2398},
-            {"From":2800,"Remove":true},
-            {"From":2951,"Restore":2398}
+            {"From":2571,"Restore":2398}
           ]
         },
         {
@@ -4021,9 +3994,7 @@
               }
             },
             {"From":2400,"Remove":true},
-            {"From":2571,"Restore":2398},
-            {"From":2800,"Remove":true},
-            {"From":2951,"Restore":2398}
+            {"From":2571,"Restore":2398}
           ]
         },
         {
@@ -4196,9 +4167,7 @@
               "Notes": ["Added subskill option for Prestidigitation because none was listed."]
             }
           }
-        },
-        {"From":2800,"Remove":true},
-        {"From":2951,"Restore":2398}
+        }
       ]
     },
     {
@@ -4587,8 +4556,6 @@
             "Citation": {"Book":"book:a-time-of-war","Page":75}
           }
         },
-        {"From":2800,"Remove":true},
-        {"From":2831,"Restore":2784},
         {
           "From": 3101,
           "Set": {
@@ -4676,8 +4643,6 @@
             "Citation": {"Book":"book:a-time-of-war","Page":76}
           }
         },
-        {"From":2800,"Remove":true},
-        {"From":2951,"Restore":2787},
         {"From":3101,"Remove":true},
         {
           "From": 3102,
@@ -4774,8 +4739,6 @@
                 "Citation": {"Book":"book:a-time-of-war","Page":76}
               }
             },
-            {"From":2800,"Remove":true},
-            {"From":2951,"Restore":2787},
             {"From":3101,"Remove":true}
           ]
         },
@@ -4813,8 +4776,6 @@
                 "Citation": {"Book":"book:a-time-of-war","Page":76}
               }
             },
-            {"From":2800,"Remove":true},
-            {"From":2951,"Restore":2787},
             {"From":3101,"Remove":true}
           ]
         }
@@ -5217,9 +5178,7 @@
               "Notes": ["The six generic Skill picks are checked against Internship or fallback Field skills when provenance is available."]
             }
           }
-        },
-        {"From":2800,"Remove":true},
-        {"From":2951,"Restore":2398}
+        }
       ]
     },
     {
@@ -5287,9 +5246,7 @@
               ]
             }
           }
-        },
-        {"From":2800,"Remove":true},
-        {"From":2951,"Restore":2398}
+        }
       ]
     },
     {
@@ -5848,9 +5805,7 @@
             ],
             "Citation": {"Book":"book:a-time-of-war","Page":80}
           }
-        },
-        {"From":2800,"Remove":true},
-        {"From":2951,"Restore":2398}
+        }
       ]
     }
   ]

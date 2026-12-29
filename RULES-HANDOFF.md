@@ -197,7 +197,9 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 **F10:** [Companion pp. 76–77](../atow-transcripts/rules/atimeofwar/character-creation.md#random-life-events-table) uses starting XP, named affiliations and tags through the rolling stage. Event XP changes stats, not the spending pool. Vitals includes a separate single-roll points-only calculator. Full points-only creation is F12.
 
-**Next: Golden Century (N03).** Check [Stage 4](../atow-transcripts/rules/eradigestgoldencentury.md#stage-4) module exclusions and date exceptions against campaign opt-in. Distinguish campaign and module dates; preserve ordinary campaigns.
+**Next: Golden Century (N03).** Check historical Field availability, especially ProtoMech Training Skills and Fields across Sibko, Stage 4 and flexible XP. Distinguish dated Field definitions from campaign restrictions.
+
+N03: [Stage 4](../atow-transcripts/rules/eradigestgoldencentury.md#stage-4), printed p. 19: campaign opt-in gates nine exclusions even for pre-2800 module entry. Cloister opens in 2831 and Seeker in 2851 by module entry, not campaign year. Dark Caste retains its core prerequisites. Removed blanket calendar gaps including ComStar options and the unsupported Diamond Shark-only [Merchant](../atow-transcripts/rules/atimeofwar/real-life.md#merchant) override. Tested ordinary rosters, Warrior and Dark Caste Civilian Job XP restoration and rejected Agitator drafts.
 
 N03: [Stage 3](../atow-transcripts/rules/eradigestgoldencentury.md#stage-3), printed p. 19: Warriors skip this stage. Corrected the transcript to reflect school categories, not the Stage 2 Military School module. The [core Military Schools](../atow-transcripts/rules/atimeofwar/higher-education.md#military-schools) include Family Training and Officer Candidate School alongside Military Academy and Enlistment. These and both Intelligence/Police schools are excluded for non-Warriors. Tested stage offer, picker, permitted and rejected restores, Dark Caste and ordinary school rosters.
 
@@ -309,7 +311,7 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 - **Field follow-up (M20, F02, F04):** Cloister pools resolved Clan Basic Training and Warrior branch skills, clearing invalidated picks. Keep ambiguous Solaris Tech and Clan Warrior Fields, Civilian Job career relevance and Think Tank classifications manual. Core line 3955 concerns optional Field purchases, not a retroactive minimum after Washout.
 - **Source gaps and deferred scope:** F13 still needs missing Age of War packages and development evidence for Canopus and independent Rasalhague. Keep F11–F12 (specialties, new trait purchases, aging, points-only and equipment/economy) separate from rules corrections.
 
-**Open audit inventory:** 24 tracked finding IDs remain open or partial (no open S findings): A02, A07, A09, A11–A13, A15, A16 (8); M13, M19, M20 (3); E17 (1); F01–F02, F04–F13 (12). These are broad, overlapping findings, including deferred/out-of-scope features F11–F12 and source-blocked issues; they are not an exhaustive count of individual implementation tasks. Some audit descriptions are historical and superseded by completed notes above.
+**Open audit inventory:** 25 tracked finding IDs remain open or partial (no open S findings): A02, A07, A09, A11–A13, A15, A16 (8); M13, M19, M20 (3); E17 (1); F01–F02, F04–F13 (12); N03 (1). These are broad, overlapping findings, including deferred/out-of-scope features F11–F12 and source-blocked issues; they are not an exhaustive count of individual implementation tasks. Some audit descriptions are historical and superseded by completed notes above.
 
 ### Further Breakdown
 
