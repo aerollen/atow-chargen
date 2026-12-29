@@ -4,6 +4,7 @@
 /dist
 /tmp
 /out-tsc
+/src/rules/packed.generated.ts
 /bazel-out
 
 # Node

@@ -358,7 +358,19 @@
     },
     {
       "Id":"affiliation:homeworld-clan",
-      "Timeline":[{"From":3048,"Add":{
+      "Timeline":[{"From":2800,"Add":{
+        "Label":"Homeworld Clan","Cost":50,"Tags":["location:clan"],
+        "PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},
+        "Prereq":{"Strict":true,"And":[
+          {"Stat":"trait:property","Op":"=","Level":0},{"Stat":"trait:extra-income","Op":"=","Level":0},
+          {"Or":[{"Stat":"trait:title","Op":"=","Level":0},{"Stat":"trait:trueborn","Op":">=","Level":2}]}
+        ]},
+        "Experience":[
+          {"Stat":"trait:compulsion","Params":{"trigger":"Distrust of Inner Sphere"},"Quantity":-200},
+          {"Stat":"skill:interest","Params":{"subskill":"Clan Remembrance"},"Quantity":25},
+          {"Stat":"skill:protocol","Params":{"subskill":"Clan"},"Quantity":25}
+        ],"Citation":{"Book":"book:era-digest-golden-century","Page":0,"Notes":["Homeworld Clan (All Clans) / Golden Century and Notes; Homeworld campaigns only."]}
+      }},{"From":2951,"Remove":true},{"From":3048,"Add":{
         "Label":"Homeworld Clan","Cost":50,"Tags":["location:clan"],
         "PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},
         "Experience":[

@@ -24,8 +24,8 @@ export function resolvePhenotype(catalog: Catalog, selected?: string, birth?: Bi
   const value = selected ?? rules?.Default ?? '';
   const id = value.includes(':') ? value : `phenotype:${value}`;
   const entity = rules?.Entities.find(entity => entity.Id === id);
-  // Context-free ledgers are retained for catalog tools/legacy callers, not character resolution.
-  const year = birth?.year ?? entity?.Timeline[0]?.From ?? 0;
+  // Undated catalog previews use the latest definition, not the first experimental generation.
+  const year = birth?.year ?? entity?.Timeline.at(-1)?.From ?? 0;
   const info = entity && at(entity.Timeline, year as Year);
   const defaultEntity = rules?.Entities.find(entry => entry.Id === rules.Default || entry.Id === 'phenotype:' + rules.Default);
   const defaultInfo = defaultEntity && at(defaultEntity.Timeline, year as Year);

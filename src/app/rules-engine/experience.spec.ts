@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Catalog } from './catalog';
 import {
-  applicable, bindExperience, bindRequirement, expandOptions, experienceTotal, fieldExperience, fillTemplate,
+  applicable, bindExperience, bindRequirement, expandExperience, expandOptions, experienceTotal, fieldExperience, fillTemplate,
   negate, openParams, paramOptions, toAward, withParam
 } from './experience';
 import { Experience } from './rules-data';
@@ -10,6 +10,28 @@ import { testCatalog } from './testing/fixtures';
 
 const catalog = new Catalog(testCatalog);
 const registry = new TagRegistry([{ Id: 'origin:coast', Label: 'Coast' }, { Id: 'origin:hills', Label: 'Hills' }]);
+
+it('keeps grouped awards in place and excludes the entire group when its condition fails', () => {
+  const award = { Stat: 'skill:lore', Quantity: 10 } as const;
+  const group: Experience[] = [{ Or: [{ Stat: 'skill:lore' }, { Stat: 'skill:running' }], Quantity: 15 }, { ...award, Quantity: -5 }];
+  const entries = bindExperience(expandExperience([award, { If: { And: [{ Tag: 'origin:coast' }] }, Experience: group }, award]), {});
+  const registry = new TagRegistry([{ Id: 'origin:coast', Label: 'Coast' }, { Id: 'origin:hills', Label: 'Hills' }]);
+  const evaluations = vi.spyOn(registry, 'count');
+  expect(applicable(entries, { registry, tags: ['origin:coast'], known: 'all' })).toEqual([award, ...group, award]);
+  expect(evaluations).toHaveBeenCalledTimes(1);
+  expect(applicable(entries, { registry, tags: ['origin:hills'], known: 'all' })).toEqual([award, award]);
+  expect(applicable(entries, { registry, tags: [], known: new Set() })).toEqual([award, award]);
+});
+
+it('requires both the group and award conditions', () => {
+  const award = { Stat: 'skill:running', Quantity: 10 } as const;
+  const entries = expandExperience([{ If: { Tag: 'origin:coast' }, Experience: [
+    { ...award, If: { Tag: 'origin:hills' } }
+  ] }]);
+  expect(applicable(entries, { registry, tags: ['origin:coast'], known: 'all' })).toEqual([]);
+  expect(applicable(entries, { registry, tags: ['origin:hills'], known: 'all' })).toEqual([]);
+  expect(applicable(entries, { registry, tags: ['origin:coast', 'origin:hills'], known: 'all' })).toEqual([award]);
+});
 
 describe('restricted open choices', () => {
   it('offers only the source-specified values for an open parameter', () => {

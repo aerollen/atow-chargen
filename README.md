@@ -51,6 +51,8 @@ Open the address printed by the CLI, normally `http://127.0.0.1:4200/`.
 
 The npm start, watch and build scripts validate bundled rules before Angular starts. Direct Angular CLI builds and incremental rebuilds skip this check. Run `npm run rules:validate` after editing rules during a watch session. The browser loads the saved-character validator on the first file import.
 
+`npm run build` and `npm run build:production` generate a compact rules module with shared constants for repeated JSON values. Treat bundled data as immutable. Edit the source JSON, not the ignored build output. Full verification checks the generated data against the source and runs Angular tests with the compact module. Watch, serve and plain Angular CLI builds read the JSON directly.
+
 Focused runs do not trace dependencies. If no specs match, source changes run all Angular tests; other changes skip Angular tests. Use full verification for shared rules and data changes.
 
 VS Code includes tasks for `npm: start` (supporting the browser launch configuration) and `npm: test` (one-shot test run).
@@ -60,6 +62,11 @@ For setup, CI, and publishing details, see [Development](https://github.com/aero
 Use `npm run --silent check-timelines -- --json` or `npm run --silent check-audit -- --json` for structured reports. The round-trip suite uses Angular's `--reporters=json` option. Warnings do not fail verification.
 
 The [transcript checks](https://github.com/BobRollenhagen/atow-transcripts#read-only-checks) also cover source identities, documentation links and shared agent definitions across sibling checkouts.
+
+### Reusing rules
+
+- After `Remove`, use `{"From":2951,"Restore":2788}` to bring back the definition effective in 2788, including any prior changes. The source year must be earlier and available. Use `Add` for a different definition.
+- Within a module or school's XP list, use `{"If":{"Tag":"location:clan"},"Experience":[...]}` for consecutive awards with the same condition. Each award keeps its position and any additional condition. Field insertion indexes count individual awards, not groups. Groups cannot nest.
 
 ### Choosing test fixtures
 

@@ -52,7 +52,7 @@ export function timeline<T extends object>(events: TimelineEvent<T>[], keys: rea
   const warnings: string[] = [];
   events.forEach((event, i) => {
     const next = events[i + 1];
-    if ('Remove' in event && next && 'Add' in next)
+    if ('Remove' in event && next && ('Add' in next || 'Restore' in next))
       warnings.push(id + ': unavailable ' + event.From + '–' + (next.From - 1) + '; confirm intentional gap');
   });
   return { errors, warnings };

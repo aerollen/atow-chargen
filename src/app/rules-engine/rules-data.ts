@@ -45,6 +45,9 @@ export type Experience = (
   | { Set: { Options: OptionEntry[], GroupLimits?: GroupLimit[] } }
 ) & { Quantity: number, If?: Requirement };
 
+/** One condition shared by consecutive module or school XP awards. */
+export type ExperienceEntry = Experience | { If: Requirement, Experience: Experience[] };
+
 export type FieldSkill =
   | StatRef
   | { Or: StatRef[] }
@@ -61,14 +64,14 @@ export type OptionalKeys<T> = { [K in keyof T]-?: {} extends Pick<T, K> ? K : ne
 export type TimelineAdd<T> = { From: number, Add: T };
 /** From a year, `Set` keys replace the entity's keys and `Unset` keys (optional ones only) are dropped. */
 export type TimelineChange<T> = { From: number, Set?: Partial<T>, Unset?: OptionalKeys<T>[] };
-/** The entity is unavailable from a year until a later `Add`. */
+/** The entity is unavailable until a later Add or Restore. */
 export type TimelineRemove = { From: number, Remove: true };
 
-/**
- * One event in an entity's history. A timeline opens with an `Add`, and an
- * entity comes back after a `Remove` with another `Add`.
- */
-export type TimelineEvent<T> = TimelineAdd<T> | TimelineChange<T> | TimelineRemove;
+/** Bring back the state effective in the specified earlier year. */
+export type TimelineRestore = { From: number, Restore: number };
+
+/** A timeline opens with Add; only Add or Restore can follow Remove. */
+export type TimelineEvent<T> = TimelineAdd<T> | TimelineChange<T> | TimelineRemove | TimelineRestore;
 
 export type TimelineEntity<T> = { Id: TagId, Timeline: TimelineEvent<T>[] };
 export type AffiliationEntity = TimelineEntity<AffiliationInfo> & {
@@ -124,7 +127,7 @@ export type ModuleInfo = Choice & {
   /** Field phenotype prerequisites waived by this module. */
   IgnoreFieldPhenotype?: boolean,
   FieldAwards?: ModuleFieldAward[],
-  Experience: Experience[]
+  Experience: ExperienceEntry[]
 };
 
 export type ModuleOptionInfo = Choice & {
@@ -159,7 +162,7 @@ export type SchoolLevelDefinition = Labelled & { First?: boolean, Requires?: str
 
 export type SchoolInfo = Choice & {
   Cost: number,
-  Experience: Experience[],
+  Experience: ExperienceEntry[],
   Levels: Record<string, SchoolLevel>
 };
 

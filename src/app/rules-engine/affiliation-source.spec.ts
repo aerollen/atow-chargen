@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { comStarMilitaryAwards } from './affiliation-benefits';
 import { Rules } from './rules';
+import { at } from './timeline';
 import { bundledRules } from './rules-files';
 import { evaluate } from './evaluate';
 import { XpLedger } from './xp';
@@ -13,6 +14,33 @@ const affiliation = (id: string, year: number) => rules.affiliations(rules.year(
 const sub = (id: string, year: number) => affiliation('federated-suns', year).Subaffiliations.find(item => item.Id === `subaffiliation:${id}`)!;
 
 describe('affiliation source boundaries', () => {
+  // Era Digest: Golden Century, Homeworld Clan (All Clans) and Notes.
+  it.each([2799, 2800, 2801, 2949, 2950, 2951])('bounds the Golden Century Homeworld base in %i', year => {
+    const entity = bundledRules.affiliations.Affiliations.find(a => a.Id === 'affiliation:homeworld-clan')!;
+    const base = at(entity.Timeline, rules.year(year)!);
+    expect(affiliation('homeworld-clan', year)).toBeUndefined();
+    if (year < 2800 || year > 2950) return expect(base).toBeUndefined();
+    expect(base).toMatchObject({
+      Cost: 50, Tags: ['location:clan'],
+      PrimaryLanguage: { Stat: 'skill:language', Params: { subskill: 'English' } }
+    });
+    expect(base?.SecondaryLanguages ?? []).toEqual([]);
+    expect(base?.Experience).toEqual([
+      { Stat: 'trait:compulsion', Params: { trigger: 'Distrust of Inner Sphere' }, Quantity: -200 },
+      { Stat: 'skill:interest', Params: { subskill: 'Clan Remembrance' }, Quantity: 25 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Clan' }, Quantity: 25 }
+    ]);
+    const allowed = (ledger: XpLedger) => evaluate(base!.Prereq!, {
+      registry: rules.tags, known: new Set(), tags: [], stats: { catalog: rules.catalog, totals: ledger.totals }
+    });
+    const ledger = new XpLedger(rules.catalog);
+    expect(allowed(ledger)).toBe(true);
+    expect(allowed(ledger.add({ Stat: 'trait:title' }, 300))).toBe(false);
+    expect(allowed(ledger.add({ Stat: 'trait:trueborn' }, 200))).toBe(true);
+    for (const Stat of ['trait:property', 'trait:extra-income'] as const)
+      expect(allowed(new XpLedger(rules.catalog).add({ Stat }, 100))).toBe(false);
+  });
+
   it.each([2749, 2750, 2751, 3075, 3076, 3077])('separates the Lyran campaigns in %i (Era Report 2750 pp. 151–152; core p. 56)', campaignYear => {
     const birthYear = campaignYear - 25;
     const lyran = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear }).find(a => a.Id === 'affiliation:lyran-alliance');

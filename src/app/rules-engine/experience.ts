@@ -5,7 +5,7 @@
  */
 import { Catalog, ParamDomain, ParamOption, StatId, StatRef, isBinding, isChoice, phenotypeOptions } from './catalog';
 import { EvaluationContext, evaluate } from './evaluate';
-import { Experience, FieldSkill, OptionEntry, Requirement } from './rules-data';
+import { Experience, ExperienceEntry, FieldSkill, OptionEntry, Requirement } from './rules-data';
 import { BirthContext, resolvePhenotype, selectedPhenotype } from './phenotypes';
 import { resolveBindings, XpLedger } from './xp';
 
@@ -45,9 +45,26 @@ function bindOption<T extends OptionEntry>(entry: T, bindings: Bindings): T {
   return 'AnyOf' in entry ? entry : { ...entry, ...resolveBindings(entry, bindings) };
 }
 
+/** Expand groups before Field insertion so award and saved choice positions stay stable. */
+export function expandExperience(entries: readonly ExperienceEntry[]): Experience[] {
+  return entries.flatMap(entry => 'Experience' in entry
+    ? entry.Experience.map(child => ({ ...child, If: child.If ? { And: [entry.If, child.If] } : entry.If }))
+    : [entry]);
+}
+
+/** A group shares its condition only within this binding or evaluation pass. */
+function sharedCondition<T>(resolve: (condition: Requirement) => T) {
+  const results = new Map<Requirement, T>();
+  return (condition: Requirement): T => {
+    if (!results.has(condition)) results.set(condition, resolve(condition));
+    return results.get(condition)!;
+  };
+}
+
 export function bindExperience(entries: readonly Experience[], bindings: Bindings): Experience[] {
+  const bind = sharedCondition(condition => bindRequirement(condition, bindings));
   return entries.map(entry => {
-    const condition = entry.If ? { If: bindRequirement(entry.If, bindings) } : {};
+    const condition = entry.If ? { If: bind(entry.If) } : {};
     if ('Or' in entry) return { ...entry, Or: entry.Or.map(ref => resolveBindings(ref, bindings)), ...condition };
     if ('Pick' in entry) {
       return { ...entry, Pick: { ...entry.Pick, Options: entry.Pick.Options.map(option => bindOption(option, bindings)) }, ...condition };
@@ -61,9 +78,10 @@ export function bindExperience(entries: readonly Experience[], bindings: Binding
 
 /** The entries whose `If` holds in the context, without the `If`. */
 export function applicable(entries: readonly Experience[], context: EvaluationContext): Experience[] {
+  const applies = sharedCondition(condition => evaluate(condition, context) === true);
   return entries.flatMap(entry => {
     if (!entry.If) return [entry];
-    if (evaluate(entry.If, context) !== true) return [];
+    if (!applies(entry.If)) return [];
     return [withoutCondition(entry)];
   });
 }
@@ -292,6 +310,15 @@ export function resolveExperience<T extends Award>(catalog: Catalog, raw: readon
     if (!award) throw new Error(`Invalid phenotype bonus trait ${ref.Stat}`);
     return { ...award, source: phenotype.label };
   });
+  // Golden Century, Early Clan Eugenics: XP and variable-level bonuses are not fixed-level traits.
+  if (birth?.context.tags.includes('location:clan') && birth.year >= 2819 && birth.year <= 2900) {
+    const source = phenotype.label;
+    if (birth.year < 2860 && ['phenotype:aerospace', 'phenotype:elemental', 'phenotype:mechwarrior'].includes(phenotype.id)) {
+      grants.push({ Stat: 'trait:reputation', Quantity: 100, source }, { Stat: 'attribute:charisma', Quantity: -50, source });
+    } else if (birth.year >= 2860 && phenotype.id === 'phenotype:mechwarrior') {
+      grants.push({ Stat: 'trait:compulsion', Params: { trigger: 'Arrogant' }, Quantity: -100, source });
+    }
+  }
   // Core p. 56: one automatic penalty for possessing Implant/Prosthetic, not per XP award.
   if (birth?.context.tags.includes('rule:fwl-implant-penalty')) {
     const ledger = XpLedger.fromAwards(catalog, raw);

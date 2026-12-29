@@ -2942,12 +2942,30 @@
                   },
                   "Remove": {
                     "const": true,
-                    "description": "Unavailable from this year until a later Add brings it back."
+                    "description": "Unavailable until Add or Restore."
                   }
                 },
                 "required": [
                   "From",
                   "Remove"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
+                  "Restore": {
+                    "type": "integer",
+                    "description": "Restore the state effective in an earlier available year."
+                  }
+                },
+                "required": [
+                  "From",
+                  "Restore"
                 ],
                 "additionalProperties": false
               },
@@ -4027,7 +4045,31 @@
         "Experience": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Experience"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Experience"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "If": {
+                    "$ref": "#/$defs/Requirement"
+                  },
+                  "Experience": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/Experience"
+                    },
+                    "minItems": 1
+                  }
+                },
+                "required": [
+                  "If",
+                  "Experience"
+                ],
+                "additionalProperties": false
+              }
+            ]
           }
         }
       },
@@ -4163,7 +4205,31 @@
         "Experience": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Experience"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Experience"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "If": {
+                    "$ref": "#/$defs/Requirement"
+                  },
+                  "Experience": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/Experience"
+                    },
+                    "minItems": 1
+                  }
+                },
+                "required": [
+                  "If",
+                  "Experience"
+                ],
+                "additionalProperties": false
+              }
+            ]
           }
         },
         "Levels": {
@@ -4240,12 +4306,30 @@
                   },
                   "Remove": {
                     "const": true,
-                    "description": "Unavailable from this year until a later Add brings it back."
+                    "description": "Unavailable until Add or Restore."
                   }
                 },
                 "required": [
                   "From",
                   "Remove"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
+                  "Restore": {
+                    "type": "integer",
+                    "description": "Restore the state effective in an earlier available year."
+                  }
+                },
+                "required": [
+                  "From",
+                  "Restore"
                 ],
                 "additionalProperties": false
               },
@@ -4424,12 +4508,30 @@
                   },
                   "Remove": {
                     "const": true,
-                    "description": "Unavailable from this year until a later Add brings it back."
+                    "description": "Unavailable until Add or Restore."
                   }
                 },
                 "required": [
                   "From",
                   "Remove"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
+                  "Restore": {
+                    "type": "integer",
+                    "description": "Restore the state effective in an earlier available year."
+                  }
+                },
+                "required": [
+                  "From",
+                  "Restore"
                 ],
                 "additionalProperties": false
               },
@@ -4555,12 +4657,30 @@
                   },
                   "Remove": {
                     "const": true,
-                    "description": "Unavailable from this year until a later Add brings it back."
+                    "description": "Unavailable until Add or Restore."
                   }
                 },
                 "required": [
                   "From",
                   "Remove"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
+                  "Restore": {
+                    "type": "integer",
+                    "description": "Restore the state effective in an earlier available year."
+                  }
+                },
+                "required": [
+                  "From",
+                  "Restore"
                 ],
                 "additionalProperties": false
               },
@@ -4675,12 +4795,30 @@
                         },
                         "Remove": {
                           "const": true,
-                          "description": "Unavailable from this year until a later Add brings it back."
+                          "description": "Unavailable until Add or Restore."
                         }
                       },
                       "required": [
                         "From",
                         "Remove"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "From": {
+                          "type": "integer",
+                          "description": "The in-game year from which this applies."
+                        },
+                        "Restore": {
+                          "type": "integer",
+                          "description": "Restore the state effective in an earlier available year."
+                        }
+                      },
+                      "required": [
+                        "From",
+                        "Restore"
                       ],
                       "additionalProperties": false
                     },
@@ -4838,12 +4976,30 @@
                   },
                   "Remove": {
                     "const": true,
-                    "description": "Unavailable from this year until a later Add brings it back."
+                    "description": "Unavailable until Add or Restore."
                   }
                 },
                 "required": [
                   "From",
                   "Remove"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
+                  "Restore": {
+                    "type": "integer",
+                    "description": "Restore the state effective in an earlier available year."
+                  }
+                },
+                "required": [
+                  "From",
+                  "Restore"
                 ],
                 "additionalProperties": false
               },
@@ -4957,12 +5113,30 @@
                   },
                   "Remove": {
                     "const": true,
-                    "description": "Unavailable from this year until a later Add brings it back."
+                    "description": "Unavailable until Add or Restore."
                   }
                 },
                 "required": [
                   "From",
                   "Remove"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "From": {
+                    "type": "integer",
+                    "description": "The in-game year from which this applies."
+                  },
+                  "Restore": {
+                    "type": "integer",
+                    "description": "Restore the state effective in an earlier available year."
+                  }
+                },
+                "required": [
+                  "From",
+                  "Restore"
                 ],
                 "additionalProperties": false
               },

@@ -37,6 +37,14 @@
             "browser": "src/main.ts"
           },
           "configurations": {
+            "compact": {
+              "fileReplacements": [
+                {
+                  "replace": "src/app/rules-engine/rules-json.ts",
+                  "with": "src/rules/packed.generated.ts"
+                }
+              ]
+            },
             "production": {
               "budgets": [
                 {

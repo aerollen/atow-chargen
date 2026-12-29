@@ -7,6 +7,7 @@ import { checkTimeline, eventInfo } from './timeline';
 import { impossibleBounds, resolvePhenotype } from './phenotypes';
 import { evaluate } from './evaluate';
 import { matches } from './xp';
+import { expandExperience } from './experience';
 
 /**
  * Every problem in the rule data that a person editing the files could make:
@@ -250,13 +251,14 @@ export function validateRules(rules: Rules): string[] {
     unique(entity.Id);
     problems.push(...checkTimeline(entity.Timeline, REQUIRED_KEYS.module, entity.Id));
     for (const { from, set } of sets(entity)) {
-      choice(set, `${entity.Id} (${from})`);
+      const Experience = set.Experience && expandExperience(set.Experience);
+      choice({ ...set, Experience }, `${entity.Id} (${from})`);
       if (set.CampaignAdjustment) {
         const where = `${entity.Id} (${from}) campaign adjustment`;
         requirement({ Tag: set.CampaignAdjustment.Tag, Year: 'campaign' }, where);
         choice(set.CampaignAdjustment, where);
       }
-      fieldAwards(set.FieldAwards, set.Experience, `${entity.Id} (${from})`);
+      fieldAwards(set.FieldAwards, Experience, `${entity.Id} (${from})`);
     }
     const optionIds = new Set<string>();
     for (const option of entity.Options ?? []) {
@@ -287,7 +289,7 @@ export function validateRules(rules: Rules): string[] {
     problems.push(...checkTimeline(entity.Timeline, REQUIRED_KEYS.school, entity.Id));
     for (const { from, set } of sets(entity)) {
       const where = `${entity.Id} (${from})`;
-      choice(set, where);
+      choice({ ...set, Experience: set.Experience && expandExperience(set.Experience) }, where);
       for (const [level, entry] of Object.entries(set.Levels ?? {})) {
         if (!levels.has(level)) problems.push(`${where}: unknown level '${level}'`);
         entry.Fields.forEach(id => {

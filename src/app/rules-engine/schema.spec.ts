@@ -88,6 +88,21 @@ describe('rule file schemas', () => {
       expect(requirement({ Tag: 'origin:coastal' })).not.toEqual([]);
     });
 
+    it('checks the condition, child awards and Restore year in module timelines', () => {
+      const problems = (Experience: unknown[], Restore: unknown = 1) => parser.problems('modules', {
+        Modules: [{ Id: 'module-1:camp', Stage: 1, Timeline: [
+          { From: 1, Add: { Label: 'Camp', Cost: 10, Duration: 2, Experience } },
+          { From: 5, Remove: true }, { From: 10, Restore }
+        ] }]
+      });
+      const group = { If: { Tag: 'origin:coast' }, Experience: [{ Stat: 'attribute:might', Quantity: 5 }] };
+      expect(problems([group])).toEqual([]);
+      expect(problems([group], '1')).not.toEqual([]);
+      expect(problems([{ ...group, If: { Tag: 'origin:missing' } }])).not.toEqual([]);
+      expect(problems([{ ...group, Experience: [] }])).not.toEqual([]);
+      expect(problems([{ ...group, Experience: [{ Stat: 'attribute:might' }] }])).not.toEqual([]);
+    });
+
     it('a timeline whose first change leaves out a key the entity needs', () => {
       const modules = (set: object) => parser.problems('modules', {
         Modules: [{ Id: 'module-1:camp', Stage: 1, Timeline: [{ From: 1, Add: set }, { From: 5, Remove: true }] }]

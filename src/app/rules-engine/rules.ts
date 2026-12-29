@@ -1,12 +1,12 @@
 import { Catalog } from './catalog';
 import {
   AffiliationChangeXp, AffiliationInfo, AffiliationOverlay, ArchetypeId, Citation, FieldInfo, LifeEventModifierRule, ModuleEntity, ModuleFieldAward, ModuleInfo, ModuleOptionInfo, Requirement,
-  RulesFiles, SchoolInfo, SchoolLevelDefinition, StageText, SubaffiliationInfo, TimelineEntity, Vitals
+  Experience, RulesFiles, SchoolInfo, SchoolLevelDefinition, StageText, SubaffiliationInfo, TimelineEntity, Vitals
 } from './rules-data';
 import { TagId, TagRegistry } from './tags/tags';
 import { at, eventInfo } from './timeline';
 import { Year, YearRange, clampYear, toYear } from './year';
-import { fieldExperience } from './experience';
+import { expandExperience, fieldExperience } from './experience';
 
 /* What the rest of the app sees: an entity as it stands in one year, with its id. */
 
@@ -64,7 +64,8 @@ export function protoMechCaste(parent: TagId, clan: TagId, campaign: number, reg
   };
 }
 export type ModuleOption = ModuleOptionInfo & { Id: string, navalField?: TagId };
-export type Module = ModuleInfo & {
+export type Module = Omit<ModuleInfo, 'Experience'> & {
+  Experience: Experience[],
   Id: TagId,
   Stage: number,
   Options: ModuleOption[],
@@ -92,7 +93,9 @@ function withPrereq<T extends { Prereq?: Requirement }>(item: T, restriction: Re
   return { ...item, Prereq: item.Prereq ? { And: [item.Prereq, restriction] } : restriction };
 }
 export type SchoolLevelView = { Id: string, Label: string, Duration: number, Fields: Field[] };
-export type School = Omit<SchoolInfo, 'Levels'> & { Id: TagId, Levels: SchoolLevelView[], trainingNote?: string };
+export type School = Omit<SchoolInfo, 'Levels' | 'Experience'> & {
+  Id: TagId, Levels: SchoolLevelView[], Experience: Experience[], trainingNote?: string
+};
 
 // Core pp. 57–58: the Citizen requirement uses the +2 TP Citizenship trait.
 const citizenship: Requirement = { Stat: 'trait:citizenship', Op: '>=', Level: 2 };
@@ -289,6 +292,8 @@ export class Rules {
             casteAtCreation(overlay, context?.birthYear ?? year, context?.campaignYear ?? year));
           return [{ ...info, ...(overlays.length || info.Overlays ? { Overlays: overlays } : {}), Parent: sub.Parent }];
         });
+      // Golden Century: the shared base alone cannot supply a Clan and caste.
+      if (entity.Id === 'affiliation:homeworld-clan' && rulesYear >= 2800 && rulesYear <= 2950 && !subaffiliations.length) return [];
       return [{ ...affiliation, Subaffiliations: subaffiliations }];
     });
   }
@@ -382,7 +387,7 @@ export class Rules {
   }
 
   private moduleExperience(info: ModuleInfo | ModuleOptionInfo) {
-    const entries = [...info.Experience];
+    const entries = expandExperience(info.Experience);
     for (const grant of [...(info.FieldAwards ?? [])].sort((a, b) => b.InsertAt - a.InsertAt)) {
       const field = this.grantedField(grant);
       entries.splice(grant.InsertAt, 0, ...fieldExperience(field.Skills, grant.Quantity));
@@ -434,7 +439,7 @@ export class Rules {
           })
         }];
       });
-      return [{ ...school, Levels: levels, trainingNote }];
+      return [{ ...school, Experience: expandExperience(school.Experience), Levels: levels, trainingNote }];
     });
   }
 

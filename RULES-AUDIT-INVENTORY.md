@@ -133,7 +133,7 @@ This identifies the earlier audit snapshot; after the verified S07 Golden Centur
 
 | Line | Source section | Identity coverage / processing disposition |
 | ---: | --- | --- |
-| 41 | **Homeworld Clan (All Clans) / Golden Century** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
+| 41 | **Homeworld Clan (All Clans) / Golden Century** | **Partial N03** — 2800–2950 base XP, English and trait restrictions tested. Not selectable; campaign scope and Clan/caste choices remain open. F06/F07 birth effects tested independently. |
 | 67 | Blood Spirit | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 75 | Burrock | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 83 | Cloud Cobra | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |

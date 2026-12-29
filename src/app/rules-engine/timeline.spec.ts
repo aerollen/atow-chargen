@@ -15,6 +15,25 @@ const events: TimelineEvent<Info>[] = [
 ];
 
 describe('timeline', () => {
+  it('restores the state effective in an earlier year, including Set and Unset', () => {
+    const history: TimelineEvent<Info>[] = [
+      ...events.slice(0, 3), { From: 2700, Restore: 2550 }, { From: 2701, Set: { Cost: 175 } },
+      { From: 2800, Remove: true }, { From: 2900, Restore: 2700 }
+    ];
+    expect(checkTimeline(history, ['Label', 'Cost'], 'x')).toEqual([]);
+    expect(at(history, year(2699))).toBeUndefined();
+    expect(at(history, year(2700))).toEqual({ Label: 'Thing', Cost: 150 });
+    expect(at(history, year(2701))).toEqual({ Label: 'Thing', Cost: 175 });
+    expect(at(history, year(2900))).toEqual({ Label: 'Thing', Cost: 150 });
+  });
+
+  it('rejects Restore while present or from a missing, removed or future year', () => {
+    for (const Restore of [2399, 2600, 2699, 2700, 2800]) {
+      expect(checkTimeline([...events.slice(0, 3), { From: 2700, Restore }], ['Label'], 'x')).not.toEqual([]);
+    }
+    expect(checkTimeline([...events, { From: 2800, Restore: 2400 }], ['Label'], 'x')).not.toEqual([]);
+  });
+
   it('folds events up to a year', () => {
     expect(at(events, year(2399))).toBeUndefined();
     expect(at(events, year(2450))).toEqual({ Label: 'Thing', Cost: 100, Note: 'first' });

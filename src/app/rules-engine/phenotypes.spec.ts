@@ -12,13 +12,47 @@ describe('birth-bound phenotypes', () => {
   const catalog = new Catalog(bundledRules.catalog);
   const str = { Stat: 'attribute:strength' as const };
   const coreBirth = { year: 3076, context: { registry: new TagRegistry([]), tags: [], known: 'all' as const } };
-  it('does not apply standard bonus traits to unverified Golden Century births', () => {
-    const early = resolvePhenotype(catalog, 'aerospace', { ...coreBirth, year: 2859 });
-    expect(early.bonusTraits).toEqual([]);
-    expect(early.problems.join()).toContain('bonus rules unverified');
-    expect(fieldAptitudeModifier(early, [], { Stat: 'skill:small-arms' })).toBeUndefined();
-    expect(resolvePhenotype(catalog, 'aerospace', { ...coreBirth, year: 2951 }).bonusTraits).toHaveLength(2);
+
+  // Era Digest: Golden Century, Early Clan Eugenics and Golden Century Phenotypes.
+  it.each([2818, 2819, 2820, 2859, 2860, 2861, 2899, 2900, 2901, 2902, 2949, 2950, 2951, 2952])('uses birth year %i, not campaign year', year => {
+    const clan = { ...coreBirth.context, tags: ['location:clan'] as const, years: { campaign: 3076 } };
+    const trueborn = new XpLedger(catalog).add({ Stat: 'trait:trueborn' }, 200);
+    const birth = { year, context: { ...clan, stats: { catalog, totals: trueborn.totals } } };
+    const freeborn = { year, context: { ...clan, stats: { catalog, totals: new XpLedger(catalog).totals } } };
+    const early = year < 2860;
+    const emerging = year >= 2860 && year <= 2900;
+    const normal = resolvePhenotype(catalog, undefined, freeborn);
+    expect(normal.problems).toEqual([]);
+    expect(resolveExperience(catalog, [], freeborn).ledger.xp({ Stat: 'trait:reputation' })).toBe(0);
+    for (const phenotype of ['aerospace', 'elemental', 'mechwarrior']) {
+      const info = resolvePhenotype(catalog, phenotype, birth);
+      if (year < 2819) {
+        expect(info.problems.join()).toContain('unavailable');
+        continue;
+      }
+      expect(info.problems).toEqual([]);
+      expect(resolvePhenotype(catalog, phenotype, freeborn).problems.join()).toContain('not eligible');
+      if (early) expect(info.attributes).toEqual(normal.attributes);
+      const reduced = !early && year <= 2950;
+      expect(info.attributes['attribute:charisma']).toMatchObject({
+        Modifier: reduced ? -1 : 0, Maximum: reduced ? 7 : early || phenotype === 'mechwarrior' ? 9 : 8
+      });
+      expect(!!info.fieldAptitude).toBe(year > 2900);
+      const { ledger } = resolveExperience(catalog, [{ Stat: 'trait:phenotype', Params: { phenotype }, Quantity: 0 }], birth);
+      expect(ledger.total).toBe(0);
+      expect(ledger.xp({ Stat: 'trait:reputation' })).toBe(early ? 100 : 0);
+      expect(ledger.xp({ Stat: 'attribute:charisma' })).toBe(early ? -50 : 0);
+      expect(ledger.xp({ Stat: 'trait:compulsion', Params: { trigger: 'Arrogant' } })).toBe(emerging && phenotype === 'mechwarrior' ? -100 : 0);
+      expect(ledger.level({ Stat: 'trait:g-tolerance' })).toBe(!early && phenotype === 'aerospace' ? 1 : 0);
+      expect(ledger.level({ Stat: 'trait:glass-jaw' })).toBe(!early && phenotype === 'aerospace' ? -3 : 0);
+      expect(ledger.level({ Stat: 'trait:toughness' })).toBe(!early && phenotype === 'elemental' ? 3 : 0);
+      if (phenotype === 'aerospace') for (const stat of ['attribute:dexterity', 'attribute:reflexes'] as const)
+        expect(info.attributes[stat]?.Modifier).toBe(early ? 0 : emerging ? 1 : 2);
+      if (phenotype === 'elemental') expect(info.attributes[str.Stat]?.Modifier).toBe(early ? 0 : emerging ? 1 : 2);
+      if (phenotype === 'mechwarrior') expect(info.attributes['attribute:willpower']).toMatchObject({ Modifier: emerging ? 1 : 0, Maximum: emerging ? 9 : 8 });
+    }
   });
+
   it('applies aptitude only to matching field skill instances', () => {
     const rules = new Rules(bundledRules);
     const fields = rules.fields(rules.year(3076)!);

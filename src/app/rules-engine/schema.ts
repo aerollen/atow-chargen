@@ -174,7 +174,8 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
     return array({
       anyOf: [
         add,
-        closed({ From: year, Remove: { const: true, description: 'Unavailable from this year until a later Add brings it back.' } }, ['From', 'Remove']),
+        closed({ From: year, Remove: { const: true, description: 'Unavailable until Add or Restore.' } }, ['From', 'Remove']),
+        closed({ From: year, Restore: { ...year, description: 'Restore the state effective in an earlier available year.' } }, ['From', 'Restore']),
         closed({
           From: year,
           Set: { ...def(info), description: 'Keys that change from this year on.' },
@@ -196,6 +197,10 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
     ArchetypeScore: { type: 'object', propertyNames: def('ArchetypeId'), additionalProperties: { type: 'number' } }
   };
   const experience = array(def('Experience'));
+  const groupedExperience = array({ anyOf: [
+    def('Experience'),
+    closed({ If: def('Requirement'), Experience: array(def('Experience'), { minItems: 1 }) }, ['If', 'Experience'])
+  ] });
   const flexible = closed({ Quantity: integer, Options: array(def('StatRef'), { minItems: 1 }) }, ['Quantity', 'Options']);
   const info = {
     AffiliationInfo: {
@@ -229,13 +234,13 @@ function definitions(files: RulesFiles): Record<string, JsonSchema> {
       CampaignAdjustment: closed({ Tag: def('TagId'), Cost: integer, Prereq: def('Requirement'), Experience: experience, Citation: def('Citation') },
         ['Tag', 'Cost', 'Prereq', 'Experience', 'Citation']),
       CampaignDuration: closed({ From: integer, Through: integer, Years: { ...integer, minimum: 1 }, Citation: def('Citation') }, ['From', 'Through', 'Years', 'Citation']),
-      NextStage: { enum: [3, 4] }, PreviousStageTags: array(def('TagId'), { minItems: 1 }), IgnoreFieldPhenotype: { type: 'boolean' }, FieldAwards: array(def('ModuleFieldAward')), Experience: experience },
+      NextStage: { enum: [3, 4] }, PreviousStageTags: array(def('TagId'), { minItems: 1 }), IgnoreFieldPhenotype: { type: 'boolean' }, FieldAwards: array(def('ModuleFieldAward')), Experience: groupedExperience },
     ModuleOptionInfo: { ...choice, Experience: experience, Cost: integer, DurationModifier: integer, FieldAwards: array(def('ModuleFieldAward')), FieldRebate: { type: 'integer', minimum: 0 } },
     FieldInfo: { ...choice, Skills: array(def('FieldSkill')) },
     SchoolInfo: {
       ...choice,
       Cost: integer,
-      Experience: experience,
+      Experience: groupedExperience,
       Levels: {
         type: 'object',
         propertyNames: def('LevelId'),

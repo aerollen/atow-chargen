@@ -16,5 +16,6 @@ test('distinguish intentional availability gaps from invalid transitions', () =>
   const result = timeline([add, remove, { ...add, From: 3010 }], ['Label'], 'test');
   assert.deepEqual(result.errors, []);
   assert.match(result.warnings.join(), /3002.*3009/);
+  assert.deepEqual(timeline([add, remove, { From: 3010, Restore: 3000 }], ['Label'], 'test'), result);
   assert.ok(timeline([add, add], ['Label'], 'test').errors.length);
 });
