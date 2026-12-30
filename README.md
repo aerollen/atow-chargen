@@ -57,7 +57,7 @@ The npm start, watch and build scripts validate bundled rules before Angular sta
 
 Focused runs do not trace dependencies. If no specs match, source changes run all Angular tests; other changes skip Angular tests. Use full verification for shared rules and data changes.
 
-VS Code includes tasks for `npm: start` (supporting the browser launch configuration) and `npm: test` (one-shot test run).
+VS Code includes tasks for `npm: start` (supporting the Microsoft Edge `pwa-msedge` launch configuration) and `npm: test` (one-shot test run), plus extension recommendations in [.vscode/extensions.json](.vscode/extensions.json). Workspace MCP configs ([.vscode/mcp.json](.vscode/mcp.json) and [.mcp.json](.mcp.json)) expose `angular-cli` and `chrome-devtools` ([tools/mcp-browser.mts](tools/mcp-browser.mts)), which launches Microsoft Edge when installed or falls back to Chrome auto-discovery via `npx -y chrome-devtools-mcp@latest --isolated` (requires Edge or Chrome installed locally).
 
 For setup, CI, and publishing details, see [Development](https://github.com/aerollen/atow-chargen/wiki/Development). For game-data changes, see [Rules authoring](https://github.com/aerollen/atow-chargen/wiki/Rules-authoring).
 

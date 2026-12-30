@@ -1,3 +1,7 @@
 [mcp_servers.angular-cli]
 command = "node"
 args = ["node_modules/@angular/cli/bin/ng.js", "mcp"]
+
+[mcp_servers.chrome-devtools]
+command = "node"
+args = ["--experimental-strip-types", "tools/mcp-browser.mts"]
