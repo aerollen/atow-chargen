@@ -59,9 +59,9 @@ function casteAtCreation(overlay: AffiliationOverlay, birth: number, campaign: n
   }];
 }
 
-/** Core p. 64: orders supplement rather than replace the birth affiliation. */
-export function isOrder(affiliation: PrimaryAffiliation): boolean {
-  return affiliation.Id === 'affiliation:comstar' || affiliation.Id === 'affiliation:word-of-blake';
+/** Core p. 64 and ER:3062 p. 155: orders supplement rather than replace birth awards. */
+export function isOrder(affiliation: AffiliationInfo): boolean {
+  return affiliation.Tags?.includes('rule:additional-order') ?? false;
 }
 
 /** Core FRR and Dominion notes: later service is not a Mercenary birth affiliation (core p. 63). */
@@ -298,9 +298,12 @@ export class Rules {
       if (homeworlds && entity.Id !== 'affiliation:homeworld-clan') return [];
       // FM:3085 p. 241: Homeworld Clans and Deep Periphery are unavailable for Inner Sphere campaigns after 3085.
       if (innerSpherePost3085 && (entity.Id === 'affiliation:homeworld-clan' || entity.Id === 'affiliation:deep-periphery')) return [];
-      const age = context && context.campaignYear - context.birthYear;
+      // Orders can be joined after birth. Resolve membership and its age limits at entry.
+      const first = entity.Timeline[0];
+      const profileYear = first && 'Add' in first && isOrder(first.Add) ? year : campaign;
+      const age = context && profileYear - context.birthYear;
       const profile = context && age !== undefined && age >= 0 ? entity.CampaignProfiles?.find(p =>
-        context.campaignYear >= p.From && context.campaignYear <= p.Through && age >= p.MinAge && (p.MaxAge === undefined || age <= p.MaxAge)) : undefined;
+        profileYear >= p.From && profileYear <= p.Through && age >= p.MinAge && (p.MaxAge === undefined || age <= p.MaxAge)) : undefined;
       const packageYear = homeworlds ? campaign : profile?.RulesYear ?? clanPackageYear(entity.Id, campaign);
       const rulesYear = packageYear === undefined ? year : this.year(packageYear) ?? year;
       if (!homeworlds && entity.Id === 'affiliation:homeworld-clan' && goldenCenturyYear(rulesYear)) return [];

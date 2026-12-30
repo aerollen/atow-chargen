@@ -340,7 +340,7 @@ describe('Order character persistence', () => {
 
   it.each(['ComStar', 'Word of Blake'])('keeps the full birth package with %s (core p. 64)', async order => {
     const view = await newCharacter();
-    await type(view, '#startingYear', '3081', 'change');
+    await type(view, '#startingYear', '3087', 'change');
     await type(view, '#startingAge', '24', 'change');
     expect(optionTexts(one(view, 'app-stage0 #aff'))).not.toContain(order);
     await chooseText(view, 'app-stage0 #aff', 'Federated Suns');

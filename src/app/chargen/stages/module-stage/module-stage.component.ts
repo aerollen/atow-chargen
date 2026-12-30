@@ -111,10 +111,11 @@ export function availableModules(
   let choices = marianPrereqs(rules.modules(year, stage, context.years?.campaign, goldenCentury), context.tags, stage);
   if (context.tags.includes('rule:comstar-no-military'))
     choices = choices.filter(m => m.Id !== 'module-2:military-school' && m.Id !== 'module-4:tour-of-duty');
-  if (hybridNative(context.tags)) {
-    choices = choices.filter(m => m.Id !== 'module-1:trueborn-creche' && m.Id !== 'module-2:trueborn-sibko' &&
-      (m.Id !== 'module-2:military-school' || (context.years?.campaign ?? year) <= 3080));
-  }
+  // ER:3062 p. 153 limits occupation-zone children to Freeborn modules, not later hybrid service rules.
+  if (hybridNative(context.tags) || context.tags.includes('rule:freeborn-childhood'))
+    choices = choices.filter(m => m.Id !== 'module-1:trueborn-creche' && m.Id !== 'module-2:trueborn-sibko');
+  if (hybridNative(context.tags) && (context.years?.campaign ?? year) > 3080)
+    choices = choices.filter(m => m.Id !== 'module-2:military-school');
   const modules = availableChoices(choices
     .filter(module => (!module.PreviousStageTags || module.PreviousStageTags.some(tag => previousTags.includes(tag))) &&
       (!module.OfferedWhen || evaluate(module.OfferedWhen, context) === true)), context, bindings);
@@ -254,8 +255,9 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     const context = super.context;
     if (this.currentModuleId === 'module-4:organized-crime' && this.syndicateConfirmed)
       return { ...context, tags: [...context.tags, 'choice:syndicate-confirmed'] };
-    // Dominion natives use Clan childhood modules, not Clan membership or caste benefits.
-    if ((this.stage === 1 || this.stage === 2) && context.tags.includes('subaffiliation:ghost-bear-dominion'))
+    // Childhood eligibility does not grant Clan membership or caste benefits.
+    if ((this.stage === 1 || this.stage === 2) &&
+        (context.tags.includes('rule:clan-childhood') || context.tags.includes('rule:freeborn-childhood')))
       return { ...context, tags: [...context.tags, 'location:clan'] };
     return this.currentModuleId === 'module-4:covert-operations' && this.covertIndependent
       ? { ...context, tags: [...context.tags, 'choice:covert-independent-current'] } : context;

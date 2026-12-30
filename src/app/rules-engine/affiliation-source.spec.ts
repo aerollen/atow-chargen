@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { comStarMilitaryAwards } from './affiliation-benefits';
-import { Rules, Subaffiliation } from './rules';
+import { isOrder, Rules, Subaffiliation } from './rules';
 import { at } from './timeline';
 import { bundledRules } from './rules-files';
 import { evaluate } from './evaluate';
@@ -331,7 +331,7 @@ describe('campaign and age boundaries', () => {
     ]) }, Quantity: 10 });
   });
 
-  it.each([2699, 2700, 2750, 2751, 3075])('continues Other Periphery States in %i (Era Report 2750 p. 153)', year => {
+  it.each([2699, 2700, 2750, 2751, 3047])('continues Other Periphery States in %i (Era Report 2750 p. 153)', year => {
     const states = affiliation('major-periphery', year);
     expect(states?.Cost).toBe(year >= 2700 ? 100 : undefined);
     if (!states || year !== 2750) return;
@@ -385,14 +385,36 @@ describe('historical affiliations', () => {
     });
   });
 
-  it.each([['minor-periphery', 75], ['major-periphery', 100], ['deep-periphery', 50]] as const)('limits %s to campaign 3076, not birth year (core pp. 57–58)', (id, cost) => {
+  // ER:3052 pp. 159–160 and ER:3062 pp. 153–154 replace specific core p. 58 packages.
+  it.each([3047, 3048, 3049, 3052, 3053, 3054, 3062, 3063, 3064, 3076])('resolves Major Periphery at entry in %i', year => {
+    const states = rules.affiliations(rules.year(year)!, { birthYear: 3047, campaignYear: 3101 })
+      .find(a => a.Id === 'affiliation:major-periphery')!;
+    if (year < 3048) return expect(states.Label).toBe('Other Periphery States');
+    expect(states.Cost).toBe(100);
+    expect(states.Experience).toMatchObject([{ Stat: 'trait:equipped', Quantity: -50 }, { Pick: { Count: 3 }, Quantity: 15 }]);
+    const early = year < 3053;
+    const late = year >= 3053 && year < 3063;
+    const roster = ['Circinus Federation', 'Magistracy of Canopus', 'Marian Hegemony', 'Outworlds Alliance', 'Taurian Concordat'];
+    if (early) roster.push('Elysian Fields', 'Greater Valkyrate', 'Oberon Confederation');
+    expect(states.Subaffiliations.map(s => s.Label).sort()).toEqual(roster.sort());
+    const origin = (label: string) => states.Subaffiliations.find(s => s.Label === label)!;
+    const canopus = origin('Magistracy of Canopus');
+    expect(canopus.Experience.map(e => e.Quantity)).toEqual(early ? [100, 25, 100, 50, -50, -175, 25, 15, 15]
+      : late ? [100, 10, 65, 50, -30, -145, 25, 15, 15] : [100, 50, 50, -25, -125, 25, 15, 15]);
+    const marian = origin('Marian Hegemony');
+    expect(marian.Experience.map(e => e.Quantity)).toEqual(early ? [100, -200, 125, 15, 10, 20, 10, 5, 20]
+      : late ? [100, -25, 20, -175, 125, 15, 10, 10, 10, 5, 10] : [100, -50, 25, -150, 125, 15, 10, 15, 10, 5]);
+    if (!early) return;
+    expect(origin('Greater Valkyrate').Experience.at(-1)).toMatchObject({ Pick: { Count: 4 }, Quantity: 15 });
+    expect(origin('Oberon Confederation').Experience.at(-1)).toMatchObject({ Pick: { Count: 2 }, Quantity: 15 });
+    expect(origin('Elysian Fields').Experience).toContainEqual({ Stat: 'trait:combat-paralysis', Quantity: -100 });
+  });
+
+  it.each([['minor-periphery', 75], ['deep-periphery', 50]] as const)('limits %s to campaign 3076, not birth year (core pp. 57–58)', (id, cost) => {
     for (const campaignYear of [3075, 3076, 3077]) {
       const birthYear = campaignYear - 25;
       const primary = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear }).find(a => a.Id === `affiliation:${id}`);
-      const expectedCost = campaignYear === 3076 || (id === 'major-periphery' && campaignYear === 3075) ? cost : undefined;
-      expect(primary?.Cost).toBe(expectedCost);
-      if (id === 'major-periphery' && campaignYear === 3075) expect(primary?.Label).toBe('Other Periphery States');
-      if (id === 'major-periphery' && campaignYear === 3076) expect(primary?.Label).toBe('Major Periphery State');
+      expect(primary?.Cost).toBe(campaignYear === 3076 ? cost : undefined);
     }
     expect(rules.affiliations(rules.year(3076)!, { birthYear: 3076, campaignYear: 3101 }).some(a => a.Id === `affiliation:${id}`)).toBe(false);
   });
@@ -533,11 +555,69 @@ describe('Star League and League origins', () => {
     }
   });
 
+  // ER:3052 p. 161 and ER:3062 p. 155: membership supplements a separate birth affiliation.
+  it.each([3047, 3048, 3049, 3052, 3053, 3054, 3062, 3063, 3064])('uses the order entry date in %i', year => {
+    const membership = (campaignYear: number) => rules.affiliations(rules.year(year)!, { birthYear: 3030, campaignYear })
+      .filter(a => isOrder(a) && (a.Id === 'affiliation:comstar' || a.Id === 'affiliation:word-of-blake'));
+    const orders = membership(3085);
+    expect(membership(3100)).toEqual(orders);
+    expect(orders.map(o => o.Label)).toEqual(year < 3048 ? [] : year < 3053 ? ['ComStar'] : ['ComStar', 'Word of Blake']);
+    if (year < 3048) return;
+    const [comstar, blake] = orders;
+    for (const order of orders) {
+      expect(order.Cost).toBe(50);
+      expect(order.Prereq).toEqual({ Strict: true, And: [
+        { Stat: 'trait:extra-income', Op: '=', Level: 0 }, { Stat: 'trait:property', Op: '=', Level: 0 }
+      ] });
+      const nearest = year < 3053 ? 10 : year >= 3063 && order === blake ? 5 : 15;
+      expect(order.Experience).toContainEqual({ Stat: 'skill:protocol', Params: choose, Quantity: nearest });
+    }
+    if (year < 3053) {
+      expect(comstar.Experience.map(e => e.Quantity)).toEqual([25, 50, -100, -100, -75, 100, 100, -100, -50, 50, 50, 10, 25, 25, 10, 15, 10, 5]);
+      expect(comstar.Experience).toContainEqual({ Stat: 'trait:in-for-life', Quantity: -100 });
+      expect(comstar.Experience).not.toContainEqual(expect.objectContaining({ Stat: 'trait:enemy' }));
+    } else if (year < 3063) {
+      for (const order of orders) {
+        expect(order.Experience).toContainEqual({ Stat: 'trait:enemy', Quantity: -75 });
+        expect(order.Experience).toContainEqual({ Stat: 'skill:language', Params: choose, Quantity: 10 });
+        expect(order.Experience).toContainEqual({ Stat: 'trait:enemy', Params: { identity: order === comstar ? blake.Label : comstar.Label }, Quantity: -100 });
+      }
+      expect(comstar.Experience).toContainEqual({ Stat: 'attribute:willpower', Quantity: -20 });
+      expect(blake.Experience).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Paranoid' }, Quantity: -40 });
+      expect(blake.Experience).not.toContainEqual(expect.objectContaining({ Params: { subskill: 'Writings of the Master' } }));
+    } else {
+      expect(comstar.Experience).toContainEqual({ Stat: 'attribute:willpower', Quantity: -15 });
+      expect(blake.Experience).toContainEqual({ Stat: 'trait:equipped', Quantity: 30 });
+    }
+  });
+
+  // ER:3062 Rising Factions and p. 155; Sarna dates dissolution to November 3067.
+  it.each([3057, 3058, 3059, 3062, 3063, 3064, 3067, 3068, 3069])('offers Second Star League service at entry in %i', year => {
+    const league = rules.affiliations(rules.year(year)!, { birthYear: 3032, campaignYear: 3085 }, ['affiliation:federated-suns'])
+      .find(a => a.Id === 'affiliation:second-star-league');
+    if (year < 3058 || year > 3067) return expect(league).toBeUndefined();
+    expect(league?.Cost).toBe(200);
+    expect(league && isOrder(league)).toBe(true);
+    expect(league?.Subaffiliations).toEqual([]);
+    const members = ['Capellan Confederation', 'Clan Nova Cat', 'Clan Wolf (in-Exile)', 'ComStar', 'Draconis Combine',
+      'Federated Suns', 'Free Rasalhague Republic', 'Free Worlds League', 'Lyran Alliance'];
+    if (year <= 3062) members.push('St. Ives Compact');
+    expect(league?.Experience).toEqual([
+      { Stat: 'attribute:willpower', Quantity: 50 }, { Stat: 'attribute:charisma', Quantity: -50 },
+      { Stat: 'attribute:edge', Quantity: -50 }, { Stat: 'trait:compulsion', Params: { trigger: 'Public Service' }, Quantity: -100 },
+      { Stat: 'trait:connections', Quantity: 50 }, { Stat: 'trait:equipped', Quantity: 100 },
+      { Stat: 'trait:rank', Quantity: 50 }, { Stat: 'trait:reputation', Quantity: 100 },
+      { Stat: 'skill:protocol', Params: { subskill: 'SLDF' }, Quantity: 25 },
+      { Stat: 'skill:protocol', Params: { subskill: { Choose: members } }, Quantity: 10 },
+      { Stat: 'skill:language', Params: choose, Quantity: 10 }, { Stat: 'skill:negotiation', Quantity: 5 }
+    ]);
+  });
+
   it('uses the two core orders through 3081 and FM ComStar thereafter', () => {
     for (const year of [3075, 3076, 3077, 3080, 3081, 3082, 3083]) {
       const orders = rules.affiliations(rules.year(year)!, { birthYear: year, campaignYear: year })
         .filter(a => ['affiliation:comstar', 'affiliation:word-of-blake'].includes(a.Id));
-      expect(orders.map(o => o.Label)).toEqual(year < 3076 ? [] : year <= 3081 ? ['ComStar', 'Word of Blake'] : ['ComStar']);
+      expect(orders.map(o => o.Label)).toEqual(year <= 3081 ? ['ComStar', 'Word of Blake'] : ['ComStar']);
       for (const order of orders) {
         expect(order.Cost).toBe(50);
         expect(order.Experience).toContainEqual({ Stat: 'skill:communications', Params: { subskill: 'conventional' }, Quantity: 10 });
@@ -549,9 +629,9 @@ describe('Star League and League origins', () => {
 });
 
 describe('ComStar and Independent', () => {
-  it.each([49, 50, 51])('resolves Dark Age ComStar by campaign age %i', age => {
-    const birthYear = 3145 - age;
-    const list = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear: 3145 });
+  it.each([49, 50, 51])('resolves Dark Age ComStar at order entry age %i', age => {
+    const birthYear = 3140 - age;
+    const list = rules.affiliations(rules.year(3140)!, { birthYear, campaignYear: 3145 });
     expect(list.some(a => a.Id === 'affiliation:word-of-blake')).toBe(false);
     const order = list.find(a => a.Id === 'affiliation:comstar')!;
     expect(order.Experience).toContainEqual({ Stat: 'trait:enemy', Quantity: age < 50 ? -150 : -50 });
@@ -720,7 +800,40 @@ describe('campaign profiles and castes', () => {
     expect(chesterton(3135)?.Experience).toContainEqual({ Stat: 'attribute:edge', Quantity: 15 });
   });
 
-  it('resolves the core Free Rasalhague snapshot and both native packages (core lines 734–777)', () => {
+  // ER:3052 p. 159 and ER:3062 p. 153 replace the core Stage 0 package.
+  it.each([3047, 3048, 3049, 3052, 3053, 3054, 3062, 3063, 3064, 3075, 3077, 3080, 3081, 3082])(
+    'resolves Free Rasalhague at entry in %i', year => {
+      const frr = affiliation('free-rasalhague', year);
+      if (year < 3048 || year >= 3081) return expect(frr).toBeUndefined();
+      expect(frr.Cost).toBe(100);
+      expect(frr.SecondaryLanguages?.map(s => s.Params?.['subskill'])).toEqual(['English', 'Japanese', 'Swedenese', 'German']);
+      if (year < 3053) {
+        expect(frr.Subaffiliations).toEqual([]);
+        expect(frr.Experience.map(e => e.Quantity)).toEqual([25, 25, 25, -50, 15, 15, 10, 10, 10, 15]);
+        expect(frr.Experience[3]).toMatchObject({ Stat: 'trait:compulsion', Params: { trigger: 'Hatred of Mercenaries' } });
+        return;
+      }
+      const late = year <= 3062;
+      expect(frr.Experience[0]).toEqual({ Stat: 'attribute:willpower', Quantity: late ? 50 : 25 });
+      expect(frr.Subaffiliations.map(s => s.Label)).toEqual(late
+        ? ['Free Republic', 'Clan War Expatriate', 'Ghost Bear Occupation Zone']
+        : ['Clan War Expatriate', 'Ghost Bear Dominion']);
+      if (!late) return;
+      const [free, expat, zone] = frr.Subaffiliations;
+      expect(free.Experience.map(e => e.Quantity)).toEqual([25, 50, 50, -50, -75, 15, 10, 10, 15]);
+      expect(expat.Experience.map(e => e.Quantity)).toEqual([100, 100, -150, -50, 15, 10, 10, 15]);
+      expect(zone.Experience.map(e => e.Quantity)).toEqual([50, -25, -50, 10, 10, 10, 20, 15, 10]);
+    });
+
+  it('uses the entry year for later FRR affiliation changes, not birth or campaign', () => {
+    const context = { birthYear: rules.year(3052)!, campaignYear: rules.year(3085)! };
+    const entry = (year: number) => rules.affiliations(rules.year(year)!, context, ['affiliation:federated-suns'])
+      .find(a => a.Id === 'affiliation:free-rasalhague');
+    expect(entry(3076)?.Subaffiliations.map(s => s.Label)).toEqual(['Clan War Expatriate', 'Ghost Bear Dominion']);
+    expect(entry(3081)).toBeUndefined();
+  });
+
+  it('resolves the core Free Rasalhague snapshot and both native packages (core p. 57)', () => {
     const frr = affiliation('free-rasalhague', 3076);
     expect(frr.Cost).toBe(100);
     expect([frr.PrimaryLanguage, ...frr.SecondaryLanguages!].map(ref => ref?.Params?.['subskill']))
@@ -732,7 +845,6 @@ describe('campaign profiles and castes', () => {
     const [expat, dominion] = frr.Subaffiliations;
     expect(expat.Experience.map(row => row.Quantity)).toEqual([125, 100, -150, -50, 15, 10, 10, 15]);
     expect(dominion.Experience.map(row => row.Quantity)).toEqual([50, -25, -25, 20, 10, 10, 10, 15, 10]);
-    for (const year of [3075, 3077]) expect(affiliation('free-rasalhague', year)).toBeUndefined();
   });
 });
 

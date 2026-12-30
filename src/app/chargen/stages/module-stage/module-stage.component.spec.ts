@@ -1366,6 +1366,28 @@ describe('review and Washout', () => {
 });
 
 describe('Freeborn training', () => {
+  // ER:3062 p. 153 restricts the occupation zone to Freeborn childhood only.
+  it.each([1, 2, 4])('limits Ghost Bear Occupation Zone training in Stage %i', async stage => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const rules = TestBed.inject(RulesService);
+    const primary = rules.affiliations(rules.year(3053)!).find(a => a.Id === 'affiliation:free-rasalhague')!;
+    const zone = primary.Subaffiliations.find(s => s.Label === 'Ghost Bear Occupation Zone')!;
+    const view = TestBed.createComponent(ModuleStageComponent);
+    view.componentRef.setInput('stage', stage);
+    view.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(3062)));
+    view.componentRef.setInput('birthYear', rules.year(3053));
+    view.componentRef.setInput('campaignYear', 3078);
+    view.componentRef.setInput('affiliation', new Affiliation(primary, zone));
+    await settle(view);
+    expect(view.componentInstance.context.tags.includes('location:clan')).toBe(stage <= 2);
+    const ids = view.componentInstance.modules.map(m => m.Id);
+    if (stage === 1) expect(ids).not.toContain('module-1:trueborn-creche');
+    if (stage === 2) {
+      expect(ids).toContain('module-2:freeborn-sibko');
+      expect(ids).not.toContain('module-2:trueborn-sibko');
+    }
+  });
+
   it.each([3085, 3145].flatMap(year => [
     { year, parent: 'affiliation:raven-alliance', origin: 'subaffiliation:outworlds-native' },
     { year, parent: 'affiliation:ghost-bear-dominion', origin: 'subaffiliation:rasalhague-native' }

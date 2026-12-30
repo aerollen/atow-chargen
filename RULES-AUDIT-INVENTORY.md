@@ -42,7 +42,7 @@ This identifies the earlier audit snapshot; after the verified Ice Hellion, Star
 | 708 | Duchy of Andurien | Selectable; printed +215 Combat Sense and both Compulsions. |
 | 716 | Other FWL Worlds | Selectable; two other skills and a separate Attribute, Trait or Language pick. |
 | 11854 | **Lyran Alliance** | Core p. 56: primary and all five provinces selectable in 3076. Historical variants separate. |
-| 734 | **Free Rasalhague Republic** | Both 3076 birth origins restore Police Academy and [Covert Operations](../atow-transcripts/rules/atimeofwar/real-life.md#free-rasalhague-republic) with Rasalhague Pride −75 and Interrogation +25. Mercenary penalty tested with simulated destination. |
+| 734 | **Free Rasalhague Republic** | Core p. 57 resumes after ER:3062 through 3080 entry. Both 3076 birth origins restore Police Academy and [Covert Operations](../atow-transcripts/rules/atimeofwar/real-life.md#free-rasalhague-republic) with Rasalhague Pride −75 and Interrogation +25. Mercenary penalty tested with simulated destination. |
 | 754 | Clan War Expatriate | Core 3076 selectable; language and Protocol choices round-trip. |
 | 762 | Ghost Bear Dominion | Core 3076 selectable; Clan childhood eligibility only, not Clan membership. |
 | 781 | **Minor Periphery** | **3076 campaign** — [Minor Periphery](../atow-transcripts/rules/atimeofwar/affiliations.md#minor-periphery), 75 XP, Equipped −150, three +25 Attribute/Trait picks, any secondary language. All five restore with −1 to life events. |
@@ -51,7 +51,7 @@ This identifies the earlier audit snapshot; after the verified Ice Hellion, Star
 | 817 | Mica Majority | No Nobility or local Title; Citizenship allowed. |
 | 825 | Niops Association | Equipped +200 stacks with parent −150. |
 | 833 | Rim Collection | Two +10 picks; no Nobility or local Title. |
-| 863 | **Major Periphery State** | **3076 campaign** — [Major Periphery State](../atow-transcripts/rules/atimeofwar/affiliations.md#major-periphery-state), 100 XP, Equipped −50, three +15 picks. All five origins route Covert after restoring Police Academy; Marian Citizenship 2 required. |
+| 863 | **Major Periphery State** | **3063–3076 entry** — [Major Periphery State](../atow-transcripts/rules/atimeofwar/affiliations.md#major-periphery-state), 100 XP, Equipped −50, three +15 picks. All five origins route Covert after restoring Police Academy; Marian Citizenship 2 required. |
 | 882 | Circinus Federation | Three +20 skill picks. |
 | 891 | Magistracy of Canopus | Includes Fronc Reaches. |
 | 900 | Marian Hegemony | Latin primary; Strategy +5. Citizenship required outside Slave in Stage 1, for Military and Preparatory Schools and all Stage 3. |
@@ -213,7 +213,7 @@ SHA-256: `5827ae6bbc7b46e74a4f7e6d58e4c4dbf26846e64b695aaa247e6679eb3193d1`
 
 Source: [erareport3052.md](../atow-transcripts/rules/erareport3052.md), lines 270–745.
 
-SHA-256: `5fd974b2b4177c2f96f2f4e4dad7f60cc72ae9d35dba58296ed97c41e5b13936`
+SHA-256: `5fd974b2b4177c2f96f2f4e4dad7f60cc72ae9d35dba58296ed97c41e5b13936`. After N04 corrections: `a43024f127812144d5d7e9e6a667c8587786ce112ec3b0a9adaaafc092a8e487`.
 
 | Line | Source section | Identity coverage / processing disposition |
 | ---: | --- | --- |
@@ -229,16 +229,16 @@ SHA-256: `5fd974b2b4177c2f96f2f4e4dad7f60cc72ae9d35dba58296ed97c41e5b13936`
 | 393 | **Federated Commonwealth** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 415 | Sarna March | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 423 | Tamar Pact | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 449 | **Free Rasalhague Republic** | **Missing era variant** — core 3076 does not cover this period. |
-| 485 | **Major Periphery** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 493 | Circinus Federation | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 497 | Elysian Fields | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 506 | Greater Valkyrate | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 514 | Magistracy of Canopus | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 523 | Marian Hegemony | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 533 | Oberon Confederation | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 542 | Outworlds Alliance | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 546 | Taurian Concordat | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 449 | **Free Rasalhague Republic** | p. 159: 3048–3052, no subaffiliation; Stage 0 choices restore. |
+| 485 | **Major Periphery** | pp. 159–160: eight origins, 3048–3052. Core fixed XP; no Fronc or Calderon. |
+| 493 | Circinus Federation | Core p. 58. |
+| 497 | Elysian Fields | Swedenese; Combat Paralysis −100. |
+| 506 | Greater Valkyrate | Any secondary language; four +15 picks. |
+| 514 | Magistracy of Canopus | WIL +25, EDG +100, Reputation −175. |
+| 523 | Marian Hegemony | English primary; Martial Arts and Streetwise/Hegemony +20 each. |
+| 533 | Oberon Confederation | Two +15 picks; Wealth −25. |
+| 542 | Outworlds Alliance | Core p. 58. |
+| 546 | Taurian Concordat | Core p. 58. |
 | 567 | **The Clans** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 575 | Diamond Shark | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 579 | Ghost Bear | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
@@ -257,7 +257,7 @@ SHA-256: `5fd974b2b4177c2f96f2f4e4dad7f60cc72ae9d35dba58296ed97c41e5b13936`
 | 661 | Ice Hellion | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 665 | Snow Raven | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 673 | Star Adder | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 699 | **ComStar** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
+| 699 | **ComStar** | p. 161: 3048–3052, sole additional order; birth retained. No Extra Income or Property. Nearest state manual. |
 
 ## Late Clan Invasion affiliation changes
 
@@ -265,7 +265,7 @@ Source: [erareport3062.md](../atow-transcripts/rules/erareport3062.md), lines 32
 
 SHA-256: `2f98ffa6e716d617a6cdaf620f05739eae461117af2d0b36cf2a707c78a3cce1`
 
-This identifies the earlier snapshot; after the verified Blood Spirit correction, the Markdown SHA-256 is `9c28846803bb5f7abc5e90c63f96b3a036fcfc5c6e76eec24c0c30af3fe146af`.
+This identifies the earlier snapshot; after the verified Blood Spirit correction, the Markdown SHA-256 is `9c28846803bb5f7abc5e90c63f96b3a036fcfc5c6e76eec24c0c30af3fe146af`. After N04 corrections: `03da5b68eea8ae6f1cb352eebf7618e799b931f81511ebc6adb07a29961b6eeb`.
 
 | Line | Source section | Identity coverage / processing disposition |
 | ---: | --- | --- |
@@ -280,16 +280,16 @@ This identifies the earlier snapshot; after the verified Blood Spirit correction
 | 427 | Pesht District | **Present, unverified/partial** — `subaffiliation:pesht-district`; check the source-era revision. |
 | 454 | **Federated Commonwealth** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 469 | Sarna March (Prior to 3057) | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 499 | **Free Rasalhague Republic** | **Missing era variant** — core 3076 does not cover this period. |
-| 521 | Free Republic | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 529 | Clan War Expatriate | **Missing era variant** — distinct from core 3076. |
-| 537 | Ghost Bear Occupation Zone | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 562 | **Major Periphery** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 570 | Circinus Federation | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 574 | Magistracy of Canopus | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 583 | Marian Hegemony | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 593 | Outworlds Alliance | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 597 | Taurian Concordat | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 499 | **Free Rasalhague Republic** | p. 153: 3053–3062, WIL +50 and EDG −25; all three origins restore. |
+| 521 | Free Republic | Both Hatreds, Language and Protocol choices. |
+| 529 | Clan War Expatriate | WIL +100; core +125 resumes in 3063. |
+| 537 | Ghost Bear Occupation Zone | Freeborn childhood only; no Clan membership. |
+| 562 | **Major Periphery** | pp. 153–154: five origins, 3053–3062. No Fronc or Calderon. |
+| 570 | Circinus Federation | Core p. 58. |
+| 574 | Magistracy of Canopus | Printed WIL +10, EDG +65, Reputation −145. |
+| 583 | Marian Hegemony | English primary; Paranoid −25, Connections +20. |
+| 593 | Outworlds Alliance | Core p. 58. |
+| 597 | Taurian Concordat | Core p. 58. |
 | 627 | **The Clans** | **Partial** — [The Clans](../atow-transcripts/rules/erareport3062.md#the-clans): p. 154 limits these overrides to 3053–3062. Campaign timelines tested with earlier births: Steel Viper returns to Homeworld in 3063; Hell’s Horses and Snow Raven move to Invading in 3070 and 3075 respectively. Snow Raven’s XP changes independently in 3063. FM redirects tested across 3080/3081; precise territorial transition dates remain provisional. |
 | 635 | Diamond Shark | **Present** — Core package. |
 | 639 | Ghost Bear (3053-3062) | **Present** — Era-specific XP. |
@@ -308,10 +308,10 @@ This identifies the earlier snapshot; after the verified Blood Spirit correction
 | 721 | Ice Hellion | **Present** — Core package. |
 | 725 | Snow Raven (3053-3062) | **Present** — Homeworld package. |
 | 733 | Star Adder (3053-3062) | **Present** — Era-specific XP. |
-| 747 | **ComStar / Word of Blake** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 769 | ComStar | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 777 | Word of Blake | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 799 | **Second Star League** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
+| 747 | **ComStar / Word of Blake** | p. 155: 3053–3062, either order for 50 XP plus birth. Both restore. Nearest state manual. |
+| 769 | ComStar | INT +30, WIL −20, Enemy/Word of Blake −100. |
+| 777 | Word of Blake | Paranoid −40 in addition to shared −25; Enemy/ComStar −100. |
+| 799 | **Second Star League** | [p. 155](../atow-transcripts/rules/erareport3062.md#second-star-league): 200 XP plus birth, 3058–3067. Active-duty state required; St. Ives through 3062. Invalid states rejected on restore. Parent-state secondary language manual. |
 
 ## Post-Jihad affiliations
 
@@ -407,7 +407,7 @@ SHA-256: `0167846d2ec0af3cfebe2351d53b0a209160f98eab6d854c29a81e35669b7345`
 | 239 | **Major Periphery** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 251 | **Minor Periphery** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 258 | **Independents** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 265 | **ComStar** | Campaign age 50+ uses FM; younger uses 3145. |
+| 265 | **ComStar** | Order entry age 50+ uses FM; younger uses 3145. |
 | 272 | **Homeworld Clans and Deep Periphery** | **Missing/contextual** — read isolation, origin and campaign exceptions before adding selectable records. |
 
 ## 3145 affiliations and predecessor-date rules

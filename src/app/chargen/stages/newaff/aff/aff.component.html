@@ -10,6 +10,9 @@
     <div>
       @if (order) { <p>+{{ currentAffiliation.Cost }} XP in addition to the birth affiliation.</p> }
       {{ currentAffiliation.Citation | citation }}
+      @if (currentAffiliation.Tags?.includes('rule:active-duty')) {
+        <p>{{ { Tag: 'rule:active-duty' } | requirement }}</p>
+      }
       @if (showRequirement) {
         <app-requirement-display [requirement]="benefits?.requirement" />
       }

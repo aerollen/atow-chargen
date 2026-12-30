@@ -7,7 +7,7 @@ import { Stage0Component } from './stage0.component';
 
 /** Load a bundled origin directly so only scenario-specific XP choices need form controls. */
 export function originFixture(
-  primary: string, origin: string, campaign: number, age: number,
+  primary: string, origin: string | undefined, campaign: number, age: number,
   caste?: 'Aerospace (Naval)' | 'Elemental (Advanced)' | 'Warrior (Other)'
 ) {
   TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
@@ -19,11 +19,11 @@ export function originFixture(
   const stage = view.componentInstance;
   const affiliation = stage.aff!.affiliations.find(a => a.Label === primary);
   const sub = affiliation?.Subaffiliations.find(s => s.Label === origin);
-  if (!affiliation || !sub) throw new Error(`Missing ${primary} origin ${origin} in ${campaign}`);
+  if (!affiliation || (origin !== undefined && !sub)) throw new Error(`Missing ${primary} origin ${origin} in ${campaign}`);
   stage.restore({
     affiliation: {
-      affiliation: affiliation.Id, subaffiliation: sub.Id,
-      overlay: sub.Overlays?.find(o => o.Label === caste)?.Id,
+      affiliation: affiliation.Id, subaffiliation: sub?.Id,
+      overlay: sub?.Overlays?.find(o => o.Label === caste)?.Id,
       experience: EMPTY_EXPERIENCE, subaffiliationExperience: EMPTY_EXPERIENCE
     },
     language: {},

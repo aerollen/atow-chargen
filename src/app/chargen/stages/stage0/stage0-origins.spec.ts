@@ -101,6 +101,89 @@ describe('Terran origins', () => {
   });
 });
 
+async function restoreInvasionOrigin(primary: string, origin: string | undefined, birth: number) {
+  const view = originFixture(primary, origin, birth + 25, 25);
+  await fillChoices(view);
+  return restoreStageZero(view);
+}
+
+async function restoreStageZero(view: ReturnType<typeof originFixture>) {
+  const stage = view.componentInstance;
+  expect(stage.isComplete).toBe(true);
+  const awards = stage.affiliationExperience;
+  const saved = stage.snapshot();
+  stage.clearOrigin();
+  await settle(view);
+  stage.restore(saved, message => { throw new Error(message); });
+  await settle(view);
+  expect(stage.isComplete).toBe(true);
+  expect(stage.affiliationExperience).toEqual(awards);
+  return stage;
+}
+
+describe('Free Rasalhague invasion origins', () => {
+  it.each([
+    [3052, undefined, 'attribute:charisma', 25],
+    [3053, 'Free Republic', 'attribute:intelligence', 25],
+    [3053, 'Clan War Expatriate', 'trait:wealth', -50],
+    [3053, 'Ghost Bear Occupation Zone', 'trait:reputation', -50]
+  ] as const)('restores a %i birth (%s) after the invasion', async (birth, origin, Stat, Quantity) => {
+    const stage = await restoreInvasionOrigin('Free Rasalhague Republic', origin, birth);
+    expect(stage.affiliationExperience).toContainEqual({ Stat, Quantity });
+    expect(stage.grantedTags).not.toContain('location:clan');
+  });
+});
+
+describe('Invasion orders', () => {
+  // ER:3062 p. 155: active service is independent of the purchased birth affiliation.
+  it('requires and restores a Second Star League member state without replacing birth XP', async () => {
+    const view = originFixture('Free Rasalhague Republic', 'Free Republic', 3085, 25);
+    await fillChoices(view);
+    const stage = view.componentInstance;
+    const birthAwards = stage.affiliationExperience;
+    expect(optionTexts(one(view, '#aff'))).not.toContain('Second Star League');
+    await chooseText(view, '#order', 'Second Star League');
+    const order = one(view, 'app-stage0-aff:has(#order)');
+    expect(order.textContent).toContain('active duty');
+    await type(view, 'app-stage0-aff:has(#order) app-stat-choice input', 'French');
+    expect(stage.isComplete).toBe(false);
+    await chooseText(view, 'app-stage0-aff:has(#order) app-stat-choice select', 'ComStar');
+    await restoreStageZero(view);
+    expect(stage.affiliationExperience).toEqual(expect.arrayContaining(birthAwards));
+    expect(stage.affiliationExperience).toContainEqual({ Stat: 'skill:language', Params: { subskill: 'French' }, Quantity: 10 });
+    expect(stage.affiliationExperience).toContainEqual({ Stat: 'skill:protocol', Params: { subskill: 'ComStar' }, Quantity: 10 });
+    expect(stage.affiliationExperience).toContainEqual({ Stat: 'skill:protocol', Params: { subskill: 'SLDF' }, Quantity: 25 });
+    const saved = stage.snapshot();
+    saved.order!.experience.params[0] = { subskill: 'Word of Blake' };
+    stage.clearOrigin();
+    await settle(view);
+    const issues: string[] = [];
+    stage.restore(saved, issue => issues.push(issue));
+    await settle(view);
+    expect(issues.join()).toContain("'Word of Blake' is no longer offered");
+    expect(stage.isComplete).toBe(false);
+  });
+
+  it.each([
+    [3052, 'ComStar', 'trait:in-for-life', -100],
+    [3053, 'ComStar', 'attribute:intelligence', 30],
+    [3053, 'Word of Blake', 'trait:connections', 100]
+  ] as const)('restores a %i birth with %s', async (birth, order, Stat, Quantity) => {
+    const view = originFixture('Free Rasalhague Republic', birth === 3052 ? undefined : 'Free Republic', birth + 25, 25);
+    await fillChoices(view);
+    const stage = view.componentInstance;
+    const birthAwards = stage.affiliationExperience;
+    expect(optionTexts(one(view, '#aff'))).not.toContain(order);
+    expect(optionTexts(one(view, '#order')).includes('Word of Blake')).toBe(birth >= 3053);
+    await chooseText(view, '#order', order);
+    await fillChoices(view);
+    await restoreStageZero(view);
+    expect(stage.affiliationExperience).toEqual(expect.arrayContaining(birthAwards));
+    expect(stage.affiliationExperience).toContainEqual({ Stat, Quantity });
+    expect(stage.currentAffiliation?.primary.Label).toBe(order);
+  });
+});
+
 describe('Terran Hegemony origins', () => {
   it.each([
     ['Hegemony Citizen', 'trait:connections', 100],
@@ -138,7 +221,7 @@ async function selectTraining(affiliation: Affiliation, region: string, campaign
   const family = region === 'JàrnFòlk';
   const schools = optionTexts(one(school, '#bkg3'));
   expect(schools.includes('Police Academy')).toBe(!family);
-  if (affiliation.primary.Label === 'ComStar') expect(schools.includes('Military Academy')).toBe(campaign <= 3081);
+  if (affiliation.primary.Label === 'ComStar') expect(schools.includes('Military Academy')).toBe(campaign - 25 <= 3081);
   await chooseText(school, '#bkg3', family ? 'Family Training' : 'Police Academy');
   await chooseText(school, '#field-0', family ? 'Basic Training' : 'Police Officer');
   if (family || region === 'Marian Hegemony') {
@@ -169,11 +252,11 @@ describe('Covert Operations training paths', () => {
     // Both Republic origins use the 3076 birth package.
     ['Free Rasalhague Republic', 'Ghost Bear Dominion', 3101, 25],
     ['Free Rasalhague Republic', 'Clan War Expatriate', 3101, 25],
-    ['Word of Blake', 'Crucis March', 3076, 75],
+    ['Word of Blake', 'Crucis March', 3088, 75],
     ['ComStar', 'Crucis March', 3076, 75],
-    ['ComStar', 'Crucis March', 3081, 75],
-    ['ComStar', 'Crucis March', 3082, 75],
-    ['ComStar', 'Crucis March', 3083, 75],
+    ['ComStar', 'Crucis March', 3106, 75],
+    ['ComStar', 'Crucis March', 3107, 75],
+    ['ComStar', 'Crucis March', 3108, 75],
     ['Minor Periphery', 'Franklin Fiefs', 3076, 65],
     ['Major Periphery State', 'Marian Hegemony', 3076, 65],
     ['Deep Periphery', 'Castilian Principalities', 3076, 65],
@@ -291,6 +374,21 @@ describe('Deep Periphery origins', () => {
 
 describe('Major Periphery origins', () => {
   it.each([
+    [3052, 'Elysian Fields', 'attribute:edge', 75],
+    [3052, 'Greater Valkyrate', 'trait:toughness', 250],
+    [3052, 'Oberon Confederation', 'trait:wealth', -25],
+    [3053, 'Magistracy of Canopus', 'attribute:willpower', 10],
+    [3053, 'Marian Hegemony', 'trait:connections', 20]
+  ] as const)('restores a %i birth in %s', async (birth, origin, Stat, Quantity) => {
+    const stage = await restoreInvasionOrigin('Major Periphery State', origin, birth);
+    expect(stage.affiliationExperience).toContainEqual({ Stat, Quantity });
+    const languages = stage.languages.map(language => language.Params?.['subskill']);
+    if (origin === 'Marian Hegemony') expect(languages).toEqual(['English', 'French', 'German', 'Greek', 'Latin', 'Spanish', 'Swedish']);
+    if (origin === 'Greater Valkyrate') expect(languages).toEqual(['English', { Choose: true }]);
+    if (origin === 'Elysian Fields') expect(languages).toEqual(['English', 'German', 'Japanese', 'Swedish', 'Swedenese']);
+  });
+
+  it.each([
     ['Magistracy of Canopus', 'English Greek Romanian Spanish Urdu', [-50],
       { Stat: 'skill:streetwise', Params: { subskill: 'Magistracy of Canopus' }, Quantity: 10 }],
     ['Outworlds Alliance', 'English French Japanese', [-50, -50],
@@ -319,14 +417,14 @@ describe('Major Periphery origins', () => {
     ['Outworlds Alliance', 'English French Japanese', 'trait:equipped', -55],
     ['Taurian Concordat', 'English French Spanish', 'attribute:willpower', 150]
   ] as const)('loads %s and routes Periphery Covert awards', async (origin, languages, Stat, Quantity) => {
-    const stage = await loadOrigin('Major Periphery State', origin);
+    const stage = await loadOrigin('Major Periphery State', origin, 3088);
     expect(stage.affiliationExperience).toContainEqual({ Stat, Quantity });
     expect(stage.affiliationExperience).toContainEqual({ Stat: 'trait:equipped', Quantity: -50 });
     const rules = TestBed.inject(RulesService);
     expect(stage.currentAffiliation.languages(rules, stage.bindings).map(r => r.Params?.['subskill'])).toEqual(languages.split(' '));
-    const training = await selectTraining(stage.currentAffiliation, origin, 3076);
+    const training = await selectTraining(stage.currentAffiliation, origin, 3088);
     const trained = { ...stage.context, tags: [...stage.context.tags, ...training] };
-    const covert = availableModules(rules, rules.year(3070)!, 4, trained, {}).find(m => m.Id === 'module-4:covert-operations')!;
+    const covert = availableModules(rules, rules.year(3085)!, 4, trained, {}).find(m => m.Id === 'module-4:covert-operations')!;
     expect(applicable(covert.Experience, trained)).toContainEqual({ Stat: 'skill:interrogation', Quantity: 65 });
     expect(applicable(covert.Experience, { ...trained, tags: [...trained.tags, 'choice:covert-independent-current'] }))
       .not.toContainEqual({ Stat: 'skill:interrogation', Quantity: 65 });
