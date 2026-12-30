@@ -48,7 +48,7 @@ Restoration notices for incomplete characters or unavailable choices are a suppo
 Fit changes into existing structures; unify and simplify rather than extend.
 - Before adding a type, selector, validator, component or data shape, look in `rules-engine/`, `utils/` and `testing/`. Extend or generalize what exists.
 - Model rules with existing data shapes in `src/rules/` (tags, prerequisites, `Or`/pick, parameters). A new schema concept needs a reason data alone can't express the rule.
-- Keep UI and components setting-agnostic: express setting-specific rules in the schema and `src/rules/` data (extending generic schema/rules-engine primitives when needed) rather than hardcoding specific factions, locations, or setting entities in components.
+- Keep UI and components setting-agnostic: core, universal mechanics (timeline evaluation, XP ledger, prerequisites, stage progression, life events, save/restore) belong in the engine/UI, while all world, timeline, era, alternate-history, parallel-setting, and house rules belong in `src/rules/*.json` (`PDF -> Markdown -> JSON`) so rule packs can be forked on any year boundary or swapped/imported/exported without hardcoding setting entities in components.
 - Similar cases (e.g. another "N distinct picks from held Fields") share one implementation; fold second and third copies together.
 - Prefer removing or merging code to adding it. Don't add options or flexibility the rule doesn't require.
 - Don't abstract a single case; share once a second real use exists.

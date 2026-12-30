@@ -9,6 +9,7 @@ New here? You don't need to be a developer to help. [Report bugs or rule issues]
 ## Features
 
 - Year-aware affiliations, subaffiliations, castes, childhood modules, higher education, and real-life stages.
+- Core life-path mechanics live in the setting-agnostic rules engine, while world, timeline, era, and house/alternate-history rules live in `src/rules/*.json` so campaigns can start on any boundary year or swap rule packs.
 - Bundled affiliations: Capellan Confederation, Draconis Combine, Federated Suns, Free Rasalhague Republic and Lyran Alliance (3076 only), Homeworld Clans, and Invading Clans.
 - ProtoMech Field and pilot training prerequisites distinguish EI Neural Implants from prosthetics and unspecified implants.
 - Parameterized stats, flexible XP allocation, affiliation changes, and random life events.
@@ -41,7 +42,8 @@ Open the address printed by the CLI, normally `http://127.0.0.1:4200/`.
 | `npm run rules:schema` | Regenerate committed rule schemas after schema-relevant data changes. |
 | `npm run rules:validate` | Check committed schemas for drift and validate the bundled JSON against them. |
 | `npm run check-timelines` | Validate event order and required keys; flag availability gaps and overlapping campaign profiles. |
-| `npm run check-audit` | Compare finding IDs, counts and explicit status markers against the handoff. Findings are advisory: historical entries can cover only part of an ID. |
+| `npm run check-audit` | Enforce audit ID/inventory sync and transcript links; surface JSON follow-up notes and `Page: 0` placeholders. |
+| `npm run check-transcript-sync` | Compare `Module Cost` and `Category \| Details` fixed XP rows across `../atow-transcripts/rules/` against `src/rules/affiliations.json`. |
 | `npm run roundtrip-characters` | Run the character persistence scenarios, including bundled origins, adapted Sibko data and save/load fixtures. |
 | `npm run rules:inventory` | Check references, overlay use and documented data counts. |
 | `npm run rules:verify` | Check schema freshness, types, tool tests, timelines, audit and inventory, then run all application tests and a production build. |
