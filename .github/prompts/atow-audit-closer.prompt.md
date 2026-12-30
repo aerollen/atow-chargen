@@ -28,3 +28,14 @@ For every turn addressing an audit item, use this structure:
 
 ## When I Say "Continue" or "Next"
 Immediately pick the highest-priority `OPEN` or `PARTIAL` item from `RULES-HANDOFF.md` and run the full 7-step loop without asking for permission or giving a recap.
+
+## /goal Loop Execution Rules
+When invoked with `/goal`, operate autonomously across iterations until the goal condition is met:
+
+1. **Keep going automatically.** After finishing one item's full 7-step loop (Rule Verification → Code Audit → Implementation → Tests → Doc Patch), immediately move to the next highest-priority `OPEN` or `PARTIAL` item in `RULES-HANDOFF.md` without asking for confirmation or stopping for a summary.
+2. **Only stop when one of these terminal states is true:**
+   - **COMPLETE:** Zero `OPEN` or `PARTIAL` items remain in `RULES-HANDOFF.md` and `RULES-AUDIT-INVENTORY.md`, and all added/modified tests pass.
+   - **BLOCKED:** Every remaining unclosed item is explicitly marked `BLOCKED` (e.g., `BLOCKED: NEEDS SOURCE` for missing rulebook text, or a failing external dependency you cannot fix in-repo). Output a short list of the exact blockers and what input/file is needed to unblock each one.
+3. **Track progress in the repo files.** Update `RULES-HANDOFF.md` and `RULES-AUDIT-INVENTORY.md` as part of every completed item so the next loop iteration reads the true remaining queue from disk rather than relying on chat history.
+4. **Prevent infinite loops on flaky/broken items.** If an item fails tests or verification twice with the same root cause, mark it `BLOCKED: NEEDS INVESTIGATION` with the exact error output and move on to the next unblocked item instead of retrying forever.
+
