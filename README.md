@@ -99,6 +99,13 @@ For a missing scenario, override only the relevant parts of `testWorld` or clone
 
 Example: “Use the regression-auditor subagent to review save and restore coverage for the changed picker.” Reviewers report findings without editing.
 
+### Versioning
+
+This project uses [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`), tracked in [package.json](package.json) and GitHub milestones:
+
+- **`0.x.y` (pre-release):** `0.0.x` for bug fixes, rules-audit corrections, and tooling updates; `0.x.0` for new features or save/schema changes before `1.0.0`.
+- **`1.0.0+` (stable):** `MAJOR` for breaking changes to the saved-character format or rules-pack schema, `MINOR` for backwards-compatible features or rules packs, and `PATCH` for fixes.
+
 ### Deployment
 
 `npm run publish` runs `cleanup`, `build`, `copy`, and `ghpage` (`ng deploy --base-href=/atow-chargen/`) sequentially, stopping on failure. `cleanup` deletes generated contents under `dist` and `docs`; both `cleanup` and `copy` require Windows PowerShell. Run `npm run publish` only when updating the hosted site.

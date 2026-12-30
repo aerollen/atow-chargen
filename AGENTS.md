@@ -40,7 +40,7 @@ Browser-based life-path character generator for *BattleTech: A Time of War*
 - Don't paste large verbatim rulebook text into the repo.
 
 ## Saves
-Pre-release (`0.0.1`): only the current save/draft format is supported. No migrations, shims, legacy tests, restore handling for removed options, or conversion flows. Don't keep old option keys, indexes or pick formats (or append entries) for old saves; reorder or replace when that gives the better design. `RULES-HANDOFF.md` entries about preserved indexes or legacy handling record past work, not a pattern.
+Pre-release (`0.x`): only the current save/draft format is supported. No migrations, shims, legacy tests, restore handling for removed options, or conversion flows. Don't keep old option keys, indexes or pick formats (or append entries) for old saves; reorder or replace when that gives the better design. `RULES-HANDOFF.md` entries about preserved indexes or legacy handling record past work, not a pattern.
 
 Restoration notices for incomplete characters or unavailable choices are a supported feature; keep them and keep current-format round-trips working. Don't remove existing legacy handling as a side effect of other work. Revisit this policy before leaving `0.x`.
 
@@ -75,7 +75,9 @@ Match existing style: short `/** */` on exported types and functions, sparse lin
 - `TODO` marks deferred judgment: a possible refactor or analysis that isn't backlog work but is worth weighing when someone is in that code. State the question and when it becomes worth acting on. When you touch code with a TODO, check it's still valid: resolve it if your change would otherwise worsen it or the fix is small and in scope, update it if out of date, delete it if it no longer applies. Real follow-up work goes in `BACKLOG.md` or the audit. No `"TODO"` values in `src/rules/` (a test enforces this for affiliations).
 
 ## Boundaries
-- Use the GitHub plugin for remote requests when supported. For GitHub operations that require remote Git on this Windows machine, request elevation on the first attempt. Sandboxed Git cannot access Windows Credential Manager and may flash a sign-in prompt. Keep local Git commands sandboxed.
+- Use the GitHub plugin for remote requests when supported; use standalone `C:\Program Files\GitHub CLI\gh.exe` (with elevation on Windows) for `gh project` commands, as the plugin token lacks `project` scope. For GitHub operations that require remote Git on this Windows machine, request elevation on the first attempt. Sandboxed Git cannot access Windows Credential Manager and may flash a sign-in prompt. Keep local Git commands sandboxed.
+- GitHub tracking uses SemVer milestones (`v0.0.2`, `v0.1.0`, `v1.0.0`) and Projects (`ATOW Chargen Roadmap` `#1`, `ATOW Rules Audit` `#2`).
+- Windows development runs directly on Node.js and Edge/Chrome without Docker. Run `npm run sync:mcp` after editing `.antigravity/mcp.json` to update `.mcp.json`, `.codex/config.toml`, and `.vscode/mcp.json`.
 - Don't run `npm run publish`, `ghpage`, `cleanup` or `copy` (they deploy or delete output; Windows PowerShell).
 - Don't edit generated files: `src/rules/schema/` (use `rules:schema`) or `docs/` (published site build, written by `copy`).
 - Ask before adding dependencies, installing new tools/MCP servers, changing the rules schema shape, or editing CI or `.github/`. Always exhaust already-installed tools first; only propose actively maintained, non-deprecated tools from major trusted sources (e.g., Microsoft, Google, official vendors), never unvetted third-party repos, and never install or assume a new tool should be tried without explicit user permission.
@@ -100,7 +102,7 @@ Match existing style: short `/** */` on exported types and functions, sparse lin
     - `string` type when a *string literal* or *template literal*.
 
 ## Reporting
-For non-trivial changes (skip typos, formatting, boilerplate, generated code, etc), summarize concisely:
+Keep all replies terse and direct; omit filler. When explaining something, use a pithy metaphor, quote, proverb, or well-known saying (this part does not need to be terse). For non-trivial changes (skip typos, formatting, boilerplate, generated code, etc), summarize concisely:
 - Commands run and results.
 - Existing code, types, shapes or fixtures reused; for anything new, one sentence on why an existing one couldn't be extended.
 - Unresolved source evidence or manual-review items.
