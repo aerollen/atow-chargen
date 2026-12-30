@@ -12,6 +12,8 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 - N01 complete: [Core Terran](../atow-transcripts/rules/atimeofwar/affiliations.md#terran), p. 62 (PDF page 24), corrects all six transcript packages. The 240 XP roster begins in 2400 under [Age of War](../atow-transcripts/rules/eradigestageofwar.md#affiliation-restrictions), yields to the Hegemony in 2700 and resumes in 2780. All six origins restore, including Martian/Venusian −10 to a picked Language. Lunar Citizen restores Covert Interrogation +75. Birth through 3059 determines Venusian eligibility even on later entry; after 3059 they are expatriates. [FM:3085](../atow-transcripts/rules/fieldmanual3085/affiliations.md#terran) (PDF page 45) separately ends creation after 3075. N05 retains the post-3078 Compulsion replacements and post-3081 Republic requirement.
 
+- F01: [Errata and Sarna recheck](./RULES-AUDIT.md#f01-evidence-recheck) plus `AGENTS.md` continuity and timeline-order rules resolve carry-forwards, host routing (`Rasalhague Dominion`, `Nova Cat District`), and `caste:mystic` (complete as printed in `ER:3145` p. 185). Implemented `validateSeaFoxTraitCaps` (`trait-identities.ts`), `subaffiliation:clan-wolf-in-exile` (`3057`–`3080` core Wolf, `3081` `FM:3085`, removed `3145` pending `Lyran Commonwealth/Exiled Wolf` in `N06`), `CampaignTheater` (`rules.ts` + `VitalsComponent`), and `republicEnclaveWarriorCost` / `isElstarEligible` / `elstarPackage` (`era-effects.ts`).
+
 - F13: Confirmed via `sarna.net` that Canopus (`2530–2570`) and independent Principality of Rasalhague (`2400–2510`) lacked native BattleMech development during Age of War; Stage 3 gating is covered by `stage3.component.spec.ts`.
 
 - F08: Implemented `validateImplantSlots`, `validateNaturalAptitude`, and `validateUniqueIdentities` in `src/app/rules-engine/trait-identities.ts` with regression tests in `trait-identities.spec.ts`.
@@ -340,7 +342,7 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 - **Field follow-up (M20, F02, F04):** Cloister pools resolved Clan Basic Training and Warrior branch skills, clearing invalidated picks. Keep ambiguous Solaris Tech and Clan Warrior Fields, Civilian Job career relevance and Think Tank classifications manual. Core line 3955 concerns optional Field purchases, not a retroactive minimum after Washout.
 - **Source gaps and deferred scope:** Keep F11–F12 (specialties, new trait purchases, aging, points-only and equipment/economy) separate from rules corrections.
 
-**Open audit inventory:** N04–N07 cover invasion-era variants, post-Jihad changes, Dark Age packages and Republic splinters. See the [source inventory](./RULES-AUDIT-INVENTORY.md) for individual packages. M20/F02 retain manual checks, F08/F09 have optional integration work, and F11/F12 are deferred. N01 covers core origins, not every later revision.
+**Open audit inventory:** 11 tracked findings: M20, F02, F04, F08, F09, F11, F12, N04, N05, N06, N07. `N04–N07` cover invasion-era variants, post-Jihad changes, Dark Age packages and Republic splinters (see [source inventory](./RULES-AUDIT-INVENTORY.md)); `N01` covers core origins. M20/F02/F04 retain manual checks, F08/F09 have optional UI integration work, and F11/F12 are deferred.
 
 ### Further Breakdown
 
@@ -361,30 +363,23 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 
 #### 3. Affiliations, Castes & Faction Coverage
 
-* **F01 (Done for Clan caste/sub-caste & timeline rules):** [Errata and Sarna recheck](./RULES-AUDIT.md#f01-evidence-recheck) plus `AGENTS.md` continuity and timeline-order rules resolve carry-forwards, host routing (`Rasalhague Dominion`, `Nova Cat District`), and `caste:mystic` (complete as printed in `ER:3145` p. 185). Implemented `validateSeaFoxTraitCaps` (`trait-identities.ts`), `subaffiliation:clan-wolf-in-exile` (`3057`–`3080` core Wolf, `3081` `FM:3085`, removed `3145` pending `Lyran Commonwealth/Exiled Wolf` in `N06`), `CampaignTheater` (`rules.ts` + `VitalsComponent`), and `republicEnclaveWarriorCost` / `isElstarEligible` / `elstarPackage` (`era-effects.ts`). Optional enclave/Elstar/Sea Fox UI wiring matches `F08`/`F09`.
-* Missing primary affiliations, selection axes, and unverified subaffiliation era revisions across Inner Sphere, Periphery, Clan, Terran, Independent, and ComStar/Word of Blake factions (`F01`, plus `RULES-AUDIT-INVENTORY.md` entries)
+* Missing primary affiliations, selection axes, and unverified subaffiliation era revisions across Inner Sphere, Periphery, Clan, Terran, Independent, and ComStar/Word of Blake factions (including `Lyran Commonwealth/Exiled Wolf` in `N06`, optional `F08`/`F09`/enclave/Elstar/Sea Fox UI wiring, and `RULES-AUDIT-INVENTORY.md` entries)
 * Unmodeled trait, caste, and faction subtypes/mechanics (including repeated modifications and faction/rank rules)
 
 #### 4. Era Rules & Historical Transitions
 
 * **Blockers**
-	* Missing early affiliation packages and unresolved BattleMech development dates (F13)
-	* Remaining engine and data integration
-* `F13`: Age of War (`2400–2570`) affiliation, phenotype, and module/field restrictions in data and engine, remaining exclusions and origins. [Stage 3](../atow-transcripts/rules/eradigestageofwar.md#life-module-restrictions) (p. 19, line 133) prints “page XX”; the following are historical proxies, not documented school openings.
-  * Both military Fields unlock at school entry in the development year, subject to normal prerequisites. *XTRO: Primitives* I p. 8: Terran Hegemony 2439 and Lyran Commonwealth 2459 (Mackies); II pp. 7, 5, 4: Federated Suns 2459 (BattleAxe), Combine 2468 (Gladiator), League 2470 (Icarus; earlier replication undated). III p. 3: Capellan 2472 (Firebee prototype, not 2483 production); IV p. 3: Taurian 2481 (Toro); V p. 4: Rim Worlds 2465 (clones precede the digest p. 7 acquisition in 2469).
-  * Outworlds blocked through 2570 (*Historical: Reunification War* pp. 42, 59–60; [1st Alliance](https://www.sarna.net/wiki/1st_Alliance_BattleMech_Regiment)). Other unknowns require GM review from 2439; Combine training uses the Combine date, not an independent Rasalhague rule.
-  * Only FedSuns, Combine and Capellan have bundled early origins among the eight. Other thresholds are tested with supplied tags, not selectable packages. Capellan picker and restore cover changing entry year, awards and previous affiliation tags.
-* `N02` (Star League / `2750`): `Free Worlds League`, `Lyran Commonwealth`, and `Other Periphery States` carry forward from `2700` through `3075` without `2750` campaign-year overrides; `Terran Hegemony` and `Rim Worlds Republic` run `2700–2779` (`Factions to Fall` `2780` removal); `Terran Hegemony` enforces non-English second language via `Exclude: ["English"]`. Remaining: Holdouts after `2779`, Stage 3 `Land-Air 'Mech Training`, `DOME` field-level predicates, and `F12`-deferred economic adjustments.
-* `A03` / `S06`: Affiliation-specific Dark Age age and district cutoffs (including Combine ER:3145 vs. FM:3085 at age 50+ and campaign-dated Dieron and Nova Cat districts)
+	* Missing early affiliation packages and `F12`-deferred economic adjustments
+* Star League (`2750`) remaining items: Holdouts after `2779`, Stage 3 `Land-Air 'Mech Training`, `DOME` field-level predicates, and `F12`-deferred economic adjustments.
 
 #### 5. Standalone Items (No Real Batching)
 
 * **Blockers**
 
-	* `S12`: Post-character-creation advancement modeling
+	* `F12`: Post-character-creation advancement modeling
 	* Independent sourcing for archetype packages/scoring
 
-* `S12`: Post-character-creation advancement modeling (including post-creation Tech Empathy and Gremlins Technician XP modifiers)
+* `F12`: Post-character-creation advancement modeling (including post-creation Tech Empathy and Gremlins Technician XP modifiers)
 * `archetypes.json`: Independent sourcing for archetype packages and scoring beyond application guidance
 
 ## Verification and working state
