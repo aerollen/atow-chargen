@@ -11,18 +11,29 @@ Work from the repository root. Never invent unverified requirements or source ru
 - Read `BACKLOG.md` (and `RULES-AUDIT.md` / `RULES-HANDOFF.md` if rules work is involved).
 - Check open GitHub issues, SemVer milestones (`v0.0.2`, `v0.1.0`, `v1.0.0`), and Projects (`#1` `ATOW Chargen Roadmap`, `#2` `ATOW Rules Audit`) before proposing or creating new items so duplicates are avoided.
 
-## 2. Estimate on the 0–F hexadecimal scale
-Assign every item a `0–F` **Difficulty** (plus sub-task `0–F` difficulty), **Importance**, and **Stewardship** score, each with a brief **Justification**:
-- **`0–9` (roughly linear):**
-  - **Difficulty:** `0` = free (config tweak / one-liner) → `9` = multi-week bounded effort (benchmark: the multi-week ATOW rules audit is `≤ 9`).
-  - **Importance:** `0` = very last bit of gold plating → `9` = core mission / why the project exists.
-  - **Stewardship** *(oversight + compute/complexity lift)*: `0` = risk-free for a dumb script → `1–3` = delegable to tools with minimal compute & light review → `4–8` = active human design/review → `9` = small team side project at the lowest compute tier.
-- **`A–F` (logarithmic — high bar & mandatory breakdown):**
-  - Do **not** pick `A` lightly: `A+` means harder than all prior work on the project (exceeding multi-week `9` efforts), and requires **very strong justification**—including everything that makes it harder than a `9`, at least twice the analysis of most `9`s, and often its own separate project/epic. For **Stewardship**, `A` = needs major project interest, donated compute, or a technique breakthrough justifying its own side project.
-  - Any item scoring **`A–F` on any scale** *must* be broken down into sub-tasks, epics, or smaller projects (with each sub-task carrying its own `0–F` estimate).
-  - **Difficulty `F`:** never likely to be completed in the lifetime of the project.
-  - **Importance `F`:** must be handled literally this very instant or the project will be completely ruined and destroyed in all possible ways.
-  - **Stewardship `F`:** worthy of note in world news or top scientific journals.
+## 2. Estimate on the 0–F hexadecimal scales
+Assign every item a `0–F` **Difficulty** (plus sub-task `0–F` difficulty), **Importance**, and **Stewardship** score, each with a brief **Justification**.
+
+`0–9` is roughly linear; `A–F` is logarithmic. **Do not pick `A–F` lightly**: any `A+` score means harder/heavier than all prior project work, requires **very strong justification** (≥ 2× the analysis of a `9`, explaining why it exceeds `9`, often warranting its own project/epic), and **must** be broken down into sub-tasks/epics.
+
+| Score | Difficulty | Importance | Stewardship |
+| --- | --- | --- | --- |
+| **`0`** | Free (config tweak / one-liner) | Very last bit of gold plating | Risk-free for a dumb script |
+| **`1`** | | | |
+| **`2`** | Small, local, clear spec | Minor convenience / polish | Delegable to tools with minimal compute & light review |
+| **`3`** | | | |
+| **`4`** | | | |
+| **`5`** | Medium–large bounded feature | Solid QoL or supporting workflow | Active human design, review, or judgment |
+| **`6`** | | | |
+| **`7`** | | | |
+| **`8`** | Large cross-cutting epic | High-value core pillar | Heavy oversight / multi-part coordination |
+| **`9`** | Multi-week bounded effort (benchmark: 3+ week rules audit is `≤ 9`) | Core mission—literally why the project exists | Small team side project at the lowest compute tier |
+| **`A`** | Harder than all prior project work; warrants its own project | Urgent existential priority; blocks project survival | Needs major project interest, donated compute, or a technique breakthrough justifying its own side project |
+| **`B`** | | | |
+| **`C`** | | | |
+| **`D`** | Logarithmic moonshot; deep analysis required | Logarithmic existential crisis | Logarithmic leap in research/compute/coordination |
+| **`E`** | | | |
+| **`F`** | Never likely to be completed in project lifetime | Handle this instant or project is ruined in all ways | Worthy of world news or top scientific journals |
 
 ## 3. Required grooming template
 For each item, document:
