@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { TimelineEvent } from '../src/app/rules-engine/rules-data.ts';
 import { checkTimeline } from '../src/app/rules-engine/timeline.ts';
@@ -45,6 +46,88 @@ export function audit(source: string, handoff: string) {
     if (!open.has(id) && ids(completed).includes(id)) issues.push(id + ' occurs in completed and further work but not open; review scope');
   }
   return issues;
+}
+
+const FOLLOW_UP_NOTE = /\b(?:not yet modeled|remains? unmodeled|not currently applied)\b/i;
+
+/** Surface Citation.Notes in src/rules/*.json that still flag unmodeled or unapplied rules. */
+export function ruleFollowUpNotes(root: unknown, prefix = 'rules'): string[] {
+  const warnings: string[] = [];
+  const visit = (node: unknown, where: string): void => {
+    if (Array.isArray(node)) {
+      node.forEach((item, index) => visit(item, `${where}[${index}]`));
+      return;
+    }
+    if (!node || typeof node !== 'object') return;
+    const record = node as Record<string, unknown>;
+    const id = typeof record['Id'] === 'string' ? record['Id'] : undefined;
+    const nextWhere = id ?? where;
+    if (Array.isArray(record['Notes'])) {
+      for (const note of record['Notes']) {
+        if (typeof note === 'string' && FOLLOW_UP_NOTE.test(note)) {
+          warnings.push(`${nextWhere}: ${note}`);
+        }
+      }
+    }
+    for (const [key, value] of Object.entries(record)) {
+      if (key !== 'Notes' && value && typeof value === 'object') visit(value, `${nextWhere}.${key}`);
+    }
+  };
+  visit(root, prefix);
+  return warnings;
+}
+
+function slug(heading: string): string {
+  return heading.trim().toLowerCase()
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/[`*_~]/g, '')
+    .replace(/[^\p{L}\p{N}\s-]/gu, '')
+    .trim().replace(/\s/g, '-');
+}
+
+/** Verify ../atow-transcripts/rules/... links in audit markdown when the sibling repo is present. */
+export function transcriptLinks(docs: Record<string, string>, repoRoot: string): string[] {
+  const transcriptsRoot = resolve(repoRoot, '../atow-transcripts');
+  if (!existsSync(transcriptsRoot)) return [];
+  const errors: string[] = [];
+  const headingCache = new Map<string, Set<string>>();
+  const headingsFor = (filePath: string): Set<string> => {
+    const cached = headingCache.get(filePath);
+    if (cached) return cached;
+    const set = new Set<string>();
+    const counts = new Map<string, number>();
+    for (const [, heading] of readFileSync(filePath, 'utf8').matchAll(/^#{1,6}\s+(.+)$/gm)) {
+      const base = slug(heading);
+      const count = counts.get(base) ?? 0;
+      counts.set(base, count + 1);
+      set.add(count === 0 ? base : `${base}-${count}`);
+    }
+    headingCache.set(filePath, set);
+    return set;
+  };
+  for (const [docName, content] of Object.entries(docs)) {
+    for (const [, target] of content.matchAll(/\]\((\.\.\/atow-transcripts\/rules\/[^)\s]+)\)/g)) {
+      const [relPath, anchor] = target.split('#');
+      const fullPath = resolve(repoRoot, relPath);
+      if (!existsSync(fullPath)) {
+        errors.push(`${docName}: missing transcript target ${relPath}`);
+      } else if (anchor && !headingsFor(fullPath).has(anchor)) {
+        errors.push(`${docName}: missing anchor #${anchor} in ${relPath}`);
+      }
+    }
+  }
+  return errors;
+}
+
+export function auditReport(source: string, handoff: string, repoRoot?: string) {
+  const issues = audit(source, handoff);
+  const warnings = issues.filter(x => x.includes('occurs in completed and further work'));
+  const errors = issues.filter(x => !x.includes('occurs in completed and further work'));
+  if (repoRoot) {
+    errors.push(...transcriptLinks({ 'RULES-AUDIT.md': source, 'RULES-HANDOFF.md': handoff }, repoRoot));
+    warnings.push(...ruleFollowUpNotes(readRules()));
+  }
+  return { checked: 2, errors, warnings };
 }
 
 export function timeline<T extends object>(events: TimelineEvent<T>[], keys: readonly (keyof T)[], id: string) {
@@ -95,8 +178,9 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   const read = (name: string) => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
   const command = process.argv[2];
   if (command !== 'check-audit' && command !== 'check-timelines') throw Error('Expected check-audit or check-timelines');
-  const result = command === 'check-timelines' ? timelines() :
-    { checked: 2, errors: [] as string[], warnings: audit(read('RULES-AUDIT.md'), read('RULES-HANDOFF.md')) };
+  const result = command === 'check-timelines'
+    ? timelines()
+    : auditReport(read('RULES-AUDIT.md'), read('RULES-HANDOFF.md'), resolve(new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')));
   if (process.argv.includes('--json')) console.log(JSON.stringify(result));
   else {
     console.log(command + ': ' + result.checked + ' checked');

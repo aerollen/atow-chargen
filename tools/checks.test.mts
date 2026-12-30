@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { audit, timeline } from './checks.mts';
+import { audit, auditReport, ruleFollowUpNotes, timeline } from './checks.mts';
 
 test('expand ranges, detect contradictions and count drift', () => {
   const handoff = '**Open audit inventory:** 3 tracked finding IDs remain open or partial: A01–A02.\n## Recommended next work\n**Next: A01**';
@@ -18,4 +18,14 @@ test('distinguish intentional availability gaps from invalid transitions', () =>
   assert.match(result.warnings.join(), /3002.*3009/);
   assert.deepEqual(timeline([add, remove, { From: 3010, Restore: 3000 }], ['Label'], 'test'), result);
   assert.ok(timeline([add, add], ['Label'], 'test').errors.length);
+});
+
+test('auditReport flags structural drift as errors and surfaces unmodeled JSON notes', () => {
+  const broken = auditReport('| A01 | Open |', '**Open audit inventory:** 2 tracked: A01.');
+  assert.ok(broken.errors.some(x => x.includes('Declared 2 open; listed 1')));
+
+  const notes = ruleFollowUpNotes({
+    Affiliations: [{ Id: 'affiliation:example', Citation: { Notes: ['Feature X is not yet modeled.', 'Ordinary note.'] } }],
+  });
+  assert.deepEqual(notes, ['affiliation:example.Citation: Feature X is not yet modeled.']);
 });
