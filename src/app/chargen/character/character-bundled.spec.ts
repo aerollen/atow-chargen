@@ -1,3 +1,4 @@
+import { EMPTY_EXPERIENCE, SAVED_FORMAT, SAVED_VERSION, SavedCharacter, SavedModuleStage } from '../../character/saved';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { bundledRules } from '../../rules-engine/rules-files';
@@ -34,37 +35,68 @@ async function bloodSpiritOrigin(campaign: number, caste: string) {
   return view;
 }
 
+function farmChildhood(campaign: number, caste: string, module: 'module-2:farm' | 'module-2:mercenary-brat'): SavedCharacter {
+  const pirate = caste === 'Dark Caste (Independent/Pirate)';
+  const lifeEvent = { roll: 6, rerolls: 0, applyModifiers: true, accepted: false, modifiers: [], shares: [] };
+  const second: SavedModuleStage = {
+    stage: 2, module, experience: EMPTY_EXPERIENCE, lifeEvent
+  };
+  return {
+    format: SAVED_FORMAT, version: SAVED_VERSION,
+    vitals: { name: '', startingYear: campaign, startingAge: 25, goldenCentury: true, targetExperience: 5000 },
+    stage0: {
+      affiliation: {
+        affiliation: 'affiliation:homeworld-clan', subaffiliation: 'subaffiliation:clan-blood-spirit',
+        experience: EMPTY_EXPERIENCE, subaffiliationExperience: EMPTY_EXPERIENCE,
+        overlay: pirate ? 'subaffiliation:independent-pirate' : 'caste:warrior-other',
+        overlayExperience: pirate ? {
+          ...EMPTY_EXPERIENCE, params: [{ subskill: 'Test' }],
+          picks: [['skill:acting', 'skill:escape-artist', 'skill:martial-arts'].map(option => ({ option }))]
+        } : EMPTY_EXPERIENCE
+      },
+      language: { option: 'skill:language{subskill=English}' }
+    },
+    stages: [{
+      stage: 1, module: 'module-1:farm',
+      experience: {
+        ...EMPTY_EXPERIENCE, or: [{ option: 'skill:animal-handling{subskill=herding}' }],
+        picks: [
+          [{ params: { subskill: 'Test' } }, { params: { subskill: 'Test' } }],
+          ['strength', 'body', 'dexterity', 'reflexes'].map(stat => ({ option: 'attribute:' + stat }))
+        ]
+      },
+      lifeEvent: {
+        ...lifeEvent, accepted: true,
+        modifiers: [{ label: 'Low-Class Life', value: -1 },
+          ...pirate ? [] : [{ label: 'Minor Periphery State or Homeworld Clan', value: -1 }]],
+        shares: [{ pick: { option: 'attribute:strength' }, quantity: pirate ? -25 : -50 }]
+      }
+    }, second]
+  };
+}
+
 describe('Golden Century character persistence: origins and childhood', () => {
   beforeEach(configureBundledOrigins);
 
   // Golden Century p. 19: childhood exclusions follow the campaign, including after the Pirate change.
   it.each([[2800, 'Dark Caste (Independent/Pirate)'], [2950, 'Warrior (Other)']] as const)(
     'enforces childhood exclusions for %i with %s', async (campaign, caste) => {
-      const view = await bloodSpiritOrigin(campaign, caste);
+      const view = await newCharacter();
+      const character = view.componentInstance;
+      const saved = farmChildhood(campaign, caste, 'module-2:mercenary-brat');
+      expect(character.restore(saved)).toContainEqual(expect.stringContaining("the background 'module-2:mercenary-brat' isn't offered"));
+      await settle(view);
+      expect(character.stageTwo?.currentModule).toBeUndefined();
+      expect(character.stageOne?.isComplete).toBe(true);
       const childhood = optionTexts(one(view, '#bkg1'));
       expect(childhood).not.toContain('Born Mercenary Brat');
       expect(childhood).not.toContain('Nobility');
-      await chooseText(view, '#bkg1', 'Farm');
-      const first = one(view, 'app-module-stage');
-      await fillChoices(view, first);
-      one<HTMLInputElement>(view, 'app-module-stage #accept').click();
-      await settle(view);
-      await fillChoices(view, first);
-      expect(view.componentInstance.stageOne?.isComplete).toBe(true);
       expect(optionTexts(one(view, '#bkg2'))).not.toContain('Mercenary Brat');
-      await chooseText(view, '#bkg2', 'Farm');
-      const saved = view.componentInstance.snapshot()!;
-      const loaded = await newCharacter();
-      expect(loaded.componentInstance.restore(saved)).toEqual([]);
-      await settle(loaded);
-      expect(loaded.componentInstance.stageTwo?.currentModule?.Id).toBe('module-2:farm');
-      expect(optionTexts(one(loaded, '#bkg2'))).not.toContain('Mercenary Brat');
-      const second = saved.stages.find(s => s.stage === 2);
-      if (second?.stage !== 2) throw new Error('Missing Stage 2');
-      second.module = 'module-2:mercenary-brat';
-      const blocked = await newCharacter();
-      expect(blocked.componentInstance.restore(saved)).toContainEqual(expect.stringContaining("the background 'module-2:mercenary-brat' isn't offered"));
-      expect(blocked.componentInstance.stageTwo?.currentModule).toBeUndefined();
+
+      expect(character.restore(farmChildhood(campaign, caste, 'module-2:farm'))).toEqual([]);
+      await settle(view);
+      expect(character.stageTwo?.currentModule?.Id).toBe('module-2:farm');
+      expect(optionTexts(one(view, '#bkg2'))).not.toContain('Mercenary Brat');
     });
 
   it('keeps ordinary childhood choices in the same campaign years', async () => {

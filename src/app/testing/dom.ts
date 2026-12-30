@@ -29,9 +29,13 @@ export async function choose(fixture: ComponentFixture<unknown>, select: HTMLSel
   // A form control listens for changes only once it is registered, which happens asynchronously.
   await fixture.whenStable();
   const element = typeof select === 'string' ? one<HTMLSelectElement>(fixture, select) : select;
+  await selectOption(fixture, element, index);
+}
+
+function selectOption(fixture: ComponentFixture<unknown>, element: HTMLSelectElement, index: number) {
   element.selectedIndex = index;
   element.dispatchEvent(new Event('change'));
-  await settle(fixture);
+  return settle(fixture);
 }
 
 /** Picks the option of a select whose text is this, and updates the view. */
@@ -40,7 +44,7 @@ export async function chooseText(fixture: ComponentFixture<unknown>, select: HTM
   const element = typeof select === 'string' ? one<HTMLSelectElement>(fixture, select) : select;
   const index = [...element.options].findIndex(option => option.textContent?.trim() === text);
   if (index < 0) throw new Error(`No option '${text}' in [${[...element.options].map(option => option.textContent?.trim()).join(', ')}]`);
-  await choose(fixture, element, index);
+  await selectOption(fixture, element, index);
 }
 
 /** Types into a text box and leaves it, and updates the view. */
