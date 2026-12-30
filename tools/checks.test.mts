@@ -1,3 +1,6 @@
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { audit, auditReport, inventorySync, ruleFollowUpNotes, rulePlaceholders, timeline, transcriptSync } from './checks.mts';
@@ -49,4 +52,29 @@ test('rulePlaceholders and inventorySync detect Page 0, TODOs, and inventory ID 
   const missingRepo = transcriptSync([], 'nonexistent-transcripts-path');
   assert.equal(missingRepo.checked, 0);
   assert.ok(missingRepo.warnings.length === 1);
+
+  const dir = mkdtempSync(join(tmpdir(), 'tsync-'));
+  try {
+    mkdirSync(join(dir, 'rules'));
+    writeFileSync(
+      join(dir, 'rules/sample.md'),
+      '### Test State\n* **Module Cost:** 150 XP\n| Category | Details |\n| --- | --- |\n| **Attributes** | - WIL (+50 XP) |\n',
+    );
+    const ok = transcriptSync(
+      [{ Id: 'affiliation:test', Timeline: [{ From: 3000, Add: { Label: 'Test State', Cost: 150, Experience: [{ Stat: 'attribute:willpower', Quantity: 50 }] } as never }] }],
+      dir,
+      [],
+      [{ Id: 'attribute:willpower', Label: 'Willpower' }],
+    );
+    assert.deepEqual(ok.warnings, []);
+    const bad = transcriptSync(
+      [{ Id: 'affiliation:test', Timeline: [{ From: 3000, Add: { Label: 'Test State', Cost: 150, Experience: [{ Stat: 'attribute:willpower', Quantity: 25 }] } as never }] }],
+      dir,
+      [],
+      [{ Id: 'attribute:willpower', Label: 'Willpower' }],
+    );
+    assert.match(bad.warnings.join('\n'), /fixed XP rows differ/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

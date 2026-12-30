@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { AffiliationInfo, TimelineEvent } from '../src/app/rules-engine/rules-data.ts';
+import type { AffiliationInfo, SubaffiliationInfo, TimelineEvent } from '../src/app/rules-engine/rules-data.ts';
 import { checkTimeline } from '../src/app/rules-engine/timeline.ts';
 import { REQUIRED_KEYS } from '../src/app/rules-engine/schema.ts';
 import { readRules } from './rules-files.mts';
@@ -182,38 +182,94 @@ function markdownFiles(dir: string): string[] {
   return out.sort();
 }
 
-/** Compare Module Cost in atow-transcripts affiliation Markdown against src/rules/affiliations.json. */
+const ATTR_MAP: Record<string, string> = {
+  str: 'attribute:strength', bod: 'attribute:body', dex: 'attribute:dexterity', rfl: 'attribute:reflexes',
+  int: 'attribute:intelligence', wil: 'attribute:willpower', cha: 'attribute:charisma', edg: 'attribute:edge',
+};
+
+function parseFixedXpRows(lines: string[], statByLabel: Map<string, string>): { stat: string, qty: number }[] {
+  const awards: { stat: string, qty: number }[] = [];
+  for (const line of lines) {
+    const row = line.match(/^\|\s*\*\*(?:Attributes|Traits|Skills)\*\*\s*\|\s*(.+?)\s*\|$/i);
+    if (!row) continue;
+    for (const part of row[1].split(/<br\s*\/?>/i)) {
+      if (/&emsp;|choose\b/i.test(part)) continue;
+      const m = part.trim().match(/^-\s+(.+?)\s+\(([+-]?\d+)\s*XP\)$/i);
+      if (!m) continue;
+      const rawName = m[1].split('/')[0].trim().toLowerCase();
+      const qty = Number(m[2]);
+      const stat = ATTR_MAP[rawName] ?? statByLabel.get(rawName);
+      if (stat) awards.push({ stat, qty });
+    }
+  }
+  return awards;
+}
+
+/** Compare Module Cost and Category/Details XP awards in atow-transcripts against src/rules/affiliations.json. */
 export function transcriptSync(
   affiliations: { Id: string, Timeline: TimelineEvent<AffiliationInfo>[] }[],
   transcriptsRoot: string,
+  subaffiliations: { Id: string, Timeline: TimelineEvent<SubaffiliationInfo>[] }[] = [],
+  catalogStats: { Id: string, Label: string }[] = [],
 ): { checked: number, warnings: string[] } {
   const rulesDir = resolve(transcriptsRoot, 'rules');
   if (!existsSync(rulesDir)) return { checked: 0, warnings: ['Missing sibling ../atow-transcripts/rules'] };
-  const byLabel = new Map<string, number[]>();
-  for (const aff of affiliations) {
-    for (const ev of aff.Timeline) {
+  const statByLabel = new Map(catalogStats.map(s => [s.Label.toLowerCase(), s.Id]));
+  const byLabel = new Map<string, { cost?: number, xp: { stat: string, qty: number }[] }[]>();
+  const addTimeline = (timeline: TimelineEvent<{ Label?: string, Cost?: number, Experience?: { Stat?: string, Quantity?: number }[] }>[]) => {
+    for (const ev of timeline) {
       const info = 'Add' in ev ? ev.Add : 'Set' in ev ? ev.Set : undefined;
-      if (info?.Label && typeof info.Cost === 'number') {
-        const key = info.Label.toLowerCase();
-        byLabel.set(key, [...(byLabel.get(key) ?? []), info.Cost]);
-      }
+      if (!info?.Label) continue;
+      const key = info.Label.toLowerCase();
+      const xp = (info.Experience ?? [])
+        .filter((e): e is { Stat: string, Quantity: number } => typeof e.Stat === 'string' && typeof e.Quantity === 'number')
+        .map(e => ({ stat: e.Stat, qty: e.Quantity }));
+      byLabel.set(key, [...(byLabel.get(key) ?? []), { cost: info.Cost, xp }]);
     }
-  }
+  };
+  affiliations.forEach(a => addTimeline(a.Timeline as TimelineEvent<{ Label?: string, Cost?: number, Experience?: { Stat?: string, Quantity?: number }[] }>[]));
+  subaffiliations.forEach(s => addTimeline(s.Timeline as TimelineEvent<{ Label?: string, Cost?: number, Experience?: { Stat?: string, Quantity?: number }[] }>[]));
+
   const warnings: string[] = [];
   let checked = 0;
   for (const full of markdownFiles(rulesDir)) {
     const rel = relative(transcriptsRoot, full).replaceAll('\\', '/');
-    const text = readFileSync(full, 'utf8');
-    let heading = '';
-    for (const line of text.split(/\r?\n/)) {
-      const h = line.match(/^###\s+(.+)$/);
-      if (h) { heading = h[1].replace(/\s*\([^)]*\)\s*$/, '').trim().toLowerCase(); continue; }
-      const cost = line.match(/^\*\s+\*\*Module Cost:\*\*\s*(\d+)\s*XP\b/i);
-      if (cost && heading && byLabel.has(heading)) {
+    const lines = readFileSync(full, 'utf8').split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      const h = lines[i].match(/^(###|#####)\s+(.+)$/);
+      if (!h) continue;
+      const depth = h[1].length;
+      const name = h[2].replace(/\s*\([^)]*\)\s*$/, '').trim().toLowerCase();
+      const entries = byLabel.get(name);
+      if (!entries) continue;
+      let end = lines.length;
+      for (let j = i + 1; j < lines.length; j++) {
+        const next = lines[j].match(/^(#{1,5})\s+/);
+        if (next && (next[1].length <= depth || (depth === 3 && next[1].length === 4 && /Sub-?Affiliations/i.test(lines[j])))) {
+          end = j;
+          break;
+        }
+      }
+      const section = lines.slice(i + 1, end);
+      if (depth === 3) {
+        const costLine = section.find(l => /^\*\s+\*\*Module Cost:\*\*\s*(\d+)\s*XP\b/i.test(l));
+        const m = costLine?.match(/^\*\s+\*\*Module Cost:\*\*\s*(\d+)\s*XP\b/i);
+        if (m) {
+          checked++;
+          const expected = Number(m[1]);
+          const costs = entries.map(e => e.cost).filter((c): c is number => typeof c === 'number');
+          if (costs.length && !costs.includes(expected)) {
+            warnings.push(`${rel}: '${name}' Module Cost ${expected} XP not found in affiliations.json (${costs.join(', ')})`);
+          }
+        }
+      }
+      const parsedXp = parseFixedXpRows(section, statByLabel);
+      if (parsedXp.length && statByLabel.size) {
         checked++;
-        const expected = Number(cost[1]);
-        if (!byLabel.get(heading)!.includes(expected)) {
-          warnings.push(`${rel}: '${heading}' Module Cost ${expected} XP not found in affiliations.json (${byLabel.get(heading)!.join(', ')})`);
+        const matchedAnySnapshot = entries.some(entry =>
+          parsedXp.every(p => entry.xp.some(e => e.stat === p.stat && e.qty === p.qty)));
+        if (!matchedAnySnapshot) {
+          warnings.push(`${rel}:${i + 1} '${name}' fixed XP rows differ from affiliations.json`);
         }
       }
     }
@@ -294,7 +350,13 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   const result = command === 'check-timelines'
     ? timelines()
     : command === 'check-transcript-sync'
-      ? { ...transcriptSync(readRules().affiliations.Affiliations, resolve(repoRoot, '../atow-transcripts')), errors: [] as string[] }
+      ? (() => {
+          const rules = readRules();
+          return {
+            ...transcriptSync(rules.affiliations.Affiliations, resolve(repoRoot, '../atow-transcripts'), rules.affiliations.Subaffiliations, rules.catalog.Stats),
+            errors: [] as string[],
+          };
+        })()
       : auditReport(read('RULES-AUDIT.md'), read('RULES-HANDOFF.md'), repoRoot);
   if (process.argv.includes('--json')) console.log(JSON.stringify(result));
   else {
