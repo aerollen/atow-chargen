@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { audit, auditReport, inventorySync, ruleFollowUpNotes, rulePlaceholders, timeline } from './checks.mts';
+import { audit, auditReport, inventorySync, ruleFollowUpNotes, rulePlaceholders, timeline, transcriptSync } from './checks.mts';
 
 test('expand ranges, detect contradictions and count drift', () => {
   const handoff = '**Open audit inventory:** 3 tracked finding IDs remain open or partial: A01–A02.\n## Recommended next work\n**Next: A01**';
@@ -45,4 +45,8 @@ test('rulePlaceholders and inventorySync detect Page 0, TODOs, and inventory ID 
   );
   assert.deepEqual(sync.errors, ["RULES-AUDIT-INVENTORY.md: Present ID 'affiliation:missing' missing from rules JSON"]);
   assert.deepEqual(sync.warnings, ["RULES-AUDIT-INVENTORY.md: Missing ID 'affiliation:present' already exists in rules JSON"]);
+
+  const missingRepo = transcriptSync([], 'nonexistent-transcripts-path');
+  assert.equal(missingRepo.checked, 0);
+  assert.ok(missingRepo.warnings.length === 1);
 });

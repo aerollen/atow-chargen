@@ -16,20 +16,32 @@ function git(...args: string[]) {
   return execFileSync('git', args, { encoding: 'utf8' }).split('\0').filter(Boolean);
 }
 
-function run(...args: string[]) {
-  const result = spawnSync(process.execPath, args, { stdio: 'inherit' });
+function run(quiet: boolean, ...args: string[]) {
+  const result = spawnSync(process.execPath, args, quiet ? { encoding: 'utf8' } : { stdio: 'inherit' });
   if (result.error) throw result.error;
-  if (result.status !== 0) process.exit(result.status ?? 1);
+  if (result.status !== 0) {
+    if (quiet) {
+      if (result.stdout) process.stdout.write(result.stdout);
+      if (result.stderr) process.stderr.write(result.stderr);
+    }
+    process.exit(result.status ?? 1);
+  }
 }
 
 function verify(args: string[]) {
+  const quiet = args.includes('--failures-only');
+  const rest = args.filter(a => a !== '--failures-only');
   const npm = process.env['npm_execpath']!;
-  if (!args.length) return run(npm, 'run', 'rules:verify:full');
+  if (!rest.length) {
+    run(quiet, npm, 'run', 'rules:verify:full');
+    if (quiet) console.log('ALL PASSED');
+    return;
+  }
   let base = 'HEAD';
-  if (args.length === 2 && args[0] === '--since' && args[1]) {
-    base = git('rev-parse', '--verify', '--end-of-options', args[1] + '^{commit}')[0].trim();
-  } else if (args.length !== 1 || args[0] !== '--changed') {
-    throw Error('Usage: npm run rules:verify -- [--changed | --since <ref>]');
+  if (rest.length === 2 && rest[0] === '--since' && rest[1]) {
+    base = git('rev-parse', '--verify', '--end-of-options', rest[1] + '^{commit}')[0].trim();
+  } else if (rest.length !== 1 || rest[0] !== '--changed') {
+    throw Error('Usage: npm run rules:verify -- [--changed | --since <ref>] [--failures-only]');
   }
   const paths = [
     ...git('diff', '--name-only', '-z', base, '--'),
@@ -37,15 +49,19 @@ function verify(args: string[]) {
   ];
   if (!paths.length) return console.log('No changes since ' + base);
   const specs = focusedSpecs(paths);
-  console.log('Focused verification: no production build; shared dependencies are not traced.');
-  run(npm, 'run', 'rules:checks');
+  if (!quiet) console.log('Focused verification: no production build; shared dependencies are not traced.');
+  run(quiet, npm, 'run', 'rules:checks');
   if (!specs.length) {
-    if (!paths.some(path => path.startsWith('src/'))) return console.log('No application changes; skipping Angular tests.');
-    console.log('No matching specs for source changes; running all Angular tests.');
-  } else {
+    if (!paths.some(path => path.startsWith('src/'))) {
+      console.log(quiet ? 'ALL PASSED' : 'No application changes; skipping Angular tests.');
+      return;
+    }
+    if (!quiet) console.log('No matching specs for source changes; running all Angular tests.');
+  } else if (!quiet) {
     console.log('Running only changed and adjacent specs:', specs.join(', '));
   }
-  run('node_modules/@angular/cli/bin/ng.js', 'test', '--watch=false', ...specs.map(path => '--include=' + path));
+  run(quiet, 'node_modules/@angular/cli/bin/ng.js', 'test', '--watch=false', ...specs.map(path => '--include=' + path));
+  if (quiet) console.log('ALL PASSED');
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) verify(process.argv.slice(2));

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { TimelineEvent } from '../src/app/rules-engine/rules-data.ts';
+import type { AffiliationInfo, TimelineEvent } from '../src/app/rules-engine/rules-data.ts';
 import { checkTimeline } from '../src/app/rules-engine/timeline.ts';
 import { REQUIRED_KEYS } from '../src/app/rules-engine/schema.ts';
 import { readRules } from './rules-files.mts';
@@ -172,6 +172,52 @@ export function inventorySync(inventoryMd: string, files: unknown): { errors: st
   return { errors, warnings };
 }
 
+/** Compare Module Cost in atow-transcripts affiliation Markdown against src/rules/affiliations.json. */
+export function transcriptSync(
+  affiliations: { Id: string, Timeline: TimelineEvent<AffiliationInfo>[] }[],
+  transcriptsRoot: string,
+): { checked: number, warnings: string[] } {
+  if (!existsSync(transcriptsRoot)) return { checked: 0, warnings: ['Missing sibling ../atow-transcripts'] };
+  const byLabel = new Map<string, number[]>();
+  for (const aff of affiliations) {
+    for (const ev of aff.Timeline) {
+      const info = 'Add' in ev ? ev.Add : 'Set' in ev ? ev.Set : undefined;
+      if (info?.Label && typeof info.Cost === 'number') {
+        const key = info.Label.toLowerCase();
+        byLabel.set(key, [...(byLabel.get(key) ?? []), info.Cost]);
+      }
+    }
+  }
+  const warnings: string[] = [];
+  let checked = 0;
+  const sources = [
+    'rules/atimeofwar/affiliations.md',
+    'rules/erareport2750.md',
+    'rules/erareport3052.md',
+    'rules/erareport3062.md',
+    'rules/erareport3145/affiliations.md',
+  ];
+  for (const rel of sources) {
+    const full = resolve(transcriptsRoot, rel);
+    if (!existsSync(full)) continue;
+    const text = readFileSync(full, 'utf8');
+    let heading = '';
+    for (const line of text.split(/\r?\n/)) {
+      const h = line.match(/^###\s+(.+)$/);
+      if (h) { heading = h[1].replace(/\s*\([^)]*\)\s*$/, '').trim().toLowerCase(); continue; }
+      const cost = line.match(/^\*\s+\*\*Module Cost:\*\*\s*(\d+)\s*XP\b/i);
+      if (cost && heading && byLabel.has(heading)) {
+        checked++;
+        const expected = Number(cost[1]);
+        if (!byLabel.get(heading)!.includes(expected)) {
+          warnings.push(`${rel}: '${heading}' Module Cost ${expected} XP not found in affiliations.json (${byLabel.get(heading)!.join(', ')})`);
+        }
+      }
+    }
+  }
+  return { checked, warnings };
+}
+
 export function auditReport(source: string, handoff: string, repoRoot?: string) {
   const issues = audit(source, handoff);
   const warnings = issues.filter(x => x.includes('occurs in completed and further work'));
@@ -238,10 +284,15 @@ function timelines() {
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   const read = (name: string) => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
   const command = process.argv[2];
-  if (command !== 'check-audit' && command !== 'check-timelines') throw Error('Expected check-audit or check-timelines');
+  if (command !== 'check-audit' && command !== 'check-timelines' && command !== 'check-transcript-sync') {
+    throw Error('Expected check-audit, check-timelines, or check-transcript-sync');
+  }
+  const repoRoot = resolve(new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
   const result = command === 'check-timelines'
     ? timelines()
-    : auditReport(read('RULES-AUDIT.md'), read('RULES-HANDOFF.md'), resolve(new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')));
+    : command === 'check-transcript-sync'
+      ? { ...transcriptSync(readRules().affiliations.Affiliations, resolve(repoRoot, '../atow-transcripts')), errors: [] as string[] }
+      : auditReport(read('RULES-AUDIT.md'), read('RULES-HANDOFF.md'), repoRoot);
   if (process.argv.includes('--json')) console.log(JSON.stringify(result));
   else {
     console.log(command + ': ' + result.checked + ' checked');
