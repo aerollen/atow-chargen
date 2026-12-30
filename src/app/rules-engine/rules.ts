@@ -12,7 +12,14 @@ import { expandExperience, fieldExperience } from './experience';
 
 export type Subaffiliation = SubaffiliationInfo & { Id: TagId, Parent: TagId };
 export type PrimaryAffiliation = AffiliationInfo & { Id: TagId, Subaffiliations: Subaffiliation[] };
-export type AffiliationContext = { birthYear: number, campaignYear: number, goldenCentury?: boolean };
+export type CampaignTheater = 'inner-sphere' | 'outside-inner-sphere';
+
+export type AffiliationContext = {
+  birthYear: number,
+  campaignYear: number,
+  goldenCentury?: boolean,
+  campaignTheater?: CampaignTheater,
+};
 
 /** Era Digest: Golden Century, Creating Characters in the Golden Century. */
 export function goldenCenturyYear(year: number): boolean {
@@ -23,10 +30,7 @@ export function goldenCenturyYear(year: number): boolean {
 function clanPackageYear(id: TagId, campaign: number): number | undefined {
   // FM:3085, post-Jihad period. Later age profiles have their own date limits.
   if (campaign < 3048 || campaign > 3100) return undefined;
-  if (id === 'affiliation:invading-clan' || id === 'affiliation:homeworld-clan') {
-    // Core roster fallback, not a migration date for individual Clans.
-    return campaign > 3062 && campaign < 3076 ? 3076 : campaign;
-  }
+  if (id === 'affiliation:invading-clan' || id === 'affiliation:homeworld-clan') return campaign;
   // FM:3085, Inner Sphere Clans: creation after 3080 redirects Ghost Bear and Snow Raven.
   if (campaign > 3080 && (id === 'affiliation:ghost-bear-dominion' || id === 'affiliation:raven-alliance'))
     return campaign;
@@ -288,9 +292,12 @@ export class Rules {
   affiliations(year: Year, context?: AffiliationContext, excluded: readonly TagId[] = []): PrimaryAffiliation[] {
     const homeworlds = context?.goldenCentury && goldenCenturyYear(context.campaignYear);
     const campaign = context?.campaignYear ?? year;
+    const innerSpherePost3085 = context?.campaignTheater === 'inner-sphere' && campaign > 3085;
     return this.files.affiliations.Affiliations.flatMap(entity => {
       // Affiliation Restrictions: the campaign selects the package, even for earlier births.
       if (homeworlds && entity.Id !== 'affiliation:homeworld-clan') return [];
+      // FM:3085 p. 241: Homeworld Clans and Deep Periphery are unavailable for Inner Sphere campaigns after 3085.
+      if (innerSpherePost3085 && (entity.Id === 'affiliation:homeworld-clan' || entity.Id === 'affiliation:deep-periphery')) return [];
       const age = context && context.campaignYear - context.birthYear;
       const profile = context && age !== undefined && age >= 0 ? entity.CampaignProfiles?.find(p =>
         context.campaignYear >= p.From && context.campaignYear <= p.Through && age >= p.MinAge && (p.MaxAge === undefined || age <= p.MaxAge)) : undefined;
@@ -306,7 +313,10 @@ export class Rules {
           const subYear = profile?.SubaffiliationCampaignYears?.includes(sub.Id) && context ? this.year(context.campaignYear) ?? rulesYear : rulesYear;
           // Core p. 63: late recruits choose another affiliation.
           if (excluded.length && sub.Id === 'subaffiliation:independent-mercenary') return [];
-          const info = present(sub, subYear);
+          // Core p. 62 uses birth even on a later affiliation change. FM:3085 separately limits creation.
+          const venusian = sub.Id === 'subaffiliation:terran-venusian-citizen';
+          if (venusian && campaign > 3075) return [];
+          const info = present(sub, venusian && context ? this.year(context.birthYear) ?? subYear : subYear);
           const shared = [info?.OverlaySet, ...(info?.AdditionalOverlaySets ?? [])].flatMap(ref => {
             if (!ref) return [];
             const id = typeof ref === 'string' ? ref : ref.Id;

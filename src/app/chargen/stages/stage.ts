@@ -6,6 +6,7 @@ import { Award, Bindings } from '../../rules-engine/experience';
 import { SuggestedModifier } from '../../rules-engine/life-events';
 import { Citation, Experience, Requirement, StageText } from '../../rules-engine/rules-data';
 import { RulesService } from '../../rules-engine/rules.service';
+import { CampaignTheater } from '../../rules-engine/rules';
 import { TagId } from '../../rules-engine/tags/tags';
 import { Year } from '../../rules-engine/year';
 import { Report, SavedAffiliation, SavedLifeEvent, SavedStage } from '../../character/saved';
@@ -37,6 +38,7 @@ export abstract class StageComponent {
   @Input({ required: true }) birthYear!: Year;
   @Input() campaignYear?: Year;
   @Input() goldenCentury = false;
+  @Input() campaignTheater?: CampaignTheater;
 
   @Output() complete = new EventEmitter<Award[]>();
   @Output() changed = new EventEmitter<void>();

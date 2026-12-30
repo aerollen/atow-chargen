@@ -73,7 +73,7 @@ describe('module eligibility', () => {
     const reachable = rules.affiliations(rules.year(3076)!).filter(primary =>
       applicable(entries, { registry: rules.tags, known: 'all', tags: [primary.Id] }).length);
     expect(reachable.map(a => a.Id).sort()).toEqual(['affiliation:capellan-confederation', 'affiliation:comstar',
-      'affiliation:draconis-combine', 'affiliation:federated-suns', 'affiliation:free-rasalhague', 'affiliation:free-worlds-league', 'affiliation:lyran-alliance', 'affiliation:word-of-blake']);
+      'affiliation:draconis-combine', 'affiliation:federated-suns', 'affiliation:free-rasalhague', 'affiliation:free-worlds-league', 'affiliation:lyran-alliance', 'affiliation:terran', 'affiliation:word-of-blake']);
   });
 
   it('adds only the matching Guerilla Insurgent package to shared awards (core pp. 77–78)', () => {
@@ -127,6 +127,32 @@ describe('module eligibility', () => {
   );
 });
 
+describe('Covert Operations after a Tour of Duty', () => {
+  // Core Covert Operations: a prior Tour needs 150 XP in either stat, not their sum.
+  it.each(['trait:connections', 'skill:leadership'] as const)('checks raw %s XP for Tour entry', Stat => {
+    const tour = moduleAt('tour-of-duty');
+    const covert = moduleAt('covert-operations');
+    const context = { registry: rules.tags, known: 'all' as const, tags: ['location:inner-sphere', 'field:infantry'] as const };
+    expect(evaluate(tour.Prereq!, context)).toBe(true);
+    const eligible = (Quantity: number, served = true, paralysis = false) => {
+      const ledger = XpLedger.fromAwards(rules.catalog, [
+        { Stat, Quantity },
+        { Stat: Stat === 'skill:leadership' ? 'trait:connections' : 'skill:leadership', Quantity: 25 },
+        { Stat: 'trait:combat-paralysis', Quantity: paralysis ? -400 : 0 }
+      ]);
+      return evaluate(covert.Prereq!, {
+        ...context, tags: served ? [...context.tags, tour.Id] : context.tags,
+        stats: { catalog: rules.catalog, totals: ledger.totals }
+      });
+    };
+    expect(eligible(149)).toBe(false);
+    expect(eligible(150)).toBe(true);
+    expect(eligible(151)).toBe(true);
+    expect(eligible(150, false)).toBe(false);
+    expect(eligible(150, true, true)).toBe(false);
+  });
+});
+
 describe('careers and service', () => {
   it.each([2788, 2951, 3076])('replaces normal Covert affiliation awards with the complete Independent package in %s', year => {
     const entries = moduleAt('covert-operations', year).Experience;
@@ -173,7 +199,7 @@ describe('careers and service', () => {
 
   it.each([2788, 2951, 3076])('applies complete Covert faction packages in %s', year => {
     const packages: [string[], [string, number, string?][]][] = [
-      [['affiliation:comstar', 'affiliation:word-of-blake', 'affiliation:terran-hegemony'], [
+      [['affiliation:comstar', 'affiliation:word-of-blake', 'affiliation:terran-hegemony', 'affiliation:terran'], [
         ['attribute:intelligence',25], ['trait:combat-sense',50], ['trait:fast-learner',50], ['trait:impatient',-50], ['trait:reputation',-50],
         ['skill:administration',50], ['skill:communications',50,'*'], ['skill:computers',50], ['skill:cryptography',60], ['skill:interrogation',75], ['skill:small-arms',50], ['skill:strategy',50], ['skill:tactics',40,'*'], ['skill:technician',50,'*']
       ]],

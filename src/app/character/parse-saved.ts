@@ -124,6 +124,7 @@ const schema = {
         name: { type: 'string' },
         startingYear: { type: 'number' },
         goldenCentury: { type: 'boolean' },
+        campaignTheater: { type: 'string', enum: ['inner-sphere', 'outside-inner-sphere'] },
         startingAge: { type: 'number' },
         targetExperience: { type: 'number' },
         archetype: { type: 'string' }

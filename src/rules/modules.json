@@ -3366,7 +3366,7 @@
               "Page": 74,
               "Notes": [
                 "Career subskill is originally restricted to Non-Military.",
-                "Changed four skills from choosen field to any four skills."
+                "Four skills come from one held Field (career relevance checked manually), or 80 flexible XP if no Field is held."
               ]
             }
           }
@@ -3548,7 +3548,7 @@
                 {"Stat":"skill:support-weapons","Quantity":30},
                 {"Stat":"skill:tactics","Params":{"subskill":{"Choose":true}},"Quantity":30}
               ]},
-              {"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]},"Experience":[
+              {"If":{"And":[{"Or":[{"Tag":"affiliation:comstar"},{"Tag":"affiliation:word-of-blake"},{"Tag":"affiliation:terran-hegemony"},{"Tag":"affiliation:terran"}]},{"Not":{"Tag":"choice:covert-independent-current"}}]},"Experience":[
                 {"Stat":"attribute:intelligence","Quantity":25},
                 {"Stat":"trait:combat-sense","Quantity":50},
                 {"Stat":"trait:fast-learner","Quantity":50},

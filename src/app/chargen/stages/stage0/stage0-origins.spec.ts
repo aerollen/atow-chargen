@@ -8,7 +8,7 @@ import { lifeEventModifiers } from '../../../rules-engine/life-events';
 import { bundledRules } from '../../../rules-engine/rules-files';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { provideTestRules } from '../../../rules-engine/testing/fixtures';
-import { chooseText, fillChoices, one, optionTexts, settle } from '../../../testing/dom';
+import { all, chooseText, fillChoices, one, optionTexts, settle, type } from '../../../testing/dom';
 import { Affiliation } from '../affiliation';
 import { availableModules, ModuleStageComponent } from '../module-stage/module-stage.component';
 import { Stage3Component } from '../stage3/stage3.component';
@@ -49,6 +49,55 @@ describe('Rim Worlds Republic origins', () => {
       { Stat: 'trait:compulsion', Params: { trigger: 'Distrust of the Star League' }, Quantity: -25 },
       { Stat: 'trait:equipped', Quantity: -40 }
     ]));
+  });
+});
+
+describe('Terran origins', () => {
+  it('requires two distinct languages other than English', async () => {
+    const view = originFixture('Terran', 'Lunar Citizen', 3075, 25);
+    await fillChoices(view);
+    const [first, second] = all<HTMLInputElement>(view, 'app-stage0-aff app-pick-exp input[type="text"]');
+    await type(view, first, 'French');
+    await type(view, second, 'English');
+    expect(view.componentInstance.isComplete).toBe(false);
+    await type(view, second, 'french');
+    expect(view.componentInstance.isComplete).toBe(false);
+    await type(view, second, 'Italian');
+    expect(view.componentInstance.isComplete).toBe(true);
+  });
+
+  // Core p. 62: Martian and Venusian citizens lose 10 XP from one of the two language picks.
+  it.each([
+    ['Belter', 'skill:zero-g-operations', 15],
+    ['Lunar Citizen', 'attribute:strength', -20],
+    ['Martian Citizen', 'trait:equipped', 65],
+    ['Outer System Citizen', 'attribute:reflexes', 20],
+    ['Terran Citizen', 'trait:wealth', 110],
+    ['Venusian Citizen', 'trait:thick-skinned', 75]
+  ] as const)('restores %s and its language choices', async (origin, Stat, Quantity) => {
+    const view = originFixture('Terran', origin, 3075, 25);
+    const stage = view.componentInstance;
+    const inputs = all<HTMLInputElement>(view, 'app-stage0-aff app-pick-exp input[type="text"]');
+    await type(view, inputs[0], 'German');
+    await type(view, inputs[1], 'French');
+    await fillChoices(view);
+    expect(stage.isComplete).toBe(true);
+    expect(stage.birthAffiliation!.tags()).toContain('origin:terran');
+    const awards = stage.affiliationExperience;
+    expect(awards).toContainEqual({ Stat, Quantity });
+    for (const subskill of ['German', 'French']) {
+      expect(awards).toContainEqual({ Stat: 'skill:language', Params: { subskill }, Quantity: 15 });
+    }
+    const losses = awards.filter(a => a.Stat === 'skill:language' && a.Quantity < 0);
+    expect(losses).toEqual(['Martian Citizen', 'Venusian Citizen'].includes(origin)
+      ? [{ Stat: 'skill:language', Params: { subskill: 'German' }, Quantity: -10 }] : []);
+    const saved = stage.snapshot();
+    stage.clearOrigin();
+    await settle(view);
+    stage.restore(saved, message => { throw new Error(message); });
+    await settle(view);
+    expect(stage.isComplete).toBe(true);
+    expect(stage.affiliationExperience).toEqual(awards);
   });
 });
 
@@ -111,6 +160,15 @@ describe('Covert Operations training paths', () => {
   // Core Higher Education: Family Training is Military; Police Academy is Intelligence/Police.
   it.each([
     ['Terran Hegemony', 'Belter', 2750, 75],
+    ['Terran', 'Lunar Citizen', 3076, 75],
+    ['Capellan Confederation', 'Capella Commonality', 3076, 50],
+    ['Draconis Combine', 'Pesht District', 3076, 60],
+    ['Federated Suns', 'Crucis March', 3076, 65],
+    ['Free Worlds League', 'Marik Commonwealth', 3076, 35],
+    ['Lyran Alliance', 'Coventry Province', 3076, 50],
+    // Both Republic origins use the 3076 birth package.
+    ['Free Rasalhague Republic', 'Ghost Bear Dominion', 3101, 25],
+    ['Free Rasalhague Republic', 'Clan War Expatriate', 3101, 25],
     ['Word of Blake', 'Crucis March', 3076, 75],
     ['ComStar', 'Crucis March', 3076, 75],
     ['ComStar', 'Crucis March', 3081, 75],
@@ -123,6 +181,7 @@ describe('Covert Operations training paths', () => {
   ] as const)('restores %s awards after training for a %s origin in %i', async (primary, region, campaign, Quantity) => {
     const order = primary === 'ComStar' || primary === 'Word of Blake';
     const birth = originFixture(order ? 'Federated Suns' : primary, region, campaign, 25);
+    if (primary === 'Terran') await type(birth, 'app-stage0-aff app-pick-exp input[type="text"]', 'French');
     await fillChoices(birth);
     if (order) {
       await chooseText(birth, '#order', primary);
@@ -145,11 +204,15 @@ describe('Covert Operations training paths', () => {
     work.componentRef.setInput('priorTags', training);
     await settle(work);
     await chooseText(work, '#bkg4', 'Covert Operations');
-    const award = { Stat: 'skill:interrogation', Quantity };
+    const investigation = primary === 'Federated Suns' || primary === 'Lyran Alliance';
+    const award = { Stat: investigation ? 'skill:investigation' : 'skill:interrogation', Quantity };
     expect(work.componentInstance.moduleExperience).toContainEqual(award);
     work.componentInstance.restore(work.componentInstance.snapshot(), issue => issues.push(issue));
     expect(issues).toEqual([]);
     expect(work.componentInstance.moduleExperience).toContainEqual(award);
+    if (primary === 'Free Rasalhague Republic') expect(work.componentInstance.moduleExperience).toContainEqual({
+      Stat: 'trait:compulsion', Params: { trigger: 'Rasalhague Pride' }, Quantity: -75
+    });
     if (order) expect(work.componentInstance.moduleExperience).not.toContainEqual({ Stat: 'skill:investigation', Quantity: 65 });
     work.componentInstance.changeCovertIndependent(true);
     await settle(work);

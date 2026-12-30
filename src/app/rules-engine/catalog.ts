@@ -91,7 +91,8 @@ export type CatalogData = {
  * - `{ Choose: 'History of {}' }`: the player picks the part where `{}` stands;
  * - `{ Bind: '<binding>' }`: filled from a binding, such as the affiliation's sub-skill.
  */
-export type ParamValue = string | { Choose: true | string | string[] } | { Bind: string };
+export type ParamChoice = { Choose: true | string | string[], Exclude?: string[] };
+export type ParamValue = string | ParamChoice | { Bind: string };
 
 export type StatRef = { Stat: StatId, Params?: Record<string, ParamValue> };
 export type StatInstance = { ref: StatRef, key: string, label: string };
@@ -112,7 +113,7 @@ export function kindOf(id: StatId): string {
   return id.slice(0, id.indexOf(':'));
 }
 
-export function isChoice(value: ParamValue | undefined): value is { Choose: true | string | string[] } {
+export function isChoice(value: ParamValue | undefined): value is ParamChoice {
   return typeof value === 'object' && 'Choose' in value;
 }
 
@@ -342,6 +343,12 @@ export class Catalog {
       if (typeof value.Choose === 'string') {
         if (!('Open' in domain)) return ['can only use a choice template when it takes free text'];
         if (value.Choose.split('{}').length !== 2) return [`template '${value.Choose}' needs exactly one {}`];
+      }
+      if (value.Exclude !== undefined) {
+        if (!('Open' in domain)) return ['can only exclude choices on a free-text parameter'];
+        if (!value.Exclude.length || value.Exclude.some(item => !item.trim()) || new Set(value.Exclude).size !== value.Exclude.length) {
+          return ['needs distinct nonempty excluded choices'];
+        }
       }
       return [];
     }

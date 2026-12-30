@@ -676,3 +676,39 @@ describe('biology and trait XP', () => {
     expect(component.ledger.xp({ Stat: 'trait:bloodmark' })).toBe(0);
   });
 });
+
+
+describe('Golden Century ordinary historical aptitude (F07)', () => {
+  it.each([2924, 2925])('applies MechWarrior Field Aptitude only from birth year 2901 through save and restore in campaign %i', async campaign => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const view = await newCharacter();
+    await type(view, '#startingYear', String(campaign), 'change');
+    await type(view, '#startingAge', '24', 'change');
+    one<HTMLInputElement>(view, '#goldenCentury').click();
+    await settle(view);
+    await chooseText(view, '#aff', 'Homeworld Clan');
+    await chooseText(view, '#subaff', 'Wolf');
+    await chooseText(view, '#caste', 'Warrior (Other)');
+    await fillChoices(view, one(view, 'app-stage0'));
+    await chooseText(view, '#bkg1', 'Trueborn Crèche');
+    await choose(view, one<HTMLSelectElement>(view, 'app-module-stage select[title="or"]'), 3);
+    const first = one(view, 'app-module-stage');
+    await fillChoices(view, first);
+    one<HTMLInputElement>(view, 'app-module-stage #accept').click();
+    await settle(view);
+    await fillChoices(view, first);
+
+    const component = view.componentInstance;
+    expect(component.ledger.phenotype.id).toBe('phenotype:mechwarrior');
+    const expected = campaign - 24 <= 2900 ? 0 : -1;
+    expect(component.aptitudeModifier({ Stat: 'skill:gunnery', Params: { subskill: 'mech' }, Quantity: 80 })).toBe(expected);
+    expect(component.aptitudeModifier({ Stat: 'skill:gunnery', Params: { subskill: 'aerospace' }, Quantity: 80 })).toBe(0);
+
+    const loaded = await newCharacter();
+    const saved = parseSavedCharacter(JSON.stringify(component.snapshot()));
+    if ('problems' in saved) throw new Error(saved.problems.join());
+    expect(loaded.componentInstance.restore(saved.character)).toEqual([]);
+    await settle(loaded);
+    expect(loaded.componentInstance.aptitudeModifier({ Stat: 'skill:gunnery', Params: { subskill: 'mech' }, Quantity: 80 })).toBe(expected);
+  });
+});

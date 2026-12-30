@@ -4,6 +4,7 @@ import { affiliationShare, darkCasteChange } from '../../../rules-engine/affilia
 import { StatRef } from '../../../rules-engine/catalog';
 import { Award, toAward } from '../../../rules-engine/experience';
 import { ArchetypeId, Requirement } from '../../../rules-engine/rules-data';
+import { CampaignTheater } from '../../../rules-engine/rules';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { Year } from '../../../rules-engine/year';
 import { OrExpComponent } from '../../../utils/or-exp/or-exp.component';
@@ -28,6 +29,7 @@ export class Stage0Component {
   @Input({ required: true }) startingYear!: Year;
   @Input() campaignYear?: Year;
   @Input() goldenCentury = false;
+  @Input() campaignTheater?: CampaignTheater;
   /** Not a requirement yet; it will drive suggestions. */
   @Input() archtype?: ArchetypeId;
 

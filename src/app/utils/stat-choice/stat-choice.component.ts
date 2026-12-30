@@ -97,7 +97,18 @@ export class StatChoiceComponent {
 
   onText(param: OpenParam, input: HTMLInputElement): void {
     const text = input.value.trim();
-    this.set(param, text ? fillTemplate(param, text) : undefined);
+    const filled = text ? fillTemplate(param, text) : undefined;
+    this.set(param, filled && !this.isExcluded(param, text, filled) ? filled : undefined);
+  }
+
+  private isExcluded(param: OpenParam, raw: string, filled: string): boolean {
+    if (!param.exclude?.length) return false;
+    const lowerRaw = raw.toLowerCase();
+    const lowerFilled = filled.toLowerCase();
+    return param.exclude.some(ex => {
+      const lowerEx = ex.toLowerCase();
+      return lowerEx === lowerRaw || lowerEx === lowerFilled;
+    });
   }
 
   onSelect(param: OpenParam, select: HTMLSelectElement): void {
@@ -118,7 +129,8 @@ export class StatChoiceComponent {
       const list = this.options(param);
       const [prefix, suffix] = param.template?.split('{}') ?? [];
       const invalidTemplate = param.template && (!value.startsWith(prefix) || !value.endsWith(suffix) || !value.slice(prefix.length, value.length - suffix.length).trim());
-      if (invalidTemplate || list && !list.some(option => option.Id === value)) report(`'${value}' is no longer offered for ${param.domain.Label ?? param.name}`);
+      const excluded = this.isExcluded(param, value, value);
+      if (invalidTemplate || excluded || list && !list.some(option => option.Id === value)) report(`'${value}' is no longer offered for ${param.domain.Label ?? param.name}`);
       else this.values[param.name] = value;
     }
     const subtype = this._ref.Stat === 'trait:natural-aptitude' && this.params.find(param => param.name === 'subskill');

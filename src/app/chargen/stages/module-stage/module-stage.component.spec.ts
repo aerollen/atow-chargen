@@ -62,6 +62,9 @@ it('requires Washout picks from one Field but allows Cloister picks across Field
   const ids = ['field:clan-cavalry', 'field:clan-elemental'] as const;
   expect(clanWarriorFieldPicksValid(picks.slice(0, 2), 'washout', ids, ids, [[picks[0]], [picks[1]]])).toBe(false);
   expect(clanWarriorFieldPicksValid(picks, 'cloister', ids, ids, [[picks[0]], picks.slice(1)])).toBe(true);
+  const mixed = [...ids, 'field:officer-training'] as const;
+  expect(clanWarriorFieldPicksValid(picks, 'cloister', mixed, mixed, [[picks[0]], [picks[1]], [picks[2]]])).toBe(false);
+  expect(clanWarriorFieldPicksValid(picks, 'cloister', mixed, ids, [[picks[0]], picks.slice(1)])).toBe(true);
 });
 
 it('checks service awards against acquired Fields, with a no-Field fallback and unknown provenance', () => {
@@ -747,7 +750,7 @@ describe('Field validation', () => {
     const rules = TestBed.inject(RulesService);
     const view = TestBed.createComponent(ModuleStageComponent);
     const stage = view.componentInstance;
-    const ids = ['field:clan-basic-training', 'field:clan-cavalry'];
+    const ids = ['field:clan-basic-training', 'field:clan-cavalry', 'field:officer-training'];
     const basic = [{ Stat: 'skill:martial-arts' }, { Stat: 'skill:small-arms' }];
     const branch = [{ Stat: 'skill:artillery' }, { Stat: 'skill:driving', Params: { subskill: 'ground' } }];
     view.componentRef.setInput('stage', 4);
@@ -756,7 +759,7 @@ describe('Field validation', () => {
     view.componentRef.setInput('campaignYear', year + 5);
     view.componentRef.setInput('priorTags', ['location:clan', 'location:inner-sphere', 'caste:warrior', ...ids]);
     view.componentRef.setInput('careerFieldIds', ids);
-    view.componentRef.setInput('careerFieldSkills', [basic, branch]);
+    view.componentRef.setInput('careerFieldSkills', [basic, branch, [{ Stat: 'skill:leadership' }]]);
     await settle(view);
     await chooseText(view, '#bkg4', 'Cloister Training');
     const picker = () => stage.exp!.pickChoices.last;
@@ -1242,6 +1245,42 @@ describe('naval and Trueborn training', () => {
       await settle(view);
       expect(stage.selectionEndsTooLate).toBe(true);
     });
+});
+
+describe('Sibko follow-up Tours', () => {
+  // Core pp. 67–68: only Freeborn mandates Clan affiliation for the next Stage 4.
+  it.each(['freeborn', 'trueborn'] as const)('restores the Clan Tour immediately after %s Sibko', async kind => {
+    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+    const rules = TestBed.inject(RulesService);
+    const sibko = rules.modules(rules.year(3066)!, 2).find(m => m.Id === `module-2:${kind}-sibko`)!;
+    expect(sibko.NextStage).toBe(4);
+    const view = TestBed.createComponent(ModuleStageComponent);
+    view.componentRef.setInput('stage', sibko.NextStage);
+    view.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(3076)));
+    view.componentRef.setInput('birthYear', rules.year(3056));
+    view.componentRef.setInput('campaignYear', 3079);
+    view.componentRef.setInput('priorTags', ['location:inner-sphere', 'location:clan', sibko.Id, 'field:clan-elemental']);
+    view.componentRef.setInput('previousTags', [sibko.Id, 'field:clan-elemental']);
+    await settle(view);
+    await chooseText(view, '#bkg4', 'Tour of Duty');
+    const stage = view.componentInstance;
+    expect(stage.currentOptions.some(o => o.Id === 'inner-sphere-tour')).toBe(kind === 'trueborn');
+    await chooseText(view, '#bkgopt4', 'Clan Tour');
+    const saved = stage.snapshot();
+    const issues: string[] = [];
+    stage.restore(saved, issue => issues.push(issue));
+    expect(issues).toEqual([]);
+    expect(stage.optionExperience).toContainEqual({ Stat: 'trait:bloodname', Quantity: 50 });
+    view.componentRef.setInput('previousTags', ['module-4:civilian-job']);
+    await settle(view);
+    await chooseText(view, '#bkgopt4', 'Inner Sphere Tour');
+    const laterTour = stage.snapshot();
+    view.componentRef.setInput('previousTags', [sibko.Id, 'field:clan-elemental']);
+    await settle(view);
+    stage.restore(laterTour, issue => issues.push(issue));
+    expect(issues).toEqual(kind === 'freeborn' ? [`the option 'inner-sphere-tour' isn't offered`] : []);
+    expect(stage.currentOptionId === 'inner-sphere-tour').toBe(kind === 'trueborn');
+  });
 });
 
 describe('review and Washout', () => {

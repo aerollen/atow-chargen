@@ -13,7 +13,8 @@ Browser-based life-path character generator for *BattleTech: A Time of War*
 - [Rules fixtures](src/app/rules-engine/testing/fixtures.ts): shared catalog, invented setting and rules providers.
 - `tools/`: verification scripts (`*.mts`).
 - `RULES-AUDIT.md`, `RULES-AUDIT-INVENTORY.md`, `RULES-HANDOFF.md`: findings, coverage, current work. `BACKLOG.md`: deferred features.
-- `../atow-transcripts` (sibling repo): source rules transcripts. If it's missing, stop and ask; don't rely on memory of the rules.
+- `../atow-transcripts` (private, unpublished sibling repo): source rules transcripts, source PDFs, and PDF/transcription skills (`pdf-inspection`, `rules-transcription`, `split-rules-markdown`). Never copy source PDFs, large verbatim text, or transcript/PDF skills into `atow-chargen`. If it's missing, stop and ask; don't rely on memory of the rules.
+- **Multi-root workspace (`../atow-local.code-workspace`):** `atow-chargen` is one sibling repo alongside `atow-transcripts` (and any future projects such as homebrew). Never place files, skills, or tools in `atow-chargen` merely because it is the active workspace/CWD; put each artifact in the repo that owns its domain.
 
 ## Commands
 - `npm ci`, `npm start`
@@ -29,6 +30,10 @@ Browser-based life-path character generator for *BattleTech: A Time of War*
 
 ## Rules work
 - Transcripts are supplied evidence, not verified print. Don't guess; keep source conflicts and manual-review flags rather than inventing classifications or dates.
+- Continuity: when sources conflict or are silent on whether an option is available, assume its state remains unchanged from its last timeline event (if enabled, it stays enabled; if disabled, it stays disabled) until a later cited timeline event overrides it. If not found in supplied sources, `sarna.net` and `battletech.com/forums` may be referenced as secondary evidence.
+- Timeline & eras: apply rules in in-universe timeline order by year; an era only describes where in the timeline a campaign's start year falls, not a separate mode or setting.
+- Campaign year vs. timeline: campaign year does not control timeline availability or overrides; evaluate timeline state by the relevant in-universe date (not campaign year).
+- When an item is deferred or blocked, do not consider it as open for deciding what to do for an audit unless told to do otherwise.
 - For audit or correction work, follow `.agents/skills/rules-audit/SKILL.md`.
 - Test first: write a failing regression from the source before changing behavior. Cover the year or age before, at and after each cutoff; assert actual awards and exclusions, not just totals.
 - A confirmed transcription error is corrected in the transcript Markdown as well as app data. Update `RULES-AUDIT.md` and `RULES-HANDOFF.md`, keeping partial status where gaps remain.
@@ -43,6 +48,7 @@ Restoration notices for incomplete characters or unavailable choices are a suppo
 Fit changes into existing structures; unify and simplify rather than extend.
 - Before adding a type, selector, validator, component or data shape, look in `rules-engine/`, `utils/` and `testing/`. Extend or generalize what exists.
 - Model rules with existing data shapes in `src/rules/` (tags, prerequisites, `Or`/pick, parameters). A new schema concept needs a reason data alone can't express the rule.
+- Keep UI and components setting-agnostic: express setting-specific rules in the schema and `src/rules/` data (extending generic schema/rules-engine primitives when needed) rather than hardcoding specific factions, locations, or setting entities in components.
 - Similar cases (e.g. another "N distinct picks from held Fields") share one implementation; fold second and third copies together.
 - Prefer removing or merging code to adding it. Don't add options or flexibility the rule doesn't require.
 - Don't abstract a single case; share once a second real use exists.
@@ -72,7 +78,7 @@ Match existing style: short `/** */` on exported types and functions, sparse lin
 - Use the GitHub plugin for remote requests when supported. For GitHub operations that require remote Git on this Windows machine, request elevation on the first attempt. Sandboxed Git cannot access Windows Credential Manager and may flash a sign-in prompt. Keep local Git commands sandboxed.
 - Don't run `npm run publish`, `ghpage`, `cleanup` or `copy` (they deploy or delete output; Windows PowerShell).
 - Don't edit generated files: `src/rules/schema/` (use `rules:schema`) or `docs/` (published site build, written by `copy`).
-- Ask before adding dependencies, changing the rules schema shape, or editing CI or `.github/`.
+- Ask before adding dependencies, installing new tools/MCP servers, changing the rules schema shape, or editing CI or `.github/`. Always exhaust already-installed tools first; only propose actively maintained, non-deprecated tools from major trusted sources (e.g., Microsoft, Google, official vendors), never unvetted third-party repos, and never install or assume a new tool should be tried without explicit user permission.
 - Review-only requests (including `.codex/agents/*`): report findings, don't edit.
 
 ## Conventions

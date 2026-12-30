@@ -129,6 +129,25 @@ it.each([3061, 3062, 3063, 3075, 3076, 3080])('restores the Ghost Bear package f
   expect(awards).not.toContainEqual({ ...hate, Quantity: campaign <= 3062 ? -25 : -50 });
 });
 
+// Provisional parent transitions: Hell's Horses migration and FM:3085 Raven Alliance formation.
+it.each([
+  ["Hell's Horses", 3069, 'Homeworld Clan', -100],
+  ["Hell's Horses", 3070, 'Invading Clan', -25],
+  ['Snow Raven', 3074, 'Homeworld Clan', 10],
+  ['Snow Raven', 3075, 'Invading Clan', 10]
+] as const)('restores %s in %i under %s', async (clan, campaign, parent, Quantity) => {
+  const view = originFixture(parent, clan, campaign, 21, 'Warrior (Other)');
+  await fillChoices(view);
+  const stage = view.componentInstance;
+  const awards = stage.affiliationExperience;
+  stage.restore(stage.snapshot(), message => { throw new Error(message); });
+  expect(stage.isComplete).toBe(true);
+  expect(stage.affiliationExperience).toEqual(awards);
+  expect(awards).toContainEqual(clan === 'Snow Raven' ? { Stat: 'skill:zero-g-operations', Quantity }
+    : { Stat: 'trait:compulsion', Params: { trigger: 'Hate Ghost Bears' }, Quantity });
+  expect(awards.some(a => a.Stat === 'trait:compulsion' && a.Params?.['trigger'] === 'Arrogance')).toBe(parent === 'Invading Clan');
+});
+
 describe('Golden Century Clan awards', () => {
   it.each(clanAwards)('restores %s and its core caste in %s', async (...row) => {
     const [clan, campaign, award] = row;

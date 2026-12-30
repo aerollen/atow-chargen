@@ -20,10 +20,10 @@ export function moduleFieldRequirements(fields: readonly Field[], tags: readonly
   return fields.filter(field => tags.includes(field.Id)).flatMap(field => {
     const req = field.Prereq;
     if (!req) return [];
-    // TODO: Sibko waives prior DropShip training, not the selected Field's stat checks.  This should be encoded somewhere in the rules json but is hardcoded for now.
+    // Core Sibko naval schooling waives prior DropShip training, not stat checks.
     if (field.Id === navalField && 'And' in req)
       return [{ ...req, And: req.And.filter(part => !('Tag' in part && part.Tag === 'field:pilot-dropship')) }];
-    if (!ignorePhenotype) return [req]; //TODO: This needs to be encoded in the rules json.
+    if (!ignorePhenotype) return [req]; // Core Freeborn Sibko waives phenotype only.
     if ('Stat' in req && req.Stat === 'trait:phenotype') return [];
     if (!('And' in req)) return [req];
     return [{ ...req, And: req.And.filter(part => !('Stat' in part && part.Stat === 'trait:phenotype')) }];
@@ -38,11 +38,10 @@ export function separateFieldRebate(entries: readonly Experience[], rebate: numb
 
 /** Core Civilian Job: without any Field, its four-skill award becomes flexible XP. */
 export function civilianJobExperience(entries: readonly Experience[], priorTags: readonly TagId[]): Experience[] {
-  // TODO: this mechanism needs another pass, the behavior is too tied to what setting the game is being played in, a different world like macross or something might have different rules. 
   if (priorTags.some(tag => tag.startsWith('field:'))) return [...entries];
   const index = entries.findIndex(entry => 'Pick' in entry && entry.Quantity === 20 && entry.Pick.Count === 4);
   if (index < 0) return [...entries];
-  return [...entries.slice(0, index), ...entries.slice(index + 1), { Set: { Options: [{ AnyOf: 'attribute' }, { AnyOf: 'trait' }, { AnyOf: 'skill' }] }, Quantity: 80 /** TODO: I suspect I put this as a placeholder. */ }];
+  return [...entries.slice(0, index), ...entries.slice(index + 1), { Set: { Options: [{ AnyOf: 'attribute' }, { AnyOf: 'trait' }, { AnyOf: 'skill' }] }, Quantity: 80 }];
 }
 
 /** Four distinct concrete skills must all be present in the same field. */
@@ -80,11 +79,10 @@ const clanWarriorFields: readonly TagId[] = ['field:clan-aerospace-warrior', 'fi
 type WarriorMode = 'washout' | 'cloister';
 
 function warriorGroups(mode: WarriorMode, tags: readonly TagId[], ids: readonly TagId[], fields: readonly (readonly StatRef[])[]) {
-  const held = tags.filter(tag => tag.startsWith('field:'));
-  if (!held.length || !held.every(tag => clanWarriorFields.includes(tag) ||
+  const held = tags.filter(tag => clanWarriorFields.includes(tag) ||
     (mode === 'cloister' && tag === 'field:clan-basic-training') ||
-    (tag === 'field:infantry' && tags.includes('module-2:freeborn-sibko'))) ||
-    !fieldsResolved(held, ids, fields, () => true)) return undefined;
+    (tag === 'field:infantry' && tags.includes('module-2:freeborn-sibko')));
+  if (!held.length || !fieldsResolved(held, ids, fields, () => true)) return undefined;
   const groups = fields.filter((_, index) => held.includes(ids[index]));
   return mode === 'cloister' ? [groups.flat()] : groups;
 }
@@ -144,7 +142,7 @@ function repeatableOption(entry: OptionEntry): boolean {
     : kindOf(entry.Stat) === 'skill';
 }
 
-/** Necessary (but not sufficient) check until University field provenance is available. */
+/** Core Postgraduate Studies: at least 100 XP across at most four University Field skills. */
 export function postgraduateSkillMinimum(awards: readonly Award[], universitySkills: readonly StatRef[]): boolean {
   const totals = new Map<string, number>();
   for (const award of awards) {

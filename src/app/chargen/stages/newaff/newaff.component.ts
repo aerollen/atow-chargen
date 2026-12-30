@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output, ViewChild, inject } from '@angular/core';
 import { Award } from '../../../rules-engine/experience';
 import { Requirement } from '../../../rules-engine/rules-data';
-import { PrimaryAffiliation, Subaffiliation, isOrder, protoMechCaste } from '../../../rules-engine/rules';
+import { CampaignTheater, PrimaryAffiliation, Subaffiliation, isOrder, protoMechCaste } from '../../../rules-engine/rules';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId } from '../../../rules-engine/tags/tags';
 import { Year } from '../../../rules-engine/year';
@@ -26,6 +26,7 @@ export class NewaffComponent {
   @Input() birthYear?: Year;
   @Input() campaignYear?: Year;
   @Input() goldenCentury = false; // TODO: This is poor design
+  @Input() campaignTheater?: CampaignTheater;
   @Input() darkCaste?: Subaffiliation; // TODO: This is poor deisgn
 
   @Output() complete = new EventEmitter<Award[]>();
@@ -60,12 +61,12 @@ export class NewaffComponent {
 
   private get choices(): PrimaryAffiliation[] {
     const year = this.currentYear;
-    const key = JSON.stringify([year, this.birthYear, this.campaignYear, this.goldenCentury, this.excludedAffiliations]);
+    const key = JSON.stringify([year, this.birthYear, this.campaignYear, this.goldenCentury, this.campaignTheater, this.excludedAffiliations]);
     if (this.cache?.key !== key) {
       this.cache = {
         key,
         affiliations: year === undefined ? [] : this.rules.affiliations(year,
-          this.birthYear !== undefined && this.campaignYear !== undefined ? { birthYear: this.birthYear, campaignYear: this.campaignYear, goldenCentury: this.goldenCentury } : undefined,
+          this.birthYear !== undefined && this.campaignYear !== undefined ? { birthYear: this.birthYear, campaignYear: this.campaignYear, goldenCentury: this.goldenCentury, campaignTheater: this.campaignTheater } : undefined,
           this.excludedAffiliations)
       };
     }

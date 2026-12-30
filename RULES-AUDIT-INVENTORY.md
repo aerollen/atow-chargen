@@ -42,7 +42,7 @@ This identifies the earlier audit snapshot; after the verified Ice Hellion, Star
 | 708 | Duchy of Andurien | Selectable; printed +215 Combat Sense and both Compulsions. |
 | 716 | Other FWL Worlds | Selectable; two other skills and a separate Attribute, Trait or Language pick. |
 | 11854 | **Lyran Alliance** | Core p. 56: primary and all five provinces selectable in 3076. Historical variants separate. |
-| 734 | **Free Rasalhague Republic** | Core 3076 selectable; languages and awards tested. Mercenary penalty tested with simulated destination. |
+| 734 | **Free Rasalhague Republic** | Both 3076 birth origins restore Police Academy and [Covert Operations](../atow-transcripts/rules/atimeofwar/real-life.md#free-rasalhague-republic) with Rasalhague Pride −75 and Interrogation +25. Mercenary penalty tested with simulated destination. |
 | 754 | Clan War Expatriate | Core 3076 selectable; language and Protocol choices round-trip. |
 | 762 | Ghost Bear Dominion | Core 3076 selectable; Clan childhood eligibility only, not Clan membership. |
 | 781 | **Minor Periphery** | **3076 campaign** — [Minor Periphery](../atow-transcripts/rules/atimeofwar/affiliations.md#minor-periphery), 75 XP, Equipped −150, three +25 Attribute/Trait picks, any secondary language. All five restore with −1 to life events. |
@@ -90,13 +90,13 @@ This identifies the earlier audit snapshot; after the verified Ice Hellion, Star
 | 1309 | Technician Caste | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 1317 | Merchant Caste | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 1325 | Laborer Caste | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1335 | **Terran** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 1356 | Belter | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1364 | Lunar Citizen | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1372 | Martian | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1380 | Outer System Citizen | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1388 | Terran Citizen | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 1396 | Venusian Citizen | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 1335 | [**Terran**](../atow-transcripts/rules/atimeofwar/affiliations.md#terran) | **Done (N01)** — 240 XP, six origins, no flexible XP. Core roster 2400–2699 and from 2780, distinct from the 2700–2779 Hegemony. [Age of War](../atow-transcripts/rules/eradigestageofwar.md#affiliation-restrictions) permits available Terran origins for Hegemony worlds. |
+| 1356 | Belter | **Selectable** — Zero-G Operations +15, not the Hegemony +30. |
+| 1364 | Lunar Citizen | **Selectable** — Technician +5; Computers is optional. |
+| 1372 | Martian Citizen | **Selectable** — [Project Lowell](https://www.sarna.net/wiki/Project_Lowell): breathable atmosphere in 2201, settlement in 2205. No terraforming gate within 2400–3145; use the applicable affiliation roster. |
+| 1380 | Outer System Citizen | **Selectable** — Two +10 Skill picks. |
+| 1388 | Terran Citizen | **Selectable** — Four other Skills at +5 each. |
+| 1396 | Venusian Citizen | **Selectable** — [Project Aphrodite](https://www.sarna.net/wiki/Project_Aphrodite): surface exploration by 2203; [Venus](https://www.sarna.net/wiki/Venus): colonists by 2245, last climate plant lost in 3059. Core PDF page 24: birth through 3059; expatriates thereafter. |
 | 1418 | **Independent** | Core p. 63: 50 XP, no flexible exchange. All seven origins selectable from the 3076 snapshot. |
 | 1438 | Antallos | Two skills; Title, Nobility and school restrictions. |
 | 1448 | Astrokaszy | Arabic plus three secondary languages. Printed Streetwise +10 CP interpreted as XP. |
@@ -121,7 +121,7 @@ SHA-256: `73f329659a1021e75c723b86cfe1bfeee778f76c76e271be0ff23ca803df1f1a`
 | 149 | **Principality of Rasalhague** | **Missing era variant** — modifies `Free Rasalhague Republic`: drops Ghost Bear Dominion and mercenary note; adds `Rasalhague Patriot` and `Draconis Combine (New Samarkand District)` hatred replacements. |
 | 163 | **Major Periphery State (Age of War)** | **Missing era restrictions** — excludes Circinus Federation and Marian Hegemony; Canopus `after 2530`; Outworlds `after 2417`; Taurian throughout. |
 | 173 | Rim Worlds Republic | **Missing sub-affiliation** — new Major Periphery State sub-affiliation available throughout Age of War. |
-| 125 | [Life Module Restrictions](../atow-transcripts/rules/eradigestageofwar.md#life-module-restrictions) | **Partial** — Stage 3 military BattleMech Fields use provisional development dates (F13); other Stage 1–4 exclusions remain open. |
+| 125 | [Life Module Restrictions](../atow-transcripts/rules/eradigestageofwar.md#life-module-restrictions) | **Partial** — Stage 3 military BattleMech Fields use provisional development dates (F13); see the Age of War Life Modules row below for implemented exclusions and unknown dates. |
 
 ## Golden Century Clan packages and restrictions
 
@@ -133,13 +133,13 @@ This identifies the earlier audit snapshot. The S07 snapshot (`0a4736bd1c0fc2021
 
 | Line | Source section | Identity coverage / processing disposition |
 | ---: | --- | --- |
-| 41 | **Homeworld Clan (All Clans) / Golden Century** | **Partial N03** — opt-in 2800–2950 campaign, English, base XP and trait restrictions tested. All 20 entries reviewed; 18 picker options tested. Dark Caste transition to Independent/Pirate tested at both endpoints; not a birth affiliation. F06/F07 birth effects tested independently. |
+| 41 | **Homeworld Clan (All Clans) / Golden Century** | **Done (N03)** — opt-in 2800–2950 campaign, English, base XP and trait restrictions tested. All 20 entries reviewed; 18 picker options tested. Dark Caste transition to Independent/Pirate tested at both endpoints; not a birth affiliation. F06/F07 birth effects tested independently. |
 | 67 | Blood Spirit | **Selectable** — package and eight core caste choices tested. Warrior (Other) round-trips at both campaign boundaries. |
 | 75 | Burrock | **Selectable** — package and eight core castes tested; Hate Clan Blood Spirit −50 XP round-trips. |
 | 83 | Cloud Cobra | **Selectable** — package and eight core castes tested; Theology specialty round-trips. |
 | 91 | Coyote | **Selectable** — package, four trait alternatives and eight core castes tested; Technician aptitude and Survival choices round-trip. |
 | 98 | Fire Mandrill | **Selectable** — package, six languages and eight core castes tested. Non-WIL penalty, Sixth Sense or Natural Aptitude, language and Tactics specialty round-trip. |
-| 106 | Ghost Bear | **Selectable** — Advanced Elemental from 2871, Compulsions change in 2922. Art, caste and single-skill pilot aptitude round-trip. Historical Fighter Pilot skill list unverified separately from the Sibko grant. |
+| 106 | Ghost Bear | **Selectable** — Advanced Elemental from 2871, Compulsions change in 2922. Art, caste and single-skill pilot aptitude round-trip. Use the core Aerospace Field under continuity; no separate historical list is supplied. |
 | 115 | Goliath Scorpion | **Selectable** — eight castes, four trait alternatives and fixed XP tested. Warrior-only Battle Language and civilian Russian +10 XP round-trip independently of birth language. |
 | 124 | Hell's Horses | **Selectable, provisional** — Advanced Elemental from 2871. Both sides of the 2922 penalty change round-trip; S07 printed wording conflict remains open. |
 | 133 | Ice Hellion | **Selectable** — printed p. 18 confirms Combat Sense +50, omitted from the earlier transcript. This, Clan Remembrance +35 combined and Survival/Arctic +10 round-trip at both campaign boundaries. |
@@ -290,7 +290,7 @@ This identifies the earlier snapshot; after the verified Blood Spirit correction
 | 583 | Marian Hegemony | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 593 | Outworlds Alliance | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 597 | Taurian Concordat | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 627 | **The Clans** | **Partial** — [The Clans](../atow-transcripts/rules/erareport3062.md#the-clans): p. 154 limits these overrides to 3053–3062. Core fallback tested for both parents in 3063–3075, including earlier births. FM redirects tested across 3080/3081; precise territorial transition dates remain provisional. |
+| 627 | **The Clans** | **Partial** — [The Clans](../atow-transcripts/rules/erareport3062.md#the-clans): p. 154 limits these overrides to 3053–3062. Campaign timelines tested with earlier births: Steel Viper returns to Homeworld in 3063; Hell’s Horses and Snow Raven move to Invading in 3070 and 3075 respectively. Snow Raven’s XP changes independently in 3063. FM redirects tested across 3080/3081; precise territorial transition dates remain provisional. |
 | 635 | Diamond Shark | **Present** — Core package. |
 | 639 | Ghost Bear (3053-3062) | **Present** — Era-specific XP. |
 | 647 | Jade Falcon | **Present** — Core package; check service year separately. |
@@ -315,7 +315,7 @@ This identifies the earlier snapshot; after the verified Blood Spirit correction
 
 ## Post-Jihad affiliations
 
-Source: [3085 role-playing rules](../atow-transcripts/rules/fieldmanual3085/role-playing.md), lines 1932–2742.
+Source: [3085 affiliation packages](../atow-transcripts/rules/fieldmanual3085/affiliations.md).
 
 SHA-256: `24ee5eb4e7ddcbfb09b3d84355ee78c30a541537bbc47d1bf728f86f4a45fe0b`
 
@@ -351,7 +351,7 @@ SHA-256: `24ee5eb4e7ddcbfb09b3d84355ee78c30a541537bbc47d1bf728f86f4a45fe0b`
 | 2230 | Ghost Bear | Use the Dominion Clansman origin after 3080. |
 | 2234 | Hell's Horses | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 2244 | Jade Falcon | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2254 | [Nova Cat](../atow-transcripts/rules/fieldmanual3085/role-playing.md#nova-cat) | **Partial** — 3085 snapshot and post-3080 training eligibility; core Pilot Training still has a narrower affiliation list. |
+| 2254 | [Nova Cat](../atow-transcripts/rules/fieldmanual3085/affiliations.md#nova-cat) | **Partial** — 3085 snapshot and post-3080 training eligibility; core Pilot Training still has a narrower affiliation list. |
 | 2262 | Snow Raven | **Present** — Earlier Invading Clan option ends in 3080; see Raven Alliance. |
 | 2266 | Wolf | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 2270 | Wolf (in-Exile) | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
@@ -375,7 +375,7 @@ SHA-256: `24ee5eb4e7ddcbfb09b3d84355ee78c30a541537bbc47d1bf728f86f4a45fe0b`
 | 2558 | Lothian League | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 2577 | **Terran** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 2595 | Terran Citizen | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2605 | Venusian Citizen | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 2605 | Venusian Citizen | [FM:3085 Terran](../atow-transcripts/rules/fieldmanual3085/affiliations.md#terran) selection cutoff tested: unavailable after 3075. This does not extend the core birth cutoff. |
 | 2628 | **ComStar** | FM p. 238: replacement after 3081. Military schools and Tour of Duty excluded; check unclassified military modules manually. |
 | 2676 | **Republic of the Sphere (First Generation)** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 2719 | **Homeworld Clans** | **Missing/contextual** — read isolation, origin and campaign exceptions before adding selectable records. |
@@ -460,13 +460,13 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | 577 | Coventry Province | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 585 | Donegal Province | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 589 | Exiled Wolf | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 620 | **Inner Sphere Clans** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 642 | Ghost Bear | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 651 | Hell's Horses | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 620 | **Inner Sphere Clans** | **Partial** — younger Dark Age profile present. Enclave warrior cost and Elstar designation remain open. See [F01 evidence](./RULES-AUDIT.md#f01-evidence-recheck). |
+| 642 | Ghost Bear | **Host affiliation** — use Dominion/Ghost Bear Clansman, not a duplicate Clan package. |
+| 651 | Hell's Horses | **Present** — includes restricted advanced Elemental and TankWarrior options. |
 | 679 | Jade Falcon | **Present** — ER:3145 p. 188 verified in both PDFs; younger profile package and caste restore tested. |
-| 669 | Nova Cat | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 677 | Sea Fox | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 685 | Wolf | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 669 | Nova Cat | **Host affiliation** — Combine/Nova Cat District, 3101–3143. Mystic additional modifiers present; base XP unknown. |
+| 677 | Sea Fox | **Partial** — package and naval exception present. Property and Extra Income caps by Rank remain open. |
+| 685 | Wolf | **Present** — German or Swedish counts as one language choice. |
 | 693 | Wolf (in-Exile) | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 749 | **Rasalhague Dominion** | Selectable below age 35 in Dark Age campaigns; older characters use FM. |
 | 771 | Ghost Bear Clansman | Selectable with shared castes and one Fighter Pilot aptitude skill. |
@@ -499,18 +499,18 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 
 | Source area | Disposition |
 | --- | --- |
-| [Companion life events](../atow-transcripts/rules/atimeofwar/character-creation.md#random-life-events-table) | F10: eleven points-only rates, named affiliation modifiers, stage history and starting XP. Full points-only creation remains F12. |
+| [Companion life events](../atow-transcripts/rules/atimeofwar/character-creation.md#random-life-events-table) | **Done (F10):** eleven points-only rates, named affiliation modifiers, stage history and starting XP. Full points-only creation remains F12. |
 | Core Stage 1, lines 1608–1899 | All 11 named modules present. Corrections M01–M05/M10; exact whole-package verification still required. |
-| Core Stage 2, lines 1900–2380 | All 12 named modules present. Corrections M06–M09; Clan branches are partially flattened, not proper field grants. |
-| Core Stage 3, lines 2381–2903 | All ten schools and 50 non-Clan fields present; six Clan fields missing. E01–E18 and F01–F04. |
-| Core Stage 4, lines 2904–3794 | M16 links syndicate awards with manual affiliation/language review. Named core modules present; explicit faction subpackages/choice restrictions/repetition exceptions incomplete. M11–M22. |
+| Core Stage 2, lines 1900–2380 | All 12 named modules present. Corrections M06–M09; both Sibkos use shared Field grants and require Stage 4 next. Freeborn restricts the immediate Tour to Clan service. |
+| Core Stage 3, lines 2381–2903 | All ten schools, 50 non-Clan Fields and [six Clan Fields](../atow-transcripts/rules/atimeofwar/higher-education.md#clan-military-skill-fields) present. Five Clan definitions resolve from the first bundled Freeborn grants (2784), ProtoMech from 3060. E01–E18 and F01–F04. Transcript clarified [qualification timing and Field waivers](../atow-transcripts/rules/atimeofwar/higher-education.md#choose-your-schooling); application timing not rechecked. |
+| Core Stage 4, lines 2904–3794 | M16 links syndicate awards with manual affiliation/language review. Cloister pools resolved Warrior skills without including unrelated Fields; ambiguous classifications remain manual. M11–M22. |
 | Age of War Life Modules, lines 125–134 | Excludes Clan/ComStar/Solaris Stage 1–4 modules and HPG Technician/Battle Armor fields; Stage 3 MechWarrior/Anti-'Mech availability uses eight provisional thresholds, an Outworlds exclusion and GM review for unknown dates (`F13`). |
 | 2750 Life Modules, lines 582–710 | DOME present, with placeholder field prerequisites; Born Mercenary Brat partly modified; Stage 2 Mercenary Brat modification missing; Slave GM permission, LAM combined training and SLDF prerequisites need work. |
-| [Golden Century Life Modules](../atow-transcripts/rules/eradigestgoldencentury.md#life-modules) | **Partial N03** — printed p. 19 Stage 1–2 exclusions tested against campaign opt-in, Dark Caste, ordinary play and restore. Stage 3 entry, category exclusions and restore tested. Stage 4 exclusions, Cloister and Seeker entry dates, ordinary rosters and Warrior/Dark Caste restore tested. ProtoMech Field, fixed and flexible skill exclusions and restore covered. Sibko uses the five core Aerospace skills; the Digest does not supply an independent historical list. |
+| [Golden Century Life Modules](../atow-transcripts/rules/eradigestgoldencentury.md#life-modules) | **Done (N03)** — printed p. 19 Stage 1–2 exclusions tested against campaign opt-in, Dark Caste, ordinary play and restore. Stage 3 entry, category exclusions and restore tested. Stage 4 exclusions, Cloister and Seeker entry dates, ordinary rosters and Warrior/Dark Caste restore tested. ProtoMech Field, fixed and flexible skill exclusions and restore covered. Sibko uses the five core Aerospace skills; the Digest does not supply an independent historical list. |
 | 3052 Life Modules/Final Adjustments, lines 746–757 | ProtoMech dates partly represented; anti-faction guidance and pre-3053 Inner Sphere battle-armor rebate exception need explicit disposition. |
 | 3062 Life Modules/Final Adjustments, lines 849–862 | Standard modules reused, but affiliation history and era-appropriate finalization guidance not certified. |
 | FM3085 Life Modules/Final Adjustments, lines 2743–2765 | Standard modules reused; no-XP anti-Blakist trait and Republic vehicle exchange need separate mechanics. |
 | Dark Age Life Modules, lines 280–359 | Tour duration resolved (S04); Cloister discount verified (S05); missing Family Training/context restrictions; ordinary date changes alone are insufficient. |
 | 3145 Life Modules, lines 1230–1306 | Some date changes exist but have bad replacement semantics/era applicability and source boundary conflicts; M10, M18, E05. |
-| Core traits/skills/finalization, lines 3795–end | General enlisted/officer grades and O1 training checked; named trait ranges/core phenotype attribute table checked; most subtype/rank/title tables, detailed subskills, trait effects and non-chargen use rules not exhaustively verified. F07–F13. Existing XP/optimization mechanisms are not missing JSON. |
+| Core traits/skills/finalization, lines 3795–end | General enlisted/officer grades and O1 training checked; named trait ranges/core phenotype attribute table checked; most subtype/rank/title tables, detailed subskills, trait effects and non-chargen use rules not exhaustively verified. F07–F13. Existing XP/optimization mechanisms are not missing JSON. Transcript now covers [free Phenotype bonuses](../atow-transcripts/rules/atimeofwar/traits/trait-list.md#phenotype), [identity limits](../atow-transcripts/rules/atimeofwar/traits.md#identity-based-traits), [opposed Trait exceptions](../atow-transcripts/rules/atimeofwar/finalization.md#opposed-traits-and-canceling-experience), Rank transfers, implant limits and Subskill selection. No new application coverage claimed. |
 | Economics, currencies, equipment availability, unit RATs, tactical and narrative rules | Outside the supplied chargen JSON domains. Retain as separate feature/reference backlog, not invented stat/module records. |

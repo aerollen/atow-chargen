@@ -4,7 +4,7 @@ import { Character } from '../../../character/character';
 import { CharacterAge } from '../../../character/character-age';
 import { ArchetypeId, Vitals } from '../../../rules-engine/rules-data';
 import { RulesService } from '../../../rules-engine/rules.service';
-import { goldenCenturyYear } from '../../../rules-engine/rules';
+import { CampaignTheater, goldenCenturyYear } from '../../../rules-engine/rules';
 import { Year } from '../../../rules-engine/year';
 import { pointsOnlyEvent } from '../../../rules-engine/life-events';
 import { Report, SavedVitals } from '../../../character/saved';
@@ -100,10 +100,18 @@ export class VitalsComponent implements OnInit {
     this.characterChanged.emit(this.character);
   }
 
+  selectCampaignTheater(theater: CampaignTheater | undefined): void {
+    if (theater === this.character.campaignTheater) return;
+    this.character.campaignTheater = theater;
+    this.campaignChanged.emit();
+    this.characterChanged.emit(this.character);
+  }
+
   startYearChanged(): void {
     this.age.startingYear = this.startYear.nativeElement.valueAsNumber;
     this.startYear.nativeElement.valueAsNumber = this.age.startingYear;
     if (this.character.goldenCentury && !goldenCenturyYear(this.age.startingYear)) this.selectGoldenCentury(false);
+    else if (this.character.campaignTheater && this.age.startingYear <= 3085) this.selectCampaignTheater(undefined);
     else this.characterChanged.emit(this.character);
     this.startingYearChanged.next(this.age.startingYear);
     this.ref.detectChanges();
@@ -114,6 +122,7 @@ export class VitalsComponent implements OnInit {
       name: this.character.Name,
       startingYear: this.age.startingYear,
       ...(this.character.goldenCentury ? { goldenCentury: true } : {}),
+      ...(this.character.campaignTheater ? { campaignTheater: this.character.campaignTheater } : {}),
       startingAge: this.age.startingAge,
       targetExperience: this.targetExperience,
       ...(this.character.archetype ? { archetype: this.character.archetype } : {})
@@ -125,6 +134,7 @@ export class VitalsComponent implements OnInit {
     this.age.startingYear = saved.startingYear;
     this.character.goldenCentury = !!saved.goldenCentury && goldenCenturyYear(this.age.startingYear);
     if (saved.goldenCentury && !this.character.goldenCentury) report('Golden Century requires a campaign year from 2800 through 2950');
+    this.character.campaignTheater = this.age.startingYear > 3085 ? saved.campaignTheater : undefined;
     this.age.startingAge = saved.startingAge;
     this.character.targetExperience = saved.targetExperience;
     if (saved.archetype && this.archtypes.includes(saved.archetype)) this.character.archetype = saved.archetype;

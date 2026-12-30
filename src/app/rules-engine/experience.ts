@@ -111,7 +111,8 @@ export type OpenParam = {
   name: string,
   domain: ParamDomain,
   /** For free text: the template the value goes into, where `{}` stands. */
-  template?: string
+  template?: string,
+  exclude?: readonly string[]
 };
 
 /** The parameters of a stat that still need a value: `{ Choose }` ones, and required ones left out. */
@@ -125,7 +126,12 @@ export function openParams(catalog: Catalog, ref: StatRef): OpenParam[] {
         const { Open: _open, ...base } = domain;
         return [{ name, domain: { ...base, Options: value.Choose.map(option => ({ Id: option, Label: option })) } }];
       }
-      return [{ name, domain, ...(typeof value.Choose === 'string' ? { template: value.Choose } : {}) }];
+      return [{
+        name,
+        domain,
+        ...(typeof value.Choose === 'string' ? { template: value.Choose } : {}),
+        ...(value.Exclude?.length ? { exclude: value.Exclude } : {})
+      }];
     }
     return value === undefined && domain.Required ? [{ name, domain }] : [];
   });

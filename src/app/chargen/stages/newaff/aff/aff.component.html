@@ -23,4 +23,7 @@
     [values]="benefits?.experience ?? []"
     [flexible]="benefits?.flexibleExperience"
     (choice)="choice.emit($event)" />
+  @if (duplicateLanguage) {
+    <p class="incomplete">Choose different secondary languages.</p>
+  }
 </div>

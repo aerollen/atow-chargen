@@ -5,6 +5,26 @@ import { moduleFieldRequirements, separateFieldRebate } from '../chargen/stages/
 import { validateRules } from './validate';
 import { evaluate } from './evaluate';
 
+describe('historical Clan Field prerequisites', () => {
+  const rules = new Rules(bundledRules);
+
+  // Core Master Fields List applies from the first bundled Sibko grant; ER:3062 bars ProtoMechs before 3060.
+  it.each([2783, 2784, 2785, 3059, 3060, 3061])('resolves granted Fields at entry in %i', entry => {
+    const year = rules.year(entry)!;
+    const fields = rules.fields(year).filter(f => f.Id.startsWith('field:clan-'));
+    expect(fields).toHaveLength(entry < 2784 ? 0 : entry < 3060 ? 5 : 6);
+    const sibkos = rules.modules(year, 2).filter(m => m.Id.endsWith('-sibko'));
+    for (const sibko of sibkos) {
+      for (const grant of [...sibko.FieldAwards ?? [], ...sibko.Options.flatMap(o => o.FieldAwards ?? [])]) {
+        if (!grant.Field.startsWith('field:clan-')) continue;
+        const field = fields.find(f => f.Id === grant.Field);
+        expect(field).toEqual(rules.grantedField(grant));
+        expect(evaluate(field!.Prereq!, { registry: rules.tags, tags: [], known: 'all' })).toBe(false);
+      }
+    }
+  });
+});
+
 describe('naval and specialist awards', () => {
   it.each([['freeborn', 200], ['trueborn', 150]] as const)('funds %s naval schooling from flexible XP', (kind, pool) => {
     const rules = new Rules(bundledRules);
@@ -86,7 +106,7 @@ describe('Field definitions', () => {
     const module = files.modules.Modules.find(entry => entry.Id === 'module-2:freeborn-sibko')!;
     const first = module.Timeline[0];
     if (!('Add' in first)) throw new Error('missing module');
-    first.Add.FieldAwards![0].RulesYear = 2800;
+    first.Add.FieldAwards![0].RulesYear = 2783;
     expect(validateRules(new Rules(files)).join()).toContain('field:clan-basic-training');
   });
 

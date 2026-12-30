@@ -6,6 +6,7 @@
     (choice)="checkForComplete()" />
 
   <app-stage0-subaff #subaff
+    [parentPicks]="aff.picks"
     [unavailableLanguages]="unavailableLanguages"
     [subaffiliations]="aff.currentAffiliation?.Subaffiliations ?? []"
     [bindings]="aff.currentAffiliation?.Bindings ?? {}"

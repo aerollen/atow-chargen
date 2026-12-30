@@ -30,10 +30,16 @@ export function comStarMilitaryAwards(stages: readonly { affiliation: { primary:
   return trained ? [{ Stat: 'trait:dark-secret', Quantity: -300 }, { Stat: 'trait:in-for-life', Quantity: -300 }] : [];
 }
 
+/** Core p. 62: secondary Language picks must name different Skills. */
+export function repeatedLanguage(picks: readonly Award[]): boolean {
+  const names = picks.flatMap(a => a.Stat === 'skill:language' ? a.Params?.['subskill']?.toLowerCase() ?? [] : []);
+  return new Set(names).size !== names.length;
+}
+
 /** The XP and prerequisites supplied by an affiliation, with its bindings applied. */
 export class AffiliationBenefits {
   constructor(readonly affiliation: PrimaryAffiliation | Subaffiliation, readonly inheritedBindings: Bindings = {},
-    private readonly unavailableLanguages: readonly StatRef[] = []) {}
+    private readonly unavailableLanguages: readonly StatRef[] = [], private readonly parentPicks: readonly Award[] = []) {}
 
   private get bindings(): Bindings {
     return { ...this.inheritedBindings, ...this.affiliation.Bindings };
@@ -46,10 +52,16 @@ export class AffiliationBenefits {
 
   get experience() {
     const awards = bindExperience(this.affiliation.Experience, this.bindings);
-    if (!this.unavailableLanguages.length) return awards;
-    return awards.map(entry => 'Or' in entry
-      ? { ...entry, Or: entry.Or.filter(option => !this.unavailableLanguages.some(language => matches(language, option))) }
-      : entry);
+    return awards.map(entry => {
+      // Core p. 62: a secondary language loss applies to a previous Pick, not fixed English.
+      if ('Stat' in entry && entry.Stat === 'skill:language' && entry.Quantity < 0 && typeof entry.Params?.['subskill'] === 'object') {
+        const Or = this.parentPicks.filter(a => a.Stat === entry.Stat).map(({ Stat, Params }) => ({ Stat, Params }));
+        return { Or, Quantity: entry.Quantity };
+      }
+      if ('Or' in entry && this.unavailableLanguages.length)
+        return { ...entry, Or: entry.Or.filter(option => !this.unavailableLanguages.some(language => matches(language, option))) };
+      return entry;
+    });
   }
 
   get flexibleExperience() {

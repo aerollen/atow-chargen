@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { Award, AwardChange } from '../../../../rules-engine/experience';
-import { AffiliationBenefits } from '../../../../rules-engine/affiliation-benefits';
+import { AffiliationBenefits, repeatedLanguage } from '../../../../rules-engine/affiliation-benefits';
 import { PrimaryAffiliation } from '../../../../rules-engine/rules';
 import { ExpComponent } from '../../../../utils/exp/exp.component';
 
@@ -40,8 +40,16 @@ export class AffComponent {
     return this.exp?.experience ?? [];
   }
 
+  get picks(): Award[] {
+    return this.exp?.pickChoices?.toArray().flatMap(pick => pick.experience) ?? [];
+  }
+
+  get duplicateLanguage(): boolean {
+    return repeatedLanguage(this.picks);
+  }
+
   get isComplete(): boolean {
-    return !!this.currentAffiliation && (this.exp?.isComplete ?? false);
+    return !!this.currentAffiliation && (this.exp?.isComplete ?? false) && !this.duplicateLanguage;
   }
 
   get benefits(): AffiliationBenefits | undefined {

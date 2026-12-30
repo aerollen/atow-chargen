@@ -28,6 +28,7 @@ export class SubaffComponent {
   /** The values the affiliation supplies to `{ Bind }` parameters. */
   @Input() bindings: Bindings = {};
   @Input() unavailableLanguages: readonly StatRef[] = [];
+  @Input() parentPicks: readonly Award[] = [];
   @Output() subaffiliationChanged = new EventEmitter<Subaffiliation | undefined>();
   @Output() choice = new EventEmitter<AwardChange>();
 
@@ -50,7 +51,7 @@ export class SubaffComponent {
   }
 
   get benefits(): AffiliationBenefits | undefined {
-    return this.currentSubaffiliation && new AffiliationBenefits(this.currentSubaffiliation, this.bindings, this.unavailableLanguages);
+    return this.currentSubaffiliation && new AffiliationBenefits(this.currentSubaffiliation, this.bindings, this.unavailableLanguages, this.parentPicks);
   }
 
   currentSubaffiliationChanged(): void {

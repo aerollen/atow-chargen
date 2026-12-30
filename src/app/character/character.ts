@@ -2,7 +2,7 @@ import { Subject } from 'rxjs';
 import { Affiliation } from '../chargen/stages/affiliation';
 import { affiliationShare, comStarMilitaryAwards } from '../rules-engine/affiliation-benefits';
 import { Award } from '../rules-engine/experience';
-import { isOrder, Rules } from '../rules-engine/rules';
+import { isOrder, CampaignTheater, Rules } from '../rules-engine/rules';
 import { ArchetypeId, Vitals } from '../rules-engine/rules-data';
 import { TagId } from '../rules-engine/tags/tags';
 import { CharacterAge } from './character-age';
@@ -32,6 +32,7 @@ export type SourcedCharacterAward = Award & { source: string };
 export class Character {
   public Name = '';
   goldenCentury = false;
+  campaignTheater?: CampaignTheater;
 
   public Experience: Subject<Award> = new Subject();
 

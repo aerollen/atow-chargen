@@ -135,4 +135,22 @@ describe('Natural Aptitude skill selection', () => {
     await chooseText(fixture, 'select#skill', 'Gunnery');
     expect(fixture.componentInstance.isComplete).toBe(false);
   });
+
+  it('rejects excluded values on free-text choices and restore', async () => {
+    create({ Stat: 'skill:language', Params: { subskill: { Choose: true, Exclude: ['English'] } } }, 25);
+    await type(fixture, 'input', 'English');
+    expect(fixture.componentInstance.isComplete).toBe(false);
+    await type(fixture, 'input', 'Spanish');
+    expect(fixture.componentInstance.isComplete).toBe(true);
+    expect(fixture.componentInstance.experience?.Params).toEqual({ subskill: 'Spanish' });
+
+    const problems: string[] = [];
+    const other = TestBed.createComponent(StatChoiceComponent);
+    other.componentRef.setInput('ref', { Stat: 'skill:language', Params: { subskill: { Choose: true, Exclude: ['English'] } } });
+    other.componentRef.setInput('quantity', 25);
+    other.detectChanges();
+    other.componentInstance.restore({ subskill: 'English' }, message => problems.push(message));
+    expect(other.componentInstance.isComplete).toBe(false);
+    expect(problems).toEqual([`'English' is no longer offered for Sub-skill`]);
+  });
 });

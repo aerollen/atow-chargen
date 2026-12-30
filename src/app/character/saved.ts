@@ -81,6 +81,7 @@ export type SavedStage = SavedModuleStage | SavedSchoolStage;
 
 export type SavedVitals = {
   goldenCentury?: boolean,
+  campaignTheater?: 'inner-sphere' | 'outside-inner-sphere',
   name: string,
   startingYear: number,
   startingAge: number,

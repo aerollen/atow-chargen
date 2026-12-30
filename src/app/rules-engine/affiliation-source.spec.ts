@@ -18,6 +18,33 @@ function requireClan(clan: Subaffiliation | undefined): Subaffiliation {
   return clan;
 }
 
+describe('Terran origins', () => {
+  // Age of War: Affiliation Restrictions; Era Report 2750 p. 152 replaces the core roster.
+  it.each([2399, 2400, 2401, 2699, 2700, 2701, 2779, 2780, 2781])('uses the birth roster in %i', year => {
+    const terran = affiliation('terran', year);
+    if (year < 2400 || year >= 2700 && year < 2780) return expect(terran).toBeUndefined();
+    expect(terran.Cost).toBe(240);
+    expect(terran.Subaffiliations.map(s => s.Label)).toEqual([
+      'Belter', 'Lunar Citizen', 'Martian Citizen', 'Outer System Citizen', 'Terran Citizen', 'Venusian Citizen'
+    ]);
+    expect(terran.Experience).toContainEqual({ Stat: 'attribute:edge', Quantity: -150 });
+    expect(terran.Experience).toContainEqual({ Stat: 'skill:language', Quantity: 25, Params: { subskill: 'English' } });
+    expect(terran.FlexibleExperience).toBeUndefined();
+  });
+
+  // Core p. 62 limits birth; FM:3085 Terran separately limits character creation.
+  it.each([3058, 3059, 3060])('checks Venusian birth in %i independently of creation', birthYear => {
+    for (const campaignYear of [3074, 3075, 3076]) {
+      for (const entry of [birthYear, 3073]) {
+        const terran = rules.affiliations(rules.year(entry)!, { birthYear, campaignYear })
+          .find(a => a.Id === 'affiliation:terran')!;
+        expect(terran.Subaffiliations.some(s => s.Label === 'Venusian Citizen')).toBe(birthYear <= 3059 && campaignYear <= 3075);
+        expect(terran.Subaffiliations.some(s => s.Label === 'Martian Citizen')).toBe(true);
+      }
+    }
+  });
+});
+
 describe('Golden Century Clan packages', () => {
   // Era Digest: Golden Century, Ghost Bear, Hell's Horses and Notes. Both changes say "after".
   it.each([2800, 2869, 2870, 2871, 2920, 2921, 2922, 2950])('resolves Golden Century Ghost Bear and Hell’s Horses in campaign %i', campaignYear => {
@@ -278,12 +305,13 @@ describe('campaign and age boundaries', () => {
       expect(allowed(new XpLedger(rules.catalog).add({ Stat }, 100))).toBe(false);
   });
 
-  it.each([2749, 2750, 2751, 3075, 3076, 3077])('separates the Lyran campaigns in %i (Era Report 2750 pp. 151–152; core p. 56)', campaignYear => {
-    const birthYear = campaignYear - 25;
-    const lyran = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear }).find(a => a.Id === 'affiliation:lyran-alliance');
-    expect(lyran?.Label).toBe(campaignYear === 2750 ? 'Lyran Commonwealth' : campaignYear === 3076 ? 'Lyran Alliance' : undefined);
-    if (!lyran || campaignYear !== 2750) return;
-    expect(rules.affiliations(rules.year(2750)!, { birthYear: 2750, campaignYear: 2775 }).some(a => a.Id === lyran.Id)).toBe(false);
+  it.each([2699, 2700, 2750, 2751, 3075, 3076, 3077])('separates the Lyran campaigns in %i (Era Report 2750 pp. 151–152; core p. 56)', year => {
+    const lyran = affiliation('lyran-alliance', year);
+    expect(lyran?.Label).toBe(
+      year >= 2700 && year <= 3075 ? 'Lyran Commonwealth' : year === 3076 ? 'Lyran Alliance' : undefined
+    );
+    if (!lyran || year !== 2750) return;
+    expect(rules.affiliations(rules.year(2750)!, { birthYear: 2750, campaignYear: 2775 }).find(a => a.Id === lyran.Id)?.Label).toBe('Lyran Commonwealth');
     expect(lyran.Cost).toBe(150);
     expect(lyran.SecondaryLanguages!.map(r => r.Params?.['subskill'])).toEqual(['English', 'Italian', 'Scots Gaelic', 'Polish']);
     expect(lyran.Subaffiliations.map(s => s.Label).sort()).toEqual([
@@ -303,12 +331,11 @@ describe('campaign and age boundaries', () => {
     ]) }, Quantity: 10 });
   });
 
-  it.each([2749, 2750, 2751])('selects Other Periphery States by campaign in %i (Era Report 2750 p. 153)', campaignYear => {
-    const birthYear = campaignYear - 25;
-    const states = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear }).find(a => a.Id === 'affiliation:major-periphery');
-    expect(states?.Cost).toBe(campaignYear === 2750 ? 100 : undefined);
-    if (!states) return;
-    expect(rules.affiliations(rules.year(2750)!, { birthYear: 2750, campaignYear: 2775 }).some(a => a.Id === states.Id)).toBe(false);
+  it.each([2699, 2700, 2750, 2751, 3075])('continues Other Periphery States in %i (Era Report 2750 p. 153)', year => {
+    const states = affiliation('major-periphery', year);
+    expect(states?.Cost).toBe(year >= 2700 ? 100 : undefined);
+    if (!states || year !== 2750) return;
+    expect(rules.affiliations(rules.year(2750)!, { birthYear: 2750, campaignYear: 2775 }).find(a => a.Id === states.Id)?.Label).toBe('Other Periphery States');
     expect(states.Experience).toEqual([
       { Stat: 'trait:compulsion', Params: { trigger: 'Hatred of the Star League' }, Quantity: -100 },
       { Stat: 'trait:equipped', Quantity: -50 }
@@ -325,12 +352,11 @@ describe('campaign and age boundaries', () => {
 });
 
 describe('historical affiliations', () => {
-  it.each([2749, 2750, 2751])('limits the Rim Worlds package by campaign in %i (Era Report 2750 p. 153)', campaignYear => {
-    const birthYear = campaignYear - 25;
-    const rim = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear }).find(a => a.Id === 'affiliation:rim-worlds-republic');
-    expect(rim?.Cost).toBe(campaignYear === 2750 ? 150 : undefined);
-    if (!rim) return;
-    expect(rules.affiliations(rules.year(2750)!, { birthYear: 2750, campaignYear: 2775 }).some(a => a.Id === rim.Id)).toBe(false);
+  it.each([2699, 2700, 2750, 2751, 2779, 2780])('models the Rim Worlds Republic through 2779 in %i (Era Report 2750 p. 153)', year => {
+    const rim = affiliation('rim-worlds-republic', year);
+    expect(rim?.Cost).toBe(year >= 2700 && year <= 2779 ? 150 : undefined);
+    if (!rim || year !== 2750) return;
+    expect(rules.affiliations(rules.year(2750)!, { birthYear: 2750, campaignYear: 2775 }).find(a => a.Id === rim.Id)?.Cost).toBe(150);
     const secondary = ['Portuguese', 'German', 'Finnish', 'Japanese'];
     expect(rim.SecondaryLanguages).toEqual(secondary.map(subskill => ({ Stat: 'skill:language', Params: { subskill } })));
     expect(rim.Experience).toContainEqual({ Pick: { Count: 1, Options: [{ AnyOf: 'attribute', Exclude: ['attribute:edge'] }] }, Quantity: 50 });
@@ -346,12 +372,11 @@ describe('historical affiliations', () => {
     }
   });
 
-  it.each([2749, 2750, 2751])('uses the Terran snapshot by campaign in %i (Era Report 2750 p. 152)', campaignYear => {
-    const birthYear = campaignYear - 25;
-    const terran = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear }).find(a => a.Id === 'affiliation:terran-hegemony');
-    expect(terran?.Cost).toBe(campaignYear === 2750 ? 250 : undefined);
-    if (!terran) return;
-    expect(rules.affiliations(rules.year(2750)!, { birthYear: 2750, campaignYear: 2775 }).some(a => a.Id === terran.Id)).toBe(false);
+  it.each([2699, 2700, 2750, 2751, 2779, 2780])('models Terran Hegemony through 2779 in %i (Era Report 2750 p. 152)', year => {
+    const terran = affiliation('terran-hegemony', year);
+    expect(terran?.Cost).toBe(year >= 2700 && year <= 2779 ? 250 : undefined);
+    if (!terran || year !== 2750) return;
+    expect(rules.affiliations(rules.year(2750)!, { birthYear: 2750, campaignYear: 2775 }).find(a => a.Id === terran.Id)?.Cost).toBe(250);
     expect(terran.Experience).toContainEqual({ Quantity: 50, Pick: { Count: 2, Options: [
       { AnyOf: 'attribute', Exclude: ['attribute:intelligence', 'attribute:edge'] }
     ] } });
@@ -364,7 +389,10 @@ describe('historical affiliations', () => {
     for (const campaignYear of [3075, 3076, 3077]) {
       const birthYear = campaignYear - 25;
       const primary = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear }).find(a => a.Id === `affiliation:${id}`);
-      expect(primary?.Cost).toBe(campaignYear === 3076 ? cost : undefined);
+      const expectedCost = campaignYear === 3076 || (id === 'major-periphery' && campaignYear === 3075) ? cost : undefined;
+      expect(primary?.Cost).toBe(expectedCost);
+      if (id === 'major-periphery' && campaignYear === 3075) expect(primary?.Label).toBe('Other Periphery States');
+      if (id === 'major-periphery' && campaignYear === 3076) expect(primary?.Label).toBe('Major Periphery State');
     }
     expect(rules.affiliations(rules.year(3076)!, { birthYear: 3076, campaignYear: 3101 }).some(a => a.Id === `affiliation:${id}`)).toBe(false);
   });
@@ -453,12 +481,11 @@ describe('Deep Periphery', () => {
 
 describe('Star League and League origins', () => {
   // Core p. 56; FM:3085 Fallen Factions says unavailable after 3079.
-  it.each([2749, 2750, 2751])('selects the Star League FWL by campaign in %i (Era Report 2750 p. 151)', campaignYear => {
-    const birthYear = campaignYear - 25;
-    const league = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear }).find(a => a.Id === 'affiliation:free-worlds-league');
-    expect(league?.Cost).toBe(campaignYear === 2750 ? 150 : undefined);
-    if (!league) return;
-    expect(rules.affiliations(rules.year(2750)!, { birthYear: 2750, campaignYear: 2775 }).some(a => a.Id === league.Id)).toBe(false);
+  it.each([2699, 2700, 2750, 2751, 3075])('continues the Star League FWL in %i (Era Report 2750 p. 151)', year => {
+    const league = affiliation('free-worlds-league', year);
+    expect(league?.Cost).toBe(year >= 2700 ? 150 : undefined);
+    if (!league || year !== 2750) return;
+    expect(rules.affiliations(rules.year(2750)!, { birthYear: 2750, campaignYear: 2775 }).find(a => a.Id === league.Id)?.Cost).toBe(150);
     const secondary = ['Greek', 'German', 'Hindi', 'Italian', 'Mandarin', 'Mongolian', 'Slovak', 'Spanish', 'Urdu'];
     expect(league.SecondaryLanguages!.map(r => r.Params?.['subskill'])).toEqual(secondary);
     expect(league.Experience).toEqual([
@@ -477,7 +504,7 @@ describe('Star League and League origins', () => {
     for (const campaignYear of [3075, 3076, 3077, 3078, 3079, 3080, 3081]) {
       const birthYear = campaignYear - 24;
       const league = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear }).find(a => a.Id === 'affiliation:free-worlds-league');
-      expect(!!league).toBe(campaignYear >= 3076 && campaignYear <= 3079);
+      expect(!!league).toBe(campaignYear <= 3079);
     }
     expect(rules.affiliations(rules.year(3076)!, { birthYear: 3076, campaignYear: 3100 }).some(a => a.Id === 'affiliation:free-worlds-league')).toBe(false);
     const league = affiliation('free-worlds-league', 3076);
@@ -868,14 +895,23 @@ describe('Clan campaign packages', () => {
     if (campaign >= 3061) expect(clan('Nova Cat')?.Experience).toEqual(nova.Experience);
   });
 
-  it.each([3063, 3064, 3074, 3075, 3076, 3077, 3080])('falls back to core packages in %i without reviving excluded Clans', campaign => {
+  it.each([3063, 3064, 3069, 3070, 3071, 3074, 3075, 3076, 3077, 3080])('keeps each Clan under one parent in %i without reviving excluded Clans', campaign => {
     const roster = clans(campaign - 21, campaign);
     expect(roster).toHaveLength(2);
+    const core = clans(3055, 3076);
+    const packages = core.flatMap(a => a.Subaffiliations);
+    expect(roster.flatMap(a => a.Subaffiliations.map(s => s.Label)).sort()).toEqual(packages.map(s => s.Label).sort());
     for (const parent of roster) {
-      const core = affiliation(parent.Id.slice('affiliation:'.length), 3076);
-      expect(parent.Subaffiliations.map(s => s.Id)).toEqual(core.Subaffiliations.map(s => s.Id));
+      const invading = parent.Id === 'affiliation:invading-clan';
+      const names = parent.Subaffiliations.map(s => s.Label);
+      const stable = (name: string) => name !== "Hell's Horses" && name !== 'Snow Raven';
+      expect(names.filter(stable)).toEqual(core.find(a => a.Id === parent.Id)!.Subaffiliations.map(s => s.Label).filter(stable));
+      expect(names.includes("Hell's Horses")).toBe(invading === (campaign >= 3070));
+      expect(names.includes('Snow Raven')).toBe(invading === (campaign >= 3075));
+      expect(names.includes('Steel Viper')).toBe(!invading);
       for (const sub of parent.Subaffiliations) {
-        expect(sub.Experience).toEqual(core.Subaffiliations.find(s => s.Id === sub.Id)!.Experience);
+        if (sub.Id !== 'subaffiliation:clan-hells-horses-homeworld')
+          expect(sub.Experience).toEqual(packages.find(s => s.Label === sub.Label)!.Experience);
         expect(sub.Overlays?.map(o => o.Id)).toContain('caste:merchant');
         expect(['Burrock', 'Smoke Jaguar']).not.toContain(sub.Label);
       }
@@ -932,7 +968,9 @@ describe('Clan revisions', () => {
     const awards = [...parent.Experience, ...horse(3053)!.Experience].flatMap(entry => 'Stat' in entry ? [toAward(rules.catalog, entry, entry.Quantity)!] : []);
     const ledger = XpLedger.fromAwards(rules.catalog, awards);
     expect(ledger.xp({ Stat: 'trait:compulsion', Params: { trigger: 'Hate Invading Clans' } })).toBe(0);
-    expect(horse(3063)).toBeUndefined();
+    expect(horse(3063)?.Experience).toEqual(expected);
+    expect(horse(3069)?.Experience).toEqual(expected);
+    expect(horse(3070)).toBeUndefined();
     expect(horse(3076)).toBeUndefined();
     expect(affiliation('invading-clan', 3076).Subaffiliations.find(item => item.Id === 'subaffiliation:clan-hells-horses')?.Tags).toContain('affiliation:clan-hells-horses');
   });
@@ -958,7 +996,8 @@ describe('Clan revisions', () => {
       expect(requireClan(raven(year)).Overlays?.map(item => item.Id)).toEqual(expect.arrayContaining(['caste:mechwarrior', 'caste:merchant']));
       expect(requireClan(raven(year)).Citation?.Book).toBe(year < 3053 ? 'book:era-report-3052' : 'book:era-report-3062');
     }
-    expect(raven(3063)).toBeUndefined();
+    expect(raven(3063)?.Experience).toContainEqual({ Stat: 'skill:zero-g-operations', Quantity: 10 });
+    expect(raven(3075)).toBeUndefined();
     expect(raven(3076)).toBeUndefined();
     expect(affiliation('invading-clan', 3076).Subaffiliations.find(item => item.Id === 'subaffiliation:clan-snow-raven')?.Tags).toContain('affiliation:clan-snow-raven');
   });
@@ -1370,6 +1409,53 @@ describe('core Clan parents', () => {
       { Stat: 'trait:compulsion', Params: { trigger: 'Burrock Forever' } }
     ], Quantity: -60 });
   });
+
+  // ER:3062 p. 154, FM:3085 p. 235, ER:3145 p. 188: Wolf (in-Exile) starts in 3057, uses FM:3085 from 3081, and leaves Inner Sphere Clans in 3145.
+  it('models Wolf (in-Exile) across 3056–3145 boundaries', () => {
+    const exile = (year: number) => affiliation('invading-clan', year).Subaffiliations.find(s => s.Id === 'subaffiliation:clan-wolf-in-exile');
+    expect(exile(3056)).toBeUndefined();
+    expect(exile(3057)?.Label).toBe('Wolf (in-Exile)');
+    expect(exile(3057)?.Experience).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Wolf Pride' }, Quantity: -50 });
+    expect(exile(3080)?.Experience).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Wolf Pride' }, Quantity: -50 });
+    const fm3085 = exile(3081)!;
+    expect(fm3085.Experience).toEqual([
+      { Stat: 'attribute:intelligence', Quantity: 25 },
+      { Stat: 'attribute:willpower', Quantity: 25 },
+      { Stat: 'attribute:edge', Quantity: -75 },
+      { Stat: 'trait:reputation', Quantity: 25 },
+      { Stat: 'trait:enemy', Params: { identity: 'The Clans' }, Quantity: -100 },
+      { Stat: 'skill:language', Params: { subskill: { Choose: ['German', 'Swedish'] } }, Quantity: 10 },
+      { Stat: 'skill:negotiation', Quantity: 10 },
+      { Stat: 'skill:perception', Quantity: 15 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Lyran' }, Quantity: 10 },
+      { Stat: 'skill:protocol', Params: { subskill: 'Wolf' }, Quantity: 5 }
+    ]);
+    expect(exile(3145)).toBeUndefined();
+  });
+
+  // FM:3085 pp. 241: Homeworld Clans and Deep Periphery are unavailable for Inner Sphere campaigns after 3085.
+  it('excludes Homeworld Clans and Deep Periphery in Inner Sphere campaigns after 3085', () => {
+    const ids = (campaignYear: number, campaignTheater: 'inner-sphere' | 'outside-inner-sphere') =>
+      rules.affiliations(rules.year(3076)!, { birthYear: campaignYear - 25, campaignYear, campaignTheater }).map(a => a.Id);
+    expect(ids(3085, 'inner-sphere')).toContain('affiliation:homeworld-clan');
+    expect(ids(3086, 'inner-sphere')).not.toContain('affiliation:homeworld-clan');
+    expect(ids(3086, 'outside-inner-sphere')).toContain('affiliation:homeworld-clan');
+
+    // Deep Periphery is currently modeled only at 3076; verify theater filter with an extended test world.
+    const deepExtended = new Rules({
+      ...bundledRules,
+      affiliations: {
+        ...bundledRules.affiliations,
+        Affiliations: bundledRules.affiliations.Affiliations.map(a =>
+          a.Id === 'affiliation:deep-periphery' ? { ...a, Timeline: [a.Timeline[0]] } : a),
+      },
+    });
+    const deepIds = (campaignYear: number, campaignTheater: 'inner-sphere' | 'outside-inner-sphere') =>
+      deepExtended.affiliations(deepExtended.year(campaignYear)!, { birthYear: campaignYear - 25, campaignYear, campaignTheater }).map(a => a.Id);
+    expect(deepIds(3085, 'inner-sphere')).toContain('affiliation:deep-periphery');
+    expect(deepIds(3086, 'inner-sphere')).not.toContain('affiliation:deep-periphery');
+    expect(deepIds(3086, 'outside-inner-sphere')).toContain('affiliation:deep-periphery');
+  });
 });
 
 describe('Blood Spirit and successors', () => {
@@ -1584,7 +1670,8 @@ it('resolves the Lyran snapshot and Liao language union (core pp. 54–56)', () 
   expect(lyran.Experience).toContainEqual({ Or: [{ Stat: 'trait:combat-paralysis' }, { Stat: 'trait:glass-jaw' }], Quantity: -100 });
   expect(lyran.Subaffiliations.map(a => a.Label)).toEqual(['Alarion Province', 'Bolan Province', 'Coventry Province', 'Donegal Province', 'Skye Province']);
   expect(lyran.Subaffiliations[4].Experience).toContainEqual({ Stat: 'skill:protocol', Params: { subskill: 'Lyran' }, Quantity: -15 });
-  for (const year of [3075, 3077]) expect(affiliation('lyran-alliance', year)).toBeUndefined();
+  expect(affiliation('lyran-alliance', 3075)?.Label).toBe('Lyran Commonwealth');
+  expect(affiliation('lyran-alliance', 3077)).toBeUndefined();
   const liao = affiliation('capellan-confederation', 3076).Subaffiliations.find(a => a.Id === 'subaffiliation:liao-commonality')!;
   expect(liao.Experience).toContainEqual({ Or: ['English', 'French', 'German', 'Hindi', 'Russian', 'Italian', 'Scots Gaelic', 'Swedish']
     .map(subskill => ({ Stat: 'skill:language', Params: { subskill } })), Quantity: 15 });
