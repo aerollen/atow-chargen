@@ -538,3 +538,24 @@ Standardize file and class naming across the extracted naked-object domain model
 - Domain-model filenames follow one convention (either domain names like `schooling.ts`, `aff-choice.ts`, `field-picks.ts` or a uniform suffix, rather than mixing `*-model.ts` with plain domain names).
 - Stage and choice model class names follow a consistent convention (e.g., `Stage`, `Stage0`, `ModuleStage`, `WrapUp` vs. `*Choice`).
 - All imports and spec filenames match the chosen convention, and the full test suite passes.
+
+
+## Review the development environment and tooling
+
+**Status:** Deferred.
+
+Compare these candidates with existing tools and tests. Start with Playwright and seeded character generation.
+
+- Evaluate Playwright for cross-browser character creation and save/restore tests.
+- Assess Lighthouse for performance and mobile usability, axe-core for accessibility regressions and Storybook for isolated Angular component tests.
+- Consider Figma for printable dossiers and responsive life-path timelines, and Miro for mapping faction transitions and decision trees.
+- Review whether custom skills or scripts would help with these checks:
+  - Generate characters with `RngService` and record seeds that reproduce dead ends or invalid choices.
+  - Find unreachable modules, contradictory prerequisites and orphaned references.
+  - Flag unexplained availability gaps and conflicting timeline events for source review.
+  - Validate homebrew and alternate settings independently of bundled BattleTech data.
+
+### Acceptance criteria
+
+- Document which needs existing tools cover and which candidates warrant a trial, including maintenance costs and private-source handling.
+- Identify a reproducible test case for each proposed trial. Obtain approval before installing tools or adding dependencies.
