@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { audit, auditReport, ruleFollowUpNotes, timeline } from './checks.mts';
+import { audit, auditReport, inventorySync, ruleFollowUpNotes, rulePlaceholders, timeline } from './checks.mts';
 
 test('expand ranges, detect contradictions and count drift', () => {
   const handoff = '**Open audit inventory:** 3 tracked finding IDs remain open or partial: A01–A02.\n## Recommended next work\n**Next: A01**';
@@ -28,4 +28,21 @@ test('auditReport flags structural drift as errors and surfaces unmodeled JSON n
     Affiliations: [{ Id: 'affiliation:example', Citation: { Notes: ['Feature X is not yet modeled.', 'Ordinary note.'] } }],
   });
   assert.deepEqual(notes, ['affiliation:example.Citation: Feature X is not yet modeled.']);
+});
+
+test('rulePlaceholders and inventorySync detect Page 0, TODOs, and inventory ID drift', () => {
+  const placeholders = rulePlaceholders({
+    Affiliations: [{ Id: 'affiliation:a', Citation: { Page: 0, Notes: ['TODO verify'] } }],
+  });
+  assert.deepEqual(placeholders, [
+    'affiliation:a.Citation: unverified Page 0',
+    'affiliation:a.Citation.Notes[0]: placeholder text "TODO verify"',
+  ]);
+
+  const sync = inventorySync(
+    '| 1 | A | **Present** — `affiliation:missing` |\n| 2 | B | **Missing** — `affiliation:present` |',
+    { Affiliations: [{ Id: 'affiliation:present' }] },
+  );
+  assert.deepEqual(sync.errors, ["RULES-AUDIT-INVENTORY.md: Present ID 'affiliation:missing' missing from rules JSON"]);
+  assert.deepEqual(sync.warnings, ["RULES-AUDIT-INVENTORY.md: Missing ID 'affiliation:present' already exists in rules JSON"]);
 });

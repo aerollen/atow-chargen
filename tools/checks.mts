@@ -119,13 +119,74 @@ export function transcriptLinks(docs: Record<string, string>, repoRoot: string):
   return errors;
 }
 
+const PLACEHOLDER_TEXT = /\b(?:TODO|TBD|FIXME)\b/;
+
+/** Surface Citation.Page === 0 and placeholder markers across src/rules/*.json. */
+export function rulePlaceholders(root: unknown, prefix = 'rules'): string[] {
+  const warnings: string[] = [];
+  const visit = (node: unknown, where: string): void => {
+    if (Array.isArray(node)) {
+      node.forEach((item, index) => visit(item, `${where}[${index}]`));
+      return;
+    }
+    if (typeof node === 'string') {
+      if (PLACEHOLDER_TEXT.test(node)) warnings.push(`${where}: placeholder text "${node}"`);
+      return;
+    }
+    if (!node || typeof node !== 'object') return;
+    const record = node as Record<string, unknown>;
+    const id = typeof record['Id'] === 'string' ? record['Id'] : undefined;
+    const nextWhere = id ?? where;
+    if (record['Page'] === 0) warnings.push(`${nextWhere}: unverified Page 0`);
+    for (const [key, value] of Object.entries(record)) {
+      visit(value, `${nextWhere}.${key}`);
+    }
+  };
+  visit(root, prefix);
+  return warnings;
+}
+
+/** Collect every entity Id defined in src/rules/*.json. */
+function collectIds(root: unknown, out = new Set<string>()): Set<string> {
+  if (Array.isArray(root)) {
+    root.forEach(item => collectIds(item, out));
+  } else if (root && typeof root === 'object') {
+    const record = root as Record<string, unknown>;
+    if (typeof record['Id'] === 'string') out.add(record['Id']);
+    Object.values(record).forEach(value => collectIds(value, out));
+  }
+  return out;
+}
+
+/** Cross-check RULES-AUDIT-INVENTORY.md Present/Missing rows against src/rules/*.json IDs. */
+export function inventorySync(inventoryMd: string, files: unknown): { errors: string[], warnings: string[] } {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  const defined = collectIds(files);
+  for (const [, status, rest] of inventoryMd.matchAll(/^\|[^|\n]*\|[^|\n]*\|\s*\*\*(Present|Missing)[^*\n]*\*\*([^\n]*)\|/gm)) {
+    for (const [, id] of rest.matchAll(/`((?:affiliation|subaffiliation|module-\d+|school|field):[a-z0-9-]+)`/g)) {
+      if (status === 'Present' && !defined.has(id)) errors.push(`RULES-AUDIT-INVENTORY.md: Present ID '${id}' missing from rules JSON`);
+      if (status === 'Missing' && defined.has(id)) warnings.push(`RULES-AUDIT-INVENTORY.md: Missing ID '${id}' already exists in rules JSON`);
+    }
+  }
+  return { errors, warnings };
+}
+
 export function auditReport(source: string, handoff: string, repoRoot?: string) {
   const issues = audit(source, handoff);
   const warnings = issues.filter(x => x.includes('occurs in completed and further work'));
   const errors = issues.filter(x => !x.includes('occurs in completed and further work'));
   if (repoRoot) {
+    const files = readRules();
     errors.push(...transcriptLinks({ 'RULES-AUDIT.md': source, 'RULES-HANDOFF.md': handoff }, repoRoot));
-    warnings.push(...ruleFollowUpNotes(readRules()));
+    warnings.push(...ruleFollowUpNotes(files));
+    warnings.push(...rulePlaceholders(files));
+    const inventoryPath = resolve(repoRoot, 'RULES-AUDIT-INVENTORY.md');
+    if (existsSync(inventoryPath)) {
+      const sync = inventorySync(readFileSync(inventoryPath, 'utf8'), files);
+      errors.push(...sync.errors);
+      warnings.push(...sync.warnings);
+    }
   }
   return { checked: 2, errors, warnings };
 }
