@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { AffiliationInfo, TimelineEvent } from '../src/app/rules-engine/rules-data.ts';
 import { checkTimeline } from '../src/app/rules-engine/timeline.ts';
@@ -172,12 +172,23 @@ export function inventorySync(inventoryMd: string, files: unknown): { errors: st
   return { errors, warnings };
 }
 
+function markdownFiles(dir: string): string[] {
+  const out: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...markdownFiles(full));
+    else if (entry.name.endsWith('.md')) out.push(full);
+  }
+  return out.sort();
+}
+
 /** Compare Module Cost in atow-transcripts affiliation Markdown against src/rules/affiliations.json. */
 export function transcriptSync(
   affiliations: { Id: string, Timeline: TimelineEvent<AffiliationInfo>[] }[],
   transcriptsRoot: string,
 ): { checked: number, warnings: string[] } {
-  if (!existsSync(transcriptsRoot)) return { checked: 0, warnings: ['Missing sibling ../atow-transcripts'] };
+  const rulesDir = resolve(transcriptsRoot, 'rules');
+  if (!existsSync(rulesDir)) return { checked: 0, warnings: ['Missing sibling ../atow-transcripts/rules'] };
   const byLabel = new Map<string, number[]>();
   for (const aff of affiliations) {
     for (const ev of aff.Timeline) {
@@ -190,16 +201,8 @@ export function transcriptSync(
   }
   const warnings: string[] = [];
   let checked = 0;
-  const sources = [
-    'rules/atimeofwar/affiliations.md',
-    'rules/erareport2750.md',
-    'rules/erareport3052.md',
-    'rules/erareport3062.md',
-    'rules/erareport3145/affiliations.md',
-  ];
-  for (const rel of sources) {
-    const full = resolve(transcriptsRoot, rel);
-    if (!existsSync(full)) continue;
+  for (const full of markdownFiles(rulesDir)) {
+    const rel = relative(transcriptsRoot, full).replaceAll('\\', '/');
     const text = readFileSync(full, 'utf8');
     let heading = '';
     for (const line of text.split(/\r?\n/)) {
