@@ -717,7 +717,18 @@
         {
           "From": 2750,
           "Set": {
-            "Bindings": {"affiliation":"Federated Suns"},
+            "Bindings": {"affiliation": "Federated Suns"},
+            "Prereq": {
+              "If": [
+                {
+                  "Or": [
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:strategy"},"Op":">","Level":0},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:tactics"},"Op":">","Level":0}
+                  ]
+                }
+              ],
+              "Then": [{"Stat":"attribute:intelligence","Op":">=","Level":4}]
+            },
             "Experience": [
               {
                 "Or": [
@@ -760,6 +771,163 @@
           },
           "Unset": ["Prereq"]
         }
+      ]
+    },
+    {
+      "Id": "affiliation:federated-commonwealth-davion",
+      "Timeline": [
+        {
+          "From": 3048,
+          "Add": {
+            "Label": "Federated Commonwealth (Federated Suns)",
+            "Cost": 150,
+            "Tags": ["location:inner-sphere", "affiliation:federated-suns", "affiliation:lyran-alliance"],
+            "Bindings": {"affiliation": "FedSuns"},
+            "Prereq": {
+              "If": [
+                {
+                  "Or": [
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:protocol"},"Op":">","Level":0},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:strategy"},"Op":">","Level":0}
+                  ]
+                }
+              ],
+              "Then": [{"Stat":"attribute:intelligence","Op":">=","Level":4}]
+            },
+            "Experience": [
+              {
+                "Or": [
+                  {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:protocol"}},
+                  {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:strategy"}}
+                ],
+                "Quantity": 100
+              },
+              {"Stat":"skill:protocol","Params":{"subskill":"FedSuns"},"Quantity":10},
+              {"Stat":"trait:compulsion","Params":{"trigger":"Pro-Davion"},"Quantity":-25},
+              {
+                "Or": [
+                  {"Stat":"skill:language","Params":{"subskill":"German"}},
+                  {"Stat":"skill:language","Params":{"subskill":"Italian"}},
+                  {"Stat":"skill:language","Params":{"subskill":"Scots Gaelic"}},
+                  {"Stat":"skill:language","Params":{"subskill":"Swedish"}}
+                ],
+                "Quantity": 10
+              },
+              {"Stat":"skill:protocol","Params":{"subskill":"Lyran"},"Quantity":15}
+            ],
+            "PrimaryLanguage": {"Stat":"skill:language","Params":{"subskill":"English"}},
+            "SecondaryLanguages": [
+              {"Stat":"skill:language","Params":{"subskill":"French"}},
+              {"Stat":"skill:language","Params":{"subskill":"German"}},
+              {"Stat":"skill:language","Params":{"subskill":"Hindi"}},
+              {"Stat":"skill:language","Params":{"subskill":"Russian"}}
+            ],
+            "Protocol": {"Stat":"skill:protocol","Params":{"subskill":"FedSuns"}},
+            "Citation": {"Book":"book:era-report-3052","Page":163}
+          }
+        },
+        {
+          "From": 3053,
+          "Set": {
+            "Cost": 125,
+            "Experience": [
+              {
+                "Or": [
+                  {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:protocol"}},
+                  {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:strategy"}}
+                ],
+                "Quantity": 100
+              },
+              {"Stat":"skill:protocol","Params":{"subskill":"FedSuns"},"Quantity":10},
+              {"Stat":"trait:compulsion","Params":{"trigger":"Pro-Davion"},"Quantity":-50},
+              {
+                "Or": [
+                  {"Stat":"skill:language","Params":{"subskill":"German"}},
+                  {"Stat":"skill:language","Params":{"subskill":"Italian"}},
+                  {"Stat":"skill:language","Params":{"subskill":"Scots Gaelic"}},
+                  {"Stat":"skill:language","Params":{"subskill":"Swedish"}}
+                ],
+                "Quantity": 10
+              },
+              {"Stat":"skill:protocol","Params":{"subskill":"Lyran"},"Quantity":15}
+            ],
+            "Citation": {"Book":"book:era-report-3062","Page":171}
+          }
+        },
+        {"From": 3057, "Remove": true}
+      ]
+    },
+    {
+      "Id": "affiliation:federated-commonwealth-lyran",
+      "Timeline": [
+        {
+          "From": 3048,
+          "Add": {
+            "Label": "Federated Commonwealth (Lyran Commonwealth)",
+            "Cost": 150,
+            "Tags": ["location:inner-sphere", "affiliation:federated-suns", "affiliation:lyran-alliance"],
+            "Bindings": {"affiliation": "Lyran"},
+            "Experience": [
+              {"Stat":"attribute:edge","Quantity":50},
+              {
+                "Or": [
+                  {"Stat":"trait:combat-paralysis"},
+                  {"Stat":"trait:glass-jaw"}
+                ],
+                "Quantity": -100
+              },
+              {"Stat":"trait:compulsion","Params":{"trigger":"Pro-Steiner"},"Quantity":-25},
+              {
+                "Or": [
+                  {"Stat":"skill:language","Params":{"subskill":"French"}},
+                  {"Stat":"skill:language","Params":{"subskill":"German"}},
+                  {"Stat":"skill:language","Params":{"subskill":"Hindi"}},
+                  {"Stat":"skill:language","Params":{"subskill":"Russian"}}
+                ],
+                "Quantity": 10
+              },
+              {"Stat":"skill:protocol","Params":{"subskill":"FedSuns"},"Quantity":15}
+            ],
+            "PrimaryLanguage": {"Stat":"skill:language","Params":{"subskill":"English"}},
+            "SecondaryLanguages": [
+              {"Stat":"skill:language","Params":{"subskill":"German"}},
+              {"Stat":"skill:language","Params":{"subskill":"Italian"}},
+              {"Stat":"skill:language","Params":{"subskill":"Scots Gaelic"}},
+              {"Stat":"skill:language","Params":{"subskill":"Swedish"}}
+            ],
+            "Protocol": {"Stat":"skill:protocol","Params":{"subskill":"Lyran"}},
+            "Citation": {"Book":"book:era-report-3052","Page":163}
+          }
+        },
+        {
+          "From": 3053,
+          "Set": {
+            "Cost": 125,
+            "Experience": [
+              {"Stat":"attribute:edge","Quantity":50},
+              {
+                "Or": [
+                  {"Stat":"trait:combat-paralysis"},
+                  {"Stat":"trait:glass-jaw"}
+                ],
+                "Quantity": -100
+              },
+              {"Stat":"trait:compulsion","Params":{"trigger":"Pro-Steiner"},"Quantity":-50},
+              {
+                "Or": [
+                  {"Stat":"skill:language","Params":{"subskill":"French"}},
+                  {"Stat":"skill:language","Params":{"subskill":"German"}},
+                  {"Stat":"skill:language","Params":{"subskill":"Hindi"}},
+                  {"Stat":"skill:language","Params":{"subskill":"Russian"}}
+                ],
+                "Quantity": 10
+              },
+              {"Stat":"skill:protocol","Params":{"subskill":"FedSuns"},"Quantity":15}
+            ],
+            "Citation": {"Book":"book:era-report-3062","Page":171}
+          }
+        },
+        {"From": 3057, "Remove": true}
       ]
     }
   ],
@@ -2242,6 +2410,27 @@
           }
         },
         {
+          "From": 3053,
+          "Set": {
+            "Experience": [
+              {"Stat":"attribute:edge","Quantity":55},
+              {"Stat":"trait:wealth","Quantity":10},
+              {
+                "Or": [
+                  {"Stat":"skill:language","Params":{"subskill":"English"}},
+                  {"Stat":"skill:language","Params":{"subskill":"French"}},
+                  {"Stat":"skill:language","Params":{"subskill":"German"}},
+                  {"Stat":"skill:language","Params":{"subskill":"Hindi"}},
+                  {"Stat":"skill:language","Params":{"subskill":"Russian"}}
+                ],
+                "Quantity": 5
+              },
+              {"Stat":"skill:negotiation","Quantity":5}
+            ],
+            "Citation": {"Book":"book:era-report-3062","Page":166}
+          }
+        },
+        {
           "From": 3062,
           "Set": {
             "Experience": [
@@ -2650,6 +2839,30 @@
           }
         },
         {
+          "From": 3053,
+          "Set": {
+            "Experience": [
+              {"Stat":"attribute:willpower","Quantity":85},
+              {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Non-Capellans"},"Quantity":-155},
+              {"Stat":"trait:citizenship","Quantity":50},
+              {"Stat":"trait:connections","Quantity":-40},
+              {"Stat":"skill:interest","Params":{"subskill":"Capellan History"},"Quantity":20},
+              {"Stat":"skill:perception","Quantity":10},
+              {"Stat":"skill:protocol","Params":{"subskill":"Capellan"},"Quantity":15},
+              {
+                "Or": [
+                  {"Stat":"skill:language","Params":{"subskill":"Russian"}},
+                  {"Stat":"skill:language","Params":{"subskill":"Cantonese"}},
+                  {"Stat":"skill:language","Params":{"subskill":"Vietnamese"}},
+                  {"Stat":"skill:language","Params":{"subskill":"English"}}
+                ],
+                "Quantity": 10
+              }
+            ],
+            "Citation": {"Book":"book:era-report-3062","Page":166}
+          }
+        },
+        {
           "From": 3062,
           "Set": {
             "Experience": [
@@ -2813,6 +3026,7 @@
           "From": 3028,
           "Add": {
             "Label": "St. Ives Compact",
+            "Tags": ["affiliation:federated-suns", "affiliation:lyran-alliance"],
             "Cost": 125,
             "Experience": [
               {"Stat":"attribute:edge","Quantity":25},
@@ -3694,6 +3908,62 @@
             "Citation": {"Book":"book:era-report-3145","Page":186}
           }
         }
+      ]
+    },
+    {
+      "Id": "subaffiliation:sarna-march",
+      "Parent": "affiliation:federated-commonwealth-davion",
+      "Timeline": [
+        {
+          "From": 3048,
+          "Add": {
+            "Label": "Sarna March",
+            "Experience": [
+              {"Stat":"attribute:intelligence","Quantity":50},
+              {"Stat":"trait:reputation","Quantity":-25},
+              {
+                "Or": [
+                  {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}},
+                  {"Stat":"skill:language","Params":{"subskill":"English"}},
+                  {"Stat":"skill:language","Params":{"subskill":"German"}}
+                ],
+                "Quantity": 15
+              },
+              {
+                "Or": [
+                  {"Stat":"skill:protocol","Params":{"subskill":"Capellan"}},
+                  {"Stat":"skill:protocol","Params":{"subskill":"FedSuns"}},
+                  {"Stat":"skill:protocol","Params":{"subskill":"Lyran"}}
+                ],
+                "Quantity": 10
+              },
+              {"Stat":"skill:art","Params":{"subskill":{"Choose":true}},"Quantity":10}
+            ],
+            "Citation": {"Book":"book:era-report-3052","Page":163}
+          }
+        },
+        {"From": 3057, "Remove": true}
+      ]
+    },
+    {
+      "Id": "subaffiliation:tamar-pact-fc",
+      "Parent": "affiliation:federated-commonwealth-davion",
+      "Timeline": [
+        {
+          "From": 3048,
+          "Add": {
+            "Label": "Tamar Pact",
+            "Experience": [
+              {"Stat":"attribute:willpower","Quantity":75},
+              {"Stat":"trait:compulsion","Params":{"trigger":"Hate Draconis Combine"},"Quantity":-50},
+              {"Stat":"skill:small-arms","Quantity":10},
+              {"Stat":"skill:stealth","Quantity":10},
+              {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":15}
+            ],
+            "Citation": {"Book":"book:era-report-3052","Page":163}
+          }
+        },
+        {"From": 3053, "Remove": true}
       ]
     }
   ],

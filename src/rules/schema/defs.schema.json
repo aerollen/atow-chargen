@@ -115,6 +115,8 @@
         "affiliation:capellan-confederation",
         "affiliation:draconis-combine",
         "affiliation:federated-suns",
+        "affiliation:federated-commonwealth-davion",
+        "affiliation:federated-commonwealth-lyran",
         "subaffiliation:marik-commonwealth",
         "subaffiliation:principality-of-regulus",
         "subaffiliation:duchy-of-oriente",
@@ -215,6 +217,8 @@
         "subaffiliation:draconis-march",
         "subaffiliation:outback",
         "subaffiliation:periphery-march",
+        "subaffiliation:sarna-march",
+        "subaffiliation:tamar-pact-fc",
         "caste:laborer",
         "caste:elemental-advanced",
         "caste:aerospace-naval",
@@ -425,6 +429,8 @@
         "affiliation:capellan-confederation",
         "affiliation:draconis-combine",
         "affiliation:federated-suns",
+        "affiliation:federated-commonwealth-davion",
+        "affiliation:federated-commonwealth-lyran",
         "subaffiliation:marik-commonwealth",
         "subaffiliation:principality-of-regulus",
         "subaffiliation:duchy-of-oriente",
@@ -525,6 +531,8 @@
         "subaffiliation:draconis-march",
         "subaffiliation:outback",
         "subaffiliation:periphery-march",
+        "subaffiliation:sarna-march",
+        "subaffiliation:tamar-pact-fc",
         "Laborer",
         "Elemental (Advanced)",
         "Aerospace (Naval)",
@@ -997,7 +1005,9 @@
         "affiliation:homeworld-clan",
         "affiliation:capellan-confederation",
         "affiliation:draconis-combine",
-        "affiliation:federated-suns"
+        "affiliation:federated-suns",
+        "affiliation:federated-commonwealth-davion",
+        "affiliation:federated-commonwealth-lyran"
       ],
       "enumDescriptions": [
         "affiliation:free-worlds-league",
@@ -1017,7 +1027,9 @@
         "affiliation:homeworld-clan",
         "affiliation:capellan-confederation",
         "affiliation:draconis-combine",
-        "affiliation:federated-suns"
+        "affiliation:federated-suns",
+        "affiliation:federated-commonwealth-davion",
+        "affiliation:federated-commonwealth-lyran"
       ]
     },
     "FieldId": {

@@ -1589,3 +1589,80 @@ it('resolves the Lyran snapshot and Liao language union (core pp. 54–56)', () 
   expect(liao.Experience).toContainEqual({ Or: ['English', 'French', 'German', 'Hindi', 'Russian', 'Italian', 'Scots Gaelic', 'Swedish']
     .map(subskill => ({ Stat: 'skill:language', Params: { subskill } })), Quantity: 15 });
 });
+
+it('checks FedSuns 2750 INT prerequisite against Strategy or Tactics (A12)', () => {
+  const fed2750 = affiliation('federated-suns', 2750);
+  expect(fed2750.Prereq).toEqual({
+    If: [{
+      Or: [
+        { Stat: 'trait:natural-aptitude', Params: { skill: 'skill:strategy' }, Op: '>', Level: 0 },
+        { Stat: 'trait:natural-aptitude', Params: { skill: 'skill:tactics' }, Op: '>', Level: 0 },
+      ],
+    }],
+    Then: [{ Stat: 'attribute:intelligence', Op: '>=', Level: 4 }],
+  });
+});
+
+it('offers Federated Commonwealth (Davion) in 3048–3056 with Pro-Davion, Sarna March, and Tamar Pact (A15)', () => {
+  expect(affiliation('federated-commonwealth-davion', 3047)).toBeUndefined();
+  const early = affiliation('federated-commonwealth-davion', 3052);
+  expect(early.Cost).toBe(150);
+  expect(early.Experience).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Pro-Davion' }, Quantity: -25 });
+  expect(early.Subaffiliations.map(s => s.Id)).toEqual(['subaffiliation:sarna-march', 'subaffiliation:tamar-pact-fc']);
+
+  const late = affiliation('federated-commonwealth-davion', 3053);
+  expect(late.Cost).toBe(125);
+  expect(late.Experience).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Pro-Davion' }, Quantity: -50 });
+  expect(late.Subaffiliations.map(s => s.Id)).toEqual(['subaffiliation:sarna-march']);
+
+  expect(affiliation('federated-commonwealth-davion', 3057)).toBeUndefined();
+});
+
+it('offers Federated Commonwealth (Lyran) in 3048–3056 with Pro-Steiner (A15)', () => {
+  expect(affiliation('federated-commonwealth-lyran', 3047)).toBeUndefined();
+  const early = affiliation('federated-commonwealth-lyran', 3052);
+  expect(early.Cost).toBe(150);
+  expect(early.Experience).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Pro-Steiner' }, Quantity: -25 });
+
+  const late = affiliation('federated-commonwealth-lyran', 3053);
+  expect(late.Cost).toBe(125);
+  expect(late.Experience).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Pro-Steiner' }, Quantity: -50 });
+
+  expect(affiliation('federated-commonwealth-lyran', 3057)).toBeUndefined();
+});
+
+it('resolves Capellan subaffiliation transitions across 3052 and 3057–3062 (A02)', () => {
+  const capellan = (year: number) => affiliation('capellan-confederation', year).Subaffiliations;
+  const find = (year: number, id: string) => capellan(year).find(s => s.Id === `subaffiliation:${id}`);
+
+  expect(find(3052, 'capella-commonality')?.Experience).toContainEqual({ Stat: 'attribute:edge', Quantity: 50 });
+  expect(find(3053, 'capella-commonality')?.Experience).toContainEqual({ Stat: 'attribute:edge', Quantity: 55 });
+
+  expect(find(3052, 'liao-commonality')).toBeUndefined();
+  expect(find(3057, 'liao-commonality')?.Experience).toContainEqual({ Stat: 'attribute:intelligence', Quantity: 50 });
+
+  expect(find(3052, 'sian-commonality')?.Experience).toContainEqual({ Stat: 'attribute:willpower', Quantity: 100 });
+  expect(find(3053, 'sian-commonality')?.Experience).toContainEqual({ Stat: 'attribute:willpower', Quantity: 85 });
+
+  expect(find(3052, 'victoria-commonality')?.Experience).toContainEqual({ Stat: 'attribute:willpower', Quantity: 35 });
+  expect(find(3062, 'victoria-commonality')?.Experience).toContainEqual({ Stat: 'attribute:willpower', Quantity: 35 });
+});
+
+it('grants both FedSuns and Lyran module-access tags to Federated Commonwealth in 3048–3056 (A15)', () => {
+  expect(affiliation('federated-commonwealth-davion', 3052).Tags).toEqual(
+    expect.arrayContaining(['affiliation:federated-suns', 'affiliation:lyran-alliance']),
+  );
+  expect(affiliation('federated-commonwealth-lyran', 3053).Tags).toEqual(
+    expect.arrayContaining(['affiliation:federated-suns', 'affiliation:lyran-alliance']),
+  );
+});
+
+it('grants FedSuns and Lyran module-access tags to St. Ives Compact in 3048–3062 (A07)', () => {
+  const stIves = (year: number) => affiliation('capellan-confederation', year).Subaffiliations.find(s => s.Label === 'St. Ives Compact')!;
+  expect(stIves(3052).Tags).toEqual(
+    expect.arrayContaining(['affiliation:federated-suns', 'affiliation:lyran-alliance']),
+  );
+  expect(stIves(3062).Tags).toEqual(
+    expect.arrayContaining(['affiliation:federated-suns', 'affiliation:lyran-alliance']),
+  );
+});
