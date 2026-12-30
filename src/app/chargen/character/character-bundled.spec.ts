@@ -164,15 +164,21 @@ describe('Golden Century character persistence: Dark Caste', () => {
 });
 
 async function bloodSpiritFarmChildhood(caste: string) {
-  const view = await bloodSpiritOrigin(2800, caste);
-  for (const stage of [1, 2]) {
-    const host = all(view, 'app-module-stage')[stage - 1];
-    await chooseText(view, '#bkg' + stage, 'Farm');
-    await fillChoices(view, host);
-    host.querySelector<HTMLInputElement>('#accept')!.click();
-    await settle(view);
-    await fillChoices(view, host);
-  }
+  const saved = farmChildhood(2800, caste, 'module-2:farm');
+  saved.stages[1] = {
+    stage: 2, module: 'module-2:farm',
+    experience: {
+      or: [{ option: 'skill:animal-handling{subskill=herding}' }],
+      params: [{ subskill: 'Test' }, { subskill: 'Test' }], picks: [],
+      shares: [{ pick: { option: 'attribute:strength' }, quantity: 115 }]
+    },
+    lifeEvent: {
+      ...saved.stages[0].lifeEvent,
+      shares: [{ pick: { option: 'attribute:strength' }, quantity: caste === 'Warrior (Other)' ? -100 : -50 }]
+    }
+  };
+  const view = await newCharacter();
+  expect(view.componentInstance.restore(saved)).toEqual([]);
   expect(view.componentInstance.stageTwo?.isComplete).toBe(true);
   return view;
 }
