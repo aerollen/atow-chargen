@@ -54,6 +54,15 @@ export class NewaffComponent {
     return !!this.darkCaste && this.overlay?.currentSubaffiliation === this.darkCaste;
   }
 
+  get overlayLabel() {
+    return this.overlays.some(option => option.Id.startsWith('caste:')) ? 'Caste' : 'Origin';
+  }
+
+  get overlayPicks() {
+    if (!this.overlay?.currentSubaffiliation) return [];
+    return [...(this.aff?.picks ?? []), ...(this.subaff?.exp?.pickChoices?.toArray().flatMap(pick => pick.experience) ?? [])];
+  }
+
   private cache?: { key: string, affiliations: PrimaryAffiliation[] };
 
   private readonly rules = inject(RulesService);
@@ -176,16 +185,19 @@ export class NewaffComponent {
       report('Choose Victoria’s Canopian language; the previous saved award used an unresolved TODO.');
     if (saved.overlay && this.overlay) {
       const index = this.overlay.subaffiliations.findIndex(item => item.Id === saved.overlay);
-      if (index < 0) report(`the caste '${saved.overlay}' isn't offered`);
+      if (index < 0) report(`the ${this.overlayLabel.toLowerCase()} '${saved.overlay}' isn't offered`);
       else {
         this.overlay.currentSubaffiliationIndex = index;
         if (this.serviceThrough !== undefined) this.serviceYear = saved.serviceYear;
         this.ref.detectChanges();
-        if (saved.overlayExperience) this.overlay.exp?.restore(saved.overlayExperience, report);
       }
-    } else if (this.overlays.length) report('a caste selection is required');
+    } else if (this.overlays.length) report(this.overlayLabel === 'Caste' ? 'a caste selection is required' : 'an origin selection is required');
     // Golden Century: the caste determines which secondary language XP can be restored.
     this.subaff.exp?.restore(saved.subaffiliationExperience, report);
+    if (this.overlay?.currentSubaffiliation && saved.overlayExperience) {
+      this.ref.detectChanges();
+      this.overlay.exp?.restore(saved.overlayExperience, report);
+    }
     this.checkForComplete();
   }
 

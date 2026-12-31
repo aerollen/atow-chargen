@@ -63,6 +63,20 @@ describe('Terran origins', () => {
     expect(view.componentInstance.isComplete).toBe(true);
   });
 
+  it.each([
+    ['Core (Fortress) Republican', -75], ['Outer Prefecture Republican', -25], ['Terran System Republican', -150]
+  ] as const)('restores %s with its own attribute and Skill choices', async (origin, Quantity) => {
+    const martian = origin === 'Terran System Republican';
+    const view = originFixture('Republic of the Sphere', origin, 3145, 25, martian ? 'Martian Citizen' : undefined);
+    await fillChoices(view);
+    const stage = await restoreStageZero(view);
+    expect(stage.affiliationExperience).toContainEqual({ Stat: 'attribute:edge', Quantity });
+    if (martian) {
+      expect(stage.affiliationExperience).toContainEqual({ Stat: 'trait:equipped', Quantity: 65 });
+      expect(stage.affiliationExperience).toContainEqual({ Stat: 'skill:language', Params: { subskill: 'Test' }, Quantity: -10 });
+    }
+  });
+
   it('requires and restores first-generation Republic membership for a Terran born in 3082', async () => {
     const view = originFixture('Terran', 'Terran Citizen', 3100, 18);
     await type(view, 'app-stage0-aff app-pick-exp input[type="text"]', 'French');

@@ -63,6 +63,19 @@ describe('Terran origins', () => {
     expect(origins.some(a => a.Label === 'Republic of the Sphere (First Generation)')).toBe(age >= 50);
   });
 
+  it.each([3100, 3101, 3102, 3139, 3140, 3141, 3142])('resolves the Dark Age Republic in %i', year => {
+    const republic = affiliation('republic-of-the-sphere', year);
+    expect(!!republic).toBe(year >= 3101);
+    if (!republic) return;
+    expect(republic.Cost).toBe(250);
+    expect(republic.Experience).toContainEqual({ Stat: 'trait:reputation', Quantity: 100 });
+    expect(republic.Subaffiliations.some(s => s.Label === 'Outer Prefecture Republican')).toBe(year <= 3140);
+    const terran = republic.Subaffiliations.find(s => s.Label === 'Terran System Republican')!;
+    const core = affiliation('terran', 3076).Subaffiliations.filter(s => s.Label !== 'Venusian Citizen');
+    expect(terran.Overlays?.map(s => [s.Label, s.Experience])).toEqual(core.map(s => [s.Label, s.Experience]));
+    expect(terran.Experience).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Terran Arrogance' }, Quantity: -100 });
+  });
+
   // Core p. 62 limits birth; FM:3085 Terran separately limits character creation.
   it.each([3058, 3059, 3060])('checks Venusian birth in %i independently of creation', birthYear => {
     for (const campaignYear of [3074, 3075, 3076]) {

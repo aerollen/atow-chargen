@@ -10,6 +10,8 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 ## Completed
 
+- N06: [ER:3145 pp. 183–184](../atow-transcripts/rules/erareport3145/affiliations.md#republic-of-the-sphere) corrects Reputation +100, Core EDG −75 and Terran Arrogance −100. Under 50, the Dark Age rules use the Republic package from 3101. Outer Prefecture ends after 3140. All three regions restore, including Martian language loss from a selected secondary. Nearest realm remains manual; Clan enclave awards and splinters separate.
+
 - N05: [FM:3085 p. 238](../atow-transcripts/rules/fieldmanual3085/affiliations.md#terran) replaces both Terran Compulsions after 3078. First-generation Republic adds 100 XP to birth in 3081–3100, required for Terran after 3081. Language +5 confirmed. Age 50+ keeps first-generation membership in the Dark Age. Vehicle and Property restrictions tested.
 
 - N05: [FM:3085 p. 238](../atow-transcripts/rules/fieldmanual3085/affiliations.md#comstar) corrects Enemy −150, Equipped +120, Rank +100 and three omitted Skill awards. Only Military Academy and Tour of Duty are barred after joining. Verify the nearest state manually.
@@ -378,7 +380,7 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 - **Field follow-up (M20, F02, F04):** Cloister pools resolved Clan Basic Training and Warrior branch skills, clearing invalidated picks. Keep ambiguous Solaris Tech and Clan Warrior Fields, Civilian Job career relevance and Think Tank classifications manual. Core line 3955 concerns optional Field purchases, not a retroactive minimum after Washout.
 - **Source gaps and deferred scope:** Keep F11–F12 (specialties, new trait purchases, aging, points-only and equipment/economy) separate from rules corrections.
 
-**Open audit inventory:** 11 tracked findings: M20, F02, F04, F08, F09, F11, F12, N04, N05, N06, N07. `N04–N07` cover remaining invasion-era variants (FRR, Major Periphery and all three orders covered), post-Jihad changes (FM:3085 Terran, first-generation Republic, ComStar, Raven, Dominion, Inner Sphere Clans, Lyran, Former League, Major Periphery and Independent cutoffs covered), Dark Age packages (Lyran, League and Major/Minor Periphery XP covered; Chainelane training covered) and Republic splinters (see [source inventory](./RULES-AUDIT-INVENTORY.md)); `N01` covers core origins. M20/F02/F04 retain manual checks, F08/F09 have optional UI integration work, and F11/F12 are deferred.
+**Open audit inventory:** 11 tracked findings: M20, F02, F04, F08, F09, F11, F12, N04, N05, N06, N07. `N04–N07` cover remaining invasion-era variants (FRR, Major Periphery and all three orders covered), post-Jihad changes (FM:3085 Terran, first-generation Republic, ComStar, Raven, Dominion, Inner Sphere Clans, Lyran, Former League, Major Periphery and Independent cutoffs covered), Dark Age packages (Republic regions, Lyran, League and Major/Minor Periphery XP covered; Chainelane training covered) and Republic splinters (see [source inventory](./RULES-AUDIT-INVENTORY.md)); `N01` covers core origins. M20/F02/F04 retain manual checks, F08/F09 have optional UI integration work, and F11/F12 are deferred.
 
 ### Further Breakdown
 

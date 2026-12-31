@@ -393,6 +393,16 @@
         {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":15}
       ],"Citation":{"Book":"book:era-report-2750","Page":153}
     }},{"From":2780,"Remove":true}]},
+    {"Id":"affiliation:republic-of-the-sphere","CampaignProfiles":[{"From":3101,"Through":3145,"MinAge":0,"MaxAge":49,"RulesYear":3101}],"Timeline":[{"From":3101,"Add":{"Label":"Republic of the Sphere","Cost":250,"Tags":["location:inner-sphere"],"Bindings":{"affiliation":"Republic"},"PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},"SecondaryLanguages":[{"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}],"Protocol":{"Stat":"skill:protocol","Params":{"subskill":"Republic"}},"Prereq":{"Strict":true,"And":[{"Stat":"trait:vehicle-level","Op":"=","Level":0},{"Or":[{"Stat":"trait:property","Op":"=","Level":0},{"Stat":"trait:citizenship","Op":">=","Level":2}]}]},"Experience":[
+        {"Stat":"attribute:intelligence","Quantity":50},
+        {"Stat":"attribute:willpower","Quantity":50},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Distrust of Nobility"},"Quantity":-100},
+        {"Stat":"trait:equipped","Quantity":100},
+        {"Stat":"trait:reputation","Quantity":100},
+        {"Pick":{"Count":1,"Options":[{"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}]},"Quantity":10},
+        {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Republic"},"Quantity":15}
+      ],"Citation":{"Book":"book:era-report-3145","Page":183,"Notes":["Dark Age affiliation rules direct younger characters here from 3101."]}}}]},
     {"Id":"affiliation:republic-first-generation","CampaignProfiles":[{"From":3101,"Through":3145,"MinAge":0,"MaxAge":49,"RulesYear":3101},{"From":3101,"Through":3145,"MinAge":50,"RulesYear":3082}],"Timeline":[{"From":3081,"Add":{"Label":"Republic of the Sphere (First Generation)","Cost":100,"Tags":["rule:additional-at-birth","affiliation:republic-of-the-sphere"],"Bindings":{"affiliation":"Republic"},"PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},"SecondaryLanguages":[{"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}],"Protocol":{"Stat":"skill:protocol","Params":{"subskill":"Republic"}},"Prereq":{"Strict":true,"And":[{"Stat":"trait:vehicle-level","Op":"=","Level":0},{"Or":[{"Stat":"trait:property","Op":"=","Level":0},{"Stat":"trait:citizenship","Op":">=","Level":2}]}]},"Experience":[
         {"Stat":"attribute:intelligence","Quantity":25},
         {"Stat":"attribute:willpower","Quantity":25},
@@ -2485,6 +2495,100 @@
         {"Pick":{"Count":4,"Options":[{"AnyOf":"skill","Exclude":["skill:interest","skill:negotiation","skill:perception"]}]},"Quantity":5}
       ],"Citation":{"Book":"book:era-report-2750","Page":152}
     }},{"From":2780,"Remove":true}]},
+    {"Id":"subaffiliation:core-republican","Parent":"affiliation:republic-of-the-sphere","Timeline":[{"From":3101,"Add":{"Label":"Core (Fortress) Republican","Experience":[
+        {"Stat":"attribute:edge","Quantity":-75},
+        {"Stat":"trait:citizenship","Quantity":25},
+        {"Stat":"trait:wealth","Quantity":25},
+        {"Stat":"skill:interest","Params":{"subskill":"Terran History"},"Quantity":25},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":15},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":{"Choose":true}},"Quantity":5},
+        {"Pick":{"Count":1,"Options":[{"AnyOf":"skill","Exclude":["skill:interest","skill:language","skill:negotiation","skill:protocol"]}]},"Quantity":5}
+      ],"Citation":{"Book":"book:era-report-3145","Page":184,"Notes":["Check the chosen Language and Protocol against the nearest realm."]}}}]},
+    {"Id":"subaffiliation:terran-system-republican","Parent":"affiliation:republic-of-the-sphere","Timeline":[{"From":3101,"Add":{"Label":"Terran System Republican","Tags":["origin:terran"],
+      "Overlays":[
+      {"Id":"origin:republic-terran-belter","Tags":["subaffiliation:terran-belter"],"Label":"Belter","Experience":[
+        {"Stat":"attribute:strength","Quantity":-25},
+        {"Stat":"attribute:body","Quantity":-25},
+        {"Pick":{"Count":1,"Options":[{"AnyOf":"attribute","Exclude":["attribute:charisma","attribute:edge"]}]},"Quantity":100},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Xenophobia"},"Quantity":-100},
+        {"Stat":"trait:reputation","Quantity":-50},
+        {"Stat":"trait:wealth","Quantity":50},
+        {"Pick":{"Count":2,"Options":[{"Stat":"trait:ambidextrous"},{"Stat":"trait:attractive"},{"Stat":"trait:exceptional-attribute","Params":{"attribute":{"Choose":true}}},{"Stat":"trait:fast-learner"},{"Stat":"trait:g-tolerance"},{"Stat":"trait:good-hearing"},{"Stat":"trait:good-vision"},{"Stat":"trait:implant","Params":{"subtype":"prosthetic"}},{"Stat":"trait:pain-resistance"},{"Stat":"trait:toughness"}]},"Quantity":50},
+        {"Stat":"skill:navigation","Params":{"subskill":"space"},"Quantity":15},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:zero-g-operations","Quantity":15},
+        {"Pick":{"Count":2,"Options":[{"Stat":"skill:driving","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:language","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:medtech","Params":{"subskill":"general"}},{"Stat":"skill:piloting","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:sensor-operations"},{"Stat":"skill:technician","Params":{"subskill":{"Choose":true}}}]},"Quantity":10}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":62}},
+      {"Id":"origin:republic-terran-lunar-citizen","Tags":["subaffiliation:terran-lunar-citizen"],"Label":"Lunar Citizen","Experience":[
+        {"Stat":"attribute:strength","Quantity":-20},
+        {"Stat":"attribute:body","Quantity":-25},
+        {"Stat":"attribute:intelligence","Quantity":50},
+        {"Stat":"attribute:willpower","Quantity":40},
+        {"Stat":"attribute:edge","Quantity":-25},
+        {"Stat":"trait:equipped","Quantity":25},
+        {"Stat":"trait:poor-vision","Quantity":-25},
+        {"Stat":"trait:thick-skinned","Quantity":25},
+        {"Stat":"trait:wealth","Quantity":50},
+        {"Stat":"skill:technician","Params":{"subskill":{"Choose":true}},"Quantity":5},
+        {"Pick":{"Count":1,"Options":[{"Stat":"skill:art","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:computers"},{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:survival","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:zero-g-operations"}]},"Quantity":10}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":62}},
+      {"Id":"origin:republic-terran-martian-citizen","Tags":["subaffiliation:terran-martian-citizen"],"Label":"Martian Citizen","Experience":[
+        {"Stat":"attribute:strength","Quantity":-15},
+        {"Stat":"attribute:willpower","Quantity":50},
+        {"Stat":"trait:equipped","Quantity":65},
+        {"Stat":"trait:introvert","Quantity":-25},
+        {"Stat":"trait:poor-vision","Quantity":-25},
+        {"Stat":"trait:reputation","Quantity":-25},
+        {"Stat":"trait:thick-skinned","Quantity":25},
+        {"Stat":"trait:wealth","Quantity":35},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":-10},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:survival","Params":{"subskill":"Martian Desert"},"Quantity":10},
+        {"Pick":{"Count":1,"Options":[{"Stat":"skill:art","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:computers"},{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:martial-arts"},{"Stat":"skill:medtech","Params":{"subskill":"general"}},{"Stat":"skill:melee-weapons"},{"Stat":"skill:small-arms"}]},"Quantity":15}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":62,"Notes":["Apply the loss to one of the two secondary language picks."]}},
+      {"Id":"origin:republic-terran-outer-system-citizen","Tags":["subaffiliation:terran-outer-system-citizen"],"Label":"Outer System Citizen","Experience":[
+        {"Stat":"attribute:strength","Quantity":-15},
+        {"Stat":"attribute:body","Quantity":-15},
+        {"Stat":"attribute:reflexes","Quantity":20},
+        {"Stat":"trait:equipped","Quantity":75},
+        {"Stat":"trait:reputation","Quantity":-20},
+        {"Stat":"trait:wealth","Quantity":25},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:technician","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Pick":{"Count":2,"Options":[{"Stat":"skill:art","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:computers"},{"Stat":"skill:driving","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:martial-arts"},{"Stat":"skill:survival","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:zero-g-operations"}]},"Quantity":10}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":62}},
+      {"Id":"origin:republic-terran-citizen","Tags":["subaffiliation:terran-citizen"],"Label":"Terran Citizen","Experience":[
+        {"Stat":"attribute:edge","Quantity":-100},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Distrust of Non-Terrans"},"Quantity":-75},
+        {"Stat":"trait:connections","Quantity":100},
+        {"Stat":"trait:equipped","Quantity":100},
+        {"Stat":"trait:impatient","Quantity":-50},
+        {"Stat":"trait:wealth","Quantity":110},
+        {"Stat":"skill:interest","Params":{"subskill":"Terran History"},"Quantity":10},
+        {"Stat":"skill:perception","Quantity":-5},
+        {"Pick":{"Count":4,"Options":[{"AnyOf":"skill","Exclude":["skill:interest","skill:perception"]}]},"Quantity":5}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":62}}],"Experience":[
+        {"Stat":"attribute:intelligence","Quantity":50},
+        {"Stat":"attribute:willpower","Quantity":50},
+        {"Stat":"attribute:edge","Quantity":-150},
+        {"Stat":"trait:citizenship","Quantity":25},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Terran Arrogance"},"Quantity":-100},
+        {"Stat":"skill:language","Params":{"subskill":"English"},"Quantity":15},
+        {"Pick":{"Count":1,"Options":[{"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}]},"Quantity":15}
+      ],"Citation":{"Book":"book:era-report-3145","Page":184}}}]},
+    {"Id":"subaffiliation:outer-prefecture-republican","Parent":"affiliation:republic-of-the-sphere","Timeline":[{"From":3101,"Add":{"Label":"Outer Prefecture Republican","Experience":[
+        {"Stat":"attribute:edge","Quantity":-25},
+        {"Pick":{"Count":1,"Options":[{"AnyOf":"attribute","Exclude":["attribute:edge"]}]},"Quantity":50},
+        {"Stat":"trait:citizenship","Quantity":15},
+        {"Stat":"trait:connections","Quantity":25},
+        {"Stat":"trait:introvert","Quantity":-100},
+        {"Stat":"trait:wealth","Quantity":25},
+        {"Stat":"skill:interest","Params":{"subskill":"Terran History"},"Quantity":10},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":15},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":{"Choose":true}},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-3145","Page":184,"Notes":["Check the chosen Language and Protocol against the nearest realm."]}}},{"From":3141,"Remove":true}]},
     {"Id":"subaffiliation:terran-belter","Parent":"affiliation:terran","Timeline":[{"From":2400,"Add":{
       "Label":"Belter","Experience":[
         {"Stat":"attribute:strength","Quantity":-25},

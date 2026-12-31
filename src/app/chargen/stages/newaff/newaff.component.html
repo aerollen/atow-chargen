@@ -13,7 +13,8 @@
     (subaffiliationChanged)="onSubaffiliationChanged()"
     (choice)="checkForComplete()" />
 
-  <app-stage0-subaff #overlay selectorId="caste" label="Caste"
+  <app-stage0-subaff #overlay selectorId="caste" [label]="overlayLabel"
+    [parentPicks]="overlayPicks"
     [subaffiliations]="overlays"
     [bindings]="bindings"
     (subaffiliationChanged)="onOverlayChanged()"

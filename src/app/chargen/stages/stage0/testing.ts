@@ -8,7 +8,7 @@ import { Stage0Component } from './stage0.component';
 /** Load a bundled origin directly so only scenario-specific XP choices need form controls. */
 export function originFixture(
   primary: string, origin: string | undefined, campaign: number, age: number,
-  caste?: 'Aerospace (Naval)' | 'Elemental (Advanced)' | 'Warrior (Other)' | 'No military training'
+  caste?: 'Aerospace (Naval)' | 'Elemental (Advanced)' | 'Warrior (Other)' | 'No military training' | 'Martian Citizen'
 ) {
   TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
   const view = TestBed.createComponent(Stage0Component);

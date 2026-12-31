@@ -391,7 +391,7 @@ SHA-256: `0167846d2ec0af3cfebe2351d53b0a209160f98eab6d854c29a81e35669b7345`
 
 | Line | Source section | Identity coverage / processing disposition |
 | ---: | --- | --- |
-| 59 | **Republic of the Sphere** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
+| 59 | **Republic of the Sphere** | ER:3145 pp. 183–184 below 50; Clan enclave warriors and splinters tracked separately. |
 | 75 | Bannson's Raiders | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 83 | Dragon's Fury | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 91 | Highlanders | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
@@ -420,10 +420,10 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 
 | Line | Source section | Identity coverage / processing disposition |
 | ---: | --- | --- |
-| 40 | **Republic of the Sphere** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 63 | Core (Fortress) Republican | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 71 | Terran System Republican | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 79 | Outer Prefecture Republican | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 40 | **Republic of the Sphere** | ER:3145 pp. 183–184 below 50; Clan enclave warriors and splinters tracked separately. |
+| 63 | Core (Fortress) Republican | EDG −75 and one other Skill +5. Check nearest realm manually. |
+| 71 | Terran System Republican | Terran Arrogance −100 and one of five core p. 62 origin overlays. |
+| 79 | Outer Prefecture Republican | Selectable through 3140; check nearest realm manually. |
 | 114 | **Capellan Confederation** | **Present, partial** — `affiliation:capellan-confederation`; see A01–A17. |
 | 137 | Capellan Commonality | **Present, unverified/partial** — `subaffiliation:capella-commonality`; check the source-era revision. |
 | 145 | Chesterton Commonality | **Present, unverified/partial** — `subaffiliation:chesterton-commonality`; check the source-era revision. |
