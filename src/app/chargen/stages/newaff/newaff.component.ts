@@ -77,8 +77,14 @@ export class NewaffComponent {
     return this.excludedAffiliations.length ? this.choices : this.choices.filter(a => !isOrder(a));
   }
 
+  get requiredOrder() {
+    const prereq = this.currentAffiliation?.primary.Prereq;
+    return prereq && 'Tag' in prereq ? this.choices.find(a => isOrder(a) && a.Id === prereq.Tag) : undefined;
+  }
+
   get orders(): PrimaryAffiliation[] {
-    return this.choices.filter(isOrder);
+    const required = this.requiredOrder;
+    return required ? [required] : this.choices.filter(isOrder);
   }
 
   /** The same object while the choice stays the same, so bindings to it don't change on every check. */

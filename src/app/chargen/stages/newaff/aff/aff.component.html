@@ -1,7 +1,7 @@
-<span [class.incomplete]="!order && currentAffiliationIndex === undefined"><form>
-  <label [for]="order ? 'order' : 'aff'"><h3>{{ order ? 'Additional order (optional)' : 'Affiliation' }}</h3></label>
+<span [class.incomplete]="(!order || requiredOrder) && currentAffiliationIndex === undefined"><form>
+  <label [for]="order ? 'order' : 'aff'"><h3>{{ order ? (requiredOrder ? 'Required affiliation' : 'Additional affiliation (optional)') : 'Affiliation' }}</h3></label>
   <select name="affiliations" [id]="order ? 'order' : 'aff'" [(ngModel)]="currentAffiliationIndex" (change)="currentAffiliationChanged()">
-    <option [hidden]="!order" [disabled]="!order" [ngValue]="undefined">{{ order ? 'None' : ' -- select an option -- ' }}</option>
+    <option [hidden]="!order || requiredOrder" [disabled]="!order || requiredOrder" [ngValue]="undefined">{{ order && !requiredOrder ? 'None' : ' -- select an option -- ' }}</option>
     @for (aff of affiliations; track aff.Id) {
       <option class="opt" [ngValue]="$index">{{ aff.Label }}</option>
     }

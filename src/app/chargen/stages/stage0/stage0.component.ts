@@ -136,7 +136,7 @@ export class Stage0Component {
   }
 
   get isComplete(): boolean {
-    return !!this.language && (this.aff?.isComplete ?? false) && (!this.order?.currentAffiliation || this.order.isComplete) && !this.phenotypeProblems.length;
+    return !!this.language && (this.aff?.isComplete ?? false) && (this.order?.currentAffiliation ? this.order.isComplete : !this.aff?.requiredOrder) && !this.phenotypeProblems.length;
   }
 
   get experience(): Award[] {

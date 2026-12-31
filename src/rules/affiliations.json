@@ -393,7 +393,17 @@
         {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":15}
       ],"Citation":{"Book":"book:era-report-2750","Page":153}
     }},{"From":2780,"Remove":true}]},
-    {"Id":"affiliation:terran","Timeline":[{"From":2400,"Add":{
+    {"Id":"affiliation:republic-first-generation","CampaignProfiles":[{"From":3101,"Through":3145,"MinAge":0,"MaxAge":49,"RulesYear":3101},{"From":3101,"Through":3145,"MinAge":50,"RulesYear":3082}],"Timeline":[{"From":3081,"Add":{"Label":"Republic of the Sphere (First Generation)","Cost":100,"Tags":["rule:additional-at-birth","affiliation:republic-of-the-sphere"],"Bindings":{"affiliation":"Republic"},"PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},"SecondaryLanguages":[{"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}],"Protocol":{"Stat":"skill:protocol","Params":{"subskill":"Republic"}},"Prereq":{"Strict":true,"And":[{"Stat":"trait:vehicle-level","Op":"=","Level":0},{"Or":[{"Stat":"trait:property","Op":"=","Level":0},{"Stat":"trait:citizenship","Op":">=","Level":2}]}]},"Experience":[
+        {"Stat":"attribute:intelligence","Quantity":25},
+        {"Stat":"attribute:willpower","Quantity":25},
+        {"Stat":"attribute:edge","Quantity":25},
+        {"Stat":"trait:equipped","Quantity":100},
+        {"Stat":"trait:introvert","Quantity":-100},
+        {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Republic"},"Quantity":10},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":5}
+      ],"Citation":{"Book":"book:field-manual-3085","Page":238}}},{"From":3101,"Remove":true}]},
+    {"Id":"affiliation:terran","CampaignProfiles":[{"From":3101,"Through":3145,"MinAge":0,"MaxAge":49,"RulesYear":3101},{"From":3101,"Through":3145,"MinAge":50,"RulesYear":3082}],"Timeline":[{"From":2400,"Add":{
       "Label":"Terran","Cost":240,"Tags":["location:inner-sphere","origin:terran"],
       "Bindings":{"affiliation":"Terran"},
       "PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":{"Choose":true}}},
@@ -407,7 +417,18 @@
         {"Stat":"skill:language","Params":{"subskill":"English"},"Quantity":25},
         {"Pick":{"Count":2,"Options":[{"Stat":"skill:language","Params":{"subskill":{"Choose":true,"Exclude":["English"]}}},{"Stat":"skill:language","Params":{"subskill":{"Choose":true,"Exclude":["English"]}}}]},"Quantity":15}
       ],"Citation":{"Book":"book:a-time-of-war","Page":62}
-    }},{"From":2700,"Remove":true},{"From":2780,"Restore":2400}]},
+    }},{"From":2700,"Remove":true},{"From":2780,"Restore":2400},
+    {"From":3079,"Set":{"Experience":[
+        {"Stat":"attribute:intelligence","Quantity":100},
+        {"Stat":"attribute:edge","Quantity":-150},
+        {"Pick":{"Count":2,"Options":[{"AnyOf":"attribute","Exclude":["attribute:intelligence","attribute:edge"]}]},"Quantity":50},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Terran Arrogance"},"Quantity":-75},
+        {"Stat":"trait:reputation","Quantity":100},
+        {"Stat":"skill:language","Params":{"subskill":"English"},"Quantity":25},
+        {"Pick":{"Count":2,"Options":[{"Stat":"skill:language","Params":{"subskill":{"Choose":true,"Exclude":["English"]}}},{"Stat":"skill:language","Params":{"subskill":{"Choose":true,"Exclude":["English"]}}}]},"Quantity":15}
+      ],"Citation":{"Book":"book:field-manual-3085","Page":238}}},
+    {"From":3082,"Set":{"Prereq":{"Tag":"affiliation:republic-first-generation"},"Citation":{"Book":"book:field-manual-3085","Page":238}}},
+    {"From":3101,"Remove":true}]},
     {"Id":"affiliation:terran-hegemony","Timeline":[{"From":2700,"Add":{
       "Label":"Terran Hegemony","Cost":250,"Tags":["location:inner-sphere","origin:terran"],
       "Bindings":{"affiliation":"Terran"},
@@ -2535,7 +2556,18 @@
         {"Stat":"skill:perception","Quantity":-5},
         {"Pick":{"Count":4,"Options":[{"AnyOf":"skill","Exclude":["skill:interest","skill:perception"]}]},"Quantity":5}
       ],"Citation":{"Book":"book:a-time-of-war","Page":62}
-    }}]},
+    }},
+    {"From":3079,"Set":{"Experience":[
+        {"Stat":"attribute:edge","Quantity":-100},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Terran Arrogance"},"Quantity":-75},
+        {"Stat":"trait:connections","Quantity":100},
+        {"Stat":"trait:equipped","Quantity":100},
+        {"Stat":"trait:impatient","Quantity":-50},
+        {"Stat":"trait:wealth","Quantity":110},
+        {"Stat":"skill:interest","Params":{"subskill":"Terran History"},"Quantity":10},
+        {"Stat":"skill:perception","Quantity":-5},
+        {"Pick":{"Count":4,"Options":[{"AnyOf":"skill","Exclude":["skill:interest","skill:perception"]}]},"Quantity":5}
+      ],"Citation":{"Book":"book:field-manual-3085","Page":238}}}]},
     {"Id":"subaffiliation:terran-venusian-citizen","Parent":"affiliation:terran","Timeline":[{"From":2400,"Add":{
       "Label":"Venusian Citizen","Experience":[
         {"Stat":"attribute:body","Quantity":35},

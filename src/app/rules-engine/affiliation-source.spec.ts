@@ -32,6 +32,37 @@ describe('Terran origins', () => {
     expect(terran.FlexibleExperience).toBeUndefined();
   });
 
+  // FM:3085 p. 238 replaces both instances, not just the parent.
+  it.each([3078, 3079, 3080, 3081, 3082, 3083])('updates Terran compulsions and Republic membership in %i', year => {
+    const terran = affiliation('terran', year);
+    const citizen = terran.Subaffiliations.find(s => s.Label === 'Terran Citizen')!;
+    for (const part of [terran, citizen]) {
+      expect(part.Experience).toContainEqual({ Stat: 'trait:compulsion', Quantity: -75,
+        Params: { trigger: year >= 3079 ? 'Terran Arrogance' : 'Distrust of Non-Terrans' } });
+    }
+    expect(terran.Prereq).toEqual(year >= 3082 ? { Tag: 'affiliation:republic-first-generation' } : undefined);
+  });
+
+  it.each([3080, 3081, 3082, 3099, 3100, 3101])('checks first-generation membership in %i', year => {
+    const republic = affiliation('republic-first-generation', year);
+    expect(!!republic).toBe(year >= 3081 && year <= 3100);
+    if (!republic) return;
+    expect(isOrder(republic)).toBe(true);
+    expect(republic.Cost).toBe(100);
+    expect(republic.Experience).toContainEqual({ Stat: 'skill:language', Params: choose, Quantity: 5 });
+    for (const [vehicle, property, citizenship, allowed] of [[0, 0, 0, true], [100, 0, 0, false], [0, 100, 0, false], [0, 100, 200, true]] as const) {
+      const totals = new XpLedger(rules.catalog).add({ Stat: 'trait:vehicle-level' }, vehicle)
+        .add({ Stat: 'trait:property' }, property).add({ Stat: 'trait:citizenship' }, citizenship).totals;
+      expect(evaluate(republic.Prereq!, { registry: rules.tags, tags: [], known: 'all', stats: { catalog: rules.catalog, totals } })).toBe(allowed);
+    }
+  });
+
+  it.each([49, 50, 51])('checks the first-generation age limit at %i', age => {
+    const birthYear = 3145 - age;
+    const origins = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear: 3145 });
+    expect(origins.some(a => a.Label === 'Republic of the Sphere (First Generation)')).toBe(age >= 50);
+  });
+
   // Core p. 62 limits birth; FM:3085 Terran separately limits character creation.
   it.each([3058, 3059, 3060])('checks Venusian birth in %i independently of creation', birthYear => {
     for (const campaignYear of [3074, 3075, 3076]) {

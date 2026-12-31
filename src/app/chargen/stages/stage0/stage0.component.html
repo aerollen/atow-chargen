@@ -71,7 +71,7 @@
       Each award shown above counts at half XP, rounded down. Only Pirate restrictions apply.</p>
   }
   @if (aff.currentAffiliation && aff.orders.length) {
-    <app-stage0-aff #order [order]="true" [affiliations]="aff.orders"
+    <app-stage0-aff #order [order]="true" [requiredOrder]="!!aff.requiredOrder" [affiliations]="aff.orders"
       (affiliationChanged)="checkForComplete()" (choice)="checkForComplete()" />
   }
 </div>

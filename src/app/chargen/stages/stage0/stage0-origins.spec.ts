@@ -63,6 +63,21 @@ describe('Terran origins', () => {
     expect(view.componentInstance.isComplete).toBe(true);
   });
 
+  it('requires and restores first-generation Republic membership for a Terran born in 3082', async () => {
+    const view = originFixture('Terran', 'Terran Citizen', 3100, 18);
+    await type(view, 'app-stage0-aff app-pick-exp input[type="text"]', 'French');
+    await fillChoices(view);
+    expect(view.componentInstance.isComplete).toBe(false);
+    expect(optionTexts(one(view, '#order'))).not.toContain('ComStar');
+    await chooseText(view, '#order', 'Republic of the Sphere (First Generation)');
+    await fillChoices(view);
+    const stage = await restoreStageZero(view);
+    expect(stage.birthAffiliation?.primary.Cost).toBe(240);
+    expect(stage.currentAffiliation?.primary.Cost).toBe(100);
+    expect(stage.affiliationExperience).toContainEqual({ Stat: 'skill:protocol', Params: { subskill: 'Republic' }, Quantity: 10 });
+    expect(stage.affiliationExperience.filter(a => a.Params?.['trigger'] === 'Terran Arrogance')).toHaveLength(2);
+  });
+
   // Core p. 62: Martian and Venusian citizens lose 10 XP from one of the two language picks.
   it.each([
     ['Belter', 'skill:zero-g-operations', 15],

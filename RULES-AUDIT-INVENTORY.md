@@ -375,11 +375,11 @@ SHA-256: `24ee5eb4e7ddcbfb09b3d84355ee78c30a541537bbc47d1bf728f86f4a45fe0b`
 | 2550 | **Minor Periphery States** | Core five retained; 100 XP from 3081. |
 | 2558 | Lothian League | From 3087; German, Latin, Swedish; Wealth −100. |
 | p. 237 | [**Independents**](../atow-transcripts/rules/fieldmanual3085/affiliations.md#independents) | 30 XP; Antallos removed in 3081, Astrokaszy in 3091. Rim Commonality selectable under Former League. |
-| 2577 | **Terran** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 2595 | Terran Citizen | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 2577 | **Terran** | FM p. 238 — Terran Arrogance after 3078; Republic required after 3081. |
+| 2595 | Terran Citizen | Replaces its separate Compulsion as well. |
 | 2605 | Venusian Citizen | [FM:3085 Terran](../atow-transcripts/rules/fieldmanual3085/affiliations.md#terran) selection cutoff tested: unavailable after 3075. This does not extend the core birth cutoff. |
 | 2628 | **ComStar** | FM p. 238: replacement after 3081. Military Academy and Tour of Duty excluded, not Military School. Nearest state manual. |
-| 2676 | **Republic of the Sphere (First Generation)** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
+| 2676 | **Republic of the Sphere (First Generation)** | FM p. 238 — 100 XP plus birth, 3081–3100 and older Dark Age profile. Vehicle and Property restrictions tested. |
 | 2719 | **Homeworld Clans** | **Missing/contextual** — read isolation, origin and campaign exceptions before adding selectable records. |
 | 2732 | **Deep Periphery** | **Missing/contextual** — read isolation, origin and campaign exceptions before adding selectable records. |
 

@@ -59,9 +59,9 @@ function casteAtCreation(overlay: AffiliationOverlay, birth: number, campaign: n
   }];
 }
 
-/** Core p. 64 and ER:3062 p. 155: orders supplement rather than replace birth awards. */
+/** Core p. 64 and FM:3085 p. 238: additional memberships retain birth awards. */
 export function isOrder(affiliation: AffiliationInfo): boolean {
-  return affiliation.Tags?.includes('rule:additional-order') ?? false;
+  return affiliation.Tags?.some(tag => tag === 'rule:additional-order' || tag === 'rule:additional-at-birth') ?? false;
 }
 
 /** Core FRR and Dominion notes: later service is not a Mercenary birth affiliation (core p. 63). */
@@ -307,7 +307,7 @@ export class Rules {
       if (innerSpherePost3085 && (entity.Id === 'affiliation:homeworld-clan' || entity.Id === 'affiliation:deep-periphery')) return [];
       // Orders can be joined after birth. Resolve membership and its age limits at entry.
       const first = entity.Timeline[0];
-      const profileYear = first && 'Add' in first && isOrder(first.Add) ? year : campaign;
+      const profileYear = first && 'Add' in first && first.Add.Tags?.includes('rule:additional-order') ? year : campaign;
       const age = context && profileYear - context.birthYear;
       const profile = context && age !== undefined && age >= 0 ? entity.CampaignProfiles?.find(p =>
         profileYear >= p.From && profileYear <= p.Through && age >= p.MinAge && (p.MaxAge === undefined || age <= p.MaxAge)) : undefined;
