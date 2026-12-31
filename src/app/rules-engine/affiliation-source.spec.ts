@@ -18,6 +18,48 @@ function requireClan(clan: Subaffiliation | undefined): Subaffiliation {
   return clan;
 }
 
+describe('Post-Jihad House packages (FM:3085 pp. 232–233)', () => {
+  it.each([3080, 3081, 3082, 3084, 3085, 3086, 3087])('resolves the Capellan changes in %i', year => {
+    const primary = affiliation('capellan-confederation', year);
+    expect(primary.Citation?.Book).toBe(year >= 3081 ? 'book:field-manual-3085' : 'book:a-time-of-war');
+    const origins = primary.Subaffiliations;
+    const awards = (id: string) => origins.find(s => s.Id === 'subaffiliation:' + id)!.Experience;
+    const sian = awards('sian-commonality');
+    expect(sian).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Hatred of FedSuns' }, Quantity: year > 3085 ? -75 : -135 });
+    expect(sian.some(a => a.Quantity === -60)).toBe(year > 3085);
+    expect(awards('capella-commonality').some(a => 'Stat' in a && a.Stat === 'skill:negotiation')).toBe(year >= 3081);
+    expect(awards('st-ives-commonality')).toContainEqual({ Stat: 'trait:wealth', Quantity: year >= 3081 ? 10 : 50 });
+    if (year < 3081) return;
+    const regions = origins.filter(s => ['Liao Commonality', 'Sarna Commonality'].includes(s.Label));
+    expect(regions.map(s => s.Label)).toEqual([year > 3085 ? 'Sarna Commonality' : 'Liao Commonality']);
+    expect(regions[0].Experience).toContainEqual({ Stat: 'attribute:willpower', Quantity: 25 });
+    const languages = regions[0].Experience.find(a => 'Or' in a);
+    expect(languages && 'Or' in languages && languages.Or.map(a => a.Params?.['subskill'])).toEqual(expect.arrayContaining(['French', 'Swedish', 'Greek', 'Arabic']));
+    expect(awards('st-ives-commonality')).toContainEqual({ Stat: 'skill:martial-arts', Quantity: 15 });
+  });
+
+  it.each([3069, 3070, 3071, 3072, 3080, 3081, 3082, 3083])('resolves Combine districts and Azami in %i', year => {
+    const districts = affiliation('draconis-combine', year).Subaffiliations;
+    const names = districts.map(s => s.Label);
+    expect(names.includes('Galedon District')).toBe(year <= 3070);
+    expect(names.includes('New Samarkand District')).toBe(year > 3070);
+    if (year > 3070) expect(districts.find(s => s.Label === 'New Samarkand District')!.Experience)
+      .toContainEqual({ Stat: 'skill:melee-weapons', Quantity: 15 });
+    if (year < 3080) return;
+    expect(names.includes('Dieron District')).toBe(year <= 3081);
+    const azami = districts.find(s => s.Label === 'Azami')!;
+    expect(azami.Experience.some(a => 'Stat' in a && a.Stat === 'skill:language' && a.Quantity === -10)).toBe(year >= 3081);
+  });
+
+  it.each([3079, 3080, 3081, 3082])('distinguishes Outback renaming from March revisions in %i', year => {
+    expect(!!sub('outback', year)).toBe(year < 3080);
+    expect(!!sub('periphery-march', year)).toBe(year >= 3080);
+    expect(sub('capellan-march', year).Experience.some(a => 'Stat' in a && a.Stat === 'trait:equipped' && a.Quantity === 50)).toBe(year >= 3081);
+    expect(sub('draconis-march', year).Experience.some(a => 'Stat' in a && a.Stat === 'skill:negotiation')).toBe(year >= 3081);
+    expect(sub('crucis-march', year).Experience).toEqual(sub('crucis-march', 3076).Experience);
+  });
+});
+
 describe('Terran origins', () => {
   // Age of War: Affiliation Restrictions; Era Report 2750 p. 152 replaces the core roster.
   it.each([2399, 2400, 2401, 2699, 2700, 2701, 2779, 2780, 2781])('uses the birth roster in %i', year => {

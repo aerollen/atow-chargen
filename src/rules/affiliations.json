@@ -599,7 +599,7 @@
           {"Id":"subaffiliation:chesterton-commonality","Year":3135},
           {"Id":"subaffiliation:tikonov-commonality","Year":3135}
         ]},
-        {"From":3101,"Through":3145,"MinAge":50,"RulesYear":3085}
+        {"From":3101,"Through":3145,"MinAge":50,"RulesYear":3086,"ExcludeBefore":[{"Id":"subaffiliation:tikonov-commonality","Year":3135}]}
       ],
       "Timeline": [
         {
@@ -727,7 +727,7 @@
             "Citation": {"Book":"book:a-time-of-war","Page":54}
           }
         },
-        {"From":3085,"Set":{"Citation":{"Book":"book:field-manual-3085","Page":233}}},
+        {"From":3081,"Set":{"Citation":{"Book":"book:field-manual-3085","Page":233}}},
         {
           "From": 3145,
           "Set": {
@@ -956,7 +956,7 @@
         },
         {"From":3076,"Set":{"Bindings":{"affiliation":"FedSuns"},"Prereq":{"If":[{"Or":[{"Stat":"trait:natural-aptitude","Params":{"skill":"skill:protocol"},"Op":">","Level":0},{"Stat":"trait:natural-aptitude","Params":{"skill":"skill:strategy"},"Op":">","Level":0}]}],"Then":[{"Stat":"attribute:intelligence","Op":">=","Level":4}]},"Experience":[{"Or":[{"Stat":"trait:natural-aptitude","Params":{"skill":"skill:protocol"}},{"Stat":"trait:natural-aptitude","Params":{"skill":"skill:strategy"}}],"Quantity":100},{"Stat":"skill:protocol","Params":{"subskill":"FedSuns"},"Quantity":10}],"Protocol":{"Stat":"skill:protocol","Params":{"subskill":"FedSuns"}},"Citation":{"Book":"book:a-time-of-war","Page":54}}},
         {
-          "From": 3085,
+          "From": 3081,
           "Set": {
             "Bindings": {"affiliation":"FedSuns"},
             "Experience": [
@@ -3404,7 +3404,7 @@
         {"Stat":"trait:enemy","Quantity":-100},{"Stat":"trait:reputation","Quantity":70},
         {"Stat":"skill:protocol","Params":{"subskill":"Wolf"},"Quantity":10},
         {"Pick":{"Count":2,"Options":[{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:leadership"},{"Stat":"skill:negotiation"},{"Stat":"skill:perception"},{"Stat":"skill:strategy"}]},"Quantity":10}
-      ],"Citation":{"Book":"book:era-report-3052","Page":160,"Notes":["Uses the core Wolf package; Era Report 3062 page 154 gives the same rules through 3062. Wolf-in-Exile is a separate, unmodeled affiliation."]}
+      ],"Citation":{"Book":"book:era-report-3052","Page":160,"Notes":["Uses the core Wolf package; Era Report 3062 page 154 gives the same rules through 3062. Wolf (in-Exile) is a separate origin."]}
     }},{"From":3063,"Set":{"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation includes Wolf-in-Exile; printed page unverified."]}}},{"From":3145,"Set":{"AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
       {"Stat":"attribute:intelligence","Quantity":100},{"Stat":"attribute:willpower","Quantity":50},{"Stat":"attribute:edge","Quantity":-50},
       {"Stat":"trait:compulsion","Params":{"trigger":"Wolf Pride"},"Quantity":-100},{"Stat":"trait:equipped","Quantity":50},
@@ -3757,7 +3757,7 @@
           }
         },
         {
-          "From": 3085,
+          "From": 3081,
           "Set": {
             "Experience": [
               {"Stat":"attribute:edge","Quantity":50},
@@ -3934,7 +3934,7 @@
           }
         },
         {
-          "From": 3085,
+          "From": 3081,
           "Set": {
             "Experience": [
               {"Stat":"attribute:willpower","Quantity":50},
@@ -3942,7 +3942,7 @@
               {"Stat":"trait:citizenship","Quantity":25},
               {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of FedSuns"},"Quantity":-50},
               {"Stat":"trait:reputation","Quantity":-50},
-              {"Stat":"trait:wealth","Quantity":-10},
+              {"Stat":"trait:wealth","Quantity":10},
               {
                 "Or": [
                   {"Stat":"skill:language","Params":{"subskill":"English"}},
@@ -4012,31 +4012,21 @@
           }
         },
         {
-          "From": 3085,
-          "Set": {
+          "From": 3081, "Remove": true
+        },
+        {
+          "From": 3086,
+          "Add": {
+            "Label": "Sarna Commonality",
             "Experience": [
               {"Stat":"attribute:intelligence","Quantity":50},
-              {"Stat":"attribute:intelligence","Quantity":25},
+              {"Stat":"attribute:willpower","Quantity":25},
               {"Stat":"trait:citizenship","Quantity":15},
-              {
-                "Stat": "trait:compulsion",
-                "Params": {"trigger":"Hatred of the Republic of the Sphere"},
-                "Quantity": -50
-              },
-              {
-                "Or": [
-                  {"Stat":"skill:language","Params":{"subskill":"English"}},
-                  {"Stat":"skill:language","Params":{"subskill":"French"}},
-                  {"Stat":"skill:language","Params":{"subskill":"German"}},
-                  {"Stat":"skill:language","Params":{"subskill":"Hindi"}},
-                  {"Stat":"skill:language","Params":{"subskill":"Russian"}},
-                  {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}
-                ],
-                "Quantity": 15
-              },
+              {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of the Republic of the Sphere"},"Quantity":-50},
+              {"Or":[{"Stat":"skill:language","Params":{"subskill":"English"}},{"Stat":"skill:language","Params":{"subskill":"French"}},{"Stat":"skill:language","Params":{"subskill":"German"}},{"Stat":"skill:language","Params":{"subskill":"Hindi"}},{"Stat":"skill:language","Params":{"subskill":"Russian"}},{"Stat":"skill:language","Params":{"subskill":"Italian"}},{"Stat":"skill:language","Params":{"subskill":"Scots Gaelic"}},{"Stat":"skill:language","Params":{"subskill":"Swedish"}},{"Stat":"skill:language","Params":{"subskill":"Greek"}},{"Stat":"skill:language","Params":{"subskill":"Mandarin Chinese"}},{"Stat":"skill:language","Params":{"subskill":"Mongolian"}},{"Stat":"skill:language","Params":{"subskill":"Romanian"}},{"Stat":"skill:language","Params":{"subskill":"Slovak"}},{"Stat":"skill:language","Params":{"subskill":"Spanish"}},{"Stat":"skill:language","Params":{"subskill":"Urdu"}},{"Stat":"skill:language","Params":{"subskill":"Arabic"}},{"Stat":"skill:language","Params":{"subskill":"Bulgarian"}}],"Quantity":15},
               {"Stat":"skill:martial-arts","Quantity":20}
             ],
-            "Citation": {"Book":"book:field-manual-3085","Page":233,"Notes":["The open language option requires manual verification against the source affiliation and era."]}
+            "Citation": {"Book":"book:field-manual-3085","Page":233,"Notes":["FedSuns and Lyran languages plus Former League languages (pp. 233–234). Liao becomes Sarna after 3085."]}
           }
         },
         {
@@ -4194,7 +4184,7 @@
           }
         },
         {
-          "From": 3085,
+          "From": 3086,
           "Set": {
             "Experience": [
               {"Stat":"attribute:willpower","Quantity":75},
@@ -4409,7 +4399,21 @@
           },
           "Unset": ["Cost"]
         },
-        {"From":3085,"Remove":true}
+        {
+          "From": 3081,
+          "Set": {
+            "Experience": [
+              {"Stat":"attribute:intelligence","Quantity":50},
+              {"Stat":"attribute:willpower","Quantity":25},
+              {"Stat":"trait:citizenship","Quantity":15},
+              {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of the Republic of the Sphere"},"Quantity":-50},
+              {"Or":[{"Stat":"skill:language","Params":{"subskill":"English"}},{"Stat":"skill:language","Params":{"subskill":"French"}},{"Stat":"skill:language","Params":{"subskill":"German"}},{"Stat":"skill:language","Params":{"subskill":"Hindi"}},{"Stat":"skill:language","Params":{"subskill":"Russian"}},{"Stat":"skill:language","Params":{"subskill":"Italian"}},{"Stat":"skill:language","Params":{"subskill":"Scots Gaelic"}},{"Stat":"skill:language","Params":{"subskill":"Swedish"}},{"Stat":"skill:language","Params":{"subskill":"Greek"}},{"Stat":"skill:language","Params":{"subskill":"Mandarin Chinese"}},{"Stat":"skill:language","Params":{"subskill":"Mongolian"}},{"Stat":"skill:language","Params":{"subskill":"Romanian"}},{"Stat":"skill:language","Params":{"subskill":"Slovak"}},{"Stat":"skill:language","Params":{"subskill":"Spanish"}},{"Stat":"skill:language","Params":{"subskill":"Urdu"}},{"Stat":"skill:language","Params":{"subskill":"Arabic"}},{"Stat":"skill:language","Params":{"subskill":"Bulgarian"}}],"Quantity":15},
+              {"Stat":"skill:martial-arts","Quantity":20}
+            ],
+            "Citation": {"Book":"book:field-manual-3085","Page":233,"Notes":["FedSuns and Lyran languages plus Former League languages (pp. 233–234). Liao becomes Sarna after 3085."]}
+          }
+        },
+        {"From":3086,"Remove":true}
       ]
     },
     {
@@ -4512,7 +4516,7 @@
           }
         },
         {
-          "From": 3085,
+          "From": 3081,
           "Set": {
             "Experience": [
               {"Stat":"attribute:willpower","Quantity":100},
@@ -4630,7 +4634,7 @@
             "Citation": {"Book":"book:era-report-2750","Page":150}
           }
         },
-        {"From":3070,"Remove":true}
+        {"From":3071,"Remove":true}
       ]
     },
     {
@@ -4772,16 +4776,9 @@
       "Parent": "affiliation:draconis-combine",
       "Timeline": [
         {
-          "From": 3070,
+          "From": 3071,
           "Add": {
             "Label": "New Samarkand District",
-            "Experience": [],
-            "Citation": {"Book":"book:era-report-3062","Page":152}
-          }
-        },
-        {
-          "From": 3076,
-          "Set": {
             "Experience": [
               {"Stat":"attribute:willpower","Quantity":100},
               {"Stat":"attribute:charisma","Quantity":-50},
@@ -4793,7 +4790,7 @@
               {"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":10},
               {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":10}
             ],
-            "Citation": {"Book":"book:a-time-of-war","Page":54}
+            "Citation": {"Book":"book:a-time-of-war","Page":54,"Notes":["FM:3085 p. 233 says after 3070; ER:3052 and ER:3062 say Galedon before 3070. Retain Galedon through 3070."]}
           }
         }
       ]
@@ -4821,7 +4818,7 @@
             "Citation": {"Book":"book:a-time-of-war","Page":54}
           }
         },
-        {"From":3081,"Remove":true},
+        {"From":3082,"Remove":true},
         {
           "From": 3135,
           "Add": {
@@ -4872,7 +4869,7 @@
               {"Stat":"skill:protocol","Params":{"subskill":"Nova Cat"},"Quantity":35},
               {"Stat":"skill:streetwise","Params":{"subskill":{"Bind":"affiliation"}},"Quantity":15}
             ],
-            "Citation": {"Book":"book:era-report-3145","Page":185,"Notes":["Caste selection and restrictions are not yet modeled."]}
+            "Citation": {"Book":"book:era-report-3145","Page":185,"Notes":["Apply the Nova Cat caste restrictions, including GM permission for Mystic."]}
           }
         },
         {"From":3144,"Remove":true}
@@ -4940,7 +4937,7 @@
         },
         {"From":3076,"Set":{"Experience":[{"Stat":"attribute:willpower","Quantity":40},{"Stat":"trait:connections","Quantity":25},{"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Capellan Confederation"},"Quantity":-50},{"Stat":"skill:protocol","Params":{"subskill":"FedSuns"},"Quantity":10},{"Stat":"skill:interest","Params":{"subskill":"FedSuns History"},"Quantity":10},{"Or":[{"Stat":"skill:language","Params":{"subskill":"Cantonese"}},{"Stat":"skill:language","Params":{"subskill":"German"}},{"Stat":"skill:language","Params":{"subskill":"Mandarin"}},{"Stat":"skill:language","Params":{"subskill":"Spanish"}},{"Stat":"skill:language","Params":{"subskill":"Russian"}}],"Quantity":5}],"Citation":{"Book":"book:a-time-of-war","Page":54}}},
         {
-          "From": 3085,
+          "From": 3081,
           "Set": {
             "Experience": [
               {"Stat":"attribute:willpower","Quantity":75},
@@ -4953,6 +4950,7 @@
                 "Quantity": -100
               },
               {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Taurian Concordat"},"Quantity":-50},
+              {"Stat":"trait:equipped","Quantity":50},
               {"Stat":"skill:protocol","Params":{"subskill":"FedSuns"},"Quantity":15},
               {"Stat":"skill:interest","Params":{"subskill":"FedSuns History"},"Quantity":15},
               {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":10}
@@ -5028,7 +5026,7 @@
         },
         {"From":3076,"Set":{"Experience":[{"Stat":"attribute:willpower","Quantity":50},{"Stat":"attribute:edge","Quantity":-50},{"Stat":"skill:art","Params":{"subskill":{"Choose":true}},"Quantity":10},{"Stat":"skill:interest","Params":{"subskill":"FedSuns History"},"Quantity":15},{"Stat":"skill:protocol","Params":{"subskill":"FedSuns"},"Quantity":15}],"Citation":{"Book":"book:a-time-of-war","Page":54}}},
         {
-          "From": 3085,
+          "From": 3081,
           "Set": {
             "Experience": [
               {"Stat":"attribute:willpower","Quantity":50},
@@ -5077,7 +5075,7 @@
         },
         {"From":3076,"Set":{"Experience":[{"Stat":"attribute:edge","Quantity":25},{"Stat":"trait:connections","Quantity":20},{"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Draconis Combine"},"Quantity":-30},{"Stat":"skill:art","Params":{"subskill":{"Choose":true}},"Quantity":10},{"Stat":"skill:interest","Params":{"subskill":"FedSuns History"},"Quantity":10},{"Stat":"skill:protocol","Params":{"subskill":"FedSuns"},"Quantity":5}],"Citation":{"Book":"book:a-time-of-war","Page":54}}},
         {
-          "From": 3085,
+          "From": 3081,
           "Set": {
             "Experience": [
               {"Stat":"attribute:intelligence","Quantity":10},

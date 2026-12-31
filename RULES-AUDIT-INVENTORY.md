@@ -321,20 +321,20 @@ SHA-256: `24ee5eb4e7ddcbfb09b3d84355ee78c30a541537bbc47d1bf728f86f4a45fe0b`
 
 | Line | Source section | Identity coverage / processing disposition |
 | ---: | --- | --- |
-| 1937 | **Capellan Confederation** | **Present, partial** — `affiliation:capellan-confederation`; see A01–A17. |
-| 1945 | Capellan Commonality | **Present, unverified/partial** — `subaffiliation:capella-commonality`; check the source-era revision. |
-| 1953 | Sarna Commonality | **Present, unverified/partial** — `subaffiliation:sarna-commonality`; check the source-era revision. |
-| 1961 | Sian Commonality | **Present, unverified/partial** — `subaffiliation:sian-commonality`; check the source-era revision. |
-| 1969 | St. Ives Commonality | **Present, unverified/partial** — `subaffiliation:st-ives-commonality`; check the source-era revision. |
-| 1983 | **Draconis Combine** | **Present, partial** — `affiliation:draconis-combine`; see A01–A17. |
-| 1991 | Azami | **Present, unverified/partial** — `subaffiliation:azami`; check the source-era revision. |
-| 1999 | Dieron District | **Present, unverified/partial** — `subaffiliation:dieron-district`; check the source-era revision. |
-| 2003 | New Samarkand District | **Present, unverified/partial** — `subaffiliation:new-samarkand-district`; check the source-era revision. |
-| 2018 | **Federated Suns** | **Present, partial** — `affiliation:federated-suns`; see A01–A17. |
-| 2026 | Capellan March | **Present, unverified/partial** — `subaffiliation:capellan-march`; check the source-era revision. |
-| 2034 | Crucis March | **Present, unverified/partial** — `subaffiliation:crucis-march`; check the source-era revision. |
-| 2038 | Draconis March | **Present, unverified/partial** — `subaffiliation:draconis-march`; check the source-era revision. |
-| 2046 | Periphery March | **Present, unverified/partial** — `subaffiliation:periphery-march`; check the source-era revision. |
+| 1937 | **Capellan Confederation** | Core plus FM p. 233 from 3081; older Dark Age profile includes the post-3085 changes. |
+| 1945 | Capellan Commonality | EDG +50, Wealth +15, Negotiation +10. |
+| 1953 | Sarna Commonality | Liao through 3085, Sarna from 3086; WIL +25 and FedSuns/Lyran/Former League languages. |
+| 1961 | Sian Commonality | Core through 3085, then split Hatred −75/−60. |
+| 1969 | St. Ives Commonality | Wealth +10, Martial Arts +15, no Protocol adjustment. |
+| 1983 | **Draconis Combine** | Core plus FM p. 233; Benjamin and Pesht unchanged. |
+| 1991 | Azami | From 3081 Japanese −10, Arabic +15. |
+| 1999 | Dieron District | Through 3081; later return in 3135. |
+| 2003 | New Samarkand District | Galedon through 3070; core awards from the rename in 3071. |
+| 2018 | **Federated Suns** | FM p. 233; Filtvelt routes to Major Periphery. |
+| 2026 | Capellan March | Equipped +50 from 3081. |
+| 2034 | Crucis March | Core awards unchanged. |
+| 2038 | Draconis March | INT +10 and Negotiation +10 from 3081. |
+| 2046 | Periphery March | Outback replacement from 3080. |
 | 2061 | **Former Free Worlds League** | FM:3085 pp. 233–234 — dated packages and restore covered. |
 | 2084 | Marik-Stewart Commonwealth | FM:3085 pp. 233–234 — dated packages and restore covered. |
 | 2092 | Regulan Fiefs | FM:3085 pp. 233–234 — dated packages and restore covered. |
@@ -347,11 +347,11 @@ SHA-256: `24ee5eb4e7ddcbfb09b3d84355ee78c30a541537bbc47d1bf728f86f4a45fe0b`
 | 2176 | Buena Province | Core continuity, FM:3085 pp. 234–235 and ER:3145 pp. 187–188; province dates and age profiles covered. |
 | 2184 | Bolan Province | Core continuity, FM:3085 pp. 234–235 and ER:3145 pp. 187–188; province dates and age profiles covered. |
 | 2194 | Skye Province | Core continuity, FM:3085 pp. 234–235 and ER:3145 pp. 187–188; province dates and age profiles covered. |
-| 2222 | **Inner Sphere Clans** | **Partial** — FM:3085 roster, core Diamond Shark and Wolf, shared castes and post-3080 package changes covered; host restrictions tracked separately. |
+| 2222 | **Inner Sphere Clans** | F01/M19 — FM:3085 roster, core Diamond Shark and Wolf, shared castes and post-3080 package changes covered; host restrictions tracked separately. |
 | 2230 | Ghost Bear | Use the Dominion Clansman origin after 3080. |
 | 2234 | Hell's Horses | FM:3085 p. 235 — core Wolf and dated Horses/Falcon Compulsion replacements covered. |
 | 2244 | Jade Falcon | FM:3085 p. 235 — core Wolf and dated Horses/Falcon Compulsion replacements covered. |
-| 2254 | [Nova Cat](../atow-transcripts/rules/fieldmanual3085/affiliations.md#nova-cat) | **Partial** — post-3080 package, restore and training eligibility; core Pilot Training still has a narrower affiliation list. |
+| 2254 | [Nova Cat](../atow-transcripts/rules/fieldmanual3085/affiliations.md#nova-cat) | F01/M19 — post-3080 package, restore and training eligibility; core Pilot Training still has a narrower affiliation list. |
 | 2262 | Snow Raven | **Present** — Earlier Invading Clan option ends in 3080; see Raven Alliance. |
 | 2266 | Wolf | FM:3085 p. 235 — core Wolf and dated Horses/Falcon Compulsion replacements covered. |
 | 2270 | Wolf (in-Exile) | FM:3085 p. 235; Lyran Exiled Wolf with eight castes in 3101–3143 (ER:3145 p. 188). |
@@ -380,8 +380,8 @@ SHA-256: `24ee5eb4e7ddcbfb09b3d84355ee78c30a541537bbc47d1bf728f86f4a45fe0b`
 | 2605 | Venusian Citizen | [FM:3085 Terran](../atow-transcripts/rules/fieldmanual3085/affiliations.md#terran) selection cutoff tested: unavailable after 3075. This does not extend the core birth cutoff. |
 | 2628 | **ComStar** | FM p. 238: replacement after 3081. Military Academy and Tour of Duty excluded, not Military School. Nearest state manual. |
 | 2676 | **Republic of the Sphere (First Generation)** | FM p. 238 — 100 XP plus birth, 3081–3100 and older Dark Age profile. Vehicle and Property restrictions tested. |
-| 2719 | **Homeworld Clans** | **Missing/contextual** — read isolation, origin and campaign exceptions before adding selectable records. |
-| 2732 | **Deep Periphery** | **Missing/contextual** — read isolation, origin and campaign exceptions before adding selectable records. |
+| 2719 | **Homeworld Clans** | F01: Inner Sphere campaigns exclude Homeworld Clans after 3085. |
+| 2732 | **Deep Periphery** | F01: same theater exclusion after 3085; core p. 58 already limits the bundled package to 3076. |
 
 ## Dark Age affiliation changes and Republican splinters
 
@@ -511,7 +511,7 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | [Golden Century Life Modules](../atow-transcripts/rules/eradigestgoldencentury.md#life-modules) | **Done (N03)** — printed p. 19 Stage 1–2 exclusions tested against campaign opt-in, Dark Caste, ordinary play and restore. Stage 3 entry, category exclusions and restore tested. Stage 4 exclusions, Cloister and Seeker entry dates, ordinary rosters and Warrior/Dark Caste restore tested. ProtoMech Field, fixed and flexible skill exclusions and restore covered. Sibko uses the five core Aerospace skills; the Digest does not supply an independent historical list. |
 | 3052 Life Modules/Final Adjustments, lines 746–757 | ProtoMech dates partly represented; anti-faction guidance and pre-3053 Inner Sphere battle-armor rebate exception need explicit disposition. |
 | 3062 Life Modules/Final Adjustments, lines 849–862 | Standard modules reused, but affiliation history and era-appropriate finalization guidance not certified. |
-| FM3085 Life Modules/Final Adjustments, lines 2743–2765 | Standard modules reused; no-XP anti-Blakist trait and Republic vehicle exchange need separate mechanics. |
+| FM3085 Life Modules/Final Adjustments, lines 2743–2765 | Standard modules reused; anti-Blakist and Republic Vehicle exchange helpers covered under F09; UI tracked there. |
 | Dark Age Life Modules, lines 280–359 | Tour duration resolved (S04); Cloister discount verified (S05); missing Family Training/context restrictions; ordinary date changes alone are insufficient. |
 | 3145 Life Modules, lines 1230–1306 | Some date changes exist but have bad replacement semantics/era applicability and source boundary conflicts; M10, M18, E05. |
 | Core traits/skills/finalization, lines 3795–end | General enlisted/officer grades and O1 training checked; named trait ranges/core phenotype attribute table checked; most subtype/rank/title tables, detailed subskills, trait effects and non-chargen use rules not exhaustively verified. F07–F13. Existing XP/optimization mechanisms are not missing JSON. Transcript now covers [free Phenotype bonuses](../atow-transcripts/rules/atimeofwar/traits/trait-list.md#phenotype), [identity limits](../atow-transcripts/rules/atimeofwar/traits.md#identity-based-traits), [opposed Trait exceptions](../atow-transcripts/rules/atimeofwar/finalization.md#opposed-traits-and-canceling-experience), Rank transfers, implant limits and Subskill selection. No new application coverage claimed. |

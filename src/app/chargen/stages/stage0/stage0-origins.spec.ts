@@ -49,6 +49,21 @@ describe('Rim Worlds Republic origins', () => {
   });
 });
 
+describe('Post-Jihad House origins (FM:3085 p. 233)', () => {
+  it.each([
+    ['Capellan Confederation', 'Sarna Commonality', 'attribute:willpower', 25],
+    ['Draconis Combine', 'Azami', 'trait:thick-skinned', 100],
+    ['Federated Suns', 'Capellan March', 'trait:equipped', 50]
+  ] as const)('restores the older %s package with %s', async (primary, origin, Stat, Quantity) => {
+    const view = originFixture(primary, origin, 3136, 50);
+    await fillChoices(view);
+    const stage = await restoreStageZero(view);
+    expect(stage.affiliationExperience).toContainEqual({ Stat, Quantity });
+    if (origin === 'Sarna Commonality')
+      expect(stage.affiliationExperience).toContainEqual({ Stat: 'skill:language', Params: { subskill: 'English' }, Quantity: 15 });
+  });
+});
+
 describe('Terran origins', () => {
   it('requires two distinct languages other than English', async () => {
     const view = originFixture('Terran', 'Lunar Citizen', 3075, 25);
