@@ -480,13 +480,38 @@ describe('historical affiliations', () => {
     expect(origin('Elysian Fields').Experience).toContainEqual({ Stat: 'trait:combat-paralysis', Quantity: -100 });
   });
 
-  it.each([['minor-periphery', 75], ['deep-periphery', 50]] as const)('limits %s to campaign 3076, not birth year (core pp. 57–58)', (id, cost) => {
-    for (const campaignYear of [3075, 3076, 3077]) {
-      const birthYear = campaignYear - 25;
-      const primary = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear }).find(a => a.Id === `affiliation:${id}`);
-      expect(primary?.Cost).toBe(campaignYear === 3076 ? cost : undefined);
-    }
-    expect(rules.affiliations(rules.year(3076)!, { birthYear: 3076, campaignYear: 3101 }).some(a => a.Id === `affiliation:${id}`)).toBe(false);
+  it.each([3075, 3076, 3077])('limits Deep Periphery to campaign 3076 (core p. 58) in %i', campaignYear => {
+    const birthYear = campaignYear - 25;
+    const primary = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear }).find(a => a.Id === 'affiliation:deep-periphery');
+    expect(primary?.Cost).toBe(campaignYear === 3076 ? 50 : undefined);
+    expect(rules.affiliations(rules.year(3076)!, { birthYear: 3076, campaignYear: 3101 }).some(a => a.Id === 'affiliation:deep-periphery')).toBe(false);
+  });
+
+  // FM:3085 p. 237 retains the core packages and dates Lothian secession to 3087.
+  it.each([3075, 3076, 3077, 3080, 3081, 3082, 3086, 3087, 3088])('resolves Minor Periphery at entry in %i', year => {
+    const minor = affiliation('minor-periphery', year);
+    if (year < 3076) return expect(minor).toBeUndefined();
+    expect(minor.Cost).toBe(year < 3081 ? 75 : 100);
+    expect(minor.Subaffiliations).toHaveLength(year < 3087 ? 5 : 6);
+    const league = minor.Subaffiliations.find(s => s.Label === 'Lothian League');
+    if (year < 3087) return expect(league).toBeUndefined();
+    expect(league?.Experience).toContainEqual({ Stat: 'trait:wealth', Quantity: -100 });
+    expect(league?.Experience).toContainEqual({ Stat: 'attribute:edge', Quantity: 15 });
+    expect(league?.Experience.some(e => 'Stat' in e && e.Stat === 'skill:language')).toBe(false);
+  });
+
+  // Dark Age p. 26 and ER:3145 p. 191.
+  it.each([49, 50, 51])('selects the Minor Periphery generation at age %i', age => {
+    const birthYear = 3145 - age;
+    const minor = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear: 3145 })
+      .find(a => a.Id === 'affiliation:minor-periphery')!;
+    expect(minor.Cost).toBe(age < 50 ? 75 : 100);
+    expect(minor.Subaffiliations).toHaveLength(age < 50 ? 9 : 6);
+    expect(minor.Subaffiliations.find(s => s.Label === 'Lothian League')?.Experience)
+      .toContainEqual({ Stat: 'trait:thick-skinned', Quantity: age < 50 ? 80 : 100 });
+    expect(minor.Experience.at(-1)).toMatchObject({ Pick: { Count: 3, Options: age < 50
+      ? [{ AnyOf: 'attribute' }, { AnyOf: 'trait' }, { AnyOf: 'skill' }]
+      : [{ AnyOf: 'attribute' }, { AnyOf: 'trait' }] }, Quantity: 25 });
   });
 
   it('caps Castilian Rank at Title and requires Nobility for Umayyad warriors (core p. 58)', () => {

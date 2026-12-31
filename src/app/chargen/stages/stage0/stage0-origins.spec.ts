@@ -301,6 +301,26 @@ describe('Covert Operations training paths', () => {
 });
 
 describe('Minor Periphery origins', () => {
+  // ER:3145 p. 191; Dark Age p. 26 uses FM:3085 for characters aged 50+.
+  it.each([
+    ['Chainelane Isles', 'attribute:willpower', 25],
+    ['Fiefdom of Randis', 'skill:martial-arts', 10],
+    ['Franklin Fiefs', 'trait:equipped', -55],
+    ['Lothian League', 'trait:thick-skinned', 80],
+    ['Mica Majority', 'skill:negotiation', 15],
+    ['Niops Association', 'trait:equipped', 175],
+    ['Rim Collection', 'trait:fit', 50],
+    ['Rim Territories', 'attribute:willpower', 30],
+    ['The Barrens', 'attribute:willpower', 100]
+  ] as const)('restores the younger %s package', async (origin, Stat, Quantity) => {
+    const view = originFixture('Minor Periphery', origin, 3145, 49);
+    await fillChoices(view);
+    const stage = await restoreStageZero(view);
+    expect(stage.affiliationExperience).toContainEqual({ Stat, Quantity });
+    if (origin === 'The Barrens') expect(stage.languages.map(l => l.Params?.['subskill']))
+      .toEqual(['English', 'German', 'Japanese', 'Spanish', 'Swedish']);
+  });
+
   it.each([
     ['Fiefdom of Randis', 'attribute:body', 125],
     ['Franklin Fiefs', 'trait:equipped', -60],
