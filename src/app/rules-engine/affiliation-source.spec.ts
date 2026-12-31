@@ -1858,15 +1858,40 @@ it('offers Federated Commonwealth (Davion) in 3048–3056 with Pro-Davion, Sarna
   expect(affiliation('federated-commonwealth-davion', 3057)).toBeUndefined();
 });
 
-it('offers Federated Commonwealth (Lyran) in 3048–3056 with Pro-Steiner (A15)', () => {
+it('offers Federated Commonwealth (Lyran) in 3048–3056 with Core Lyran awards, Pro-Steiner, Sarna March, and Tamar Pact (N04)', () => {
   expect(affiliation('federated-commonwealth-lyran', 3047)).toBeUndefined();
   const early = affiliation('federated-commonwealth-lyran', 3052);
   expect(early.Cost).toBe(150);
-  expect(early.Experience).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Pro-Steiner' }, Quantity: -25 });
+  expect(early.PrimaryLanguage).toEqual({ Stat: 'skill:language', Params: { subskill: 'German' } });
+  expect(early.SecondaryLanguages).toEqual([
+    { Stat: 'skill:language', Params: { subskill: 'English' } },
+    { Stat: 'skill:language', Params: { subskill: 'Italian' } },
+    { Stat: 'skill:language', Params: { subskill: 'Scots Gaelic' } },
+    { Stat: 'skill:language', Params: { subskill: 'Swedish' } },
+  ]);
+  expect(early.Experience).toEqual(expect.arrayContaining([
+    { Stat: 'attribute:willpower', Quantity: -50 },
+    { Stat: 'attribute:edge', Quantity: -50 },
+    { Stat: 'trait:equipped', Quantity: 100 },
+    { Stat: 'trait:extra-income', Quantity: 50 },
+    { Stat: 'trait:wealth', Quantity: 100 },
+    { Stat: 'skill:negotiation', Quantity: 15 },
+    { Stat: 'skill:appraisal', Quantity: 10 },
+    { Stat: 'skill:protocol', Params: { subskill: 'Lyran' }, Quantity: 15 },
+    { Stat: 'trait:compulsion', Params: { trigger: 'Pro-Steiner' }, Quantity: -25 },
+    { Stat: 'skill:protocol', Params: { subskill: 'FedSuns' }, Quantity: 15 },
+  ]));
+  expect(early.Subaffiliations.map(s => s.Label)).toEqual(['Sarna March', 'Tamar Pact']);
 
   const late = affiliation('federated-commonwealth-lyran', 3053);
   expect(late.Cost).toBe(125);
   expect(late.Experience).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Pro-Steiner' }, Quantity: -50 });
+  expect(late.Experience).toContainEqual({ Stat: 'trait:wealth', Quantity: 100 });
+  expect(late.Subaffiliations.map(s => s.Label)).toEqual(['Sarna March']);
+  expect(late.Subaffiliations[0].Cost).toBe(150);
+
+  const davionLate = affiliation('federated-commonwealth-davion', 3053);
+  expect(davionLate.Subaffiliations.find(s => s.Id === 'subaffiliation:sarna-march')?.Cost).toBe(150);
 
   expect(affiliation('federated-commonwealth-lyran', 3057)).toBeUndefined();
 });

@@ -226,9 +226,9 @@ SHA-256: `5fd974b2b4177c2f96f2f4e4dad7f60cc72ae9d35dba58296ed97c41e5b13936`. Aft
 | 354 | **Draconis Combine** | **Present, partial** — `affiliation:draconis-combine`; see A01–A17. |
 | 362 | New Samarkand District | **Present, unverified/partial** — `subaffiliation:new-samarkand-district`; check the source-era revision. |
 | 366 | Pesht District | **Present, unverified/partial** — `subaffiliation:pesht-district`; check the source-era revision. |
-| 393 | **Federated Commonwealth** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 415 | Sarna March | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 423 | Tamar Pact | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 393 | **Federated Commonwealth** | p. 163: 3048–3052 (`150 XP`); both `Federated Suns` and `Lyran Commonwealth` parents with Core p. 54/56 awards, cross-parent module tags, `Pro-Davion`/`Pro-Steiner` −25. |
+| 415 | Sarna March | p. 163: 3048–3056 (`150 XP` across both eras) on both parents. |
+| 423 | Tamar Pact | p. 163: 3048–3052 (`150 XP`) on both parents. |
 | 449 | **Free Rasalhague Republic** | p. 159: 3048–3052, no subaffiliation; Stage 0 choices restore. |
 | 485 | **Major Periphery** | pp. 159–160: eight origins, 3048–3052. Core fixed XP; no Fronc or Calderon. |
 | 493 | Circinus Federation | Core p. 58. |
@@ -278,8 +278,8 @@ This identifies the earlier snapshot; after the verified Blood Spirit correction
 | 415 | **Draconis Combine** | **Present, partial** — `affiliation:draconis-combine`; see A01–A17. |
 | 423 | New Samarkand District | **Present, unverified/partial** — `subaffiliation:new-samarkand-district`; check the source-era revision. |
 | 427 | Pesht District | **Present, unverified/partial** — `subaffiliation:pesht-district`; check the source-era revision. |
-| 454 | **Federated Commonwealth** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 469 | Sarna March (Prior to 3057) | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 454 | **Federated Commonwealth** | p. 171: 3053–3056 (`125 XP`, `150 XP` for `Sarna March`); `Pro-Davion`/`Pro-Steiner` −50, `Tamar Pact` removed after 3052, returns to parent states in 3057. |
+| 469 | Sarna March (Prior to 3057) | p. 171: 3053–3056 (`150 XP`) on both parents; removed in 3057. |
 | 499 | **Free Rasalhague Republic** | p. 153: 3053–3062, WIL +50 and EDG −25; all three origins restore. |
 | 521 | Free Republic | Both Hatreds, Language and Protocol choices. |
 | 529 | Clan War Expatriate | WIL +100; core +125 resumes in 3063. |

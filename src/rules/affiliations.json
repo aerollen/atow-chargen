@@ -985,7 +985,11 @@
             "Tags": ["location:inner-sphere", "affiliation:federated-suns", "affiliation:lyran-alliance"],
             "Bindings": {"affiliation": "Lyran"},
             "Experience": [
-              {"Stat":"attribute:edge","Quantity":50},
+              {"Stat":"attribute:willpower","Quantity":-50},
+              {"Stat":"attribute:edge","Quantity":-50},
+              {"Stat":"trait:equipped","Quantity":100},
+              {"Stat":"trait:extra-income","Quantity":50},
+              {"Stat":"trait:wealth","Quantity":100},
               {
                 "Or": [
                   {"Stat":"trait:combat-paralysis"},
@@ -993,6 +997,9 @@
                 ],
                 "Quantity": -100
               },
+              {"Stat":"skill:negotiation","Quantity":15},
+              {"Stat":"skill:appraisal","Quantity":10},
+              {"Stat":"skill:protocol","Params":{"subskill":"Lyran"},"Quantity":15},
               {"Stat":"trait:compulsion","Params":{"trigger":"Pro-Steiner"},"Quantity":-25},
               {
                 "Or": [
@@ -1005,9 +1012,9 @@
               },
               {"Stat":"skill:protocol","Params":{"subskill":"FedSuns"},"Quantity":15}
             ],
-            "PrimaryLanguage": {"Stat":"skill:language","Params":{"subskill":"English"}},
+            "PrimaryLanguage": {"Stat":"skill:language","Params":{"subskill":"German"}},
             "SecondaryLanguages": [
-              {"Stat":"skill:language","Params":{"subskill":"German"}},
+              {"Stat":"skill:language","Params":{"subskill":"English"}},
               {"Stat":"skill:language","Params":{"subskill":"Italian"}},
               {"Stat":"skill:language","Params":{"subskill":"Scots Gaelic"}},
               {"Stat":"skill:language","Params":{"subskill":"Swedish"}}
@@ -1021,7 +1028,11 @@
           "Set": {
             "Cost": 125,
             "Experience": [
-              {"Stat":"attribute:edge","Quantity":50},
+              {"Stat":"attribute:willpower","Quantity":-50},
+              {"Stat":"attribute:edge","Quantity":-50},
+              {"Stat":"trait:equipped","Quantity":100},
+              {"Stat":"trait:extra-income","Quantity":50},
+              {"Stat":"trait:wealth","Quantity":100},
               {
                 "Or": [
                   {"Stat":"trait:combat-paralysis"},
@@ -1029,6 +1040,9 @@
                 ],
                 "Quantity": -100
               },
+              {"Stat":"skill:negotiation","Quantity":15},
+              {"Stat":"skill:appraisal","Quantity":10},
+              {"Stat":"skill:protocol","Params":{"subskill":"Lyran"},"Quantity":15},
               {"Stat":"trait:compulsion","Params":{"trigger":"Pro-Steiner"},"Quantity":-50},
               {
                 "Or": [
@@ -4293,6 +4307,7 @@
           "From": 3048,
           "Add": {
             "Label": "Sarna March",
+            "Cost": 150,
             "Experience": [
               {"Stat":"attribute:intelligence","Quantity":50},
               {"Stat":"trait:reputation","Quantity":-25},
@@ -4323,6 +4338,63 @@
     {
       "Id": "subaffiliation:tamar-pact-fc",
       "Parent": "affiliation:federated-commonwealth-davion",
+      "Timeline": [
+        {
+          "From": 3048,
+          "Add": {
+            "Label": "Tamar Pact",
+            "Experience": [
+              {"Stat":"attribute:willpower","Quantity":75},
+              {"Stat":"trait:compulsion","Params":{"trigger":"Hate Draconis Combine"},"Quantity":-50},
+              {"Stat":"skill:small-arms","Quantity":10},
+              {"Stat":"skill:stealth","Quantity":10},
+              {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":15}
+            ],
+            "Citation": {"Book":"book:era-report-3052","Page":163}
+          }
+        },
+        {"From": 3053, "Remove": true}
+      ]
+    },
+    {
+      "Id": "subaffiliation:sarna-march-lyran",
+      "Parent": "affiliation:federated-commonwealth-lyran",
+      "Timeline": [
+        {
+          "From": 3048,
+          "Add": {
+            "Label": "Sarna March",
+            "Cost": 150,
+            "Experience": [
+              {"Stat":"attribute:intelligence","Quantity":50},
+              {"Stat":"trait:reputation","Quantity":-25},
+              {
+                "Or": [
+                  {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}},
+                  {"Stat":"skill:language","Params":{"subskill":"English"}},
+                  {"Stat":"skill:language","Params":{"subskill":"German"}}
+                ],
+                "Quantity": 15
+              },
+              {
+                "Or": [
+                  {"Stat":"skill:protocol","Params":{"subskill":"Capellan"}},
+                  {"Stat":"skill:protocol","Params":{"subskill":"FedSuns"}},
+                  {"Stat":"skill:protocol","Params":{"subskill":"Lyran"}}
+                ],
+                "Quantity": 10
+              },
+              {"Stat":"skill:art","Params":{"subskill":{"Choose":true}},"Quantity":10}
+            ],
+            "Citation": {"Book":"book:era-report-3052","Page":163}
+          }
+        },
+        {"From": 3057, "Remove": true}
+      ]
+    },
+    {
+      "Id": "subaffiliation:tamar-pact-fc-lyran",
+      "Parent": "affiliation:federated-commonwealth-lyran",
       "Timeline": [
         {
           "From": 3048,

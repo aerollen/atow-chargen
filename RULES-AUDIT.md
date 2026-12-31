@@ -21,7 +21,7 @@ References below use transcript line numbers, not printed page numbers. Resolve 
 
 | Data | Present | Audit result |
 | --- | ---: | --- |
-| [Affiliations](./src/rules/affiliations.json) | 22 primary; 117 subaffiliation identities | Capellan, Combine, FedSuns, FRR, FWL, Dominion, ComStar, Word of Blake, Second Star League, Independent, Lyran, Minor, Major and Deep Periphery, Terran, Terran Hegemony, Rim Worlds Republic, Raven Alliance and two Clan parents; many era transitions and source affiliations remain unverified or absent. |
+| [Affiliations](./src/rules/affiliations.json) | 22 primary; 119 subaffiliation identities | Capellan, Combine, FedSuns, FRR, FWL, Dominion, ComStar, Word of Blake, Second Star League, Independent, Lyran, Minor, Major and Deep Periphery, Terran, Terran Hegemony, Rim Worlds Republic, Raven Alliance and two Clan parents; many era transitions and source affiliations remain unverified or absent. |
 | [Modules](./src/rules/modules.json) | 48 | 11 Stage 1, 12 Stage 2, 25 Stage 4, including DOME. Naming coverage is much better than mechanical fidelity. Branches/conditional awards are present but incomplete. |
 | [Fields](./src/rules/fields.json) | 56 | Includes Clan Basic Training, Cavalry, Aerospace Warrior, ProtoMech Warrior, Elemental and MechWarrior. Presence does not verify skill lists or prerequisites. |
 | [Schools](./src/rules/schools.json) | 10; 3 training levels | All ten named core schools exist. Several awards, durations, and field offerings differ. |
