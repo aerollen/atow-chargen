@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bundledRules } from './rules-files';
+import { applicable, expandExperience } from './experience';
 import { Rules } from './rules';
 import { XpLedger } from './xp';
 import {
@@ -7,7 +8,6 @@ import {
   elstarPackage,
   exchangeVehicleTrait,
   isElstarEligible,
-  leagueNobilityPenalty,
   republicEnclaveWarriorCost,
 } from './era-effects';
 
@@ -38,12 +38,18 @@ describe('F09 character-wide triggered era effects', () => {
     expect(() => exchangeVehicleTrait(base, 100, 50)).toThrow(/equivalent/);
   });
 
-  it('applies ER:3145 League Nobility Reputation -100 XP penalty once', () => {
-    expect(leagueNobilityPenalty(['affiliation:free-worlds-league', 'module-1:nobility'])).toEqual([
-      { Stat: 'trait:reputation', Quantity: -100 },
-    ]);
-    expect(leagueNobilityPenalty(['affiliation:free-worlds-league', 'module-1:farm'])).toEqual([]);
-    expect(leagueNobilityPenalty(['affiliation:federated-suns', 'module-1:nobility'])).toEqual([]);
+  it('charges League Nobility only under the applicable package', () => {
+    for (const [year, label, penalty] of [
+      [3076, 'Free Worlds League', 0], [3086, 'Former Free Worlds League', -150],
+      [3145, 'Free Worlds League', -100], [3145, 'Former Free Worlds States', 0]
+    ] as const) {
+      const date = rules.year(year)!;
+      const origin = rules.affiliations(date).find(a => a.Label === label)!;
+      const entries = rules.modules(date, 1).find(m => m.Id === 'module-1:nobility')!.Experience;
+      const awards = applicable(expandExperience(entries), { registry: rules.tags, tags: [origin.Id, ...origin.Tags ?? []], known: 'all' });
+      expect(awards.filter(a => 'Stat' in a && a.Stat === 'trait:reputation').map(a => a.Quantity))
+        .toEqual(penalty ? [175, penalty] : [175]);
+    }
   });
 
   // ER:3145 p. 188: 175 XP for warrior-caste Clan characters born in a Republic enclave.

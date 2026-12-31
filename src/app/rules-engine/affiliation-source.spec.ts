@@ -742,14 +742,6 @@ describe('Former Free Worlds League', () => {
     }
   });
 
-  it('adds a separate Reputation penalty for Former League Nobility', () => {
-    const entries = expandExperience(rules.modules(rules.year(3086)!, 1).find(m => m.Id === 'module-1:nobility')!.Experience);
-    for (const id of ['former-free-worlds-league', 'independent']) {
-      const awards = applicable(entries, { registry: rules.tags, tags: [affiliation(id, 3086).Id], known: 'all' });
-      expect(awards.some(a => 'Stat' in a && a.Stat === 'trait:reputation' && a.Quantity === -150)).toBe(id !== 'independent');
-    }
-  });
-
   it('replaces the interim core packages and applies the implant penalty once', () => {
     const league = affiliation('former-free-worlds-league', 3086);
     expect(league.Subaffiliations).toHaveLength(7);
@@ -777,6 +769,50 @@ describe('Former Free Worlds League', () => {
         }
       }
     }
+  });
+});
+
+describe('Dark Age League regions', () => {
+  it.each([49, 50, 51])('selects League packages at age %i', age => {
+    for (const campaignYear of [3101, 3135, 3145]) {
+      const birthYear = campaignYear - age;
+      const origins = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear });
+      const labels = origins.map(a => a.Label);
+      expect(labels.includes('Former Free Worlds League')).toBe(age >= 50);
+      expect(labels.includes('Free Worlds League')).toBe(age < 50);
+      expect(labels.includes('Former Free Worlds States')).toBe(age < 50);
+    }
+  });
+
+  it.each([
+    ['free-worlds-league', 'Other League Worlds', 200],
+    ['former-free-worlds-states', 'Unaligned Former League Worlds', 300]
+  ] as const)('enforces %s Academy and bionics penalties', (id, label, minimum) => {
+    const year = rules.year(3145)!;
+    const parent = affiliation(id, year);
+    const origin = parent.Subaffiliations.find(s => s.Label === label)!;
+    const tags = [parent.Id, ...parent.Tags ?? [], origin.Id];
+    const context = { registry: rules.tags, tags, known: 'all' as const };
+    const academy = rules.schools(year, tags).find(s => s.Id === 'school:military-academy')!;
+    for (const Stat of ['attribute:edge', 'trait:connections'] as const) {
+      for (const xp of [minimum - 1, minimum, minimum + 1]) {
+        const totals = new XpLedger(rules.catalog).add({ Stat }, xp).totals;
+        expect(evaluate(academy.Prereq!, { ...context, stats: { catalog: rules.catalog, totals } })).toBe(xp >= minimum);
+      }
+    }
+    const raw = [{ Stat: 'trait:prosthetic' as const, Quantity: 100 }];
+    expect(resolveExperience(rules.catalog, raw, { year, context }).ledger.xp({ Stat: 'trait:reputation' })).toBe(-200);
+  });
+
+  it.each([3136, 3137, 3138, 3139, 3140, 3141, 3142, 3143])('uses entry year %i for late regional choices', year => {
+    const league = rules.affiliations(rules.year(year)!, { birthYear: 3110, campaignYear: 3145 })
+      .find(a => a.Id === 'affiliation:free-worlds-league')!;
+    const names = league.Subaffiliations.map(s => s.Label);
+    expect(names.includes('Covenant Worlds')).toBe(year >= 3137);
+    expect(names.includes('Clan Protectorate')).toBe(year > 3138);
+    expect(names.includes('Augustine Alliance')).toBe(year >= 3142);
+    expect(league.Subaffiliations.find(s => s.Label === 'Marik-Stewart Commonwealth')!.Experience)
+      .toContainEqual({ Stat: 'skill:protocol', Params: { subskill: year > 3138 ? 'Free Worlds League' : 'Marik-Stewart Commonwealth' }, Quantity: 10 });
   });
 });
 

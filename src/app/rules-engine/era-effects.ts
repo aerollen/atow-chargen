@@ -28,13 +28,6 @@ export function exchangeVehicleTrait(awards: readonly Award[], toCitizenship: nu
   ];
 }
 
-/** ER:3145 p. 187: League characters taking Stage 1 Nobility also apply Reputation (-100 XP). */
-export function leagueNobilityPenalty(tags: readonly TagId[]): Award[] {
-  return tags.includes('affiliation:free-worlds-league') && tags.includes('module-1:nobility')
-    ? [{ Stat: 'trait:reputation', Quantity: -100 }]
-    : [];
-}
-
 /** ER:3145 p. 188: Inner Sphere Clan warrior-caste characters born in a Republic enclave pay 175 XP instead of 150 XP. */
 export function republicEnclaveWarriorCost(
   rulesYear: number,

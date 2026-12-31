@@ -15,8 +15,8 @@
     {"Id":"caste:aerospace-naval","Label":"Aerospace (Naval)","Tags":["caste:aerospace"],"Prereq":{"Stat":"trait:phenotype","Params":{"phenotype":"aerospace"},"Present":true},"Experience":[{"Stat":"attribute:body","Quantity":-50},{"Stat":"attribute:strength","Quantity":-50},{"Stat":"attribute:dexterity","Quantity":125},{"Stat":"attribute:reflexes","Quantity":125},{"Stat":"attribute:intelligence","Quantity":50},{"Stat":"attribute:charisma","Quantity":-25},{"Stat":"attribute:edge","Quantity":-100},{"Stat":"trait:compulsion","Params":{"trigger":"Arrogance"},"Quantity":-100},{"Stat":"trait:patient","Quantity":75},{"Stat":"trait:reputation","Quantity":75}],"Citation":{"Book":"book:a-time-of-war","Page":61}}
   ]}],
   "Affiliations": [
-    {"Id":"affiliation:former-free-worlds-league","CampaignProfiles":[{"From":3101,"Through":3145,"MinAge":50,"RulesYear":3086}],
-      "Timeline":[{"From":3075,"Add":{"Label":"Former Free Worlds League","Cost":150,"Tags":["location:inner-sphere","rule:fwl-implant-penalty"],"Bindings":{"affiliation":"Former FWL"},"PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},"Protocol":{"Stat":"skill:protocol","Params":{"subskill":"Former FWL"}},"Experience":[
+    {"Id":"affiliation:former-free-worlds-league","CampaignProfiles":[{"From":3101,"Through":3145,"MinAge":50,"RulesYear":3086},{"From":3101,"Through":3145,"MinAge":0,"MaxAge":49,"RulesYear":3101}],
+      "Timeline":[{"From":3075,"Add":{"Label":"Former Free Worlds League","Cost":150,"Tags":["location:inner-sphere","rule:league-implant-penalty"],"Bindings":{"affiliation":"Former FWL"},"PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},"Protocol":{"Stat":"skill:protocol","Params":{"subskill":"Former FWL"}},"Experience":[
         {"Stat":"trait:compulsion","Params":{"trigger":"Distrust of Bionics"},"Quantity":-100},
         {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":15},
         {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":15},
@@ -24,10 +24,12 @@
         {"Stat":"skill:martial-arts"},
         {"Stat":"skill:negotiation"},
         {"Stat":"skill:small-arms"}],"Quantity":15}
-      ],"Citation":{"Book":"book:field-manual-3085","Page":234}}}]},
+      ],"Citation":{"Book":"book:field-manual-3085","Page":234}}},{"From":3101,"Remove":true}]},
     {"Id":"affiliation:free-worlds-league","CampaignProfiles":[
       {"From":3076,"Through":3079,"MinAge":0,"RulesYear":3076},
-      {"From":3080,"Through":3145,"MinAge":0,"RulesYear":3080}
+      {"From":3080,"Through":3100,"MinAge":0,"RulesYear":3080},
+      {"From":3101,"Through":3145,"MinAge":0,"MaxAge":49,"RulesYear":3101},
+      {"From":3101,"Through":3145,"MinAge":50,"RulesYear":3080}
     ],"Timeline":[{"From":2700,"Add":{
       "Label":"Free Worlds League","Cost":150,"Tags":["location:inner-sphere"],"Bindings":{"affiliation":"Free Worlds League"},
       "PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},
@@ -76,7 +78,24 @@
         ],"Quantity":15},
         {"Stat":"skill:art","Params":{"subskill":{"Choose":true}},"Quantity":10}
       ],"Citation":{"Book":"book:a-time-of-war","Page":56,"Notes":["FM:3085 Fallen Factions excludes the original League after 3079."]}
-    }},{"From":3080,"Remove":true}]},
+    }},{"From":3080,"Remove":true},
+    {"From":3101,"Add":{"Label":"Free Worlds League","Cost":150,"Tags":["location:inner-sphere","rule:league-implant-penalty"],"Bindings":{"affiliation":"Free Worlds League"},"PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},"Protocol":{"Stat":"skill:protocol","Params":{"subskill":"Free Worlds League"}},"Experience":[
+        {"Stat":"attribute:willpower","Quantity":50},
+        {"Stat":"attribute:edge","Quantity":30},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Distrust of Bionics"},"Quantity":-100},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":15},
+        {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":15},
+        {"Or":[{"Stat":"skill:art","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:martial-arts"},{"Stat":"skill:negotiation"},{"Stat":"skill:small-arms"}],"Quantity":15}
+      ],"Citation":{"Book":"book:era-report-3145","Page":186}}}]},
+    {"Id":"affiliation:former-free-worlds-states","CampaignProfiles":[{"From":3101,"Through":3145,"MinAge":0,"MaxAge":49,"RulesYear":3101},{"From":3101,"Through":3145,"MinAge":50,"RulesYear":3080}],"Timeline":[{"From":3101,"Add":{"Label":"Former Free Worlds States","Cost":150,"Tags":["location:inner-sphere","rule:league-implant-penalty"],"Bindings":{"affiliation":"Former Free Worlds States"},"PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},"Protocol":{"Stat":"skill:protocol","Params":{"subskill":"Former Free Worlds States"}},"Experience":[
+        {"Stat":"attribute:willpower","Quantity":100},
+        {"Stat":"attribute:edge","Quantity":25},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Distrust of House Marik"},"Quantity":-100},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Distrust of Bionics"},"Quantity":-50},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":15},
+        {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":15},
+        {"Or":[{"Stat":"skill:art","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:martial-arts"},{"Stat":"skill:negotiation"},{"Stat":"skill:small-arms"}],"Quantity":15}
+      ],"Citation":{"Book":"book:era-report-3145","Page":187}}}]},
     {"Id":"affiliation:comstar","CampaignProfiles":[
       {"From":3100,"Through":3145,"MinAge":0,"MaxAge":49,"RulesYear":3145},
       {"From":3100,"Through":3145,"MinAge":50,"RulesYear":3085}],
@@ -1098,6 +1117,126 @@
     }
   ],
   "Subaffiliations": [
+    {"Id":"subaffiliation:dark-age-marik-stewart-commonwealth","Parent":"affiliation:free-worlds-league","Timeline":[{"From":3101,"Add":{"Label":"Marik-Stewart Commonwealth",
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"Slovak"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Romanian"}}}],"Experience":[
+        {"Stat":"trait:connections","Quantity":50},
+        {"Stat":"trait:equipped","Quantity":25},
+        {"Stat":"trait:wealth","Quantity":25},
+        {"Stat":"skill:appraisal","Quantity":5},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Marik-Stewart Commonwealth"},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-3145","Page":186}}},{"From":3139,"Set":{"Experience":[
+        {"Stat":"trait:connections","Quantity":50},
+        {"Stat":"trait:equipped","Quantity":25},
+        {"Stat":"trait:wealth","Quantity":25},
+        {"Stat":"skill:appraisal","Quantity":5},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Free Worlds League"},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-3145","Page":186}}}]},
+    {"Id":"subaffiliation:dark-age-oriente-protectorate","Parent":"affiliation:free-worlds-league","Timeline":[{"From":3101,"Add":{"Label":"Oriente Protectorate",
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"Greek"}}}],"Experience":[
+        {"Stat":"attribute:intelligence","Quantity":25},
+        {"Stat":"attribute:edge","Quantity":75},
+        {"Stat":"trait:patient","Quantity":50},
+        {"Or":[{"Stat":"trait:compulsion","Params":{"trigger":"Hate Regulan Fiefs"}},{"Stat":"trait:compulsion","Params":{"trigger":"Hate Capellan Confederation"}}],"Quantity":-25},
+        {"Stat":"skill:appraisal","Quantity":5},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:technician","Params":{"subskill":{"Choose":true}},"Quantity":5}
+      ],"Citation":{"Book":"book:era-report-3145","Page":186}}}]},
+    {"Id":"subaffiliation:dark-age-tamarind-abbey-district","Parent":"affiliation:free-worlds-league","Timeline":[{"From":3101,"Add":{"Label":"Tamarind-Abbey District",
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"German"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Hindi"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}}],"Experience":[
+        {"Stat":"attribute:body","Quantity":50},
+        {"Stat":"attribute:willpower","Quantity":50},
+        {"Stat":"attribute:charisma","Quantity":25},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Hate House Steiner"},"Quantity":-50},
+        {"Stat":"skill:appraisal","Quantity":10},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":["German","Hindi","Spanish"]}},"Quantity":20},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Tamarind"},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-3145","Page":186}}}]},
+    {"Id":"subaffiliation:dark-age-rim-commonality","Parent":"affiliation:free-worlds-league","Timeline":[{"From":3101,"Add":{"Label":"Rim Commonality",
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"Arabic"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Bulgarian"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Greek"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Urdu"}}}],"Experience":[
+        {"Stat":"attribute:intelligence","Quantity":25},
+        {"Stat":"trait:toughness","Quantity":50},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":20},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Free Worlds League"},"Quantity":10},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-3145","Page":186}}}]},
+    {"Id":"subaffiliation:dark-age-clan-protectorate","Parent":"affiliation:free-worlds-league","Timeline":[{"From":3139,"Add":{"Label":"Clan Protectorate",
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"Slovak"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Romanian"}}}],"Experience":[
+        {"Stat":"attribute:willpower","Quantity":15},
+        {"Stat":"attribute:edge","Quantity":15},
+        {"Stat":"trait:connections","Quantity":45},
+        {"Stat":"trait:equipped","Quantity":25},
+        {"Stat":"trait:wealth","Quantity":25},
+        {"Stat":"trait:reputation","Quantity":-50},
+        {"Stat":"skill:appraisal","Quantity":5},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:protocol","Params":{"subskill":"Clan"},"Quantity":5},
+        {"Stat":"skill:protocol","Params":{"subskill":"Free Worlds League"},"Quantity":15},
+        {"Or":[{"Stat":"skill:martial-arts"},{"Stat":"skill:small-arms"},{"Stat":"skill:survival","Params":{"subskill":{"Choose":true}}}],"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-3145","Page":186,"Notes":["Native Inner Sphere residents only. Clan refugees use Sea Fox or Nova Cat."]}}}]},
+    {"Id":"subaffiliation:dark-age-covenant-worlds","Parent":"affiliation:free-worlds-league","Timeline":[{"From":3137,"Add":{"Label":"Covenant Worlds","Experience":[
+        {"Stat":"attribute:intelligence","Quantity":50},
+        {"Stat":"attribute:willpower","Quantity":-25},
+        {"Stat":"trait:connections","Quantity":50},
+        {"Stat":"trait:wealth","Quantity":25},
+        {"Stat":"trait:reputation","Quantity":-25},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":15},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Free Worlds League"},"Quantity":15},
+        {"Stat":"skill:protocol","Params":{"subskill":"Republic of the Sphere"},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-3145","Page":186}}}]},
+    {"Id":"subaffiliation:dark-age-augustine-alliance","Parent":"affiliation:free-worlds-league","Timeline":[{"From":3142,"Add":{"Label":"Augustine Alliance","Experience":[
+        {"Stat":"attribute:intelligence","Quantity":50},
+        {"Stat":"attribute:willpower","Quantity":-25},
+        {"Stat":"trait:connections","Quantity":50},
+        {"Stat":"trait:wealth","Quantity":25},
+        {"Stat":"trait:reputation","Quantity":-25},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":15},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Free Worlds League"},"Quantity":15},
+        {"Stat":"skill:protocol","Params":{"subskill":"Republic of the Sphere"},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-3145","Page":186}}}]},
+    {"Id":"subaffiliation:dark-age-other-league-worlds","Parent":"affiliation:free-worlds-league","Timeline":[{"From":3101,"Add":{"Label":"Other League Worlds","Experience":[
+        {"Pick":{"Count":1,"Options":[{"AnyOf":"attribute"}]},"Quantity":30},
+        {"Pick":{"Count":1,"Options":[{"AnyOf":"trait"}]},"Quantity":35},
+        {"Stat":"skill:appraisal","Quantity":15},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":20},
+        {"Stat":"skill:protocol","Params":{"subskill":"Free Worlds League"},"Quantity":5},
+        {"Pick":{"Count":2,"Options":[{"AnyOf":"skill","Exclude":["skill:appraisal","skill:language","skill:protocol"]}]},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-3145","Page":186}}}]},
+    {"Id":"subaffiliation:dark-age-duchy-of-andurien","Parent":"affiliation:former-free-worlds-states","Timeline":[{"From":3101,"Add":{"Label":"Duchy of Andurien",
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"Italian"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Mandarin"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Urdu"}}}],"Experience":[
+        {"Stat":"attribute:intelligence","Quantity":25},
+        {"Stat":"attribute:edge","Quantity":50},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Xenophobia"},"Quantity":-50},
+        {"Stat":"trait:wealth","Quantity":50},
+        {"Stat":"skill:interest","Params":{"subskill":"Andurien History"},"Quantity":10},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":["Greek","Mandarin Chinese","Romanian","Spanish","Urdu","English","French","German","Hindi","Russian"]}},"Quantity":10},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:perception","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Andurien"},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-3145","Page":187}}}]},
+    {"Id":"subaffiliation:dark-age-regulan-fiefs","Parent":"affiliation:former-free-worlds-states","Timeline":[{"From":3101,"Add":{"Label":"Regulan Fiefs",
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"Hindi"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Urdu"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Mongolian"}}}],"Experience":[
+        {"Stat":"attribute:willpower","Quantity":100},
+        {"Stat":"trait:gregarious","Quantity":75},
+        {"Stat":"trait:reputation","Quantity":-100},
+        {"Stat":"skill:interest","Params":{"subskill":"Regulan History"},"Quantity":10},
+        {"Stat":"skill:negotiation","Quantity":20},
+        {"Stat":"skill:perception","Quantity":15},
+        {"Stat":"skill:protocol","Params":{"subskill":"Regulan"},"Quantity":5}
+      ],"Citation":{"Book":"book:era-report-3145","Page":187}}}]},
+    {"Id":"subaffiliation:dark-age-unaligned-former-league-worlds","Parent":"affiliation:former-free-worlds-states","Timeline":[{"From":3101,"Add":{"Label":"Unaligned Former League Worlds","Experience":[
+        {"Pick":{"Count":1,"Options":[{"AnyOf":"attribute"}]},"Quantity":30},
+        {"Pick":{"Count":1,"Options":[{"AnyOf":"trait"}]},"Quantity":35},
+        {"Stat":"skill:appraisal","Quantity":15},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":20},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Former Free Worlds"},"Quantity":10},
+        {"Pick":{"Count":2,"Options":[{"AnyOf":"skill","Exclude":["skill:appraisal","skill:language","skill:streetwise"]}]},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-3145","Page":187}}}]},
     {"Id":"subaffiliation:marik-stewart-commonwealth","Parent":"affiliation:former-free-worlds-league",
       "Timeline":[{"From":3080,"Add":{"Label":"Marik Commonwealth","Experience":[
         {"Stat":"trait:wealth","Quantity":100},

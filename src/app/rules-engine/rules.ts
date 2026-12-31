@@ -311,7 +311,10 @@ export class Rules {
       const age = context && profileYear - context.birthYear;
       const profile = context && age !== undefined && age >= 0 ? entity.CampaignProfiles?.find(p =>
         profileYear >= p.From && profileYear <= p.Through && age >= p.MinAge && (p.MaxAge === undefined || age <= p.MaxAge)) : undefined;
-      const packageYear = homeworlds ? campaign : profile?.RulesYear ?? clanPackageYear(entity.Id, campaign);
+      // A profile starting at its own rules year supplies a floor for earlier births.
+      // Later entries still see dated changes; older-age profiles can pin a historical snapshot.
+      const profileYearAtEntry = profile && profile.From === profile.RulesYear ? Math.max(year, profile.From) : profile?.RulesYear;
+      const packageYear = homeworlds ? campaign : profileYearAtEntry ?? clanPackageYear(entity.Id, campaign);
       const rulesYear = packageYear === undefined ? year : this.year(packageYear) ?? year;
       if (!homeworlds && entity.Id === 'affiliation:homeworld-clan' && goldenCenturyYear(rulesYear)) return [];
       const affiliation = present(entity, rulesYear);

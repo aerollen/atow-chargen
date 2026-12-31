@@ -65,6 +65,7 @@
     {"Id":"rule:no-military-training","Label":"Military training prohibited"},
     {"Id":"affiliation:independent-mercenary","Label":"Independent/Mercenary"},
     {"Id":"affiliation:star-league-defense-force","Label":"Star League Defense Force","Planned":true},
+    {"Id":"rule:league-implant-penalty","Label":"Post-Jihad and Dark Age League Implant/Prosthetic Reputation penalty"},
     {"Id":"rule:fwl-implant-penalty","Label":"Free Worlds League Implant/Prosthetic Reputation penalty"},
     {"Id":"rule:comstar-military-secret","Label":"ComStar military service penalties"},
     {

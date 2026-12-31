@@ -403,7 +403,7 @@ SHA-256: `0167846d2ec0af3cfebe2351d53b0a209160f98eab6d854c29a81e35669b7345`
 | 140 | **Capellan Confederation** | **Present, partial** — `affiliation:capellan-confederation`; see A01–A17. |
 | 147 | **Draconis Combine** | **Present, partial** — `affiliation:draconis-combine`; see A01–A17. |
 | 156 | **Federated Suns** | **Present, partial** — `affiliation:federated-suns`; see A01–A17. |
-| 163 | **Former Free Worlds League** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
+| 163 | **Former Free Worlds League** | Age 50 splits FM:3085 from the two ER:3145 packages. |
 | 188 | **Lyran Commonwealth** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 196 | **Inner Sphere Clans** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 239 | **Major Periphery** | Age 50 selects FM:3085; younger Canopus costs 100 with Illiterate −10 through 3135. |
@@ -444,18 +444,18 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | 333 | Crucis March | **Present, unverified/partial** — `subaffiliation:crucis-march`; check the source-era revision. |
 | 337 | Draconis March | **Present, unverified/partial** — `subaffiliation:draconis-march`; check the source-era revision. |
 | 345 | Periphery March | **Present, unverified/partial** — `subaffiliation:periphery-march`; check the source-era revision. |
-| 363 | **Free Worlds League** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 386 | Marik-Stewart Commonwealth | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 394 | Oriente | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 402 | Tamarind-Abbey District | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 410 | Rim Commonality | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 418 | Clan Protectorate | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 426 | Covenant Worlds and Augustine Alliance | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 434 | Other League Worlds | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 474 | **Former Free Worlds States** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 497 | Duchy of Andurien | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 506 | Regulan Fiefs | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 515 | Unaligned Former League Worlds | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 363 | **Free Worlds League** | ER:3145 pp. 186–187 — package and restrictions covered. |
+| 386 | Marik-Stewart Commonwealth | ER:3145 pp. 186–187 — package and restrictions covered. |
+| 394 | Oriente Protectorate | ER:3145 pp. 186–187 — package and restrictions covered. |
+| 402 | Tamarind-Abbey District | ER:3145 pp. 186–187 — package and restrictions covered. |
+| 410 | Rim Commonality | ER:3145 pp. 186–187 — package and restrictions covered. |
+| 418 | Clan Protectorate | Native package after 3138; Clan refugee routing pending. |
+| 426 | Covenant Worlds and Augustine Alliance | ER:3145 pp. 186–187 — package and restrictions covered. |
+| 434 | Other League Worlds | ER:3145 pp. 186–187 — package and restrictions covered. |
+| 474 | **Former Free Worlds States** | ER:3145 pp. 186–187 — package and restrictions covered. |
+| 497 | Duchy of Andurien | ER:3145 pp. 186–187 — package and restrictions covered. |
+| 506 | Regulan Fiefs | ER:3145 pp. 186–187 — package and restrictions covered. |
+| 515 | Unaligned Former League Worlds | ER:3145 pp. 186–187 — package and restrictions covered. |
 | 539 | **Lyran Commonwealth** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 562 | Bolan Province | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 569 | Buena Province | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |

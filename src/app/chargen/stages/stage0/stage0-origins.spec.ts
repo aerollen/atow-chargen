@@ -582,6 +582,24 @@ describe('Former League origins', () => {
   });
 });
 
+describe('Dark Age League origins', () => {
+  it.each([
+    ['Free Worlds League', 'Marik-Stewart Commonwealth', 'trait:connections', 50],
+    ['Free Worlds League', 'Oriente Protectorate', 'trait:patient', 50],
+    ['Free Worlds League', 'Rim Commonality', 'trait:toughness', 50],
+    ['Free Worlds League', 'Tamarind-Abbey District', 'attribute:charisma', 25],
+    ['Free Worlds League', 'Other League Worlds', 'skill:appraisal', 15],
+    ['Former Free Worlds States', 'Duchy of Andurien', 'attribute:intelligence', 25],
+    ['Former Free Worlds States', 'Regulan Fiefs', 'trait:gregarious', 75],
+    ['Former Free Worlds States', 'Unaligned Former League Worlds', 'skill:appraisal', 15]
+  ] as const)('restores %s / %s', async (parent, origin, Stat, Quantity) => {
+    const view = originFixture(parent, origin, 3145, 49);
+    await fillChoices(view);
+    const stage = await restoreStageZero(view);
+    expect(stage.affiliationExperience).toContainEqual({ Stat, Quantity });
+  });
+});
+
 describe('Independent origins', () => {
   it('restores the Dark Age Mercenary origin for an older character', async () => {
     const view = originFixture('Independent', 'Mercenary', 3101, 51);
