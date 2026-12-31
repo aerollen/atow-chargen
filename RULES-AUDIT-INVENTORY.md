@@ -365,12 +365,12 @@ SHA-256: `24ee5eb4e7ddcbfb09b3d84355ee78c30a541537bbc47d1bf728f86f4a45fe0b`
 | 2417 | Outworlds Expatriate | **Present** — FM package only, including three flexible picks. |
 | 2469 | **Major Periphery States** | **Partial** — core parent and surviving origins continue; revised packages remain to verify. |
 | 2477 | Circinus Federation | Core awards through 3081 inclusive; unavailable from 3082. Entry and restore tested. |
-| 2481 | Magistracy of Canopus | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2490 | Marian Hegemony | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 2481 | Magistracy of Canopus | FM:3085 pp. 236–237 from 3081; XP and restore tested. |
+| 2490 | Marian Hegemony | FM:3085 pp. 236–237 from 3081; XP and restore tested. |
 | 2500 | Outworlds Alliance | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 2509 | Filtvelt Coalition | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 2518 | Raven Alliance | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2527 | Taurian Concordat | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 2527 | Taurian Concordat | FM:3085 pp. 236–237 from 3081; XP and restore tested. |
 | 2550 | **Minor Periphery States** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 2558 | Lothian League | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 2577 | **Terran** | **Missing family** — enter ordinary packages; separately implement contextual notes. |

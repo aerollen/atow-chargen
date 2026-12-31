@@ -1578,6 +1578,17 @@
         {"Stat":"skill:streetwise","Params":{"subskill":"Magistracy"},"Quantity":15},
         {"Or":[{"Stat":"skill:acting"},{"Stat":"skill:medtech","Params":{"subskill":{"Choose":true}}}],"Quantity":15}
       ],"Citation":{"Book":"book:a-time-of-war","Page":58}
+    }},{"From":3081,"Set":{
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"Greek"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Mandarin Chinese"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Romanian"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Urdu"}}}],
+      "Experience":[
+        {"Stat":"attribute:charisma","Quantity":50},
+        {"Stat":"attribute:willpower","Quantity":50},
+        {"Stat":"trait:equipped","Quantity":-25},
+        {"Stat":"trait:reputation","Quantity":100},
+        {"Stat":"trait:wealth","Quantity":50},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Magistracy"},"Quantity":10},
+        {"Pick":{"Count":2,"Options":[{"Stat":"skill:acting"},{"Stat":"skill:medtech","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:negotiation"},{"Stat":"skill:protocol","Params":{"subskill":"Capellan"}}]},"Quantity":10}
+      ],"Citation":{"Book":"book:field-manual-3085","Page":236,"Notes":["Major Periphery States, pp. 236–237."]}
     }}]},
     {"Id":"subaffiliation:marian-hegemony","Parent":"affiliation:major-periphery","Timeline":[{"From":3048,"Add":{
       "Label":"Marian Hegemony","Bindings":{"affiliation":"Marian","primary-language":"English"},
@@ -1622,6 +1633,20 @@
         {"Stat":"skill:protocol","Params":{"subskill":"Marian"},"Quantity":10},
         {"Stat":"skill:strategy","Quantity":5}
       ],"Citation":{"Book":"book:a-time-of-war","Page":58}
+    }},{"From":3081,"Set":{
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"English"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"French"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"German"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Greek"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Swedish"}}}],
+      "Experience":[
+        {"Stat":"attribute:willpower","Quantity":50},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Paranoia"},"Quantity":-25},
+        {"Stat":"trait:connections","Quantity":30},
+        {"Stat":"trait:reputation","Quantity":-150},
+        {"Stat":"trait:toughness","Quantity":100},
+        {"Stat":"skill:interest","Params":{"subskill":"Marian History"},"Quantity":10},
+        {"Stat":"skill:interest","Params":{"subskill":"Roman History"},"Quantity":10},
+        {"Stat":"skill:strategy","Quantity":10},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Marian"},"Quantity":5},
+        {"Stat":"skill:protocol","Params":{"subskill":"Marian"},"Quantity":5}
+      ],"Citation":{"Book":"book:field-manual-3085","Page":236,"Notes":["Major Periphery States, pp. 236–237."]}
     }}]},
     {"Id":"subaffiliation:outworlds-alliance","Parent":"affiliation:major-periphery","Timeline":[{"From":2700,"Add":{
       "Label":"Outworlds Alliance","Bindings":{"affiliation":"Outworlds Alliance"},
@@ -1688,6 +1713,20 @@
         {"Stat":"skill:streetwise","Params":{"subskill":"Taurian"},"Quantity":15},
         {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":5}
       ],"Citation":{"Book":"book:a-time-of-war","Page":58}
+    }},{"From":3081,"Set":{
+      "Experience":[
+        {"Stat":"attribute:body","Quantity":30},
+        {"Stat":"attribute:willpower","Quantity":200},
+        {"Stat":"attribute:edge","Quantity":25},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Hate FedSuns"},"Quantity":-100},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Paranoia"},"Quantity":-25},
+        {"Stat":"trait:reputation","Quantity":-100},
+        {"Stat":"skill:martial-arts","Quantity":15},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:small-arms","Quantity":20},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Taurian"},"Quantity":15},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":10}
+      ],"Citation":{"Book":"book:field-manual-3085","Page":236,"Notes":["Major Periphery States, pp. 236–237."]}
     }}]},
     {"Id":"subaffiliation:apollo-province","Parent":"affiliation:rim-worlds-republic","Timeline":[{"From":2700,"Add":{
       "Label":"Apollo Province","Experience":[

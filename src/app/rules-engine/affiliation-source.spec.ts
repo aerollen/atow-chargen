@@ -385,6 +385,28 @@ describe('historical affiliations', () => {
     });
   });
 
+  // FM:3085 pp. 236–237: replace rather than stack the core packages.
+  it.each([3080, 3081, 3082])('resolves post-Jihad Major Periphery awards in %i', year => {
+    const states = affiliation('major-periphery', year);
+    const awards = (name: string) => states.Subaffiliations.find(s => s.Label === name)!.Experience;
+    const canopus = awards('Magistracy of Canopus');
+    const marian = awards('Marian Hegemony');
+    const taurian = awards('Taurian Concordat');
+    if (year === 3080) {
+      expect(canopus).toContainEqual({ Stat: 'trait:reputation', Quantity: -125 });
+      expect(marian).toContainEqual({ Stat: 'trait:connections', Quantity: 25 });
+      expect(taurian).toContainEqual({ Stat: 'attribute:willpower', Quantity: 150 });
+      return;
+    }
+    expect(canopus).toContainEqual({ Stat: 'trait:reputation', Quantity: 100 });
+    expect(canopus.at(-1)).toMatchObject({ Pick: { Count: 2 }, Quantity: 10 });
+    expect(canopus.some(e => 'Stat' in e && e.Stat === 'trait:gregarious')).toBe(false);
+    expect(marian).toContainEqual({ Stat: 'trait:connections', Quantity: 30 });
+    expect(marian.some(e => 'Stat' in e && e.Stat === 'skill:language')).toBe(false);
+    expect(taurian).toContainEqual({ Stat: 'attribute:willpower', Quantity: 200 });
+    expect(taurian).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Hate FedSuns' }, Quantity: -100 });
+  });
+
   // FM:3085 Major Periphery States: Circinus is unavailable after 3081.
   it.each([3076, 3077, 3078, 3080, 3081, 3082, 3083])('checks Circinus at entry in %i', year => {
     const states = rules.affiliations(rules.year(year)!, { birthYear: 3060, campaignYear: 3101 })
