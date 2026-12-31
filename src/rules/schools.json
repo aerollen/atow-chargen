@@ -450,7 +450,7 @@
             "Label": "Military Academy",
             "Cost": 830,
             "Tags": ["school-category:military","class:warrior"],
-            "Prereq": {"And":[{"Not":{"Tag":"school:military-academy"}},{"If":[{"Or":[{"Tag":"subaffiliation:unaligned-former-league-worlds"},{"Tag":"subaffiliation:dark-age-unaligned-former-league-worlds"}]}],"Then":[{"Or":[{"Stat":"attribute:edge","Op":">=","Exp":300},{"Stat":"trait:connections","Op":">=","Exp":300}]}]},
+            "Prereq": {"And":[{"Not":{"Tag":"school:military-academy"}},{"Not":{"Tag":"rule:comstar-demilitarized"}},{"If":[{"Or":[{"Tag":"subaffiliation:unaligned-former-league-worlds"},{"Tag":"subaffiliation:dark-age-unaligned-former-league-worlds"}]}],"Then":[{"Or":[{"Stat":"attribute:edge","Op":">=","Exp":300},{"Stat":"trait:connections","Op":">=","Exp":300}]}]},
               {"If":[{"Tag":"subaffiliation:dark-age-other-league-worlds"}],"Then":[{"Or":[{"Stat":"attribute:edge","Op":">=","Exp":200},{"Stat":"trait:connections","Op":">=","Exp":200}]}]},{"Not":{"Tag":"school-category:military"}},{"Not":{"Tag":"affiliation:minor-periphery"}}]},
             "Experience": [
               {"If":{"Not":{"Or":[{"Tag":"module-2:preparatory-school"},{"Tag":"module-2:military-school"}]}},"Experience":[

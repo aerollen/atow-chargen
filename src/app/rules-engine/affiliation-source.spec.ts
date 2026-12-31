@@ -844,13 +844,25 @@ describe('Dark Age League regions', () => {
 });
 
 describe('ComStar and Independent', () => {
+  it.each([3081, 3082, 3083])('applies the post-Jihad ComStar package at entry in %i', year => {
+    const order = affiliation('comstar', year);
+    expect(order.Experience).toContainEqual({ Stat: 'trait:enemy', Quantity: year > 3081 ? -150 : -100 });
+    expect(order.Experience).toContainEqual({ Stat: 'trait:equipped', Quantity: year > 3081 ? 120 : 100 });
+    expect(order.Experience).toContainEqual({ Stat: 'trait:rank', Quantity: year > 3081 ? 100 : 50 });
+    expect(order.Experience).toContainEqual({ Stat: 'skill:negotiation', Quantity: year > 3081 ? 15 : 10 });
+    if (year > 3081) {
+      for (const Stat of ['skill:protocol', 'skill:language'])
+        expect(order.Experience).toContainEqual({ Stat, Params: choose, Quantity: 15 });
+    }
+  });
+
   it.each([49, 50, 51])('resolves Dark Age ComStar at order entry age %i', age => {
     const birthYear = 3140 - age;
     const list = rules.affiliations(rules.year(3140)!, { birthYear, campaignYear: 3145 });
     expect(list.some(a => a.Id === 'affiliation:word-of-blake')).toBe(false);
     const order = list.find(a => a.Id === 'affiliation:comstar')!;
-    expect(order.Experience).toContainEqual({ Stat: 'trait:enemy', Quantity: age < 50 ? -150 : -50 });
-    expect(order.Experience.some(e => 'Stat' in e && e.Stat === 'trait:rank')).toBe(age < 50);
+    expect(order.Experience).toContainEqual({ Stat: 'trait:enemy', Quantity: -150 });
+    expect(order.Experience).toContainEqual({ Stat: 'trait:equipped', Quantity: age < 50 ? 125 : 120 });
     const affiliation = { primary: order };
     expect(comStarMilitaryAwards([{ affiliation, grantedTags: ['school:university'] }])).toEqual([]);
     expect(comStarMilitaryAwards([{ affiliation, grantedTags: ['school:military-academy'] },

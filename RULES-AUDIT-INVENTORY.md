@@ -378,7 +378,7 @@ SHA-256: `24ee5eb4e7ddcbfb09b3d84355ee78c30a541537bbc47d1bf728f86f4a45fe0b`
 | 2577 | **Terran** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 2595 | Terran Citizen | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 2605 | Venusian Citizen | [FM:3085 Terran](../atow-transcripts/rules/fieldmanual3085/affiliations.md#terran) selection cutoff tested: unavailable after 3075. This does not extend the core birth cutoff. |
-| 2628 | **ComStar** | FM p. 238: replacement after 3081. Military schools and Tour of Duty excluded; check unclassified military modules manually. |
+| 2628 | **ComStar** | FM p. 238: replacement after 3081. Military Academy and Tour of Duty excluded, not Military School. Nearest state manual. |
 | 2676 | **Republic of the Sphere (First Generation)** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 2719 | **Homeworld Clans** | **Missing/contextual** — read isolation, origin and campaign exceptions before adding selectable records. |
 | 2732 | **Deep Periphery** | **Missing/contextual** — read isolation, origin and campaign exceptions before adding selectable records. |

@@ -268,6 +268,13 @@ describe('Covert Operations training paths', () => {
       await fillChoices(birth);
     }
     expect(birth.componentInstance.isComplete).toBe(true);
+    if (primary === 'ComStar' && campaign - 25 > 3081) {
+      const stage = await restoreStageZero(birth);
+      const rules = TestBed.inject(RulesService);
+      expect(availableModules(rules, rules.year(campaign - 15)!, 2, stageContext(rules, stage.currentAffiliation, stage.grantedTags), {}).map(m => m.Id)).toContain('module-2:military-school');
+      expect(stage.affiliationExperience).toContainEqual({ Stat: 'trait:equipped', Quantity: 120 });
+      expect(stage.affiliationExperience).toContainEqual({ Stat: 'skill:protocol', Params: { subskill: 'Test' }, Quantity: 15 });
+    }
     const affiliation = birth.componentInstance.currentAffiliation!;
     expect(affiliation.primary.Label).toBe(primary);
     const rules = TestBed.inject(RulesService);

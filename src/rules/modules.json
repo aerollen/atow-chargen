@@ -5338,7 +5338,7 @@
               "Years": 5,
               "Citation": {"Book":"book:era-report-3145","Page":193,"Notes":["Duration only; base module: A Time of War p. 80."]}
             },
-            "Prereq": {"Tag":"field:military-skill-field"},
+            "Prereq": {"And":[{"Tag":"field:military-skill-field"},{"Not":{"Tag":"rule:comstar-demilitarized"}}]},
             "Experience": [
               {"Stat":"trait:connections","Quantity":25},
               {"Or":[{"Stat":"trait:equipped"},{"Stat":"trait:vehicle-level"}],"Quantity":100},
