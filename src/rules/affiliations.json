@@ -298,7 +298,11 @@
         {"Pick":{"Count":3,"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"}]},"Quantity":25}
       ],"Citation":{"Book":"book:a-time-of-war","Page":57}
     }},{"From":3077,"Remove":true}]},
-    {"Id":"affiliation:major-periphery","Timeline":[{"From":2700,"Add":{
+    {"Id":"affiliation:major-periphery","CampaignProfiles":[
+      {"From":3101,"Through":3135,"MinAge":0,"MaxAge":49,"RulesYear":3101},
+      {"From":3136,"Through":3145,"MinAge":0,"MaxAge":49,"RulesYear":3145},
+      {"From":3101,"Through":3145,"MinAge":50,"RulesYear":3085}
+    ],"Timeline":[{"From":2700,"Add":{
       "Label":"Other Periphery States","Cost":100,"Tags":["location:periphery"],
       "PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},
       "Protocol":{"Stat":"skill:protocol","Params":{"subskill":{"Bind":"affiliation"}}},
@@ -1604,6 +1608,34 @@
         {"Stat":"skill:streetwise","Params":{"subskill":"Magistracy"},"Quantity":10},
         {"Pick":{"Count":2,"Options":[{"Stat":"skill:acting"},{"Stat":"skill:medtech","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:negotiation"},{"Stat":"skill:protocol","Params":{"subskill":"Capellan"}}]},"Quantity":10}
       ],"Citation":{"Book":"book:field-manual-3085","Page":236}
+    }},{"From":3101,"Set":{
+      "Cost":100,
+      "Experience":[
+        {"Stat":"attribute:body","Quantity":-25},
+        {"Stat":"attribute:charisma","Quantity":50},
+        {"Stat":"attribute:willpower","Quantity":50},
+        {"Stat":"trait:gregarious","Quantity":50},
+        {"Stat":"trait:illiterate","Quantity":-10},
+        {"Stat":"trait:reputation","Quantity":-100},
+        {"Stat":"trait:wealth","Quantity":50},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":["Mandarin Chinese","Russian","Cantonese","Vietnamese","English"]}},"Quantity":10},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Magistracy"},"Quantity":10},
+        {"Pick":{"Count":2,"Options":[{"Stat":"skill:acting"},{"Stat":"skill:medtech","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:negotiation"},{"Stat":"skill:protocol","Params":{"subskill":"Capellan"}}]},"Quantity":10}
+      ],"Citation":{"Book":"book:era-digest-dark-age","Page":26,"Notes":["ER:3145 p. 190, without Equipped +15; add Illiterate −10."]}
+    }},{"From":3136,"Set":{
+      "Cost":125,
+      "Experience":[
+        {"Stat":"attribute:body","Quantity":-25},
+        {"Stat":"attribute:charisma","Quantity":50},
+        {"Stat":"attribute:willpower","Quantity":50},
+        {"Stat":"trait:equipped","Quantity":15},
+        {"Stat":"trait:gregarious","Quantity":50},
+        {"Stat":"trait:reputation","Quantity":-100},
+        {"Stat":"trait:wealth","Quantity":50},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":["Mandarin Chinese","Russian","Cantonese","Vietnamese","English"]}},"Quantity":10},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Magistracy"},"Quantity":10},
+        {"Pick":{"Count":2,"Options":[{"Stat":"skill:acting"},{"Stat":"skill:medtech","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:negotiation"},{"Stat":"skill:protocol","Params":{"subskill":"Capellan"}}]},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-3145","Page":190}
     }}]},
     {"Id":"subaffiliation:marian-hegemony","Parent":"affiliation:major-periphery","Timeline":[{"From":3048,"Add":{
       "Label":"Marian Hegemony","Bindings":{"affiliation":"Marian","primary-language":"English"},
@@ -1663,6 +1695,21 @@
         {"Stat":"skill:strategy","Quantity":5},
         {"Stat":"skill:streetwise","Params":{"subskill":"Marian"},"Quantity":5}
       ],"Citation":{"Book":"book:field-manual-3085","Page":236,"Notes":["Latin and English are both primary languages; English is included in the shared language picker."]}
+    }},{"From":3101,"Set":{
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"French"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"German"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Greek"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Swedish"}}}],
+      "Experience":[
+        {"Stat":"attribute:intelligence","Quantity":50},
+        {"Stat":"attribute:willpower","Quantity":25},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Paranoid"},"Quantity":-50},
+        {"Stat":"trait:connections","Quantity":50},
+        {"Stat":"trait:reputation","Quantity":-100},
+        {"Stat":"trait:toughness","Quantity":75},
+        {"Stat":"skill:career","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:interest","Params":{"subskill":"Marian History"},"Quantity":15},
+        {"Stat":"skill:language","Params":{"subskill":"Latin"},"Quantity":15},
+        {"Stat":"skill:protocol","Params":{"subskill":"Marian"},"Quantity":10},
+        {"Stat":"skill:strategy","Quantity":5}
+      ],"Citation":{"Book":"book:era-report-3145","Page":190,"Notes":["ER:3145 p. 191: without Citizenship require Slave and exclude Military School, Preparatory School and Stage 3. Check manually."]}
     }}]},
     {"Id":"subaffiliation:outworlds-alliance","Parent":"affiliation:major-periphery","Timeline":[{"From":2700,"Add":{
       "Label":"Outworlds Alliance","Bindings":{"affiliation":"Outworlds Alliance"},
@@ -1743,6 +1790,21 @@
         {"Stat":"skill:streetwise","Params":{"subskill":"Taurian"},"Quantity":15},
         {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":10}
       ],"Citation":{"Book":"book:field-manual-3085","Page":237}
+    }},{"From":3101,"Set":{
+      "Experience":[
+        {"Stat":"attribute:body","Quantity":50},
+        {"Stat":"attribute:willpower","Quantity":200},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Distrust FedSuns"},"Quantity":-75},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Distrust Calderon Protectorate"},"Quantity":-100},
+        {"Stat":"trait:equipped","Quantity":50},
+        {"Stat":"trait:reputation","Quantity":-100},
+        {"Stat":"skill:career","Params":{"subskill":{"Choose":true}},"Quantity":5},
+        {"Stat":"skill:martial-arts","Quantity":15},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:small-arms","Quantity":20},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Taurian"},"Quantity":15},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-3145","Page":190}
     }}]},
     {"Id":"subaffiliation:calderon-protectorate","Parent":"affiliation:major-periphery","Timeline":[{"From":3081,"Add":{
       "Label":"Calderon Protectorate","Bindings":{"affiliation":"Calderon"},
@@ -1759,6 +1821,19 @@
         {"Stat":"skill:streetwise","Params":{"subskill":"Calderon"},"Quantity":5},
         {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":5}
       ],"Citation":{"Book":"book:field-manual-3085","Page":237}
+    }},{"From":3101,"Set":{
+      "Experience":[
+        {"Stat":"attribute:intelligence","Quantity":50},
+        {"Stat":"attribute:willpower","Quantity":100},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Distrust Taurian Concordat"},"Quantity":-50},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Stubborn"},"Quantity":-50},
+        {"Stat":"skill:career","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:martial-arts","Quantity":10},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:small-arms","Quantity":10},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Calderon"},"Quantity":5},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":5}
+      ],"Citation":{"Book":"book:era-report-3145","Page":190}
     }}]},
     {"Id":"subaffiliation:filtvelt-coalition","Parent":"affiliation:major-periphery","Timeline":[{"From":3081,"Add":{
       "Label":"Filtvelt Coalition","Bindings":{"affiliation":"Filtvelt"},
@@ -1778,6 +1853,20 @@
         {"Stat":"skill:streetwise","Params":{"subskill":"FedSuns"},"Quantity":5},
         {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":20}
       ],"Citation":{"Book":"book:field-manual-3085","Page":237}
+    }},{"From":3101,"Set":{
+      "Experience":[
+        {"Stat":"attribute:strength","Quantity":50},
+        {"Stat":"attribute:body","Quantity":50},
+        {"Stat":"attribute:willpower","Quantity":100},
+        {"Stat":"trait:illiterate","Quantity":-50},
+        {"Stat":"trait:reputation","Quantity":-50},
+        {"Stat":"trait:wealth","Quantity":-50},
+        {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:martial-arts","Quantity":10},
+        {"Stat":"skill:small-arms","Quantity":10},
+        {"Stat":"skill:streetwise","Params":{"subskill":"FedSuns"},"Quantity":5},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":20}
+      ],"Citation":{"Book":"book:era-report-3145","Page":190}
     }}]},
     {"Id":"subaffiliation:fronc-reaches","Parent":"affiliation:major-periphery","Timeline":[{"From":3081,"Add":{
       "Label":"Fronc Reaches","Bindings":{"affiliation":"Fronc"},
@@ -1795,6 +1884,20 @@
         {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":15},
         {"Pick":{"Count":2,"Options":[{"Stat":"skill:melee-weapons"},{"Stat":"skill:negotiation"},{"Stat":"skill:perception"},{"Stat":"skill:streetwise","Params":{"subskill":"Capellan"}},{"Stat":"skill:streetwise","Params":{"subskill":"Magistracy"}},{"Stat":"skill:streetwise","Params":{"subskill":"Taurian"}}]},"Quantity":10}
       ],"Citation":{"Book":"book:field-manual-3085","Page":237}
+    }},{"From":3101,"Set":{
+      "Experience":[
+        {"Stat":"attribute:body","Quantity":50},
+        {"Stat":"attribute:willpower","Quantity":50},
+        {"Stat":"attribute:charisma","Quantity":50},
+        {"Stat":"trait:illiterate","Quantity":-75},
+        {"Stat":"trait:thick-skinned","Quantity":20},
+        {"Stat":"trait:wealth","Quantity":-50},
+        {"Stat":"skill:career","Params":{"subskill":{"Choose":true}},"Quantity":5},
+        {"Stat":"skill:martial-arts","Quantity":10},
+        {"Stat":"skill:small-arms","Quantity":10},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":15},
+        {"Pick":{"Count":2,"Options":[{"Stat":"skill:melee-weapons"},{"Stat":"skill:negotiation"},{"Stat":"skill:perception"},{"Stat":"skill:streetwise","Params":{"subskill":"Capellan"}},{"Stat":"skill:streetwise","Params":{"subskill":"Magistracy"}},{"Stat":"skill:streetwise","Params":{"subskill":"Taurian"}}]},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-3145","Page":191}
     }}]},
     {"Id":"subaffiliation:apollo-province","Parent":"affiliation:rim-worlds-republic","Timeline":[{"From":2700,"Add":{
       "Label":"Apollo Province","Experience":[

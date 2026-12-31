@@ -415,9 +415,38 @@ describe('historical affiliations', () => {
     expect(taurian).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Hate FedSuns' }, Quantity: -100 });
   });
 
+  // Dark Age, Major Periphery; ER:3145 pp. 190–191.
+  it.each([3100, 3101, 3102, 3134, 3135, 3136, 3137, 3145])('resolves Major Periphery generation and cost in %i', campaignYear => {
+    for (const age of [49, 50, 51]) {
+      const birthYear = campaignYear - age;
+      const states = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear })
+        .find(a => a.Id === 'affiliation:major-periphery')!;
+      const origin = (label: string) => states.Subaffiliations.find(s => s.Label === label)!;
+      const canopus = origin('Magistracy of Canopus');
+      if (campaignYear === 3100) {
+        expect(canopus.Experience).toContainEqual({ Stat: 'trait:reputation', Quantity: -175 });
+        continue;
+      }
+      const young = age < 50;
+      const late = young && campaignYear > 3135;
+      expect(canopus.Cost ?? states.Cost).toBe(late ? 125 : 100);
+      expect(canopus.Experience.filter(e => 'Stat' in e && e.Stat === 'trait:equipped'))
+        .toEqual(late ? [{ Stat: 'trait:equipped', Quantity: 15 }] : []);
+      expect(canopus.Experience.filter(e => 'Stat' in e && e.Stat === 'trait:illiterate'))
+        .toEqual(late ? [] : [{ Stat: 'trait:illiterate', Quantity: young ? -10 : -25 }]);
+      expect(origin('Marian Hegemony').Experience).toContainEqual({
+        Stat: 'trait:connections', Quantity: young ? 50 : 30
+      });
+      expect(origin('Taurian Concordat').Experience).toContainEqual({ Stat: 'attribute:body', Quantity: young ? 50 : 30 });
+      expect(origin('Calderon Protectorate').Experience).toContainEqual({ Stat: 'attribute:intelligence', Quantity: young ? 50 : 25 });
+      expect(origin('Filtvelt Coalition').Experience).toContainEqual({ Stat: 'attribute:body', Quantity: young ? 50 : 100 });
+      expect(origin('Fronc Reaches').Experience).toContainEqual({ Stat: 'trait:wealth', Quantity: young ? -50 : -100 });
+    }
+  });
+
   // FM:3085 Major Periphery States: Circinus is unavailable after 3081.
   it.each([3076, 3077, 3078, 3080, 3081, 3082, 3083])('checks Circinus at entry in %i', year => {
-    const states = rules.affiliations(rules.year(year)!, { birthYear: 3060, campaignYear: 3101 })
+    const states = rules.affiliations(rules.year(year)!, { birthYear: 3060, campaignYear: 3100 })
       .find(a => a.Id === 'affiliation:major-periphery')!;
     expect(states.Cost).toBe(100);
     const circinus = states.Subaffiliations.find(s => s.Label === 'Circinus Federation');
@@ -428,7 +457,7 @@ describe('historical affiliations', () => {
 
   // ER:3052 pp. 159–160 and ER:3062 pp. 153–154 replace specific core p. 58 packages.
   it.each([3047, 3048, 3049, 3052, 3053, 3054, 3062, 3063, 3064, 3076])('resolves Major Periphery at entry in %i', year => {
-    const states = rules.affiliations(rules.year(year)!, { birthYear: 3047, campaignYear: 3101 })
+    const states = rules.affiliations(rules.year(year)!, { birthYear: 3047, campaignYear: 3100 })
       .find(a => a.Id === 'affiliation:major-periphery')!;
     if (year < 3048) return expect(states.Label).toBe('Other Periphery States');
     expect(states.Cost).toBe(100);

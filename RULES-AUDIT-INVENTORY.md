@@ -405,7 +405,7 @@ SHA-256: `0167846d2ec0af3cfebe2351d53b0a209160f98eab6d854c29a81e35669b7345`
 | 163 | **Former Free Worlds League** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 188 | **Lyran Commonwealth** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 196 | **Inner Sphere Clans** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 239 | **Major Periphery** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
+| 239 | **Major Periphery** | Age 50 selects FM:3085; younger Canopus costs 100 with Illiterate −10 through 3135. |
 | 251 | **Minor Periphery** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 258 | **Independents** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 265 | **ComStar** | Order entry age 50+ uses FM; younger uses 3145. |
@@ -475,13 +475,13 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | 818 | **Raven Alliance** | **Present** — Dark Age profile below age 35; FM:3085 at age 35 and above. |
 | 839 | Snow Raven Clansman | **Present** — Shared Clan castes and revised 3145 awards. |
 | 847 | Outworlds Native | **Partial** — Revised picks, caps and post-Sibko restrictions. Inexperienced mechanics unresolved. |
-| 884 | **Major Periphery States** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 905 | Magistracy of Canopus | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 913 | Marian Hegemony | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 923 | Taurian Concordat | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 932 | Calderon Protectorate | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 941 | Filtvelt Coalition | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 950 | Fronc Reaches | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 884 | **Major Periphery States** | Age profiles tested at 49–51. |
+| 905 | Magistracy of Canopus | Scan p. 190: Equipped +15 and Gregarious +50; Dark Age modification and restore tested. |
+| 913 | Marian Hegemony | XP present; Citizenship/Slave and schooling restrictions manual. |
+| 923 | Taurian Concordat | ER:3145 package tested below age 50. |
+| 932 | Calderon Protectorate | ER:3145 package tested below age 50. |
+| 941 | Filtvelt Coalition | ER:3145 package tested below age 50. |
+| 950 | Fronc Reaches | ER:3145 package tested below age 50. |
 | 977 | **Minor Periphery States** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 999 | Chainelane Isles | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 1008 | Federation of Randis | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |

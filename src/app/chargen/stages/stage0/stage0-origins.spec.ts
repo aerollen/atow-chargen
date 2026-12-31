@@ -373,6 +373,14 @@ describe('Deep Periphery origins', () => {
 });
 
 describe('Major Periphery origins', () => {
+  it.each([[3135, 49, -10], [3135, 50, -25], [3136, 49, 0]])('restores Canopus in %i at age %i', async (campaign, age, illiterate) => {
+    const view = originFixture('Major Periphery State', 'Magistracy of Canopus', campaign, age);
+    await fillChoices(view);
+    const stage = await restoreStageZero(view);
+    expect(stage.affiliationExperience.filter(e => e.Stat === 'trait:illiterate'))
+      .toEqual(illiterate ? [{ Stat: 'trait:illiterate', Quantity: illiterate }] : []);
+  });
+
   it.each([
     [3052, 'Elysian Fields', 'attribute:edge', 75],
     [3052, 'Greater Valkyrate', 'trait:toughness', 250],
@@ -387,7 +395,9 @@ describe('Major Periphery origins', () => {
     [3081, 'Taurian Concordat', 'attribute:willpower', 200],
     [3081, 'Circinus Federation', 'trait:toughness', 300]
   ] as const)('restores a %i birth in %s', async (birth, origin, Stat, Quantity) => {
-    const stage = await restoreInvasionOrigin('Major Periphery State', origin, birth);
+    const view = originFixture('Major Periphery State', origin, birth + 18, 18);
+    await fillChoices(view);
+    const stage = await restoreStageZero(view);
     expect(stage.affiliationExperience).toContainEqual({ Stat, Quantity });
     const languages = stage.languages.map(language => language.Params?.['subskill']);
     if (origin === 'Marian Hegemony') expect(languages).toEqual(birth === 3053
