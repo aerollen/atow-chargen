@@ -1768,6 +1768,30 @@ describe('Steel Viper and Clan availability', () => {
 });
 
 describe('Inner Sphere revisions', () => {
+  // ER:3145 p. 188: Sea Fox alone can hold Property or Extra Income, up to Rank.
+  it.each([33, 34, 35, 36])('checks Dark Age Clan holdings at age %i through the selected package', age => {
+    const birthYear = 3135 - age;
+    const clan = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear: 3135 })
+      .find(a => a.Id === 'affiliation:invading-clan')!;
+    const fox = clan.Subaffiliations.find(s => s.Id === 'subaffiliation:clan-sea-fox');
+    expect(!!fox).toBe(age < 35);
+    if (!fox) {
+      expect(clan.Prereq).toBeUndefined();
+      return;
+    }
+    const horses = clan.Subaffiliations.find(s => s.Label === "Hell's Horses")!;
+    for (const Stat of ['trait:property', 'trait:extra-income'] as const) {
+      for (const [rank, level] of [[0, 0], [0, 1], [2, 1], [2, 2], [2, 3], [15, 10]]) {
+        const totals = new XpLedger(rules.catalog).add({ Stat: 'trait:rank' }, rank * 100).add({ Stat }, level * 100).totals;
+        const allowed = (origin: Subaffiliation) => [clan.Prereq, origin.Prereq].every(req => !req || evaluate(req, {
+          registry: rules.tags, tags: [clan.Id, origin.Id, ...(origin.Tags ?? [])], known: 'all', stats: { catalog: rules.catalog, totals }
+        }));
+        expect(allowed(fox)).toBe(level <= rank);
+        expect(allowed(horses)).toBe(level === 0);
+      }
+    }
+  });
+
   it('selects the Inner Sphere Clan Hell’s Horses package by Dark Age campaign age', () => {
     const clan = (birth: number, campaign: number) => rules.affiliations(rules.year(birth)!, { birthYear: birth, campaignYear: campaign }).find(item => item.Id === 'affiliation:invading-clan')!;
     const young = clan(3101, 3135);

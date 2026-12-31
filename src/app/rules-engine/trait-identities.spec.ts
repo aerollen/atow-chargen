@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bundledRules } from './rules-files';
 import { Rules } from './rules';
-import { XpLedger } from './xp';
-import { validateImplantSlots, validateNaturalAptitude, validateSeaFoxTraitCaps, validateUniqueIdentities } from './trait-identities';
+import { validateImplantSlots, validateNaturalAptitude, validateUniqueIdentities } from './trait-identities';
 
 describe('F08 trait identities and restrictions', () => {
   const rules = new Rules(bundledRules);
@@ -41,26 +40,5 @@ describe('F08 trait identities and restrictions', () => {
       { Stat: 'trait:rank', Params: { organization: 'AFFS' }, Quantity: 100 },
       { Stat: 'trait:rank', Params: { organization: 'AFFS' }, Quantity: 100 },
     ], 'organization')).toEqual(['Duplicate trait identity: AFFS']);
-  });
-
-  // ER:3145 p. 188: only Clan Sea Fox may possess Property or Extra Income, up to Rank level.
-  it('enforces Clan Sea Fox Property and Extra Income Rank caps and excludes other Clans', () => {
-    const rank2 = new XpLedger(rules.catalog)
-      .add({ Stat: 'trait:rank' }, 200)
-      .add({ Stat: 'trait:property' }, 200)
-      .add({ Stat: 'trait:extra-income' }, 200);
-    expect(validateSeaFoxTraitCaps(rank2, ['location:clan', 'affiliation:clan-sea-fox'])).toEqual([]);
-
-    const overRank = rank2.add({ Stat: 'trait:property' }, 100);
-    expect(validateSeaFoxTraitCaps(overRank, ['location:clan', 'affiliation:clan-sea-fox'])).toEqual([
-      'Clan Sea Fox Property level (3) cannot exceed Rank level (2)',
-    ]);
-
-    const otherClan = new XpLedger(rules.catalog).add({ Stat: 'trait:extra-income' }, 100);
-    expect(validateSeaFoxTraitCaps(otherClan, ['location:clan'])).toEqual([
-      'Only Clan Sea Fox characters may possess Extra Income',
-    ]);
-
-    expect(validateSeaFoxTraitCaps(overRank, ['location:inner-sphere'])).toEqual([]);
   });
 });

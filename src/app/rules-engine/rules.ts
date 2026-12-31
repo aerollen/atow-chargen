@@ -1,4 +1,4 @@
-import { Catalog, StatRef } from './catalog';
+import { Catalog, StatId, StatRef } from './catalog';
 import {
   AffiliationChangeXp, AffiliationInfo, AffiliationOverlay, ArchetypeId, Citation, FieldInfo, LifeEventModifierRule, ModuleEntity, ModuleFieldAward, ModuleInfo, ModuleOptionInfo, Requirement,
   Experience, RulesFiles, SchoolInfo, SchoolLevelDefinition, StageText, SubaffiliationInfo, TimelineEntity, Vitals
@@ -136,12 +136,12 @@ export type School = Omit<SchoolInfo, 'Levels' | 'Experience'> & {
 // Core pp. 57–58: the Citizen requirement uses the +2 TP Citizenship trait.
 const citizenship: Requirement = { Stat: 'trait:citizenship', Op: '>=', Level: 2 };
 
-/** Core p. 58: Castilian Rank cannot exceed the held Title level, including no Title. */
-function castilianRankLimit(catalog: Catalog): Requirement {
-  const levels = catalog.validLevels({ Stat: 'trait:title' }) ?? [];
+/** Core p. 58 and ER:3145 p. 188: cap Traits at the level of another Trait, including its absence. */
+function traitLevelLimit(catalog: Catalog, base: StatId, ...limited: StatId[]): Requirement {
+  const levels = catalog.validLevels({ Stat: base }) ?? [];
   return { Strict: true, And: [0, ...levels].map(Level => ({
-    If: [{ Stat: 'trait:title', Op: '=', Level }],
-    Then: [{ Stat: 'trait:rank', Op: '<=', Level }]
+    If: [{ Stat: base, Op: '=', Level }],
+    Then: limited.map((Stat): Requirement => ({ Stat, Op: '<=', Level }))
   })) };
 }
 
@@ -361,11 +361,13 @@ export class Rules {
           if (aerospace && proto && (proto.serviceThrough === undefined || !context || context.birthYear <= proto.serviceThrough))
             shared.push({ ...aerospace, Id: 'caste:protomech', Label: proto.label });
           if (!info) return [];
-          if (sub.Id === 'subaffiliation:castilian-principalities')
-            return [{ ...withPrereq(info, castilianRankLimit(this.catalog)), Parent: sub.Parent }];
+          const limit = sub.Id === 'subaffiliation:clan-sea-fox'
+            ? traitLevelLimit(this.catalog, 'trait:rank', 'trait:property', 'trait:extra-income')
+            : sub.Id === 'subaffiliation:castilian-principalities'
+              ? traitLevelLimit(this.catalog, 'trait:title', 'trait:rank') : undefined;
           const overlays = [...shared, ...(info.Overlays ?? [])].flatMap(overlay =>
             casteAtCreation(overlay, context?.birthYear ?? year, context?.campaignYear ?? year));
-          return [{ ...info, ...(overlays.length || info.Overlays ? { Overlays: overlays } : {}), Parent: sub.Parent }];
+          return [{ ...withPrereq(info, limit), ...(overlays.length || info.Overlays ? { Overlays: overlays } : {}), Parent: sub.Parent }];
         });
       return [{ ...affiliation, Subaffiliations: subaffiliations }];
     });

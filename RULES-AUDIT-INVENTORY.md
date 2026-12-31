@@ -462,12 +462,12 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | 577 | Coventry Province | Core continuity, FM:3085 pp. 234–235 and ER:3145 pp. 187–188; province dates and age profiles covered. |
 | 585 | Donegal Province | Core continuity, FM:3085 pp. 234–235 and ER:3145 pp. 187–188; province dates and age profiles covered. |
 | 589 | Exiled Wolf | FM:3085 p. 235; Lyran Exiled Wolf with eight castes in 3101–3143 (ER:3145 p. 188). |
-| 620 | **Inner Sphere Clans** | **Partial** — younger Dark Age profile present. Enclave warrior cost and Elstar designation remain open. See [F01 evidence](./RULES-AUDIT.md#f01-evidence-recheck). |
+| 620 | **Inner Sphere Clans** | **Partial** — younger Dark Age profile present. Stopped after Sea Fox caps. Resume with enclave warrior cost and Elstar designation in the picker and save/restore. See [F01 evidence](./RULES-AUDIT.md#f01-evidence-recheck). |
 | 642 | Ghost Bear | **Host affiliation** — use Dominion/Ghost Bear Clansman, not a duplicate Clan package. |
 | 651 | Hell's Horses | **Present** — includes restricted advanced Elemental and TankWarrior options. |
 | 679 | Jade Falcon | **Present** — ER:3145 p. 188 verified in both PDFs; younger profile package and caste restore tested. |
 | 669 | Nova Cat | **Host affiliation** — Combine/Nova Cat District, 3101–3143. Mystic additional modifiers present; base XP unknown. |
-| 677 | Sea Fox | **Partial** — package and naval exception present. Property and Extra Income caps by Rank remain open. |
+| 677 | Sea Fox | N06 checkpoint: package and naval exception present. Selected Sea Fox caps Property and Extra Income at Rank; other ER:3145 Inner Sphere Clans exclude both. |
 | 685 | Wolf | **Present** — German or Swedish counts as one language choice. |
 | 693 | Wolf (in-Exile) | FM:3085 p. 235; Lyran Exiled Wolf with eight castes in 3101–3143 (ER:3145 p. 188). |
 | 749 | **Rasalhague Dominion** | Selectable below age 35 in Dark Age campaigns; older characters use FM. |

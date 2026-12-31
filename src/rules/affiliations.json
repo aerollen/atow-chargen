@@ -565,7 +565,11 @@
           {"Stat":"skill:protocol","Params":{"subskill":"Clan"},"Quantity":25}
         ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation; printed page unverified. Later-year continuity has not been verified."]}
       }},{"From":3081,"Set":{"Label":"Inner Sphere Clans","Citation":{"Book":"book:field-manual-3085","Page":235}}},
-      {"From":3145,"Set":{"Cost":150,"Citation":{"Book":"book:era-report-3145","Page":188,"Notes":["Republic enclave warrior cost (175 XP) and Elstar eligibility/awards are modeled in era-effects.ts."]}}}]
+      {"From":3145,"Set":{"Cost":150,
+        "Prereq":{"Strict":true,"Or":[{"Tag":"affiliation:clan-sea-fox"},{"And":[
+          {"Stat":"trait:property","Op":"=","Level":0},{"Stat":"trait:extra-income","Op":"<=","Level":0}
+        ]}]},
+        "Citation":{"Book":"book:era-report-3145","Page":188,"Notes":["Republic enclave warrior cost (175 XP) and Elstar eligibility/awards are modeled in era-effects.ts."]}}}]
     },
     {
       "Id":"affiliation:homeworld-clan",
@@ -3309,7 +3313,7 @@
         {"Stat":"trait:reputation","Quantity":-50},{"Stat":"trait:wealth","Quantity":50},{"Stat":"skill:appraisal","Quantity":10},
         {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":10},{"Stat":"skill:negotiation","Quantity":15},
         {"Stat":"skill:perception","Quantity":10},{"Stat":"skill:protocol","Params":{"subskill":"Sea Fox"},"Quantity":10},{"Stat":"skill:zero-g-operations","Quantity":20}
-      ],"Citation":{"Book":"book:era-report-3145","Page":188,"Notes":["Rank-based Property and Extra Income caps are validated by validateSeaFoxTraitCaps."]}
+      ],"Citation":{"Book":"book:era-report-3145","Page":188,"Notes":["Property and Extra Income may each be no higher than Rank."]}
     }}]},
     {"Id":"subaffiliation:clan-star-adder","Parent":"affiliation:homeworld-clan","Timeline":[{"From":2800,"Add":{
       "Label":"Star Adder","OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[

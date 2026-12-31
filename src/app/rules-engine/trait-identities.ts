@@ -1,7 +1,5 @@
 import { Catalog, StatId } from './catalog';
 import { Award } from './experience';
-import { TagId } from './tags/tags';
-import { XpLedger } from './xp';
 
 export type ImplantLimb = 'left-arm' | 'right-arm' | 'left-leg' | 'right-leg';
 export type ImplantSlot = ImplantLimb | 'left-eye' | 'right-eye' | 'left-ear' | 'right-ear' | 'full-body';
@@ -48,24 +46,6 @@ export function validateUniqueIdentities(awards: readonly Award[], paramKey: str
       issues.push(`Duplicate trait identity: ${identity}`);
     } else {
       seen.add(identity);
-    }
-  }
-  return issues;
-}
-
-/** ER:3145 p. 188: only Clan Sea Fox may possess Property or Extra Income, capped at Rank level. */
-export function validateSeaFoxTraitCaps(ledger: XpLedger, tags: readonly TagId[]): string[] {
-  if (!tags.includes('location:clan')) return [];
-  const isSeaFox = tags.includes('affiliation:clan-sea-fox');
-  const rank = ledger.level({ Stat: 'trait:rank' }) ?? 0;
-  const issues: string[] = [];
-  for (const [stat, label] of [['trait:property', 'Property'], ['trait:extra-income', 'Extra Income']] as const) {
-    const level = ledger.level({ Stat: stat }) ?? 0;
-    if (level <= 0) continue;
-    if (!isSeaFox) {
-      issues.push(`Only Clan Sea Fox characters may possess ${label}`);
-    } else if (level > rank) {
-      issues.push(`Clan Sea Fox ${label} level (${level}) cannot exceed Rank level (${rank})`);
     }
   }
   return issues;
