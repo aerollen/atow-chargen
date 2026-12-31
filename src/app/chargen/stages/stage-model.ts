@@ -17,11 +17,15 @@ export function hybridNative(tags: readonly TagId[]): boolean {
   return tags.includes('subaffiliation:outworlds-native') || tags.includes('subaffiliation:rasalhague-native');
 }
 
+/** Freeborn Sibko grants Clan Field eligibility without changing the character's origin. */
+export function freebornTraining(tags: readonly TagId[]): boolean {
+  return hybridNative(tags) || tags.includes('rule:require-freeborn-sibko');
+}
+
 export function stageContext(rules: Pick<Rules, 'tags'>, affiliation: Affiliation | undefined, priorTags: readonly TagId[]): EvaluationContext {
   const tags = [...priorTags, ...(affiliation?.tags() ?? [])];
-  // Hybrid natives follow Freeborn module rules without receiving a Clan caste or phenotype.
   if (tags.includes('rule:freeborn-modules') ||
-      (hybridNative(tags) && tags.includes('module-2:freeborn-sibko')))
+      (freebornTraining(tags) && tags.includes('module-2:freeborn-sibko')))
     tags.push('location:clan');
   return { registry: rules.tags, tags, known: 'all' };
 }

@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppModule } from '../../../app.module';
+import { evaluate } from '../../../rules-engine/evaluate';
 import { Award } from '../../../rules-engine/experience';
 import { ModuleEntity, RulesFiles } from '../../../rules-engine/rules-data';
 import { RulesService } from '../../../rules-engine/rules.service';
@@ -1388,10 +1389,11 @@ describe('Freeborn training', () => {
     }
   });
 
-  it.each([3085, 3145].flatMap(year => [
+  it.each([...[3085, 3145].flatMap(year => [
     { year, parent: 'affiliation:raven-alliance', origin: 'subaffiliation:outworlds-native' },
     { year, parent: 'affiliation:ghost-bear-dominion', origin: 'subaffiliation:rasalhague-native' }
-  ]))('offers only the Freeborn military path to $origin in $year', async ({ year, parent, origin }) => {
+  ]), { year: 3135, parent: 'affiliation:minor-periphery', origin: 'subaffiliation:chainelane-isles' }])(
+    'offers only the Freeborn military path to $origin in $year', async ({ year, parent, origin }) => {
     TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
     const rules = TestBed.inject(RulesService);
     const primary = rules.affiliations(rules.year(year)!).find(a => a.Id === parent)!;
@@ -1401,7 +1403,8 @@ describe('Freeborn training', () => {
     view.componentRef.setInput('startingYear', new BehaviorSubject(rules.year(year)));
     view.componentRef.setInput('birthYear', rules.year(year - 10));
     view.componentRef.setInput('campaignYear', year + 10);
-    view.componentRef.setInput('affiliation', new Affiliation(primary, subaffiliation));
+    const warrior = subaffiliation.Overlays?.find(o => o.Id === 'caste:warrior-other');
+    view.componentRef.setInput('affiliation', new Affiliation(primary, subaffiliation, warrior));
     await settle(view);
     const ids = view.componentInstance.modules.map(m => m.Id);
     expect(ids).toContain('module-2:freeborn-sibko');
@@ -1410,7 +1413,8 @@ describe('Freeborn training', () => {
     expect(ids.includes('module-2:high-school')).toBe(year === 3145 && origin === 'subaffiliation:outworlds-native');
     await chooseText(view, '#bkg2', 'Freeborn Sibko');
     await chooseText(view, '#bkgopt2', 'Cavalry');
-    expect(JSON.stringify(view.componentInstance.reqs)).not.toContain('location:clan');
+    const { reqs, context } = view.componentInstance;
+    expect(reqs.map(req => evaluate(req, context))).not.toContain(false);
   });
 
   it.each([

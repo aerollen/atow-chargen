@@ -145,8 +145,15 @@ function castilianRankLimit(catalog: Catalog): Requirement {
   })) };
 }
 
-/** Core p. 58; ER:3145 p. 191: Marian noncitizens must take Slave and cannot attend the listed schools. */
-export function marianPrereqs<T extends Module | School>(choices: T[], tags: readonly TagId[], stage: number): T[] {
+/** Affiliation restrictions on Life Modules and schools. */
+export function affiliationPrereqs<T extends Module | School>(choices: T[], tags: readonly TagId[], stage: number): T[] {
+  if (tags.includes('rule:no-military-training'))
+    choices = choices.filter(c => stage === 3 ? !c.Tags?.includes('class:warrior')
+      : c.Id !== 'module-2:military-school' && c.Id !== 'module-4:tour-of-duty');
+  // ER:3145 p. 192: Chainelane military training goes through Freeborn Sibko.
+  if (stage === 2 && tags.includes('rule:require-freeborn-sibko'))
+    choices = choices.filter(c => c.Id === 'module-2:freeborn-sibko');
+  // Core p. 58; ER:3145 p. 191: Marian noncitizens must take Slave and cannot attend the listed schools.
   if (!tags.includes('subaffiliation:marian-hegemony') || stage > 3) return choices;
   return choices.map(choice => {
     if (stage === 1 && choice.Id === 'module-1:slave') return choice;

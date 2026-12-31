@@ -3,7 +3,7 @@ import { Observable, Subscription } from 'rxjs';
 import { EvaluationContext, evaluate } from '../../../rules-engine/evaluate';
 import { Award, Bindings, experienceTotal } from '../../../rules-engine/experience';
 import { Experience, ModuleFieldAward, OptionEntry, Requirement } from '../../../rules-engine/rules-data';
-import { Field, marianPrereqs, Module, ModuleOption } from '../../../rules-engine/rules';
+import { Field, affiliationPrereqs, Module, ModuleOption } from '../../../rules-engine/rules';
 import { kindOf } from '../../../rules-engine/catalog';
 import { StatRef } from '../../../rules-engine/catalog';
 import { matches, resolveBindings } from '../../../rules-engine/xp';
@@ -11,7 +11,7 @@ import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId } from '../../../rules-engine/tags/tags';
 import { Year } from '../../../rules-engine/year';
 import { ExpComponent } from '../../../utils/exp/exp.component';
-import { availableChoices, hybridNative, StageComponent } from '../stage';
+import { availableChoices, freebornTraining, hybridNative, StageComponent } from '../stage';
 import { EMPTY_EXPERIENCE, Report, SavedModuleStage, SavedStage } from '../../../character/saved';
 import { isAffiliationLanguageAward } from '../affiliation';
 
@@ -108,9 +108,7 @@ export function availableModules(
   rules: RulesService, year: Year, stage: number, context: EvaluationContext, bindings: Bindings,
   previousTags: readonly TagId[] = [], goldenCentury = false
 ): Module[] {
-  let choices = marianPrereqs(rules.modules(year, stage, context.years?.campaign, goldenCentury), context.tags, stage);
-  if (context.tags.includes('rule:comstar-no-military'))
-    choices = choices.filter(m => m.Id !== 'module-2:military-school' && m.Id !== 'module-4:tour-of-duty');
+  let choices = affiliationPrereqs(rules.modules(year, stage, context.years?.campaign, goldenCentury), context.tags, stage);
   // ER:3062 p. 153 limits occupation-zone children to Freeborn modules, not later hybrid service rules.
   if (hybridNative(context.tags) || context.tags.includes('rule:freeborn-childhood'))
     choices = choices.filter(m => m.Id !== 'module-1:trueborn-creche' && m.Id !== 'module-2:trueborn-sibko');
@@ -695,7 +693,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   protected override get remainingPrereqs(): Requirement[] {
     const context = this.context;
     const fields = [...(this.currentModule?.Tags ?? []), ...(this.currentOption?.Tags ?? [])].filter(tag => tag.startsWith('field:'));
-    if (this.currentModuleId === 'module-2:freeborn-sibko' && hybridNative(context.tags))
+    if (this.currentModuleId === 'module-2:freeborn-sibko' && freebornTraining(context.tags))
       fields.push('location:clan');
     return this.selectionPrereqs.flatMap(prereq => this.remaining(prereq, { ...context, tags: [...context.tags, ...fields] }) ?? []);
   }

@@ -15,7 +15,7 @@ import { NewaffComponent } from './newaff/newaff.component';
 import { RandomLifeEventComponent } from './random-life-event/random-life-event.component';
 import { Stage } from './stage-model';
 
-export { availableChoices, hybridNative, invalidProtoMechTraining, stageContext } from './stage-model';
+export { availableChoices, freebornTraining, hybridNative, invalidProtoMechTraining, stageContext } from './stage-model';
 
 export function stageTitle(stage: number, text: StageText | undefined): string {
   return text ? `Stage ${stage} - ${text.Title}` : `Stage ${stage}`;

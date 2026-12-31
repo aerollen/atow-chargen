@@ -129,7 +129,7 @@
         {"Stat":"skill:protocol","Quantity":15,"Params":{"subskill":"ComStar"}},
         {"Stat":"skill:technician","Quantity":10,"Params":{"subskill":{"Choose":true}}}],
       "Citation":{"Book":"book:a-time-of-war","Page":64,"Notes":["Requires a separate birth affiliation. Check secondary languages and open Protocol against the nearest state."]}}},
-      {"From":3082,"Set":{"Tags":["rule:additional-order","rule:comstar-no-military"],
+      {"From":3082,"Set":{"Tags":["rule:additional-order","rule:no-military-training"],
       "Experience":[
         {"Stat":"attribute:intelligence","Quantity":25},
         {"Stat":"attribute:willpower","Quantity":50},
@@ -1665,7 +1665,20 @@
         {"Stat":"skill:protocol","Params":{"subskill":"Clan"},"Quantity":10},
         {"Stat":"skill:streetwise","Params":{"subskill":"Chainelane"},"Quantity":10}
       ],
-      "Citation":{"Book":"book:era-report-3145","Page":191,"Notes":["Check military training against p. 192: Warrior (Other), Freeborn Sibko and Sea Fox modifiers."]}
+      "Overlays":[
+        {"Id":"rule:no-military-training","Label":"No military training","Experience":[],"Citation":{"Book":"book:era-report-3145","Page":192}},
+        {"Id":"caste:warrior-other","Label":"Warrior (Other)","Tags":["rule:require-freeborn-sibko"],"Experience":[
+          {"Stat":"attribute:body","Quantity":75},
+          {"Stat":"attribute:strength","Quantity":50},
+          {"Stat":"attribute:dexterity","Quantity":50},
+          {"Stat":"attribute:reflexes","Quantity":50},
+          {"Stat":"attribute:charisma","Quantity":-25},
+          {"Stat":"trait:reputation","Quantity":-175},
+          {"Stat":"trait:equipped","Quantity":125},
+          {"Stat":"trait:in-for-life","Quantity":-300}
+        ],"Citation":{"Book":"book:era-report-3145","Page":192,"Notes":["Core p. 61 Warrior (Other) Reputation −75 plus −100. In For Life applies to Clan Sea Fox."]}}
+      ],
+      "Citation":{"Book":"book:era-report-3145","Page":191}
     }}]},
     {"Id":"subaffiliation:rim-territories","Parent":"affiliation:minor-periphery","Timeline":[{"From":3101,"Add":{
       "Label":"Rim Territories",

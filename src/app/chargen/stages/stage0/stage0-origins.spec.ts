@@ -303,7 +303,6 @@ describe('Covert Operations training paths', () => {
 describe('Minor Periphery origins', () => {
   // ER:3145 p. 191; Dark Age p. 26 uses FM:3085 for characters aged 50+.
   it.each([
-    ['Chainelane Isles', 'attribute:willpower', 25],
     ['Fiefdom of Randis', 'skill:martial-arts', 10],
     ['Franklin Fiefs', 'trait:equipped', -55],
     ['Lothian League', 'trait:thick-skinned', 80],
@@ -319,6 +318,32 @@ describe('Minor Periphery origins', () => {
     expect(stage.affiliationExperience).toContainEqual({ Stat, Quantity });
     if (origin === 'The Barrens') expect(stage.languages.map(l => l.Params?.['subskill']))
       .toEqual(['English', 'German', 'Japanese', 'Spanish', 'Swedish']);
+  });
+
+  // ER:3145 p. 192 adds Sea Fox obligations to the core p. 61 Warrior (Other) caste.
+  it.each(['No military training', 'Warrior (Other)'] as const)('restores Chainelane: %s', async path => {
+    const view = originFixture('Minor Periphery', 'Chainelane Isles', 3145, 25, path);
+    await fillChoices(view);
+    const stage = await restoreStageZero(view);
+    const rules = TestBed.inject(RulesService);
+    const year = rules.year(3130)!;
+    const context = stageContext(rules, stage.currentAffiliation, stage.grantedTags);
+    const choices = availableModules(rules, year, 2, context, {}).map(m => m.Id);
+    const awards = stage.affiliationExperience;
+    expect(awards).toContainEqual({ Stat: 'attribute:willpower', Quantity: 25 });
+    if (path === 'No military training') {
+      expect(choices).not.toContain('module-2:freeborn-sibko');
+      expect(choices).toContain('module-2:high-school');
+      expect(availableSchools(rules.schools(year, context.tags), context, {}).some(s => s.Tags?.includes('class:warrior'))).toBe(false);
+      expect(awards.some(a => a.Stat === 'trait:in-for-life')).toBe(false);
+      return;
+    }
+    expect(context.tags).toContain('caste:warrior-other');
+    expect(choices).toEqual(['module-2:freeborn-sibko']);
+    expect(awards).toContainEqual({ Stat: 'attribute:body', Quantity: 75 });
+    expect(awards).toContainEqual({ Stat: 'trait:equipped', Quantity: 125 });
+    expect(awards).toContainEqual({ Stat: 'trait:in-for-life', Quantity: -300 });
+    expect(awards.filter(a => a.Stat === 'trait:reputation').reduce((sum, a) => sum + a.Quantity, 0)).toBe(-175);
   });
 
   it.each([

@@ -483,7 +483,7 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | 941 | Filtvelt Coalition | ER:3145 package tested below age 50. |
 | 950 | Fronc Reaches | ER:3145 package tested below age 50. |
 | 977 | **Minor Periphery States** | 75 XP and three flexible +25 picks; all nine origins restore. |
-| 999 | Chainelane Isles | XP tested; military caste and training path outstanding (p. 192). |
+| 999 | Chainelane Isles | Civilian and Warrior (Other) restore; Freeborn Sibko grants Clan Field eligibility and the military path applies Sea Fox modifiers (p. 192). |
 | 1008 | Fiefdom of Randis | ER:3145 p. 191 package and restore tested. |
 | 1016 | Franklin Fiefs | ER:3145 p. 191 package and restore tested. |
 | 1024 | Lothian League | ER:3145 p. 191 package and restore tested. |

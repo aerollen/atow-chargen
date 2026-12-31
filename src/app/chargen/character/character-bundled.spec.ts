@@ -388,7 +388,7 @@ describe('Order character persistence', () => {
     const rules = TestBed.inject(RulesService);
     const context = source.stageTwo!.context;
     expect(order.primary.Id).toBe('affiliation:comstar');
-    expect(context.tags).toContain('rule:comstar-no-military');
+    expect(context.tags).toContain('rule:no-military-training');
     const realLife = availableModules(rules, rules.year(3092)!, 4, context, {});
     expect(realLife.some(m => m.Id === 'module-4:comstar-word-of-blake-service')).toBe(true);
     expect(realLife.some(m => m.Id === 'module-4:tour-of-duty')).toBe(false);

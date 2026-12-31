@@ -2355,7 +2355,7 @@
             "Duration": 6,
             "Prereq": {
               "And": [
-                {"Or":[{"Tag":"location:clan"},{"Tag":"subaffiliation:outworlds-native"}]},
+                {"Or":[{"Tag":"location:clan"},{"Tag":"subaffiliation:outworlds-native"},{"Tag":"rule:require-freeborn-sibko"}]},
                 {"Stat":"attribute:body","Op":">=","Level":3},
                 {"Stat":"attribute:dexterity","Op":">=","Level":4},
                 {"Stat":"attribute:reflexes","Op":">=","Level":3},
