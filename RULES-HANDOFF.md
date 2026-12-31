@@ -10,13 +10,15 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 ## Completed
 
-- N06 checkpoint (partial, stopped after Sea Fox): [ER:3145 p. 188](../atow-transcripts/rules/erareport3145/affiliations.md#inner-sphere-clans) now applies Property and Extra Income restrictions through actual parent and origin prerequisites, not a standalone validator. The Castilian level comparison now also caps both Sea Fox Traits at Rank. Tested ages 33–36, absent Rank and both sides of the limit. No save format changes. Resume with enclave birthplace and Elstar choices, then League refugee routing and unverified House rows.
+- N06 checkpoint (partial, stopped after enclave warriors): [ER:3145 pp. 184, 188](../atow-transcripts/rules/erareport3145/affiliations.md#republic-of-the-sphere) combines Clan and enclave awards at birth in the younger Inner Sphere Clan profile. The existing origin ID and caste picker restore the variant, original tags and restrictions. Non-warriors use Republic regions. Resume with non-enclave Elstars: verify the three Skills against the character’s Clan Warrior Field, enforce distinct Attribute picks and Trueborn, and test restoration. League refugee routing and House rows remain.
+
+- N06 Sea Fox: [ER:3145 p. 188](../atow-transcripts/rules/erareport3145/affiliations.md#inner-sphere-clans) now applies Property and Extra Income restrictions through actual parent and origin prerequisites, not a standalone validator. The Castilian level comparison now also caps both Sea Fox Traits at Rank. Tested ages 33–36, absent Rank and both sides of the limit. No save format changes.
 
 - N05 complete: [FM:3085 p. 233](../atow-transcripts/rules/fieldmanual3085/affiliations.md#capellan-confederation) corrects St. Ives Wealth and Capellan March Equipped, Liao/Sarna WIL and languages, Sian’s post-3085 split, Azami and both March revisions. The 3086 snapshot includes the two after-3085 changes for older Dark Age Capellans. ER:3052/3062 say Galedon before 3070; FM says rename after 3070, so retain Galedon through 3070. Dieron remains through 3081. Filtvelt’s 3072 independence is distinct from its 3081 XP package. Theater filters and hybrid training are covered under F01/M19; F09 owns final adjustments.
 
 - N07: [Dark Age pp. 23–24](../atow-transcripts/rules/eradigestdarkage.md#republican-splinter-sub-affiliations) combines Outer Prefecture with each of eight splinters from campaign 3133, retaining its entry cutoff. Field picks, optional castes, warrior adjustments and Basic Training requirements use the existing pick, overlay and prerequisite models. Confirm Swordsworn Introvert with the GM; print supplies no amount.
 
-- N06: [ER:3145 pp. 183–184](../atow-transcripts/rules/erareport3145/affiliations.md#republic-of-the-sphere) corrects Reputation +100, Core EDG −75 and Terran Arrogance −100. Under 50, the Dark Age rules use the Republic package from 3101. Outer Prefecture ends after 3140. All three regions restore, including Martian language loss from a selected secondary. Nearest realm remains manual; Clan enclave awards and splinters separate.
+- N06: [ER:3145 pp. 183–184](../atow-transcripts/rules/erareport3145/affiliations.md#republic-of-the-sphere) corrects Reputation +100, Core EDG −75 and Terran Arrogance −100. Under 50, the Dark Age rules use the Republic package from 3101. Outer Prefecture ends after 3140. All three regions restore, including Martian language loss from a selected secondary. Nearest realm remains manual; Clan enclave awards and splinters covered separately.
 
 - N05: [FM:3085 p. 238](../atow-transcripts/rules/fieldmanual3085/affiliations.md#terran) replaces both Terran Compulsions after 3078. First-generation Republic adds 100 XP to birth in 3081–3100, required for Terran after 3081. Language +5 confirmed. Age 50+ keeps first-generation membership in the Dark Age. Vehicle and Property restrictions tested.
 
@@ -56,7 +58,7 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 - N01 complete: [Core Terran](../atow-transcripts/rules/atimeofwar/affiliations.md#terran), p. 62 (PDF page 24), corrects all six transcript packages. The 240 XP roster begins in 2400 under [Age of War](../atow-transcripts/rules/eradigestageofwar.md#affiliation-restrictions), yields to the Hegemony in 2700 and resumes in 2780. All six origins restore, including Martian/Venusian −10 to a picked Language. Lunar Citizen restores Covert Interrogation +75. Birth through 3059 determines Venusian eligibility even on later entry; after 3059 they are expatriates. [FM:3085](../atow-transcripts/rules/fieldmanual3085/affiliations.md#terran) (PDF page 45) separately ends creation after 3075. See N05 for later Compulsions and Republic membership.
 
-- F01: [Errata and Sarna recheck](./RULES-AUDIT.md#f01-evidence-recheck) plus `AGENTS.md` continuity and timeline-order rules resolve carry-forwards, host routing (`Rasalhague Dominion`, `Nova Cat District`), and `caste:mystic` (complete as printed in `ER:3145` p. 185). Sea Fox caps now use `traitLevelLimit` in `rules.ts`. Implemented `subaffiliation:clan-wolf-in-exile` (`3057`–`3080` core Wolf, `3081` `FM:3085`, redirected to Lyran Exiled Wolf in 3101), `CampaignTheater` (`rules.ts` + `VitalsComponent`), and `republicEnclaveWarriorCost` / `isElstarEligible` / `elstarPackage` (`era-effects.ts`).
+- F01: [Errata and Sarna recheck](./RULES-AUDIT.md#f01-evidence-recheck) plus `AGENTS.md` continuity and timeline-order rules resolve carry-forwards, host routing (`Rasalhague Dominion`, `Nova Cat District`), and `caste:mystic` (complete as printed in `ER:3145` p. 185). Sea Fox caps now use `traitLevelLimit` in `rules.ts`. Implemented `subaffiliation:clan-wolf-in-exile` (`3057`–`3080` core Wolf, `3081` `FM:3085`, redirected to Lyran Exiled Wolf in 3101), `CampaignTheater` (`rules.ts` + `VitalsComponent`), and `enclaveWarriorOrigin` / `isElstarEligible` / `elstarPackage` (`era-effects.ts`).
 
 - F13: Confirmed via `sarna.net` that Canopus (`2530–2570`) and independent Principality of Rasalhague (`2400–2510`) lacked native BattleMech development during Age of War; Stage 3 gating is covered by `stage3.component.spec.ts`.
 
@@ -257,7 +259,7 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 **F10:** [Companion pp. 76–77](../atow-transcripts/rules/atimeofwar/character-creation.md#random-life-events-table) uses starting XP, named affiliations and tags through the rolling stage. Event XP changes stats, not the spending pool. Vitals includes a separate single-roll points-only calculator. Full points-only creation is F12.
 
-**Next: N06 — Resume at Republic enclave birthplace and Elstar choices.** (See [Remaining batches](#remaining-batches).)
+**Next: N06 — Resume at Elstar selection and held Field awards.** (See [Remaining batches](#remaining-batches).)
 
 **Status reconciliation:** N03 covers all 20 Golden Century entries (18 picker choices) using core Fields under continuity. F06 covers birth-year phenotype effects. F05 date selection is complete: campaign profiles, Nova Cat caste restrictions, Rasalhague continuity (A11), birth effects and training entry are covered. F10 covers named life-event modifiers and the eleven points-only calculator rates; full points-only creation stays in F12. F13 still needs Canopus and independent Rasalhague development evidence; secondary sources may clarify these dates.
 
@@ -386,7 +388,7 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 - **Field follow-up (M20, F02, F04):** Cloister pools resolved Clan Basic Training and Warrior branch skills, clearing invalidated picks. Keep ambiguous Solaris Tech and Clan Warrior Fields, Civilian Job career relevance and Think Tank classifications manual. Core line 3955 concerns optional Field purchases, not a retroactive minimum after Washout.
 - **Source gaps and deferred scope:** Keep F11–F12 (specialties, new trait purchases, aging, points-only and equipment/economy) separate from rules corrections.
 
-**Open audit inventory:** 9 tracked findings: M20, F02, F04, F08, F09, F11, F12, N04, N06. `N04` and `N06` cover remaining invasion-era variants (FRR, Major Periphery and all three orders covered) and Dark Age packages (Sea Fox caps complete; enclave and Elstar selection pending; Republic regions, Lyran, League and Major/Minor Periphery XP covered; Chainelane training covered) (see [source inventory](./RULES-AUDIT-INVENTORY.md)); `N01` covers core origins. M20/F02/F04 retain manual checks, F08/F09 have optional UI integration work, and F11/F12 are deferred.
+**Open audit inventory:** 9 tracked findings: M20, F02, F04, F08, F09, F11, F12, N04, N06. `N04` and `N06` cover remaining invasion-era variants (FRR, Major Periphery and all three orders covered) and Dark Age packages (Sea Fox caps and enclave warriors complete; Elstar selection pending; Republic regions, Lyran, League and Major/Minor Periphery XP covered; Chainelane training covered) (see [source inventory](./RULES-AUDIT-INVENTORY.md)); `N01` covers core origins. M20/F02/F04 retain manual checks, F08/F09 have optional UI integration work, and F11/F12 are deferred.
 
 ### Further Breakdown
 
@@ -407,7 +409,7 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 
 #### 3. Affiliations, Castes & Faction Coverage
 
-* Missing primary affiliations, selection axes, and unverified subaffiliation era revisions across Inner Sphere, Periphery, Clan, Terran, Independent, and ComStar/Word of Blake factions (including `Lyran Commonwealth/Exiled Wolf` in `N06`, optional `F08`/`F09`/enclave/Elstar/Sea Fox UI wiring, and `RULES-AUDIT-INVENTORY.md` entries)
+* Missing primary affiliations, selection axes, and unverified subaffiliation era revisions across Inner Sphere, Periphery, Clan, Terran, Independent, and ComStar/Word of Blake factions (including Elstar selection in `N06`, optional `F08`/`F09` UI wiring, and `RULES-AUDIT-INVENTORY.md` entries)
 * Unmodeled trait, caste, and faction subtypes/mechanics (including repeated modifications and faction/rank rules)
 
 #### 4. Era Rules & Historical Transitions

@@ -1768,6 +1768,31 @@ describe('Steel Viper and Clan availability', () => {
 });
 
 describe('Inner Sphere revisions', () => {
+  // ER:3145 pp. 184, 188: Republic enclave warriors take their Clan package instead of Republic regions.
+  it.each([33, 34, 35, 36])('offers Republic enclave warriors only at birth in the younger Clan profile at age %i', age => {
+    const birthYear = 3135 - age;
+    const origins = (entry: number) => rules.affiliations(rules.year(entry)!, { birthYear, campaignYear: 3135 })
+      .find(a => a.Id === 'affiliation:invading-clan')!.Subaffiliations;
+    const enclave = (s: Subaffiliation) => s.Tags?.includes('origin:republic-enclave');
+    expect(origins(birthYear + 1).some(enclave)).toBe(false);
+    const choices = origins(birthYear);
+    const warriors = choices.filter(enclave);
+    expect(warriors.length > 0).toBe(age < 35);
+    for (const choice of warriors) {
+      const base = choices.find(s => choice.Tags?.includes(s.Id))!;
+      expect(choice.Cost).toBe(175);
+      expect(choice.Overlays).toEqual(base.Overlays?.filter(o => rules.tags.closure(o.Id).has('caste:warrior')));
+      expect(choice.Overlays?.length).toBeGreaterThan(0);
+      expect(choice.Experience).toEqual([...base.Experience,
+        { Stat: 'attribute:willpower', Quantity: 100 }, { Stat: 'attribute:charisma', Quantity: -50 },
+        { Stat: 'trait:citizenship', Quantity: -50 }, { Stat: 'trait:equipped', Quantity: 100 },
+        { Stat: 'trait:reputation', Quantity: -100 },
+        { Stat: 'skill:protocol', Params: { subskill: 'Republic' }, Quantity: 10 },
+        { Stat: 'skill:streetwise', Params: { subskill: 'Republic' }, Quantity: 15 }
+      ]);
+    }
+  });
+
   // ER:3145 p. 188: Sea Fox alone can hold Property or Extra Income, up to Rank.
   it.each([33, 34, 35, 36])('checks Dark Age Clan holdings at age %i through the selected package', age => {
     const birthYear = 3135 - age;

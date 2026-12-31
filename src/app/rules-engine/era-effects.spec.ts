@@ -8,7 +8,6 @@ import {
   elstarPackage,
   exchangeVehicleTrait,
   isElstarEligible,
-  republicEnclaveWarriorCost,
 } from './era-effects';
 
 describe('F09 character-wide triggered era effects', () => {
@@ -50,14 +49,6 @@ describe('F09 character-wide triggered era effects', () => {
       expect(awards.filter(a => 'Stat' in a && a.Stat === 'trait:reputation').map(a => a.Quantity))
         .toEqual(penalty ? [175, penalty] : [175]);
     }
-  });
-
-  // ER:3145 p. 188: 175 XP for warrior-caste Clan characters born in a Republic enclave.
-  it('computes 175 XP Republic enclave warrior cost in ER:3145', () => {
-    expect(republicEnclaveWarriorCost(3145, ['caste:mechwarrior'], rules.tags, true)).toBe(175);
-    expect(republicEnclaveWarriorCost(3145, ['caste:merchant'], rules.tags, true)).toBe(150);
-    expect(republicEnclaveWarriorCost(3145, ['caste:mechwarrior'], rules.tags, false)).toBe(150);
-    expect(republicEnclaveWarriorCost(3085, ['caste:mechwarrior'], rules.tags, true)).toBe(150);
   });
 
   // ER:3145 p. 188: Ghost Bear, Jade Falcon, and Wolf Trueborn born outside Republic enclaves after 3105 may be Elstars.

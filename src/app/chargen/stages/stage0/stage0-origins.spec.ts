@@ -599,6 +599,18 @@ it('restores the FM:3085 expatriate Streetwise choice', async () => {
 });
 
 describe('Post-Jihad Inner Sphere Clans', () => {
+  it('restores Republic enclave warrior awards alongside the original Clan and caste', async () => {
+    const view = originFixture('Inner Sphere Clans', 'Sea Fox — Republic enclave', 3135, 25, 'Warrior (Other)');
+    await fillChoices(view);
+    const stage = await restoreStageZero(view);
+    expect(stage.birthAffiliation?.tags()).toEqual(expect.arrayContaining([
+      'subaffiliation:clan-sea-fox', 'affiliation:clan-sea-fox', 'origin:republic-enclave', 'caste:warrior-other'
+    ]));
+    expect(stage.affiliationExperience).toContainEqual({ Stat: 'skill:streetwise', Params: { subskill: 'Republic' }, Quantity: 15 });
+    expect(stage.affiliationExperience).toContainEqual({ Stat: 'skill:zero-g-operations', Quantity: 20 });
+    expect(stage.birthAffiliation?.subaffiliation?.Cost).toBe(175);
+  });
+
   it.each([['Nova Cat', 'trait:sixth-sense'], ['Wolf (in-Exile)', 'trait:equipped']] as const)('restores %s', async (origin, Stat) => {
     const view = originFixture('Inner Sphere Clans', origin, 3085, 25, 'Warrior (Other)');
     await fillChoices(view);

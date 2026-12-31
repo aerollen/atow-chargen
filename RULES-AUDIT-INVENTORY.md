@@ -391,7 +391,7 @@ SHA-256: `0167846d2ec0af3cfebe2351d53b0a209160f98eab6d854c29a81e35669b7345`
 
 | Line | Source section | Identity coverage / processing disposition |
 | ---: | --- | --- |
-| 59 | **Republic of the Sphere** | ER:3145 pp. 183–184 below 50; Clan enclave warriors and splinters tracked separately. |
+| 59 | **Republic of the Sphere** | ER:3145 pp. 183–184 below 50; enclave warriors use the Clan picker (pp. 184, 188); splinters covered by N07. |
 | 75 | Bannson's Raiders | N07: Outer Prefecture +50 XP from campaign 3133. |
 | 83 | Dragon's Fury | N07: Outer Prefecture +50 XP from campaign 3133. |
 | 91 | Highlanders | N07: Outer Prefecture +50 XP from campaign 3133. |
@@ -420,7 +420,7 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 
 | Line | Source section | Identity coverage / processing disposition |
 | ---: | --- | --- |
-| 40 | **Republic of the Sphere** | ER:3145 pp. 183–184 below 50; Clan enclave warriors and splinters tracked separately. |
+| 40 | **Republic of the Sphere** | ER:3145 pp. 183–184 below 50; enclave warriors use the Clan picker (pp. 184, 188); splinters covered by N07. |
 | 63 | Core (Fortress) Republican | EDG −75 and one other Skill +5. Check nearest realm manually. |
 | 71 | Terran System Republican | Terran Arrogance −100 and one of five core p. 62 origin overlays. |
 | 79 | Outer Prefecture Republican | Selectable through 3140; check nearest realm manually. |
@@ -462,7 +462,7 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | 577 | Coventry Province | Core continuity, FM:3085 pp. 234–235 and ER:3145 pp. 187–188; province dates and age profiles covered. |
 | 585 | Donegal Province | Core continuity, FM:3085 pp. 234–235 and ER:3145 pp. 187–188; province dates and age profiles covered. |
 | 589 | Exiled Wolf | FM:3085 p. 235; Lyran Exiled Wolf with eight castes in 3101–3143 (ER:3145 p. 188). |
-| 620 | **Inner Sphere Clans** | **Partial** — younger Dark Age profile present. Stopped after Sea Fox caps. Resume with enclave warrior cost and Elstar designation in the picker and save/restore. See [F01 evidence](./RULES-AUDIT.md#f01-evidence-recheck). |
+| 620 | **Inner Sphere Clans** | **Partial** — younger Dark Age profile present. N06 stopped after enclave warrior selection (175 XP, seven modifiers, warrior castes, restoration). Resume with non-enclave Elstar designation and held Field picks. See [F01 evidence](./RULES-AUDIT.md#f01-evidence-recheck). |
 | 642 | Ghost Bear | **Host affiliation** — use Dominion/Ghost Bear Clansman, not a duplicate Clan package. |
 | 651 | Hell's Horses | **Present** — includes restricted advanced Elemental and TankWarrior options. |
 | 679 | Jade Falcon | **Present** — ER:3145 p. 188 verified in both PDFs; younger profile package and caste restore tested. |

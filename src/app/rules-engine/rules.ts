@@ -1,3 +1,4 @@
+import { enclaveWarriorOrigin } from './era-effects';
 import { Catalog, StatId, StatRef } from './catalog';
 import {
   AffiliationChangeXp, AffiliationInfo, AffiliationOverlay, ArchetypeId, Citation, FieldInfo, LifeEventModifierRule, ModuleEntity, ModuleFieldAward, ModuleInfo, ModuleOptionInfo, Requirement,
@@ -356,6 +357,9 @@ export class Rules {
               })));
             }
           }
+          // ER:3145 p. 184: enclave birth modifies the origin, not the caste selection.
+          const bonusIndex = shared.findIndex(item => item.Id === 'origin:republic-enclave');
+          const enclave = bonusIndex < 0 ? undefined : shared.splice(bonusIndex, 1)[0];
           const aerospace = shared.find(item => item.Id === 'caste:aerospace');
           const proto = aerospace && protoMechCaste(sub.Parent, sub.Id, campaign, this.tags);
           if (aerospace && proto && (proto.serviceThrough === undefined || !context || context.birthYear <= proto.serviceThrough))
@@ -367,7 +371,9 @@ export class Rules {
               ? traitLevelLimit(this.catalog, 'trait:title', 'trait:rank') : undefined;
           const overlays = [...shared, ...(info.Overlays ?? [])].flatMap(overlay =>
             casteAtCreation(overlay, context?.birthYear ?? year, context?.campaignYear ?? year));
-          return [{ ...withPrereq(info, limit), ...(overlays.length || info.Overlays ? { Overlays: overlays } : {}), Parent: sub.Parent }];
+          const origin = { ...withPrereq(info, limit), ...(overlays.length || info.Overlays ? { Overlays: overlays } : {}), Parent: sub.Parent };
+          return enclave && !excluded.length && context?.birthYear === year
+            ? [origin, ...enclaveWarriorOrigin(origin, enclave, this.tags)] : [origin];
         });
       return [{ ...affiliation, Subaffiliations: subaffiliations }];
     });

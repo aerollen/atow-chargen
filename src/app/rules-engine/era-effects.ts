@@ -1,7 +1,7 @@
 import { Catalog, StatRef } from './catalog';
 import { Award } from './experience';
-import { Rules } from './rules';
-import { Experience } from './rules-data';
+import type { Rules, Subaffiliation } from './rules';
+import { AffiliationOverlay, Experience } from './rules-data';
 import { TagId, TagRegistry } from './tags/tags';
 import { XpLedger } from './xp';
 
@@ -28,15 +28,16 @@ export function exchangeVehicleTrait(awards: readonly Award[], toCitizenship: nu
   ];
 }
 
-/** ER:3145 p. 188: Inner Sphere Clan warrior-caste characters born in a Republic enclave pay 175 XP instead of 150 XP. */
-export function republicEnclaveWarriorCost(
-  rulesYear: number,
-  tags: readonly TagId[],
-  registry: TagRegistry,
-  bornInRepublicEnclave: boolean,
-): number {
-  const isWarrior = tags.some(tag => registry.closure(tag).has('caste:warrior'));
-  return rulesYear === 3145 && bornInRepublicEnclave && isWarrior ? 175 : 150;
+/** ER:3145 pp. 184, 188: enclave warriors keep the Clan origin and its eligible warrior sub-castes. */
+export function enclaveWarriorOrigin(origin: Subaffiliation, bonus: AffiliationOverlay, registry: TagRegistry): Subaffiliation[] {
+  const warriors = origin.Overlays?.filter(caste => registry.closure(caste.Id).has('caste:warrior'));
+  if (!warriors?.length) return [];
+  return [{
+    ...origin, Id: `${origin.Id}-republic-enclave`, Label: `${origin.Label} — ${bonus.Label}`,
+    Tags: [origin.Id, ...(origin.Tags ?? []), bonus.Id], Overlays: warriors,
+    Cost: 175,
+    Experience: [...origin.Experience, ...bonus.Experience], Citation: bonus.Citation
+  }];
 }
 
 const ELSTAR_CLANS = new Set<TagId>([

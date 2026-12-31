@@ -1,5 +1,14 @@
 {
-  "OverlaySets": [{"Id":"splinter-castes","Overlays":[{"Id":"origin:no-caste","Label":"No caste","Experience":[],"Citation":{"Book":"book:era-digest-dark-age","Page":24}},{"Id":"caste:warrior","Label":"Warrior","Tags":["rule:pick-two-clan-military"],"Experience":[{"Or":[{"Stat":"attribute:willpower"},{"Stat":"attribute:body"},{"Stat":"attribute:strength"}],"Quantity":25},{"Stat":"trait:citizenship","Quantity":-50},{"Stat":"trait:equipped","Quantity":50},{"Pick":{"Count":5,"Options":[{"AnyOf":"skill"}]},"Quantity":10}],"Citation":{"Book":"book:era-digest-dark-age","Page":24}}]},
+  "OverlaySets": [{"Id":"republic-enclave","Overlays":[
+    {"Id":"origin:republic-enclave","Label":"Republic enclave","Experience":[
+      {"Stat":"attribute:willpower","Quantity":100},{"Stat":"attribute:charisma","Quantity":-50},
+      {"Stat":"trait:citizenship","Quantity":-50},{"Stat":"trait:equipped","Quantity":100},
+      {"Stat":"trait:reputation","Quantity":-100},
+      {"Stat":"skill:protocol","Params":{"subskill":"Republic"},"Quantity":10},
+      {"Stat":"skill:streetwise","Params":{"subskill":"Republic"},"Quantity":15}
+    ],"Citation":{"Book":"book:era-report-3145","Page":184,"Notes":["Warrior caste only (175 XP, p. 188). Non-warriors choose a Republic region instead."]}}
+  ]},
+  {"Id":"splinter-castes","Overlays":[{"Id":"origin:no-caste","Label":"No caste","Experience":[],"Citation":{"Book":"book:era-digest-dark-age","Page":24}},{"Id":"caste:warrior","Label":"Warrior","Tags":["rule:pick-two-clan-military"],"Experience":[{"Or":[{"Stat":"attribute:willpower"},{"Stat":"attribute:body"},{"Stat":"attribute:strength"}],"Quantity":25},{"Stat":"trait:citizenship","Quantity":-50},{"Stat":"trait:equipped","Quantity":50},{"Pick":{"Count":5,"Options":[{"AnyOf":"skill"}]},"Quantity":10}],"Citation":{"Book":"book:era-digest-dark-age","Page":24}}]},
   {"Id":"core-clan-civilian","Overlays":[
     {"Id":"caste:scientist","Label":"Scientist","Experience":[{"Stat":"attribute:strength","Quantity":-50},{"Stat":"attribute:intelligence","Quantity":100},{"Stat":"trait:compulsion","Params":{"trigger":"Arrogance"},"Quantity":-25},{"Stat":"trait:patient","Quantity":100},{"Stat":"trait:reputation","Quantity":-25},{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":10},{"Stat":"skill:science","Params":{"subskill":{"Choose":true}},"Quantity":15}],"Citation":{"Book":"book:a-time-of-war","Page":61}},
     {"Id":"caste:technician","Label":"Technician","Experience":[{"Stat":"attribute:dexterity","Quantity":100},{"Stat":"attribute:intelligence","Quantity":20},{"Stat":"attribute:charisma","Quantity":-50},{"Stat":"trait:patient","Quantity":100},{"Stat":"trait:reputation","Quantity":-75},{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":15},{"Stat":"skill:technician","Params":{"subskill":{"Choose":true}},"Quantity":15}],"Citation":{"Book":"book:a-time-of-war","Page":61}},
@@ -569,7 +578,7 @@
         "Prereq":{"Strict":true,"Or":[{"Tag":"affiliation:clan-sea-fox"},{"And":[
           {"Stat":"trait:property","Op":"=","Level":0},{"Stat":"trait:extra-income","Op":"<=","Level":0}
         ]}]},
-        "Citation":{"Book":"book:era-report-3145","Page":188,"Notes":["Republic enclave warrior cost (175 XP) and Elstar eligibility/awards are modeled in era-effects.ts."]}}}]
+        "Citation":{"Book":"book:era-report-3145","Page":188,"Notes":["Warriors born in Republic enclaves pay 175 XP and add the p. 184 modifiers."]}}}]
     },
     {
       "Id":"affiliation:homeworld-clan",
@@ -3303,7 +3312,7 @@
     }},{"From":3053,"Set":{"Citation":{"Book":"book:era-report-3062","Page":154,"Notes":["Late-invasion package available through 3059."]}}},{"From":3060,"Remove":true}]},
     {"Id":"subaffiliation:clan-sea-fox","Parent":"affiliation:invading-clan","Timeline":[{"From":3145,"Add":{
       "Label":"Sea Fox","Tags":["affiliation:clan-sea-fox"],"OverlaySet":"core-clan-civilian",
-      "AdditionalOverlaySets":["core-clan-warrior",{
+      "AdditionalOverlaySets":["core-clan-warrior","republic-enclave",{
         "Id":"historical-clan-aerospace-naval","From":3100,"Through":3135,
         "Prereq":{"Sum":[{"Stat":"trait:connections"},{"Stat":"trait:rank"},{"Stat":"trait:property"},{"Stat":"trait:bloodname"}],"Op":">=","Exp":300},
         "Citation":{"Book":"book:era-digest-dark-age","Page":25,"Notes":["At character completion, spend at least 300 XP total on Connections, Rank, Property or Bloodname."]}
@@ -3409,7 +3418,7 @@
         {"Stat":"skill:protocol","Params":{"subskill":"Wolf"},"Quantity":10},
         {"Pick":{"Count":2,"Options":[{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:leadership"},{"Stat":"skill:negotiation"},{"Stat":"skill:perception"},{"Stat":"skill:strategy"}]},"Quantity":10}
       ],"Citation":{"Book":"book:era-report-3052","Page":160,"Notes":["Uses the core Wolf package; Era Report 3062 page 154 gives the same rules through 3062. Wolf (in-Exile) is a separate origin."]}
-    }},{"From":3063,"Set":{"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation includes Wolf-in-Exile; printed page unverified."]}}},{"From":3145,"Set":{"AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
+    }},{"From":3063,"Set":{"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation includes Wolf-in-Exile; printed page unverified."]}}},{"From":3145,"Set":{"AdditionalOverlaySets":["core-clan-warrior","republic-enclave"],"Experience":[
       {"Stat":"attribute:intelligence","Quantity":100},{"Stat":"attribute:willpower","Quantity":50},{"Stat":"attribute:edge","Quantity":-50},
       {"Stat":"trait:compulsion","Params":{"trigger":"Wolf Pride"},"Quantity":-100},{"Stat":"trait:equipped","Quantity":50},
       {"Stat":"trait:enemy","Quantity":-100},{"Stat":"trait:reputation","Quantity":100},
@@ -3495,7 +3504,7 @@
       {"Stat":"trait:compulsion","Params":{"trigger":"Hate Homeworld Clans"},"Quantity":-25},{"Stat":"trait:reputation","Quantity":100},
       {"Stat":"skill:acting","Quantity":10},{"Stat":"skill:martial-arts","Quantity":15},
       {"Stat":"skill:protocol","Params":{"subskill":"Jade Falcon"},"Quantity":15},{"Stat":"skill:survival","Params":{"subskill":"Forests"},"Quantity":10}
-    ],"Citation":{"Book":"book:field-manual-3085","Page":235}}},{"From":3145,"Set":{
+    ],"Citation":{"Book":"book:field-manual-3085","Page":235}}},{"From":3145,"Set":{"AdditionalOverlaySets":["core-clan-warrior","republic-enclave"],
       "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"German"}}}],
       "Experience":[
         {"Stat":"attribute:reflexes","Quantity":50},{"Stat":"attribute:willpower","Quantity":100},{"Stat":"attribute:charisma","Quantity":-50},
@@ -3594,7 +3603,7 @@
       {"Stat":"skill:protocol","Params":{"subskill":"Hell's Horses"},"Quantity":15},
       {"Stat":"skill:survival","Params":{"subskill":"Desert"},"Quantity":15}
     ],"Citation":{"Book":"book:field-manual-3085","Page":235}}},
-    {"From":3145,"Set":{"AdditionalOverlaySets":["core-clan-warrior","historical-clan-advanced-elemental"],"Experience":[
+    {"From":3145,"Set":{"AdditionalOverlaySets":["core-clan-warrior","republic-enclave","historical-clan-advanced-elemental"],"Experience":[
       {"Stat":"attribute:strength","Quantity":75},{"Stat":"attribute:body","Quantity":75},{"Stat":"attribute:willpower","Quantity":-50},
       {"Stat":"trait:introvert","Quantity":-50},{"Stat":"trait:reputation","Quantity":-100},
       {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":10},
