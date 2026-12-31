@@ -10,7 +10,7 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 ## Completed
 
-- N06: [Dark Age p. 26](../atow-transcripts/rules/eradigestdarkage.md#major-periphery) uses FM:3085 at 50+ and [ER:3145 pp. 190–191](../atow-transcripts/rules/erareport3145/affiliations.md#major-periphery-states) below 50. Canopus costs 100 with Illiterate −10 instead of Equipped +15 through 3135 for younger characters, then 125. Scans confirm Gregarious +50, not Distrust of HPGs. Marian Citizenship/Slave and schooling checks remain manual.
+- N06: [Dark Age p. 26](../atow-transcripts/rules/eradigestdarkage.md#major-periphery) uses FM:3085 at 50+ and [ER:3145 pp. 190–191](../atow-transcripts/rules/erareport3145/affiliations.md#major-periphery-states) below 50. Canopus costs 100 with Illiterate −10 instead of Equipped +15 through 3135 for younger characters, then 125. Scans confirm Gregarious +50, not Distrust of HPGs. ER:3145 p. 191 uses the core Marian Citizenship/Slave and schooling checks, verified with both selectable origins.
 
 - N05: [FM:3085 Major Periphery](../atow-transcripts/rules/fieldmanual3085/affiliations.md#major-periphery-states) continues core awards until superseded. Circinus ends after 3081; 3081 birth restores in 3106. Canopus, Marian and Taurian packages switch at entry in 3081 ([post-Jihad scope](../atow-transcripts/rules/fieldmanual3085/role-playing.md)); bundled origins round-trip. Scans pp. 236–237 correct Canopus Reputation to −100, Marian awards and Taurian Paranoid. Calderon, Filtvelt and Fronc enter in 3081; Outworlds switches to Raven Native/Expatriate. See N06 for age profiles.
 
@@ -356,7 +356,7 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 - **Field follow-up (M20, F02, F04):** Cloister pools resolved Clan Basic Training and Warrior branch skills, clearing invalidated picks. Keep ambiguous Solaris Tech and Clan Warrior Fields, Civilian Job career relevance and Think Tank classifications manual. Core line 3955 concerns optional Field purchases, not a retroactive minimum after Washout.
 - **Source gaps and deferred scope:** Keep F11–F12 (specialties, new trait purchases, aging, points-only and equipment/economy) separate from rules corrections.
 
-**Open audit inventory:** 11 tracked findings: M20, F02, F04, F08, F09, F11, F12, N04, N05, N06, N07. `N04–N07` cover remaining invasion-era variants (FRR, Major Periphery and all three orders covered), post-Jihad changes (FM:3085 Major Periphery covered), Dark Age packages (Major Periphery XP covered) and Republic splinters (see [source inventory](./RULES-AUDIT-INVENTORY.md)); `N01` covers core origins. M20/F02/F04 retain manual checks, F08/F09 have optional UI integration work, and F11/F12 are deferred.
+**Open audit inventory:** 11 tracked findings: M20, F02, F04, F08, F09, F11, F12, N04, N05, N06, N07. `N04–N07` cover remaining invasion-era variants (FRR, Major Periphery and all three orders covered), post-Jihad changes (FM:3085 Major Periphery covered), Dark Age packages (Major Periphery XP and Marian prerequisites covered) and Republic splinters (see [source inventory](./RULES-AUDIT-INVENTORY.md)); `N01` covers core origins. M20/F02/F04 retain manual checks, F08/F09 have optional UI integration work, and F11/F12 are deferred.
 
 ### Further Breakdown
 

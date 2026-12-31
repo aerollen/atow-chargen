@@ -145,7 +145,7 @@ function castilianRankLimit(catalog: Catalog): Requirement {
   })) };
 }
 
-/** Core p. 58: Marian noncitizens must take Slave and cannot attend the listed schools. */
+/** Core p. 58; ER:3145 p. 191: Marian noncitizens must take Slave and cannot attend the listed schools. */
 export function marianPrereqs<T extends Module | School>(choices: T[], tags: readonly TagId[], stage: number): T[] {
   if (!tags.includes('subaffiliation:marian-hegemony') || stage > 3) return choices;
   return choices.map(choice => {

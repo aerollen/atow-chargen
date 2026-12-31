@@ -1709,7 +1709,7 @@
         {"Stat":"skill:language","Params":{"subskill":"Latin"},"Quantity":15},
         {"Stat":"skill:protocol","Params":{"subskill":"Marian"},"Quantity":10},
         {"Stat":"skill:strategy","Quantity":5}
-      ],"Citation":{"Book":"book:era-report-3145","Page":190,"Notes":["ER:3145 p. 191: without Citizenship require Slave and exclude Military School, Preparatory School and Stage 3. Check manually."]}
+      ],"Citation":{"Book":"book:era-report-3145","Page":190,"Notes":["ER:3145 p. 191: without Citizenship require Slave and exclude Military School, Preparatory School and Stage 3."]}
     }}]},
     {"Id":"subaffiliation:outworlds-alliance","Parent":"affiliation:major-periphery","Timeline":[{"From":2700,"Add":{
       "Label":"Outworlds Alliance","Bindings":{"affiliation":"Outworlds Alliance"},

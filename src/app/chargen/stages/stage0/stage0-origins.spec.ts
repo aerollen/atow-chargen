@@ -1,13 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
 import { describe, expect, it } from 'vitest';
-import { AppModule } from '../../../app.module';
 import { evaluate, EvaluationContext } from '../../../rules-engine/evaluate';
 import { applicable } from '../../../rules-engine/experience';
 import { lifeEventModifiers } from '../../../rules-engine/life-events';
-import { bundledRules } from '../../../rules-engine/rules-files';
 import { RulesService } from '../../../rules-engine/rules.service';
-import { provideTestRules } from '../../../rules-engine/testing/fixtures';
 import { all, chooseText, fillChoices, one, optionTexts, settle, type } from '../../../testing/dom';
 import { Affiliation } from '../affiliation';
 import { availableModules, ModuleStageComponent } from '../module-stage/module-stage.component';
@@ -449,11 +446,10 @@ describe('Major Periphery origins', () => {
       .not.toContainEqual({ Stat: 'skill:interrogation', Quantity: 65 });
   });
 
-  it('requires Marian Citizenship for non-Slave childhood, two Stage 2 schools and all Stage 3', () => {
-    TestBed.configureTestingModule({ imports: [AppModule], providers: [provideTestRules(bundledRules)] });
+  it.each([3076, 3145])('requires Marian Citizenship for non-Slave childhood, two Stage 2 schools and all Stage 3 in %i', async campaign => {
+    const { context } = await loadOrigin('Major Periphery State', 'Marian Hegemony', campaign);
     const rules = TestBed.inject(RulesService);
-    const year = rules.year(3076)!;
-    const context = { registry: rules.tags, known: 'all' as const, tags: ['subaffiliation:marian-hegemony', 'location:periphery'] as const };
+    const year = rules.year(campaign)!;
     const citizen = (level: number): EvaluationContext => ({
       ...context, stats: { catalog: rules.catalog, totals: () => [], level: ref => ref.Stat === 'trait:citizenship' ? level : undefined }
     });

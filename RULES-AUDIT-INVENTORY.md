@@ -477,7 +477,7 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | 847 | Outworlds Native | **Partial** — Revised picks, caps and post-Sibko restrictions. Inexperienced mechanics unresolved. |
 | 884 | **Major Periphery States** | Age profiles tested at 49–51. |
 | 905 | Magistracy of Canopus | Scan p. 190: Equipped +15 and Gregarious +50; Dark Age modification and restore tested. |
-| 913 | Marian Hegemony | XP present; Citizenship/Slave and schooling restrictions manual. |
+| 913 | Marian Hegemony | XP and Citizenship/Slave restrictions checked through the bundled origin (pp. 190–191). |
 | 923 | Taurian Concordat | ER:3145 package tested below age 50. |
 | 932 | Calderon Protectorate | ER:3145 package tested below age 50. |
 | 941 | Filtvelt Coalition | ER:3145 package tested below age 50. |
