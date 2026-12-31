@@ -393,16 +393,24 @@ describe('historical affiliations', () => {
     const marian = awards('Marian Hegemony');
     const taurian = awards('Taurian Concordat');
     if (year === 3080) {
+      const roster = states.Subaffiliations.map(s => s.Label);
+      expect(roster).toContain('Outworlds Alliance');
+      for (const name of ['Calderon Protectorate', 'Filtvelt Coalition', 'Fronc Reaches']) expect(roster).not.toContain(name);
       expect(canopus).toContainEqual({ Stat: 'trait:reputation', Quantity: -125 });
       expect(marian).toContainEqual({ Stat: 'trait:connections', Quantity: 25 });
       expect(taurian).toContainEqual({ Stat: 'attribute:willpower', Quantity: 150 });
       return;
     }
-    expect(canopus).toContainEqual({ Stat: 'trait:reputation', Quantity: 100 });
+    expect(canopus).toContainEqual({ Stat: 'trait:reputation', Quantity: -100 });
     expect(canopus.at(-1)).toMatchObject({ Pick: { Count: 2 }, Quantity: 10 });
-    expect(canopus.some(e => 'Stat' in e && e.Stat === 'trait:gregarious')).toBe(false);
+    expect(canopus).toContainEqual({ Stat: 'trait:gregarious', Quantity: 50 });
     expect(marian).toContainEqual({ Stat: 'trait:connections', Quantity: 30 });
-    expect(marian.some(e => 'Stat' in e && e.Stat === 'skill:language')).toBe(false);
+    expect(marian).toContainEqual({ Stat: 'skill:language', Params: { subskill: 'Latin' }, Quantity: 15 });
+    expect(marian).toContainEqual({ Stat: 'attribute:willpower', Quantity: 75 });
+    expect(states.Subaffiliations.map(s => s.Label)).not.toContain('Outworlds Alliance');
+    expect(awards('Calderon Protectorate')).toContainEqual({ Stat: 'trait:reputation', Quantity: 35 });
+    expect(awards('Filtvelt Coalition')).toContainEqual({ Stat: 'attribute:body', Quantity: 100 });
+    expect(awards('Fronc Reaches').at(-1)).toMatchObject({ Pick: { Count: 2 }, Quantity: 10 });
     expect(taurian).toContainEqual({ Stat: 'attribute:willpower', Quantity: 200 });
     expect(taurian).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Hate FedSuns' }, Quantity: -100 });
   });

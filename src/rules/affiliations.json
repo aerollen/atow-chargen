@@ -1583,12 +1583,13 @@
       "Experience":[
         {"Stat":"attribute:charisma","Quantity":50},
         {"Stat":"attribute:willpower","Quantity":50},
-        {"Stat":"trait:equipped","Quantity":-25},
-        {"Stat":"trait:reputation","Quantity":100},
+        {"Stat":"trait:gregarious","Quantity":50},
+        {"Stat":"trait:illiterate","Quantity":-25},
+        {"Stat":"trait:reputation","Quantity":-100},
         {"Stat":"trait:wealth","Quantity":50},
         {"Stat":"skill:streetwise","Params":{"subskill":"Magistracy"},"Quantity":10},
         {"Pick":{"Count":2,"Options":[{"Stat":"skill:acting"},{"Stat":"skill:medtech","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:negotiation"},{"Stat":"skill:protocol","Params":{"subskill":"Capellan"}}]},"Quantity":10}
-      ],"Citation":{"Book":"book:field-manual-3085","Page":236,"Notes":["Major Periphery States, pp. 236–237."]}
+      ],"Citation":{"Book":"book:field-manual-3085","Page":236}
     }}]},
     {"Id":"subaffiliation:marian-hegemony","Parent":"affiliation:major-periphery","Timeline":[{"From":3048,"Add":{
       "Label":"Marian Hegemony","Bindings":{"affiliation":"Marian","primary-language":"English"},
@@ -1636,17 +1637,18 @@
     }},{"From":3081,"Set":{
       "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"English"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"French"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"German"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Greek"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Swedish"}}}],
       "Experience":[
-        {"Stat":"attribute:willpower","Quantity":50},
-        {"Stat":"trait:compulsion","Params":{"trigger":"Paranoia"},"Quantity":-25},
+        {"Stat":"attribute:intelligence","Quantity":50},
+        {"Stat":"attribute:willpower","Quantity":75},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Paranoid"},"Quantity":-50},
         {"Stat":"trait:connections","Quantity":30},
         {"Stat":"trait:reputation","Quantity":-150},
         {"Stat":"trait:toughness","Quantity":100},
-        {"Stat":"skill:interest","Params":{"subskill":"Marian History"},"Quantity":10},
-        {"Stat":"skill:interest","Params":{"subskill":"Roman History"},"Quantity":10},
-        {"Stat":"skill:strategy","Quantity":10},
-        {"Stat":"skill:streetwise","Params":{"subskill":"Marian"},"Quantity":5},
-        {"Stat":"skill:protocol","Params":{"subskill":"Marian"},"Quantity":5}
-      ],"Citation":{"Book":"book:field-manual-3085","Page":236,"Notes":["Major Periphery States, pp. 236–237."]}
+        {"Stat":"skill:interest","Params":{"subskill":"Marian History"},"Quantity":15},
+        {"Stat":"skill:language","Params":{"subskill":"Latin"},"Quantity":15},
+        {"Stat":"skill:protocol","Params":{"subskill":"Marian"},"Quantity":10},
+        {"Stat":"skill:strategy","Quantity":5},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Marian"},"Quantity":5}
+      ],"Citation":{"Book":"book:field-manual-3085","Page":236,"Notes":["Latin and English are both primary languages; English is included in the shared language picker."]}
     }}]},
     {"Id":"subaffiliation:outworlds-alliance","Parent":"affiliation:major-periphery","Timeline":[{"From":2700,"Add":{
       "Label":"Outworlds Alliance","Bindings":{"affiliation":"Outworlds Alliance"},
@@ -1678,7 +1680,7 @@
         {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":10},
         {"Or":[{"Stat":"skill:martial-arts"},{"Stat":"skill:medtech","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:small-arms"}],"Quantity":15}
       ],"Citation":{"Book":"book:a-time-of-war","Page":58}
-    }}]},
+    }},{"From":3081,"Remove":true}]},
     {"Id":"subaffiliation:taurian-concordat","Parent":"affiliation:major-periphery","Timeline":[{"From":2700,"Add":{
       "Label":"Taurian Concordat","Bindings":{"affiliation":"Taurian Concordat"},
       "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"French"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}}],
@@ -1719,14 +1721,66 @@
         {"Stat":"attribute:willpower","Quantity":200},
         {"Stat":"attribute:edge","Quantity":25},
         {"Stat":"trait:compulsion","Params":{"trigger":"Hate FedSuns"},"Quantity":-100},
-        {"Stat":"trait:compulsion","Params":{"trigger":"Paranoia"},"Quantity":-25},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Paranoid"},"Quantity":-25},
         {"Stat":"trait:reputation","Quantity":-100},
         {"Stat":"skill:martial-arts","Quantity":15},
         {"Stat":"skill:negotiation","Quantity":15},
         {"Stat":"skill:small-arms","Quantity":20},
         {"Stat":"skill:streetwise","Params":{"subskill":"Taurian"},"Quantity":15},
         {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":10}
-      ],"Citation":{"Book":"book:field-manual-3085","Page":236,"Notes":["Major Periphery States, pp. 236–237."]}
+      ],"Citation":{"Book":"book:field-manual-3085","Page":237}
+    }}]},
+    {"Id":"subaffiliation:calderon-protectorate","Parent":"affiliation:major-periphery","Timeline":[{"From":3081,"Add":{
+      "Label":"Calderon Protectorate","Bindings":{"affiliation":"Calderon"},
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"French"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}}],
+      "Experience":[
+        {"Stat":"attribute:intelligence","Quantity":25},
+        {"Stat":"attribute:willpower","Quantity":100},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Distrust FedSuns"},"Quantity":-50},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Stubborn"},"Quantity":-50},
+        {"Stat":"trait:reputation","Quantity":35},
+        {"Stat":"skill:martial-arts","Quantity":10},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:small-arms","Quantity":10},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Calderon"},"Quantity":5},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":5}
+      ],"Citation":{"Book":"book:field-manual-3085","Page":237}
+    }}]},
+    {"Id":"subaffiliation:filtvelt-coalition","Parent":"affiliation:major-periphery","Timeline":[{"From":3081,"Add":{
+      "Label":"Filtvelt Coalition","Bindings":{"affiliation":"Filtvelt"},
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"AmerIndian (Creek)"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"French"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Hindi"}}}],
+      "Experience":[
+        {"Stat":"attribute:strength","Quantity":50},
+        {"Stat":"attribute:body","Quantity":100},
+        {"Stat":"attribute:intelligence","Quantity":-50},
+        {"Stat":"attribute:willpower","Quantity":100},
+        {"Stat":"trait:illiterate","Quantity":-50},
+        {"Stat":"trait:reputation","Quantity":-100},
+        {"Stat":"trait:toughness","Quantity":50},
+        {"Stat":"trait:wealth","Quantity":-50},
+        {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:martial-arts","Quantity":10},
+        {"Stat":"skill:small-arms","Quantity":10},
+        {"Stat":"skill:streetwise","Params":{"subskill":"FedSuns"},"Quantity":5},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":20}
+      ],"Citation":{"Book":"book:field-manual-3085","Page":237}
+    }}]},
+    {"Id":"subaffiliation:fronc-reaches","Parent":"affiliation:major-periphery","Timeline":[{"From":3081,"Add":{
+      "Label":"Fronc Reaches","Bindings":{"affiliation":"Fronc"},
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"Mandarin Chinese"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"French"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Greek"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Romanian"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Russian"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Urdu"}}}],
+      "Experience":[
+        {"Stat":"attribute:body","Quantity":75},
+        {"Stat":"attribute:willpower","Quantity":100},
+        {"Stat":"attribute:charisma","Quantity":50},
+        {"Stat":"trait:illiterate","Quantity":-100},
+        {"Stat":"trait:thick-skinned","Quantity":20},
+        {"Stat":"trait:wealth","Quantity":-100},
+        {"Stat":"skill:career","Params":{"subskill":{"Choose":true}},"Quantity":5},
+        {"Stat":"skill:martial-arts","Quantity":10},
+        {"Stat":"skill:small-arms","Quantity":10},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":15},
+        {"Pick":{"Count":2,"Options":[{"Stat":"skill:melee-weapons"},{"Stat":"skill:negotiation"},{"Stat":"skill:perception"},{"Stat":"skill:streetwise","Params":{"subskill":"Capellan"}},{"Stat":"skill:streetwise","Params":{"subskill":"Magistracy"}},{"Stat":"skill:streetwise","Params":{"subskill":"Taurian"}}]},"Quantity":10}
+      ],"Citation":{"Book":"book:field-manual-3085","Page":237}
     }}]},
     {"Id":"subaffiliation:apollo-province","Parent":"affiliation:rim-worlds-republic","Timeline":[{"From":2700,"Add":{
       "Label":"Apollo Province","Experience":[

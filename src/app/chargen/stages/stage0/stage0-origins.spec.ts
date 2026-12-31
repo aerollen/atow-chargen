@@ -379,7 +379,10 @@ describe('Major Periphery origins', () => {
     [3052, 'Oberon Confederation', 'trait:wealth', -25],
     [3053, 'Magistracy of Canopus', 'attribute:willpower', 10],
     [3053, 'Marian Hegemony', 'trait:connections', 20],
-    [3081, 'Magistracy of Canopus', 'trait:reputation', 100],
+    [3081, 'Magistracy of Canopus', 'trait:reputation', -100],
+    [3081, 'Calderon Protectorate', 'trait:reputation', 35],
+    [3081, 'Filtvelt Coalition', 'attribute:body', 100],
+    [3081, 'Fronc Reaches', 'trait:thick-skinned', 20],
     [3081, 'Marian Hegemony', 'trait:connections', 30],
     [3081, 'Taurian Concordat', 'attribute:willpower', 200],
     [3081, 'Circinus Federation', 'trait:toughness', 300]

@@ -363,13 +363,14 @@ SHA-256: `24ee5eb4e7ddcbfb09b3d84355ee78c30a541537bbc47d1bf728f86f4a45fe0b`
 | 2400 | Snow Raven Clansman | **Present** — From 3081; shared castes, naval phenotype and training access. |
 | 2408 | Outworlds Native | **Partial** — Freeborn module eligibility and trait caps. Duplicate Protocol retained; POV unresolved. |
 | 2417 | Outworlds Expatriate | **Present** — FM package only, including three flexible picks. |
-| 2469 | **Major Periphery States** | **Partial** — core parent and surviving origins continue; revised packages remain to verify. |
+| 2469 | **Major Periphery States** | FM:3085 pp. 236–237 verified against scans; retain core fixed XP. |
 | 2477 | Circinus Federation | Core awards through 3081 inclusive; unavailable from 3082. Entry and restore tested. |
 | 2481 | Magistracy of Canopus | FM:3085 pp. 236–237 from 3081; XP and restore tested. |
 | 2490 | Marian Hegemony | FM:3085 pp. 236–237 from 3081; XP and restore tested. |
-| 2500 | Outworlds Alliance | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2509 | Filtvelt Coalition | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2518 | Raven Alliance | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 2500 | Outworlds Alliance | From 3081 use Raven Alliance Native or Expatriate. |
+| p. 237 | Calderon Protectorate | From 3081, Reputation +35. |
+| 2509 | Filtvelt Coalition | From 3081, BOD +100 and AmerIndian (Creek). |
+| 2518 | Fronc Reaches | From 3081, two +10 skill picks; not Raven Alliance. |
 | 2527 | Taurian Concordat | FM:3085 pp. 236–237 from 3081; XP and restore tested. |
 | 2550 | **Minor Periphery States** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 2558 | Lothian League | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
