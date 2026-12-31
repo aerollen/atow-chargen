@@ -1757,6 +1757,17 @@ describe('core Clan parents', () => {
     ], Quantity: -60 });
   });
 
+  // FM:3085 p. 235 and the post-Jihad period in Role-Playing Rules.
+  it.each([3080, 3081, 3082, 3085])('applies the Nova Cat package in %i', year => {
+    const clan = affiliation('invading-clan', year);
+    expect(clan.Label).toBe(year > 3080 ? 'Inner Sphere Clans' : 'Invading Clan');
+    const nova = clan.Subaffiliations.find(s => s.Label === 'Nova Cat')!;
+    expect(nova.Experience).toContainEqual({ Stat: 'attribute:edge', Quantity: year > 3080 ? 125 : 120 });
+    expect(nova.Experience).toContainEqual({ Stat: 'trait:sixth-sense', Quantity: 100 });
+    expect(nova.Experience).toContainEqual({ Stat: 'skill:interest', Params: { subskill: 'Nova Cat Vision Quest' }, Quantity: 10 });
+    expect(nova.Experience).toContainEqual({ Stat: 'skill:language', Params: { subskill: 'Japanese' }, Quantity: year > 3080 ? 15 : 5 });
+  });
+
   // ER:3062 p. 154, FM:3085 p. 235, ER:3145 p. 188: Wolf (in-Exile) starts in 3057, uses FM:3085 from 3081, and transfers to Lyran origins in 3101.
   it('models Wolf (in-Exile) across 3056–3145 boundaries', () => {
     const exile = (year: number) => affiliation('invading-clan', year).Subaffiliations.find(s => s.Id === 'subaffiliation:clan-wolf-in-exile');
@@ -1766,6 +1777,7 @@ describe('core Clan parents', () => {
     expect(exile(3080)?.Experience).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Wolf Pride' }, Quantity: -50 });
     const fm3085 = exile(3081)!;
     expect(fm3085.Experience).toEqual([
+      { Stat: 'trait:equipped', Quantity: 100 },
       { Stat: 'attribute:intelligence', Quantity: 25 },
       { Stat: 'attribute:willpower', Quantity: 25 },
       { Stat: 'attribute:edge', Quantity: -75 },

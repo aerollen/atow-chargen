@@ -347,13 +347,13 @@ SHA-256: `24ee5eb4e7ddcbfb09b3d84355ee78c30a541537bbc47d1bf728f86f4a45fe0b`
 | 2176 | Buena Province | Core continuity, FM:3085 pp. 234–235 and ER:3145 pp. 187–188; province dates and age profiles covered. |
 | 2184 | Bolan Province | Core continuity, FM:3085 pp. 234–235 and ER:3145 pp. 187–188; province dates and age profiles covered. |
 | 2194 | Skye Province | Core continuity, FM:3085 pp. 234–235 and ER:3145 pp. 187–188; province dates and age profiles covered. |
-| 2222 | **Inner Sphere Clans** | **Partial** — Invading Clan profiles, shared castes and post-3080 ProtoMech training checks; separate successor origins remain open. |
+| 2222 | **Inner Sphere Clans** | **Partial** — FM:3085 roster, core Diamond Shark and Wolf, shared castes and post-3080 package changes covered; host restrictions tracked separately. |
 | 2230 | Ghost Bear | Use the Dominion Clansman origin after 3080. |
-| 2234 | Hell's Horses | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2244 | Jade Falcon | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2254 | [Nova Cat](../atow-transcripts/rules/fieldmanual3085/affiliations.md#nova-cat) | **Partial** — 3085 snapshot and post-3080 training eligibility; core Pilot Training still has a narrower affiliation list. |
+| 2234 | Hell's Horses | FM:3085 p. 235 — core Wolf and dated Horses/Falcon Compulsion replacements covered. |
+| 2244 | Jade Falcon | FM:3085 p. 235 — core Wolf and dated Horses/Falcon Compulsion replacements covered. |
+| 2254 | [Nova Cat](../atow-transcripts/rules/fieldmanual3085/affiliations.md#nova-cat) | **Partial** — post-3080 package, restore and training eligibility; core Pilot Training still has a narrower affiliation list. |
 | 2262 | Snow Raven | **Present** — Earlier Invading Clan option ends in 3080; see Raven Alliance. |
-| 2266 | Wolf | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 2266 | Wolf | FM:3085 p. 235 — core Wolf and dated Horses/Falcon Compulsion replacements covered. |
 | 2270 | Wolf (in-Exile) | FM:3085 p. 235; Lyran Exiled Wolf with eight castes in 3101–3143 (ER:3145 p. 188). |
 | 2307 | **Ghost Bear Dominion** | Selectable from 3072 under Hybrid Factions; distinct from the FRR option. |
 | 2326 | Ghost Bear Clansman | Selectable from 3081 with shared castes, trait limits and pilot substitution. |

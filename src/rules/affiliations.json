@@ -527,7 +527,8 @@
           {"Stat":"skill:interest","Params":{"subskill":"Clan Remembrance"},"Quantity":25},
           {"Stat":"skill:protocol","Params":{"subskill":"Clan"},"Quantity":25}
         ],"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation; printed page unverified. Later-year continuity has not been verified."]}
-      }},{"From":3145,"Set":{"Label":"Inner Sphere Clans","Cost":150,"Citation":{"Book":"book:era-report-3145","Page":188,"Notes":["Republic enclave warrior cost (175 XP) and Elstar eligibility/awards are modeled in era-effects.ts."]}}}]
+      }},{"From":3081,"Set":{"Label":"Inner Sphere Clans","Citation":{"Book":"book:field-manual-3085","Page":235}}},
+      {"From":3145,"Set":{"Cost":150,"Citation":{"Book":"book:era-report-3145","Page":188,"Notes":["Republic enclave warrior cost (175 XP) and Elstar eligibility/awards are modeled in era-effects.ts."]}}}]
     },
     {
       "Id":"affiliation:homeworld-clan",
@@ -3159,13 +3160,14 @@
         {"Stat":"skill:interest","Params":{"subskill":"Nova Cat Vision Quest"},"Quantity":10},
         {"Stat":"skill:language","Params":{"subskill":"Japanese"},"Quantity":5},
         {"Stat":"skill:protocol","Params":{"subskill":"Draconis Combine"},"Quantity":5},{"Stat":"skill:protocol","Params":{"subskill":"Nova Cat"},"Quantity":10}
-      ],"Citation":{"Book":"book:era-report-3062","Page":154,"Notes":["Uses the core package after 3060."]}}},{"From":3063,"Set":{"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation; printed page unverified; later district membership needs its own era rules."]}}},{"From":3085,"Set":{"Experience":[
+      ],"Citation":{"Book":"book:era-report-3062","Page":154,"Notes":["Uses the core package after 3060."]}}},{"From":3063,"Set":{"Citation":{"Book":"book:a-time-of-war","Page":0,"Notes":["Core affiliation; printed page unverified; later district membership needs its own era rules."]}}},{"From":3081,"Set":{"Experience":[
       {"Stat":"attribute:edge","Quantity":125},{"Stat":"trait:enemy","Params":{"identity":"The Clans"},"Quantity":-150},
-      {"Stat":"trait:equipped","Quantity":75},{"Stat":"trait:reputation","Quantity":-150},{"Stat":"trait:sixth-sense","Quantity":150},
+      {"Stat":"trait:equipped","Quantity":75},{"Stat":"trait:reputation","Quantity":-150},{"Stat":"trait:sixth-sense","Quantity":100},
+      {"Stat":"skill:interest","Params":{"subskill":"Nova Cat Vision Quest"},"Quantity":10},
       {"Stat":"skill:language","Params":{"subskill":"Japanese"},"Quantity":15},
       {"Stat":"skill:protocol","Params":{"subskill":"Draconis Combine"},"Quantity":15},
       {"Stat":"skill:protocol","Params":{"subskill":"Nova Cat"},"Quantity":10}
-    ],"Citation":{"Book":"book:field-manual-3085","Page":235,"Notes":["3085 snapshot; no earlier effective date specified for this package."]}}}]},
+    ],"Citation":{"Book":"book:field-manual-3085","Page":235}}}]},
     {"Id":"subaffiliation:clan-wolf","Parent":"affiliation:invading-clan","Timeline":[{"From":3048,"Add":{
       "Label":"Wolf","OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
         {"Stat":"attribute:intelligence","Quantity":25},{"Stat":"attribute:willpower","Quantity":25},
@@ -3190,7 +3192,8 @@
         {"Stat":"skill:protocol","Params":{"subskill":"Wolf"},"Quantity":10},
         {"Pick":{"Count":2,"Options":[{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:leadership"},{"Stat":"skill:negotiation"},{"Stat":"skill:perception"},{"Stat":"skill:strategy"}]},"Quantity":10}
       ],"Citation":{"Book":"book:era-report-3062","Page":154,"Notes":["Available from 3057; uses core Wolf awards through 3080."]}}
-    },{"From":3081,"Set":{"Experience":[
+    },{"From":3081,"Set":{"SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"German"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Swedish"}}}],"Experience":[
+      {"Stat":"trait:equipped","Quantity":100},
       {"Stat":"attribute:intelligence","Quantity":25},{"Stat":"attribute:willpower","Quantity":25},{"Stat":"attribute:edge","Quantity":-75},
       {"Stat":"trait:reputation","Quantity":25},{"Stat":"trait:enemy","Params":{"identity":"The Clans"},"Quantity":-100},
       {"Stat":"skill:language","Params":{"subskill":{"Choose":["German","Swedish"]}},"Quantity":10},

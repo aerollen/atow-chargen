@@ -509,6 +509,15 @@ describe('Major Periphery origins', () => {
   });
 });
 
+describe('Post-Jihad Inner Sphere Clans', () => {
+  it.each([['Nova Cat', 'trait:sixth-sense'], ['Wolf (in-Exile)', 'trait:equipped']] as const)('restores %s', async (origin, Stat) => {
+    const view = originFixture('Inner Sphere Clans', origin, 3085, 25, 'Warrior (Other)');
+    await fillChoices(view);
+    const stage = await restoreStageZero(view);
+    expect(stage.affiliationExperience).toContainEqual({ Stat, Quantity: 100 });
+  });
+});
+
 describe('Lyran Commonwealth origins', () => {
   it.each([49, 50, 51])('restores Buena at age %i', async age => {
     const view = originFixture('Lyran Commonwealth', 'Buena Province', 3145, age);

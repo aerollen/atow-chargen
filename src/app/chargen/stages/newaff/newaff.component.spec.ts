@@ -225,7 +225,7 @@ describe('Clan castes', () => {
       return fixture;
     };
     const fixture = make();
-    await chooseText(fixture, '#aff', 'Invading Clan');
+    await chooseText(fixture, '#aff', 'Inner Sphere Clans');
     await chooseText(fixture, '#subaff', "Hell's Horses");
     await chooseText(fixture, '#caste', 'Merchant');
     const saved = fixture.componentInstance.snapshot();
