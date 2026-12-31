@@ -374,6 +374,7 @@ SHA-256: `24ee5eb4e7ddcbfb09b3d84355ee78c30a541537bbc47d1bf728f86f4a45fe0b`
 | 2527 | Taurian Concordat | FM:3085 pp. 236–237 from 3081; XP and restore tested. |
 | 2550 | **Minor Periphery States** | Core five retained; 100 XP from 3081. |
 | 2558 | Lothian League | From 3087; German, Latin, Swedish; Wealth −100. |
+| p. 237 | [**Independents**](../atow-transcripts/rules/fieldmanual3085/affiliations.md#independents) | 30 XP; Antallos removed in 3081, Astrokaszy in 3091. Rim Commonality tracked separately. |
 | 2577 | **Terran** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 2595 | Terran Citizen | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 2605 | Venusian Citizen | [FM:3085 Terran](../atow-transcripts/rules/fieldmanual3085/affiliations.md#terran) selection cutoff tested: unavailable after 3075. This does not extend the core birth cutoff. |
@@ -407,7 +408,7 @@ SHA-256: `0167846d2ec0af3cfebe2351d53b0a209160f98eab6d854c29a81e35669b7345`
 | 196 | **Inner Sphere Clans** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 239 | **Major Periphery** | Age 50 selects FM:3085; younger Canopus costs 100 with Illiterate −10 through 3135. |
 | 251 | **Minor Periphery** | Age 50 switches from ER:3145 to FM:3085. |
-| 258 | **Independents** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
+| 258 | **Independents** | Generic, Mercenary, Pirate, Spacer and Tortuga at 50 XP for all ages. |
 | 265 | **ComStar** | Order entry age 50+ uses FM; younger uses 3145. |
 | 272 | **Homeworld Clans and Deep Periphery** | **Missing/contextual** — read isolation, origin and campaign exceptions before adding selectable records. |
 
@@ -492,7 +493,7 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | 1051 | Rim Collection | ER:3145 p. 191 package and restore tested. |
 | 1060 | Rim Territories | ER:3145 p. 191 package and restore tested. |
 | 1069 | The Barrens | German included; WIL +100, not RFL. |
-| 1118 | **Independents** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
+| 1118 | **Independents** | Generic, Mercenary, Pirate, Spacer and Tortuga at 50 XP for all ages. |
 | 1156 | **ComStar** | 3145 p. 192: full package plus Dark Secret and In For Life for subsequent Military Academy or Tour of Duty. |
 | 1199 | **Homeworld Clans and Deep Periphery** | **Missing/contextual** — read isolation, origin and campaign exceptions before adding selectable records. |
 

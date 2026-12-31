@@ -243,10 +243,16 @@
       ],
       "Citation":{"Book":"book:era-report-3062","Page":155,"Notes":["Fallen Factions ends St. Ives after 3062. Carry the remaining roster through dissolution on 28 November 3067 (https://www.sarna.net/wiki/Second_Star_League)."]}
     }},{"From":3068,"Remove":true}]},
-    {"Id":"affiliation:independent","Timeline":[{"From":3076,"Add":{
+    {"Id":"affiliation:independent","CampaignProfiles":[
+      {"From":3101,"Through":3145,"MinAge":0,"RulesYear":3101}
+    ],"Timeline":[{"From":3076,"Add":{
       "Label":"Independent","Cost":50,"Experience":[
         {"Stat":"attribute:willpower","Quantity":20},{"Stat":"attribute:edge","Quantity":20},{"Stat":"trait:equipped","Quantity":-20},{"Stat":"trait:reputation","Quantity":-10},{"Stat":"trait:wealth","Quantity":-10}
       ],"Citation":{"Book":"book:a-time-of-war","Page":63}
+    }},{"From":3081,"Set":{
+      "Cost":30,"Citation":{"Book":"book:field-manual-3085","Page":237,"Notes":["Antallos and Rim Territories use Generic or Pirate. After 3090 Astrokaszy uses the Former Free Worlds League's Rim Commonality."]}
+    }},{"From":3101,"Set":{
+      "Cost":50,"Citation":{"Book":"book:era-digest-dark-age","Page":26,"Notes":["All ages use Core p. 63 without Antallos or Astrokaszy. ER:3145 p. 192 confirms the five remaining origins."]}
     }}]},
     {"Id":"affiliation:ghost-bear-dominion","CampaignProfiles":[
       {"From":3100,"Through":3145,"MinAge":0,"MaxAge":34,"RulesYear":3145},
@@ -1204,7 +1210,7 @@
         {"Pick":{"Count":2,"Options":[{"Stat":"skill:acting"},{"Stat":"skill:escape-artist"},{"Stat":"skill:martial-arts"},{"Stat":"skill:melee-weapons"},{"Stat":"skill:small-arms"},{"Stat":"skill:survival","Params":{"subskill":"Desert"}}]},"Quantity":10}
       ],
       "Citation":{"Book":"book:a-time-of-war","Page":63}
-    }}]},
+    }},{"From":3081,"Remove":true}]},
     {"Id":"subaffiliation:independent-astrokaszy","Parent":"affiliation:independent","Timeline":[{"From":3076,"Add":{
       "Label":"Astrokaszy",
       "Bindings":{"affiliation":"Astrokaszy"},
@@ -1225,7 +1231,7 @@
         {"Pick":{"Count":2,"Options":[{"Stat":"skill:acting"},{"Stat":"skill:martial-arts"},{"Stat":"skill:melee-weapons"},{"Stat":"skill:small-arms"},{"Stat":"skill:survival","Params":{"subskill":"Desert"}},{"Stat":"skill:thrown-weapons","Params":{"subskill":{"Choose":true}}}]},"Quantity":15}
       ],
       "Citation":{"Book":"book:a-time-of-war","Page":63,"Notes":["Streetwise/Periphery prints +10 CP in the XP table; treated as XP."]}
-    }}]},
+    }},{"From":3091,"Remove":true}]},
     {"Id":"subaffiliation:independent-generic","Parent":"affiliation:independent","Timeline":[{"From":3076,"Add":{
       "Label":"Generic",
       "Bindings":{"affiliation":"Generic"},

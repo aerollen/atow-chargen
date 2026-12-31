@@ -740,6 +740,26 @@ describe('ComStar and Independent', () => {
   });
 
   // Core p. 63: Independent, including the Spacer trait rather than a second skill award.
+  // FM:3085 p. 237 redirects Antallos after 3080 and Astrokaszy after 3090.
+  it.each([3080, 3081, 3082, 3090, 3091, 3092, 3100, 3101, 3102])('resolves Independent origins at entry in %i', year => {
+    const parent = affiliation('independent', year);
+    expect(parent.Cost).toBe(year >= 3081 && year <= 3100 ? 30 : 50);
+    expect(parent.Experience.map(e => e.Quantity)).toEqual([20, 20, -20, -10, -10]);
+    expect(parent.Subaffiliations.map(s => s.Label)).toEqual([
+      ...(year <= 3080 ? ['Antallos'] : []), ...(year <= 3090 ? ['Astrokaszy'] : []),
+      'Generic', 'Mercenary', 'Pirate', 'Spacer', 'Tortuga'
+    ]);
+  });
+
+  // Dark Age p. 26 explicitly excludes both origins at any age.
+  it.each([24, 49, 50, 51])('uses the five Independent origins at age %i in 3101', age => {
+    const birthYear = 3101 - age;
+    const parent = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear: 3101 })
+      .find(a => a.Id === 'affiliation:independent')!;
+    expect(parent.Cost).toBe(50);
+    expect(parent.Subaffiliations.map(s => s.Label)).toEqual(['Generic', 'Mercenary', 'Pirate', 'Spacer', 'Tortuga']);
+  });
+
   it('offers the seven Independent origins in the core snapshot', () => {
     expect(affiliation('independent', 3075)).toBeUndefined();
     for (const year of [3076, 3077]) {

@@ -10,6 +10,8 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 ## Completed
 
+- N05/N06: [FM:3085 p. 237](../atow-transcripts/rules/fieldmanual3085/affiliations.md#independents) sets Independent cost to 30 XP and redirects Antallos after 3080, Astrokaszy after 3090. [Dark Age p. 26](../atow-transcripts/rules/eradigestdarkage.md#independents) and ER:3145 p. 192 use the remaining five core packages at 50 XP for all ages. Older Mercenary restore tested. Rim Commonality remains Former League work.
+
 - N06: [Chainelane Isles](../atow-transcripts/rules/erareport3145/affiliations.md#chainelane-isles) military training requires Core p. 61 Warrior (Other) and Freeborn Sibko. ER:3145 p. 192 adds Equipped +125, In For Life/Clan Sea Fox −300 and Reputation −100. Tested both paths through restoration and checked Cavalry Field prerequisites.
 
 - N05/N06: [Minor Periphery](../atow-transcripts/rules/fieldmanual3085/affiliations.md#minor-periphery-states) keeps core packages, costs 100 from 3081 and adds Lothian in 3087. [Dark Age p. 26](../atow-transcripts/rules/eradigestdarkage.md#minor-periphery) uses FM:3085 at 50+ and [ER:3145 p. 191](../atow-transcripts/rules/erareport3145/affiliations.md#minor-periphery-states) below 50. All nine younger packages restore. Scans correct Randis, Franklin, Lothian and Barrens; Chainelane training follows p. 192.
@@ -360,7 +362,7 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 - **Field follow-up (M20, F02, F04):** Cloister pools resolved Clan Basic Training and Warrior branch skills, clearing invalidated picks. Keep ambiguous Solaris Tech and Clan Warrior Fields, Civilian Job career relevance and Think Tank classifications manual. Core line 3955 concerns optional Field purchases, not a retroactive minimum after Washout.
 - **Source gaps and deferred scope:** Keep F11–F12 (specialties, new trait purchases, aging, points-only and equipment/economy) separate from rules corrections.
 
-**Open audit inventory:** 11 tracked findings: M20, F02, F04, F08, F09, F11, F12, N04, N05, N06, N07. `N04–N07` cover remaining invasion-era variants (FRR, Major Periphery and all three orders covered), post-Jihad changes (FM:3085 Major Periphery covered), Dark Age packages (Major and Minor Periphery XP covered; Chainelane training covered) and Republic splinters (see [source inventory](./RULES-AUDIT-INVENTORY.md)); `N01` covers core origins. M20/F02/F04 retain manual checks, F08/F09 have optional UI integration work, and F11/F12 are deferred.
+**Open audit inventory:** 11 tracked findings: M20, F02, F04, F08, F09, F11, F12, N04, N05, N06, N07. `N04–N07` cover remaining invasion-era variants (FRR, Major Periphery and all three orders covered), post-Jihad changes (FM:3085 Major Periphery and Independent cutoffs covered), Dark Age packages (Major and Minor Periphery XP covered; Chainelane training covered) and Republic splinters (see [source inventory](./RULES-AUDIT-INVENTORY.md)); `N01` covers core origins. M20/F02/F04 retain manual checks, F08/F09 have optional UI integration work, and F11/F12 are deferred.
 
 ### Further Breakdown
 

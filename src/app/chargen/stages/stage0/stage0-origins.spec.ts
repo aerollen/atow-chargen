@@ -569,6 +569,13 @@ describe('Free Worlds League origins', () => {
 });
 
 describe('Independent origins', () => {
+  it('restores the Dark Age Mercenary origin for an older character', async () => {
+    const view = originFixture('Independent', 'Mercenary', 3101, 51);
+    await fillChoices(view);
+    const stage = await restoreStageZero(view);
+    expect(stage.affiliationExperience).toContainEqual({ Stat: 'trait:rank', Quantity: 20 });
+  });
+
   it.each([
     ['Antallos', 'English'], ['Astrokaszy', 'Arabic'], ['Generic', 'Test'], ['Mercenary', 'English'],
     ['Pirate', 'Test'], ['Spacer', 'English'], ['Tortuga', 'English']
