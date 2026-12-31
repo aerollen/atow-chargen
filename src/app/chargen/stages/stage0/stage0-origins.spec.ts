@@ -378,7 +378,8 @@ describe('Major Periphery origins', () => {
     [3052, 'Greater Valkyrate', 'trait:toughness', 250],
     [3052, 'Oberon Confederation', 'trait:wealth', -25],
     [3053, 'Magistracy of Canopus', 'attribute:willpower', 10],
-    [3053, 'Marian Hegemony', 'trait:connections', 20]
+    [3053, 'Marian Hegemony', 'trait:connections', 20],
+    [3081, 'Circinus Federation', 'trait:toughness', 300]
   ] as const)('restores a %i birth in %s', async (birth, origin, Stat, Quantity) => {
     const stage = await restoreInvasionOrigin('Major Periphery State', origin, birth);
     expect(stage.affiliationExperience).toContainEqual({ Stat, Quantity });

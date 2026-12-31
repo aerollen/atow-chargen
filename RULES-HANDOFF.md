@@ -10,6 +10,8 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 ## Completed
 
+- N05: [FM:3085 Major Periphery](../atow-transcripts/rules/fieldmanual3085/affiliations.md#major-periphery-states) continues core awards until superseded. Circinus ends after 3081; 3081 birth restores in 3106. Remaining package revisions stay open.
+
 - N04 (Second Star League): [Rising Factions p. 150](../atow-transcripts/rules/erareport3062.md#rising-factions) explicitly dates formation to late 3058 despite the [p. 155 introduction](../atow-transcripts/rules/erareport3062.md#second-star-league) saying 3059. The additional order preserves birth awards. Parent Protocol +10 declares active duty independently of birthplace; ten members through 3062, nine after St. Ives falls. Check secondary languages manually. Carry forward through [28 November 3067 dissolution](https://www.sarna.net/wiki/Second_Star_League); year resolution includes both partial years.
 
 - N04 (orders): [3052 p. 161](../atow-transcripts/rules/erareport3052.md#comstar) and [3062 p. 155](../atow-transcripts/rules/erareport3062.md#comstar--word-of-blake), both PDF page 11. ComStar alone in 3048–3052; both orders in 3053–3062; core from 3063. Each supplements birth for 50 XP. The late nearest-state Protocol +10 and +5 share one +15 choice. Both scans say Paranoid. Order profiles use membership entry date and age, not campaign start.
@@ -350,7 +352,7 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 - **Field follow-up (M20, F02, F04):** Cloister pools resolved Clan Basic Training and Warrior branch skills, clearing invalidated picks. Keep ambiguous Solaris Tech and Clan Warrior Fields, Civilian Job career relevance and Think Tank classifications manual. Core line 3955 concerns optional Field purchases, not a retroactive minimum after Washout.
 - **Source gaps and deferred scope:** Keep F11–F12 (specialties, new trait purchases, aging, points-only and equipment/economy) separate from rules corrections.
 
-**Open audit inventory:** 11 tracked findings: M20, F02, F04, F08, F09, F11, F12, N04, N05, N06, N07. `N04–N07` cover remaining invasion-era variants (FRR, Major Periphery and all three orders covered), post-Jihad changes, Dark Age packages and Republic splinters (see [source inventory](./RULES-AUDIT-INVENTORY.md)); `N01` covers core origins. M20/F02/F04 retain manual checks, F08/F09 have optional UI integration work, and F11/F12 are deferred.
+**Open audit inventory:** 11 tracked findings: M20, F02, F04, F08, F09, F11, F12, N04, N05, N06, N07. `N04–N07` cover remaining invasion-era variants (FRR, Major Periphery and all three orders covered), post-Jihad changes (Circinus cutoff covered), Dark Age packages and Republic splinters (see [source inventory](./RULES-AUDIT-INVENTORY.md)); `N01` covers core origins. M20/F02/F04 retain manual checks, F08/F09 have optional UI integration work, and F11/F12 are deferred.
 
 ### Further Breakdown
 

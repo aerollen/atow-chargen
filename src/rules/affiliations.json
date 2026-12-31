@@ -318,7 +318,7 @@
     }},{"From":3053,"Set":{"Citation":{"Book":"book:era-report-3062","Page":153}}},
     {"From":3063,"Set":{
       "Citation":{"Book":"book:a-time-of-war","Page":58,"Notes":["Canopus includes the Fronc Reaches; Taurian Concordat includes the Calderon Protectorate."]}
-    }},{"From":3077,"Remove":true}]},
+    }}]},
     {"Id":"affiliation:rim-worlds-republic","Timeline":[{"From":2700,"Add":{
       "Label":"Rim Worlds Republic","Cost":150,"Tags":["location:periphery"],
       "Bindings":{"affiliation":"Rim Worlds"},
@@ -1529,7 +1529,7 @@
         {"Stat":"trait:wealth","Quantity":-125},
         {"Pick":{"Count":3,"Options":[{"Stat":"skill:animal-handling","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:martial-arts"},{"Stat":"skill:medtech","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:small-arms"},{"Stat":"skill:streetwise","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:survival","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:tracking","Params":{"subskill":{"Choose":true}}}]},"Quantity":20}
       ],"Citation":{"Book":"book:a-time-of-war","Page":58}
-    }},{"From":3077,"Remove":true}]},
+    }},{"From":3082,"Remove":true}]},
     {"Id":"subaffiliation:magistracy-of-canopus","Parent":"affiliation:major-periphery","Timeline":[{"From":2700,"Add":{
       "Label":"Magistracy of Canopus","Bindings":{"affiliation":"Magistracy of Canopus"},
       "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"Greek"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Romanian"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Urdu"}}}],
@@ -1578,7 +1578,7 @@
         {"Stat":"skill:streetwise","Params":{"subskill":"Magistracy"},"Quantity":15},
         {"Or":[{"Stat":"skill:acting"},{"Stat":"skill:medtech","Params":{"subskill":{"Choose":true}}}],"Quantity":15}
       ],"Citation":{"Book":"book:a-time-of-war","Page":58}
-    }},{"From":3077,"Remove":true}]},
+    }}]},
     {"Id":"subaffiliation:marian-hegemony","Parent":"affiliation:major-periphery","Timeline":[{"From":3048,"Add":{
       "Label":"Marian Hegemony","Bindings":{"affiliation":"Marian","primary-language":"English"},
       "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"French"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"German"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Greek"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Latin"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Swedish"}}}],
@@ -1622,7 +1622,7 @@
         {"Stat":"skill:protocol","Params":{"subskill":"Marian"},"Quantity":10},
         {"Stat":"skill:strategy","Quantity":5}
       ],"Citation":{"Book":"book:a-time-of-war","Page":58}
-    }},{"From":3077,"Remove":true}]},
+    }}]},
     {"Id":"subaffiliation:outworlds-alliance","Parent":"affiliation:major-periphery","Timeline":[{"From":2700,"Add":{
       "Label":"Outworlds Alliance","Bindings":{"affiliation":"Outworlds Alliance"},
       "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"French"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Japanese"}}}],
@@ -1653,7 +1653,7 @@
         {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":10},
         {"Or":[{"Stat":"skill:martial-arts"},{"Stat":"skill:medtech","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:small-arms"}],"Quantity":15}
       ],"Citation":{"Book":"book:a-time-of-war","Page":58}
-    }},{"From":3077,"Remove":true}]},
+    }}]},
     {"Id":"subaffiliation:taurian-concordat","Parent":"affiliation:major-periphery","Timeline":[{"From":2700,"Add":{
       "Label":"Taurian Concordat","Bindings":{"affiliation":"Taurian Concordat"},
       "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"French"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}}],
@@ -1688,7 +1688,7 @@
         {"Stat":"skill:streetwise","Params":{"subskill":"Taurian"},"Quantity":15},
         {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":5}
       ],"Citation":{"Book":"book:a-time-of-war","Page":58}
-    }},{"From":3077,"Remove":true}]},
+    }}]},
     {"Id":"subaffiliation:apollo-province","Parent":"affiliation:rim-worlds-republic","Timeline":[{"From":2700,"Add":{
       "Label":"Apollo Province","Experience":[
         {"Stat":"attribute:strength","Quantity":-50},

@@ -363,8 +363,8 @@ SHA-256: `24ee5eb4e7ddcbfb09b3d84355ee78c30a541537bbc47d1bf728f86f4a45fe0b`
 | 2400 | Snow Raven Clansman | **Present** — From 3081; shared castes, naval phenotype and training access. |
 | 2408 | Outworlds Native | **Partial** — Freeborn module eligibility and trait caps. Duplicate Protocol retained; POV unresolved. |
 | 2417 | Outworlds Expatriate | **Present** — FM package only, including three flexible picks. |
-| 2469 | **Major Periphery States** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 2477 | Circinus Federation | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 2469 | **Major Periphery States** | **Partial** — core parent and surviving origins continue; revised packages remain to verify. |
+| 2477 | Circinus Federation | Core awards through 3081 inclusive; unavailable from 3082. Entry and restore tested. |
 | 2481 | Magistracy of Canopus | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 2490 | Marian Hegemony | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 2500 | Outworlds Alliance | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |

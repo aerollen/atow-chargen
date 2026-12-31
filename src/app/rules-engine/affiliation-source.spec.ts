@@ -385,6 +385,17 @@ describe('historical affiliations', () => {
     });
   });
 
+  // FM:3085 Major Periphery States: Circinus is unavailable after 3081.
+  it.each([3076, 3077, 3078, 3080, 3081, 3082, 3083])('checks Circinus at entry in %i', year => {
+    const states = rules.affiliations(rules.year(year)!, { birthYear: 3060, campaignYear: 3101 })
+      .find(a => a.Id === 'affiliation:major-periphery')!;
+    expect(states.Cost).toBe(100);
+    const circinus = states.Subaffiliations.find(s => s.Label === 'Circinus Federation');
+    if (year > 3081) return expect(circinus).toBeUndefined();
+    expect(circinus?.Experience).toContainEqual({ Stat: 'trait:toughness', Quantity: 300 });
+    expect(circinus?.Experience.at(-1)).toMatchObject({ Pick: { Count: 3 }, Quantity: 20 });
+  });
+
   // ER:3052 pp. 159–160 and ER:3062 pp. 153–154 replace specific core p. 58 packages.
   it.each([3047, 3048, 3049, 3052, 3053, 3054, 3062, 3063, 3064, 3076])('resolves Major Periphery at entry in %i', year => {
     const states = rules.affiliations(rules.year(year)!, { birthYear: 3047, campaignYear: 3101 })
