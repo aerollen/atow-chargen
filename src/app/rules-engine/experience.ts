@@ -325,11 +325,11 @@ export function resolveExperience<T extends Award>(catalog: Catalog, raw: readon
       grants.push({ Stat: 'trait:compulsion', Params: { trigger: 'Arrogant' }, Quantity: -100, source });
     }
   }
-  // Core p. 56: one automatic penalty for possessing Implant/Prosthetic, not per XP award.
+  // Core p. 56 and FM:3085 p. 234: one automatic penalty for possessing Implant/Prosthetic, not per XP award.
   if (birth?.context.tags.includes('rule:fwl-implant-penalty')) {
     const ledger = XpLedger.fromAwards(catalog, raw);
     if (ledger.all.some(({ Ref }) => (Ref.Stat === 'trait:implant' || Ref.Stat === 'trait:prosthetic') && (ledger.level(Ref) ?? 0) > 0))
-      grants.push({ Stat: 'trait:reputation', Quantity: -100, source: 'Free Worlds League: Implant/Prosthetic' });
+      grants.push({ Stat: 'trait:reputation', Quantity: birth.context.tags.includes('affiliation:former-free-worlds-league') ? -200 : -100, source: 'Free Worlds League: Implant/Prosthetic' });
   }
   // Core p. 58: starting without Wealth is not a reduction to zero.
   if (birth?.context.tags.includes('subaffiliation:hanseatic-league') &&

@@ -5,7 +5,7 @@ import { at } from './timeline';
 import { bundledRules } from './rules-files';
 import { evaluate } from './evaluate';
 import { XpLedger } from './xp';
-import { resolveExperience, toAward } from './experience';
+import { applicable, expandExperience, resolveExperience, toAward } from './experience';
 
 // A Time of War transcript 455–492, 606–655; Era Reports 3052 and 3062 affiliation sections.
 const rules = new Rules(bundledRules);
@@ -718,6 +718,63 @@ describe('Star League and League origins', () => {
         expect(order.Experience).toContainEqual({ Stat: 'skill:communications', Params: { subskill: 'conventional' }, Quantity: 10 });
         expect(order.Experience).toContainEqual({ Stat: 'trait:reputation', Quantity: year <= 3081 ? -50 : -250 });
         if (year <= 3081) expect(order.Experience).toContainEqual({ Stat: 'trait:enemy', Params: { identity: order.Label === 'ComStar' ? 'Word of Blake' : 'ComStar' }, Quantity: -100 });
+      }
+    }
+  });
+});
+
+// FM:3085 pp. 233–234.
+describe('Former Free Worlds League', () => {
+  it.each([
+    ['Rim Commonality', 3075], ['Tamarind-Abbey District', 3078], ['Duchy of Andurien', 3079],
+    ['Unaligned Former League Worlds', 3080], ['Marik-Stewart Commonwealth', 3082],
+    ['Regulan Fiefs', 3086], ['Oriente Protectorate', 3086]
+  ] as const)('opens %s in %i', (label, from) => {
+    for (const year of [from - 1, from, from + 1]) {
+      const league = affiliation('former-free-worlds-league', year);
+      expect(league?.Subaffiliations.some(s => s.Label === label) ?? false).toBe(year >= from);
+    }
+  });
+
+  it('moves Andurien out of the original League in 3079', () => {
+    for (const year of [3078, 3079, 3080]) {
+      expect(affiliation('free-worlds-league', year)?.Subaffiliations.some(s => s.Label === 'Duchy of Andurien') ?? false).toBe(year < 3079);
+    }
+  });
+
+  it('adds a separate Reputation penalty for Former League Nobility', () => {
+    const entries = expandExperience(rules.modules(rules.year(3086)!, 1).find(m => m.Id === 'module-1:nobility')!.Experience);
+    for (const id of ['former-free-worlds-league', 'independent']) {
+      const awards = applicable(entries, { registry: rules.tags, tags: [affiliation(id, 3086).Id], known: 'all' });
+      expect(awards.some(a => 'Stat' in a && a.Stat === 'trait:reputation' && a.Quantity === -150)).toBe(id !== 'independent');
+    }
+  });
+
+  it('replaces the interim core packages and applies the implant penalty once', () => {
+    const league = affiliation('former-free-worlds-league', 3086);
+    expect(league.Subaffiliations).toHaveLength(7);
+    expect(league.Experience).toHaveLength(4);
+    expect(league.Experience[0]).toEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Distrust of Bionics' }, Quantity: -100 });
+    expect(affiliation('former-free-worlds-league', 3081).Subaffiliations.map(s => s.Label))
+      .toEqual(expect.arrayContaining(['Marik Commonwealth', 'Principality of Regulus', 'Duchy of Oriente']));
+    const birth = { year: 3086, context: { registry: rules.tags, tags: [league.Id, ...league.Tags ?? []], known: 'all' as const } };
+    for (const Quantity of [99, 100, 101]) {
+      const raw = [{ Stat: 'trait:implant' as const, Params: { subtype: 'prosthetic' }, Quantity }, { Stat: 'trait:prosthetic' as const, Quantity }];
+      expect(resolveExperience(rules.catalog, raw, birth).ledger.xp({ Stat: 'trait:reputation' })).toBe(Quantity < 100 ? 0 : -200);
+    }
+  });
+
+  it('requires 300 XP in either EDG or Connections only for Unaligned Military Academy entrants', () => {
+    const year = rules.year(3086)!;
+    for (const origin of affiliation('former-free-worlds-league', year).Subaffiliations) {
+      const tags = [origin.Id];
+      const academy = rules.schools(year, tags).find(s => s.Id === 'school:military-academy')!;
+      for (const Stat of ['attribute:edge', 'trait:connections'] as const) {
+        for (const xp of [299, 300, 301]) {
+          const totals = new XpLedger(rules.catalog).add({ Stat }, xp).totals;
+          expect(evaluate(academy.Prereq!, { registry: rules.tags, tags, known: 'all', stats: { catalog: rules.catalog, totals } }))
+            .toBe(origin.Label !== 'Unaligned Former League Worlds' || xp >= 300);
+        }
       }
     }
   });

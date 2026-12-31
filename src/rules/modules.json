@@ -647,6 +647,7 @@
               {"Stat":"trait:enemy","Quantity":-200},
               {"Stat":"trait:glass-jaw","Quantity":-100},
               {"Stat":"trait:reputation","Quantity":175},
+              {"If":{"Tag":"affiliation:former-free-worlds-league"},"Experience":[{"Stat":"trait:reputation","Quantity":-150}]},
               {"Stat":"trait:wealth","Quantity":150},
               {"Stat":"skill:appraisal","Quantity":5},
               {"Stat":"skill:art","Params":{"subskill":{"Choose":true}},"Quantity":10},

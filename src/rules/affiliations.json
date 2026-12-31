@@ -15,6 +15,16 @@
     {"Id":"caste:aerospace-naval","Label":"Aerospace (Naval)","Tags":["caste:aerospace"],"Prereq":{"Stat":"trait:phenotype","Params":{"phenotype":"aerospace"},"Present":true},"Experience":[{"Stat":"attribute:body","Quantity":-50},{"Stat":"attribute:strength","Quantity":-50},{"Stat":"attribute:dexterity","Quantity":125},{"Stat":"attribute:reflexes","Quantity":125},{"Stat":"attribute:intelligence","Quantity":50},{"Stat":"attribute:charisma","Quantity":-25},{"Stat":"attribute:edge","Quantity":-100},{"Stat":"trait:compulsion","Params":{"trigger":"Arrogance"},"Quantity":-100},{"Stat":"trait:patient","Quantity":75},{"Stat":"trait:reputation","Quantity":75}],"Citation":{"Book":"book:a-time-of-war","Page":61}}
   ]}],
   "Affiliations": [
+    {"Id":"affiliation:former-free-worlds-league","CampaignProfiles":[{"From":3101,"Through":3145,"MinAge":50,"RulesYear":3086}],
+      "Timeline":[{"From":3075,"Add":{"Label":"Former Free Worlds League","Cost":150,"Tags":["location:inner-sphere","rule:fwl-implant-penalty"],"Bindings":{"affiliation":"Former FWL"},"PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},"Protocol":{"Stat":"skill:protocol","Params":{"subskill":"Former FWL"}},"Experience":[
+        {"Stat":"trait:compulsion","Params":{"trigger":"Distrust of Bionics"},"Quantity":-100},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":15},
+        {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":15},
+        {"Or":[{"Stat":"skill:art","Params":{"subskill":{"Choose":true}}},
+        {"Stat":"skill:martial-arts"},
+        {"Stat":"skill:negotiation"},
+        {"Stat":"skill:small-arms"}],"Quantity":15}
+      ],"Citation":{"Book":"book:field-manual-3085","Page":234}}}]},
     {"Id":"affiliation:free-worlds-league","CampaignProfiles":[
       {"From":3076,"Through":3079,"MinAge":0,"RulesYear":3076},
       {"From":3080,"Through":3145,"MinAge":0,"RulesYear":3080}
@@ -1088,6 +1098,108 @@
     }
   ],
   "Subaffiliations": [
+    {"Id":"subaffiliation:marik-stewart-commonwealth","Parent":"affiliation:former-free-worlds-league",
+      "Timeline":[{"From":3080,"Add":{"Label":"Marik Commonwealth","Experience":[
+        {"Stat":"trait:wealth","Quantity":100},
+        {"Stat":"trait:equipped","Quantity":100},
+        {"Stat":"trait:reputation","Quantity":-100},
+        {"Stat":"skill:appraisal","Quantity":5},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Free Worlds"},"Quantity":10}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":56},
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"Greek"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Hindi"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Italian"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Mandarin"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Mongolian"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Romanian"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Slovak"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Urdu"}}}]}},{"From":3082,"Set":{"Label":"Marik-Stewart Commonwealth",
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"Slovak"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Romanian"}}}],"Experience":[
+        {"Stat":"trait:wealth","Quantity":100},
+        {"Stat":"trait:equipped","Quantity":100},
+        {"Stat":"trait:reputation","Quantity":-100},
+        {"Stat":"skill:appraisal","Quantity":5},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Marik-Stewart Commonwealth"},"Quantity":10}
+      ],"Citation":{"Book":"book:field-manual-3085","Page":234}}}]},
+    {"Id":"subaffiliation:regulan-fiefs","Parent":"affiliation:former-free-worlds-league",
+      "Timeline":[{"From":3080,"Add":{"Label":"Principality of Regulus","Experience":[
+        {"Stat":"attribute:willpower","Quantity":75},
+        {"Stat":"trait:gregarious","Quantity":75},
+        {"Stat":"trait:compulsion","Quantity":-50,"Params":{"trigger":"Atrean Opponent"}},
+        {"Stat":"trait:reputation","Quantity":-50},
+        {"Stat":"skill:interest","Params":{"subskill":"Regulan History"},"Quantity":20},
+        {"Stat":"skill:negotiation","Quantity":25},
+        {"Stat":"skill:perception","Quantity":15},
+        {"Stat":"skill:protocol","Params":{"subskill":"Free Worlds"},"Quantity":15}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":56},
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"Greek"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Hindi"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Italian"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Mandarin"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Mongolian"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Romanian"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Slovak"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Urdu"}}}]}},{"From":3086,"Set":{"Label":"Regulan Fiefs",
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"Hindi"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Urdu"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Mongolian"}}}],"Experience":[
+        {"Stat":"attribute:willpower","Quantity":100},
+        {"Stat":"trait:gregarious","Quantity":75},
+        {"Stat":"trait:reputation","Quantity":-100},
+        {"Stat":"skill:interest","Params":{"subskill":"Regulan History"},"Quantity":10},
+        {"Stat":"skill:negotiation","Quantity":20},
+        {"Stat":"skill:perception","Quantity":15},
+        {"Stat":"skill:protocol","Params":{"subskill":"Regulan"},"Quantity":5}
+      ],"Citation":{"Book":"book:field-manual-3085","Page":234}}}]},
+    {"Id":"subaffiliation:oriente-protectorate","Parent":"affiliation:former-free-worlds-league",
+      "Timeline":[{"From":3080,"Add":{"Label":"Duchy of Oriente","Experience":[
+        {"Stat":"trait:reputation","Quantity":100},
+        {"Stat":"skill:appraisal","Quantity":5},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:technician","Params":{"subskill":{"Choose":true}},"Quantity":5}
+      ],"Citation":{"Book":"book:a-time-of-war","Page":56},
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"Greek"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Hindi"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Italian"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Mandarin"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Mongolian"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Romanian"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Slovak"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Urdu"}}}]}},{"From":3086,"Set":{"Label":"Oriente Protectorate",
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"Greek"}}}],"Experience":[
+        {"Stat":"attribute:edge","Quantity":100},
+        {"Stat":"skill:appraisal","Quantity":5},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:technician","Params":{"subskill":{"Choose":true}},"Quantity":5}
+      ],"Citation":{"Book":"book:field-manual-3085","Page":234}}}]},
+    {"Id":"subaffiliation:former-duchy-of-andurien","Parent":"affiliation:former-free-worlds-league",
+      "Timeline":[{"From":3079,"Add":{"Label":"Duchy of Andurien",
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"Italian"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Mandarin"}}}],"Experience":[
+        {"Stat":"attribute:willpower","Quantity":50},
+        {"Stat":"trait:combat-sense","Quantity":100},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Xenophobia"},"Quantity":-50},
+        {"Stat":"trait:reputation","Quantity":-50},
+        {"Stat":"trait:wealth","Quantity":30},
+        {"Stat":"skill:interest","Params":{"subskill":"Andurien History"},"Quantity":10},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:perception","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Andurien"},"Quantity":10}
+      ],"Citation":{"Book":"book:field-manual-3085","Page":234}}}]},
+    {"Id":"subaffiliation:tamarind-abbey-district","Parent":"affiliation:former-free-worlds-league",
+      "Timeline":[{"From":3078,"Add":{"Label":"Tamarind-Abbey District",
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"German"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Hindi"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}}],"Experience":[
+        {"Stat":"attribute:body","Quantity":50},
+        {"Stat":"attribute:willpower","Quantity":75},
+        {"Stat":"attribute:charisma","Quantity":50},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Distrust House Steiner"},"Quantity":-100},
+        {"Stat":"skill:appraisal","Quantity":10},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":["German","Hindi","Spanish"]}},"Quantity":20},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Tamarind"},"Quantity":10}
+      ],"Citation":{"Book":"book:field-manual-3085","Page":234}}}]},
+    {"Id":"subaffiliation:rim-commonality","Parent":"affiliation:former-free-worlds-league",
+      "Timeline":[{"From":3075,"Add":{"Label":"Rim Commonality",
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"Arabic"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Bulgarian"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Greek"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Urdu"}}}],"Experience":[
+        {"Stat":"attribute:intelligence","Quantity":25},
+        {"Stat":"trait:toughness","Quantity":75},
+        {"Stat":"trait:wealth","Quantity":-50},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":20},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Former FWL"},"Quantity":10},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Pick":{"Count":1,"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}]},"Quantity":25}
+      ],"Citation":{"Book":"book:field-manual-3085","Page":234}}}]},
+    {"Id":"subaffiliation:unaligned-former-league-worlds","Parent":"affiliation:former-free-worlds-league",
+      "Timeline":[{"From":3080,"Add":{"Label":"Unaligned Former League Worlds",
+      "SecondaryLanguages":[{"Language":{"Stat":"skill:language","Params":{"subskill":"Greek"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Hindi"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Italian"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Mandarin"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Mongolian"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Romanian"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Slovak"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Spanish"}}},{"Language":{"Stat":"skill:language","Params":{"subskill":"Urdu"}}}],"Experience":[
+        {"Pick":{"Count":1,"Options":[{"AnyOf":"trait"}]},"Quantity":35},
+        {"Stat":"skill:appraisal","Quantity":15},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":20},
+        {"Stat":"skill:protocol","Params":{"subskill":"Free Worlds"},"Quantity":10},
+        {"Pick":{"Count":2,"Options":[{"AnyOf":"skill","Exclude":["skill:appraisal","skill:language","skill:protocol"]}]},"Quantity":10},
+        {"Pick":{"Count":1,"Options":[{"AnyOf":"attribute"},{"AnyOf":"trait"},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}]},"Quantity":25}
+      ],"Citation":{"Book":"book:field-manual-3085","Page":234}}}]},
     {"Id":"subaffiliation:marik-commonwealth","Parent":"affiliation:free-worlds-league","Timeline":[{"From":2700,"Add":{
       "Label":"Marik Commonwealth","Experience":[
         {"Stat":"trait:equipped","Quantity":50},
@@ -1171,7 +1283,7 @@
         {"Stat":"skill:perception","Quantity":10},
         {"Stat":"skill:protocol","Params":{"subskill":"Free Worlds"},"Quantity":15}
       ],"Citation":{"Book":"book:a-time-of-war","Page":56}
-    }},{"From":3080,"Remove":true}]},
+    }},{"From":3079,"Remove":true}]},
     {"Id":"subaffiliation:other-fwl-worlds","Parent":"affiliation:free-worlds-league","Timeline":[{"From":2700,"Add":{
       "Label":"Other Free Worlds League Worlds","Experience":[
         {"Pick":{"Count":1,"Options":[{"AnyOf":"attribute"}]},"Quantity":15},

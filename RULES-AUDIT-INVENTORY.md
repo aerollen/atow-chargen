@@ -335,14 +335,14 @@ SHA-256: `24ee5eb4e7ddcbfb09b3d84355ee78c30a541537bbc47d1bf728f86f4a45fe0b`
 | 2034 | Crucis March | **Present, unverified/partial** — `subaffiliation:crucis-march`; check the source-era revision. |
 | 2038 | Draconis March | **Present, unverified/partial** — `subaffiliation:draconis-march`; check the source-era revision. |
 | 2046 | Periphery March | **Present, unverified/partial** — `subaffiliation:periphery-march`; check the source-era revision. |
-| 2061 | **Former Free Worlds League** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 2084 | Marik-Stewart Commonwealth | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2092 | Regulan Fiefs | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2101 | Oriente Protectorate | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2109 | Duchy of Andurien | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2118 | Tamarind-Abbey District | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2127 | Rim Commonality | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2136 | Unaligned Former League Worlds | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 2061 | **Former Free Worlds League** | FM:3085 pp. 233–234 — dated packages and restore covered. |
+| 2084 | Marik-Stewart Commonwealth | FM:3085 pp. 233–234 — dated packages and restore covered. |
+| 2092 | Regulan Fiefs | FM:3085 pp. 233–234 — dated packages and restore covered. |
+| 2101 | Oriente Protectorate | FM:3085 pp. 233–234 — dated packages and restore covered. |
+| 2109 | Duchy of Andurien | FM:3085 pp. 233–234 — dated packages and restore covered. |
+| 2118 | Tamarind-Abbey District | FM:3085 pp. 233–234 — dated packages and restore covered. |
+| 2127 | Rim Commonality | FM:3085 pp. 233–234 — dated packages and restore covered. |
+| 2136 | Unaligned Former League Worlds | Core Other FWL awards; EDG or Connections ≥300 XP for Military Academy. |
 | 2168 | **Lyran Commonwealth** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 2176 | Buena Province | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 2184 | Bolan Province | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
@@ -374,7 +374,7 @@ SHA-256: `24ee5eb4e7ddcbfb09b3d84355ee78c30a541537bbc47d1bf728f86f4a45fe0b`
 | 2527 | Taurian Concordat | FM:3085 pp. 236–237 from 3081; XP and restore tested. |
 | 2550 | **Minor Periphery States** | Core five retained; 100 XP from 3081. |
 | 2558 | Lothian League | From 3087; German, Latin, Swedish; Wealth −100. |
-| p. 237 | [**Independents**](../atow-transcripts/rules/fieldmanual3085/affiliations.md#independents) | 30 XP; Antallos removed in 3081, Astrokaszy in 3091. Rim Commonality tracked separately. |
+| p. 237 | [**Independents**](../atow-transcripts/rules/fieldmanual3085/affiliations.md#independents) | 30 XP; Antallos removed in 3081, Astrokaszy in 3091. Rim Commonality selectable under Former League. |
 | 2577 | **Terran** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 2595 | Terran Citizen | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
 | 2605 | Venusian Citizen | [FM:3085 Terran](../atow-transcripts/rules/fieldmanual3085/affiliations.md#terran) selection cutoff tested: unavailable after 3075. This does not extend the core birth cutoff. |
