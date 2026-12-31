@@ -1,8 +1,27 @@
-import { Award, Bindings, bindExperience, bindRequirement, experienceTotal } from './experience';
+import { Award, Bindings, fieldSkillOptions, bindExperience, bindRequirement, experienceTotal } from './experience';
 import { PrimaryAffiliation, Rules, Subaffiliation } from './rules';
 import { TagId } from './tags/tags';
 import { matches, resolveBindings } from './xp';
 import { StatRef } from './catalog';
+import { Year } from './year';
+
+export const policeFieldIds: readonly TagId[] = ['field:police-officer', 'field:police-tactical-officer', 'field:detective'];
+export const intelligencePoliceFields: readonly TagId[] = ['field:analysis', 'field:covert-operations', 'field:intelligence', ...policeFieldIds];
+
+/** Era Digest: Dark Age p. 24: each group is a legal one- or two-Field pool. */
+export function affiliationFieldGroups(rules: Rules, year: Year, tags: readonly TagId[], bindings: Bindings) {
+  const clan = tags.includes('rule:pick-two-clan-military');
+  const civilian = tags.includes('rule:pick-civilian-military');
+  const two = clan || tags.includes('rule:pick-two-police-military');
+  if (!two && !civilian && !tags.includes('rule:pick-police-military')) return undefined;
+  const groups = rules.fields(year).filter(({ Id }) => {
+    if (Id.startsWith('field:clan-')) return clan;
+    if (clan) return false;
+    return rules.tags.closure(Id).has('field:military-skill-field') ||
+      (civilian ? !intelligencePoliceFields.includes(Id) : policeFieldIds.includes(Id));
+  }).map(field => fieldSkillOptions(field.Skills, bindings));
+  return two ? groups.flatMap((group, i) => groups.slice(i).map(other => group === other ? group : [...group, ...other])) : groups;
+}
 
 /** Core p. 53: round each resolved award down, including negative XP. */
 export function affiliationShare(awards: readonly Award[], share: number): Award[] {

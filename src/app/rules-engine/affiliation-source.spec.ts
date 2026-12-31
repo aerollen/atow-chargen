@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { comStarMilitaryAwards } from './affiliation-benefits';
+import { affiliationFieldGroups, comStarMilitaryAwards } from './affiliation-benefits';
 import { externalService, isOrder, Rules, Subaffiliation } from './rules';
 import { at } from './timeline';
 import { bundledRules } from './rules-files';
@@ -61,6 +61,48 @@ describe('Terran origins', () => {
     const birthYear = 3145 - age;
     const origins = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear: 3145 });
     expect(origins.some(a => a.Label === 'Republic of the Sphere (First Generation)')).toBe(age >= 50);
+  });
+
+  it('limits splinter Skills to the printed Field combinations (Dark Age p. 24)', () => {
+    const subs = affiliation('republic-of-the-sphere', 3133).Subaffiliations;
+    const groups = (name: string, caste?: string) => {
+      const sub = subs.find(item => item.Label.endsWith('— ' + name))!;
+      const choice = caste ? sub.Overlays!.find(item => item.Label === caste)! : sub;
+      return affiliationFieldGroups(rules, rules.year(3133)!, choice.Tags ?? [], { affiliation: 'Republic' })!;
+    };
+    const careers = (name: string) => groups(name).map(group => group.filter(s => s.Stat === 'skill:career').map(s => s.Params?.['subskill']));
+    expect(careers("Bannson's Raiders").flat()).toContain('Anthropologist');
+    expect(careers("Bannson's Raiders").flat()).not.toContain('Police');
+    expect(careers("Dragon's Fury").flat()).not.toContain('Anthropologist');
+    expect(careers("Dragon's Fury")).not.toContainEqual(expect.arrayContaining(['Police', 'Soldier']));
+    expect(careers('Highlanders')).toContainEqual(expect.arrayContaining(['Police', 'Soldier']));
+    expect(groups('Steel Wolves', 'Scientist')).toBeUndefined();
+    expect(groups('Steel Wolves', 'Elemental').flat()).not.toContainEqual({ Stat: 'skill:career', Params: { subskill: 'Soldier' } });
+    expect(groups('Steel Wolves', 'Elemental').flat()).toContainEqual({ Stat: 'skill:climbing' });
+  });
+
+  it('waives the vehicle ban but not the need for recognized Citizenship for Property', () => {
+    const republic = affiliation('republic-of-the-sphere', 3133);
+    for (const [vehicle, property, allowed] of [[100, 0, true], [0, 100, false]] as const) {
+      const totals = new XpLedger(rules.catalog).add({ Stat: 'trait:vehicle-level' }, vehicle)
+        .add({ Stat: 'trait:property' }, property).add({ Stat: 'trait:citizenship' }, 200).totals;
+      const context = { registry: rules.tags, known: 'all' as const, stats: { catalog: rules.catalog, totals } };
+      expect(evaluate(republic.Prereq!, { ...context, tags: ['origin:republic-splinter'] })).toBe(allowed);
+      expect(evaluate(republic.Prereq!, { ...context, tags: [] })).toBe(!allowed);
+    }
+  });
+
+  it.each([3132, 3133, 3134, 3139, 3140, 3141, 3142])('requires Outer Prefecture for Republican splinters in %i', year => {
+    const subs = affiliation('republic-of-the-sphere', year)!.Subaffiliations;
+    const splinters = subs.filter(s => s.Tags?.includes('origin:republic-splinter'));
+    expect(splinters).toHaveLength(year >= 3133 && year <= 3140 ? 8 : 0);
+    const outer = subs.find(s => s.Label === 'Outer Prefecture Republican');
+    for (const sub of splinters) {
+      expect(sub.Cost).toBe(300);
+      expect(sub.Experience.slice(0, outer!.Experience.length)).toEqual(outer!.Experience);
+      for (const tags of [[], ['field:basic-training'], ['field:clan-basic-training']] as const)
+        expect(evaluate(sub.Prereq!, { registry: rules.tags, tags: [...tags], known: 'all' })).toBe(!!tags.length);
+    }
   });
 
   it.each([3100, 3101, 3102, 3139, 3140, 3141, 3142])('resolves the Dark Age Republic in %i', year => {

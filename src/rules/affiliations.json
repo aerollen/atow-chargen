@@ -1,5 +1,6 @@
 {
-  "OverlaySets": [{"Id":"core-clan-civilian","Overlays":[
+  "OverlaySets": [{"Id":"splinter-castes","Overlays":[{"Id":"origin:no-caste","Label":"No caste","Experience":[],"Citation":{"Book":"book:era-digest-dark-age","Page":24}},{"Id":"caste:warrior","Label":"Warrior","Tags":["rule:pick-two-clan-military"],"Experience":[{"Or":[{"Stat":"attribute:willpower"},{"Stat":"attribute:body"},{"Stat":"attribute:strength"}],"Quantity":25},{"Stat":"trait:citizenship","Quantity":-50},{"Stat":"trait:equipped","Quantity":50},{"Pick":{"Count":5,"Options":[{"AnyOf":"skill"}]},"Quantity":10}],"Citation":{"Book":"book:era-digest-dark-age","Page":24}}]},
+  {"Id":"core-clan-civilian","Overlays":[
     {"Id":"caste:scientist","Label":"Scientist","Experience":[{"Stat":"attribute:strength","Quantity":-50},{"Stat":"attribute:intelligence","Quantity":100},{"Stat":"trait:compulsion","Params":{"trigger":"Arrogance"},"Quantity":-25},{"Stat":"trait:patient","Quantity":100},{"Stat":"trait:reputation","Quantity":-25},{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":10},{"Stat":"skill:science","Params":{"subskill":{"Choose":true}},"Quantity":15}],"Citation":{"Book":"book:a-time-of-war","Page":61}},
     {"Id":"caste:technician","Label":"Technician","Experience":[{"Stat":"attribute:dexterity","Quantity":100},{"Stat":"attribute:intelligence","Quantity":20},{"Stat":"attribute:charisma","Quantity":-50},{"Stat":"trait:patient","Quantity":100},{"Stat":"trait:reputation","Quantity":-75},{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":15},{"Stat":"skill:technician","Params":{"subskill":{"Choose":true}},"Quantity":15}],"Citation":{"Book":"book:a-time-of-war","Page":61}},
     {"Id":"caste:merchant","Label":"Merchant","Experience":[{"Stat":"attribute:body","Quantity":-50},{"Stat":"attribute:intelligence","Quantity":25},{"Stat":"attribute:charisma","Quantity":75},{"Stat":"trait:gregarious","Quantity":100},{"Stat":"trait:reputation","Quantity":-75},{"Stat":"skill:appraisal","Quantity":10},{"Stat":"skill:negotiation","Quantity":15},{"Stat":"skill:protocol","Params":{"subskill":{"Choose":true}},"Quantity":10},{"Stat":"skill:streetwise","Params":{"subskill":"Clan"},"Quantity":15}],"Citation":{"Book":"book:a-time-of-war","Page":61}},
@@ -393,7 +394,7 @@
         {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":15}
       ],"Citation":{"Book":"book:era-report-2750","Page":153}
     }},{"From":2780,"Remove":true}]},
-    {"Id":"affiliation:republic-of-the-sphere","CampaignProfiles":[{"From":3101,"Through":3145,"MinAge":0,"MaxAge":49,"RulesYear":3101}],"Timeline":[{"From":3101,"Add":{"Label":"Republic of the Sphere","Cost":250,"Tags":["location:inner-sphere"],"Bindings":{"affiliation":"Republic"},"PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},"SecondaryLanguages":[{"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}],"Protocol":{"Stat":"skill:protocol","Params":{"subskill":"Republic"}},"Prereq":{"Strict":true,"And":[{"Stat":"trait:vehicle-level","Op":"=","Level":0},{"Or":[{"Stat":"trait:property","Op":"=","Level":0},{"Stat":"trait:citizenship","Op":">=","Level":2}]}]},"Experience":[
+    {"Id":"affiliation:republic-of-the-sphere","CampaignProfiles":[{"From":3101,"Through":3145,"MinAge":0,"MaxAge":49,"RulesYear":3101,"SubaffiliationCampaignYears":["subaffiliation:republic-bannsons-raiders","subaffiliation:republic-dragons-fury","subaffiliation:republic-highlanders","subaffiliation:republic-spirit-cats","subaffiliation:republic-steel-wolves","subaffiliation:republic-stormhammers","subaffiliation:republic-swordsworn","subaffiliation:republic-other-splinters"]}],"Timeline":[{"From":3101,"Add":{"Label":"Republic of the Sphere","Cost":250,"Tags":["location:inner-sphere"],"Bindings":{"affiliation":"Republic"},"PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},"SecondaryLanguages":[{"Stat":"skill:language","Params":{"subskill":{"Choose":true}}}],"Protocol":{"Stat":"skill:protocol","Params":{"subskill":"Republic"}},"Prereq":{"Strict":true,"And":[{"Or":[{"Tag":"origin:republic-splinter"},{"Stat":"trait:vehicle-level","Op":"=","Level":0}]},{"Or":[{"Stat":"trait:property","Op":"=","Level":0},{"And":[{"Not":{"Tag":"origin:republic-splinter"}},{"Stat":"trait:citizenship","Op":">=","Level":2}]}]}]},"Experience":[
         {"Stat":"attribute:intelligence","Quantity":50},
         {"Stat":"attribute:willpower","Quantity":50},
         {"Stat":"trait:compulsion","Params":{"trigger":"Distrust of Nobility"},"Quantity":-100},
@@ -2589,6 +2590,92 @@
         {"Stat":"skill:negotiation","Quantity":10},
         {"Stat":"skill:protocol","Params":{"subskill":{"Choose":true}},"Quantity":10}
       ],"Citation":{"Book":"book:era-report-3145","Page":184,"Notes":["Check the chosen Language and Protocol against the nearest realm."]}}},{"From":3141,"Remove":true}]},
+    {"Id":"subaffiliation:republic-bannsons-raiders","Parent":"affiliation:republic-of-the-sphere","Timeline":[{"From":3133,"Add":{"Label":"Outer Prefecture Republican — Bannson's Raiders","Cost":300,"Tags":["subaffiliation:outer-prefecture-republican","origin:republic-splinter","rule:pick-civilian-military"],"Prereq":{"Strict":true,"Or":[{"Tag":"field:basic-training"},{"Tag":"field:clan-basic-training"}]},"Experience":[
+        {"Stat":"attribute:willpower","Quantity":25},
+        {"Stat":"attribute:charisma","Quantity":-25},
+        {"Stat":"attribute:edge","Quantity":50},
+        {"Stat":"trait:citizenship","Quantity":-25},
+        {"Stat":"trait:connections","Quantity":25},
+        {"Stat":"trait:gregarious","Quantity":50},
+        {"Stat":"trait:reputation","Quantity":-150},
+        {"Stat":"trait:wealth","Quantity":50},
+        {"Stat":"skill:career","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Mercenary"},"Quantity":10},{"Pick":{"Count":3,"Options":[{"AnyOf":"skill"}]},"Quantity":10}
+      ],"Citation":{"Book":"book:era-digest-dark-age","Page":24,"Notes":["Includes Outer Prefecture (ER:3145 p. 184) and the extra 50 XP cost. Republic authorities do not recognize Citizenship."]}}}]},
+    {"Id":"subaffiliation:republic-dragons-fury","Parent":"affiliation:republic-of-the-sphere","Timeline":[{"From":3133,"Add":{"Label":"Outer Prefecture Republican — Dragon's Fury","Cost":300,"Tags":["subaffiliation:outer-prefecture-republican","origin:republic-splinter","rule:pick-police-military"],"Prereq":{"Strict":true,"Or":[{"Tag":"field:basic-training"},{"Tag":"field:clan-basic-training"}]},"Experience":[
+        {"Stat":"attribute:intelligence","Quantity":25},
+        {"Stat":"attribute:willpower","Quantity":50},
+        {"Stat":"attribute:charisma","Quantity":-25},
+        {"Stat":"attribute:edge","Quantity":25},
+        {"Stat":"trait:citizenship","Quantity":-25},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Xenophobia"},"Quantity":-50},
+        {"Stat":"trait:gregarious","Quantity":100},
+        {"Stat":"trait:reputation","Quantity":-50},
+        {"Stat":"trait:wealth","Quantity":-50},
+        {"Stat":"skill:language","Params":{"subskill":"Japanese"},"Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Combine"},"Quantity":10},{"Pick":{"Count":3,"Options":[{"AnyOf":"skill"}]},"Quantity":10}
+      ],"Citation":{"Book":"book:era-digest-dark-age","Page":24,"Notes":["Includes Outer Prefecture (ER:3145 p. 184) and the extra 50 XP cost. Republic authorities do not recognize Citizenship."]}}}]},
+    {"Id":"subaffiliation:republic-highlanders","Parent":"affiliation:republic-of-the-sphere","Timeline":[{"From":3133,"Add":{"Label":"Outer Prefecture Republican — Highlanders","Cost":300,"Tags":["subaffiliation:outer-prefecture-republican","origin:republic-splinter","rule:pick-two-police-military"],"Prereq":{"Strict":true,"Or":[{"Tag":"field:basic-training"},{"Tag":"field:clan-basic-training"}]},"Experience":[
+        {"Stat":"attribute:edge","Quantity":25},
+        {"Stat":"trait:equipped","Quantity":50},
+        {"Stat":"trait:gregarious","Quantity":50},
+        {"Stat":"trait:rank","Quantity":25},
+        {"Stat":"trait:reputation","Quantity":-50},
+        {"Stat":"trait:wealth","Quantity":-100},
+        {"Stat":"skill:language","Params":{"subskill":"Gaelic"},"Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Mercenary"},"Quantity":10},{"Pick":{"Count":6,"Options":[{"AnyOf":"skill"}]},"Quantity":5}
+      ],"Citation":{"Book":"book:era-digest-dark-age","Page":24,"Notes":["Includes Outer Prefecture (ER:3145 p. 184) and the extra 50 XP cost. Republic authorities do not recognize Citizenship."]}}}]},
+    {"Id":"subaffiliation:republic-spirit-cats","Parent":"affiliation:republic-of-the-sphere","Timeline":[{"From":3133,"Add":{"Label":"Outer Prefecture Republican — Spirit Cats","Cost":300,"Tags":["subaffiliation:outer-prefecture-republican","origin:republic-splinter"],"OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["splinter-castes"],"Prereq":{"Strict":true,"Or":[{"Tag":"field:basic-training"},{"Tag":"field:clan-basic-training"}]},"Experience":[
+        {"Stat":"attribute:willpower","Quantity":50},
+        {"Stat":"attribute:charisma","Quantity":-50},
+        {"Stat":"attribute:edge","Quantity":75},
+        {"Stat":"trait:citizenship","Quantity":-50},
+        {"Stat":"trait:equipped","Quantity":100},
+        {"Stat":"trait:reputation","Quantity":-100},
+        {"Stat":"skill:interest","Params":{"subskill":"Clan Remembrance"},"Quantity":10},
+        {"Stat":"skill:interest","Params":{"subskill":"Nova Cat Vision Quest"},"Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Nova Cat"},"Quantity":5}
+      ],"Citation":{"Book":"book:era-digest-dark-age","Page":24,"Notes":["Includes Outer Prefecture (ER:3145 p. 184) and the extra 50 XP cost. Republic authorities do not recognize Citizenship."]}}}]},
+    {"Id":"subaffiliation:republic-steel-wolves","Parent":"affiliation:republic-of-the-sphere","Timeline":[{"From":3133,"Add":{"Label":"Outer Prefecture Republican — Steel Wolves","Cost":300,"Tags":["subaffiliation:outer-prefecture-republican","origin:republic-splinter"],"OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["splinter-castes"],"Prereq":{"Strict":true,"Or":[{"Tag":"field:basic-training"},{"Tag":"field:clan-basic-training"}]},"Experience":[
+        {"Stat":"attribute:intelligence","Quantity":50},
+        {"Stat":"trait:citizenship","Quantity":-50},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Arrogance"},"Quantity":-25},
+        {"Stat":"trait:equipped","Quantity":100},
+        {"Stat":"trait:reputation","Quantity":-50},
+        {"Stat":"skill:interest","Params":{"subskill":"Clan Remembrance"},"Quantity":10},
+        {"Stat":"skill:perception","Quantity":5},
+        {"Stat":"skill:protocol","Params":{"subskill":"Clan Wolf"},"Quantity":10}
+      ],"Citation":{"Book":"book:era-digest-dark-age","Page":24,"Notes":["Includes Outer Prefecture (ER:3145 p. 184) and the extra 50 XP cost. Republic authorities do not recognize Citizenship."]}}}]},
+    {"Id":"subaffiliation:republic-stormhammers","Parent":"affiliation:republic-of-the-sphere","Timeline":[{"From":3133,"Add":{"Label":"Outer Prefecture Republican — Stormhammers","Cost":300,"Tags":["subaffiliation:outer-prefecture-republican","origin:republic-splinter"],"Prereq":{"Strict":true,"Or":[{"Tag":"field:basic-training"},{"Tag":"field:clan-basic-training"}]},"Experience":[
+        {"Stat":"attribute:body","Quantity":-25},
+        {"Stat":"attribute:willpower","Quantity":25},
+        {"Stat":"attribute:edge","Quantity":-25},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Greedy"},"Quantity":-50},
+        {"Stat":"trait:connections","Quantity":25},
+        {"Stat":"trait:equipped","Quantity":50},
+        {"Stat":"trait:gregarious","Quantity":100},
+        {"Stat":"trait:extra-income","Quantity":25},
+        {"Stat":"trait:reputation","Quantity":-100},
+        {"Stat":"skill:language","Params":{"subskill":"German"},"Quantity":10},
+        {"Stat":"skill:negotiation","Quantity":5},
+        {"Stat":"skill:protocol","Params":{"subskill":"Lyran"},"Quantity":10}
+      ],"Citation":{"Book":"book:era-digest-dark-age","Page":24,"Notes":["Includes Outer Prefecture (ER:3145 p. 184) and the extra 50 XP cost. Republic authorities do not recognize Citizenship."]}}}]},
+    {"Id":"subaffiliation:republic-swordsworn","Parent":"affiliation:republic-of-the-sphere","Timeline":[{"From":3133,"Add":{"Label":"Outer Prefecture Republican — Swordsworn","Cost":300,"Tags":["subaffiliation:outer-prefecture-republican","origin:republic-splinter","rule:pick-police-military"],"Prereq":{"Strict":true,"Or":[{"Tag":"field:basic-training"},{"Tag":"field:clan-basic-training"}]},"Experience":[
+        {"Stat":"attribute:willpower","Quantity":25},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Capellan Confederation"},"Quantity":-25},
+        {"Stat":"skill:interest","Params":{"subskill":"FedSuns History"},"Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"FedSuns"},"Quantity":10},{"Pick":{"Count":3,"Options":[{"AnyOf":"skill"}]},"Quantity":10}
+      ],"Citation":{"Book":"book:era-digest-dark-age","Page":24,"Notes":["Includes Outer Prefecture (ER:3145 p. 184) and the extra 50 XP cost. Republic authorities do not recognize Citizenship.","Introvert has no printed XP amount; review with the GM."]}}}]},
+    {"Id":"subaffiliation:republic-other-splinters","Parent":"affiliation:republic-of-the-sphere","Timeline":[{"From":3133,"Add":{"Label":"Outer Prefecture Republican — Other Splinters","Cost":300,"Tags":["subaffiliation:outer-prefecture-republican","origin:republic-splinter","rule:pick-police-military"],"Prereq":{"Strict":true,"Or":[{"Tag":"field:basic-training"},{"Tag":"field:clan-basic-training"}]},"Experience":[
+        {"Stat":"attribute:willpower","Quantity":25},{"Pick":{"Count":1,"Options":[{"AnyOf":"attribute","Exclude":["attribute:willpower"]}]},"Quantity":25},
+        {"Stat":"trait:citizenship","Quantity":-50},
+        {"Stat":"trait:gregarious","Quantity":50},
+        {"Stat":"trait:reputation","Quantity":-125},
+        {"Stat":"trait:wealth","Quantity":-50},{"Or":[{"Stat":"trait:equipped"},
+        {"Stat":"trait:vehicle-level"}],"Quantity":100},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":{"Choose":true}},"Quantity":10},{"Pick":{"Count":5,"Options":[{"AnyOf":"skill"}]},"Quantity":5},{"Pick":{"Count":3,"Options":[{"AnyOf":"skill"}]},"Quantity":10}
+      ],"Citation":{"Book":"book:era-digest-dark-age","Page":24,"Notes":["Includes Outer Prefecture (ER:3145 p. 184) and the extra 50 XP cost. Republic authorities do not recognize Citizenship.","The five other Skills must differ from the three Field Skills."]}}}]},
     {"Id":"subaffiliation:terran-belter","Parent":"affiliation:terran","Timeline":[{"From":2400,"Add":{
       "Label":"Belter","Experience":[
         {"Stat":"attribute:strength","Quantity":-25},

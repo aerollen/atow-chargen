@@ -9,7 +9,11 @@
     </select>
     @if (currentSubaffiliation) {
       <div>
+        @if (currentSubaffiliation.Cost; as cost) { <p>Affiliation cost: {{ cost }} XP</p> }
         {{ currentSubaffiliation.Citation | citation }}
+        @if (currentSubaffiliation.Cost) {
+          @for (note of currentSubaffiliation.Citation?.Notes; track note) { <p>{{ note }}</p> }
+        }
         @if (currentSubaffiliation.Tags?.includes('rule:gm-permission')) {
           <p>{{ { Tag: 'rule:gm-permission' } | requirement }}. You can continue and confirm with your GM later.</p>
         }
@@ -20,6 +24,7 @@
 
   <div [hidden]="!currentSubaffiliation">
     <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{ benefits?.subtotal ?? 0 }}</span></h4>
-    <app-exp #exp [values]="benefits?.experience ?? []" (choice)="choice.emit($event)" />
+    <app-exp #exp [lastPickFields]="fieldGroups" [values]="benefits?.experience ?? []" (choice)="choice.emit($event)" />
+    @if (overlappingSkills) { <p class="incomplete">Choose different Skills for each pick.</p> }
   </div>
 </div>

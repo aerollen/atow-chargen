@@ -100,6 +100,13 @@ export function experienceTotal(entries: readonly Experience[]): number {
   return entries.reduce((total, entry) => total + ('Pick' in entry ? entry.Pick.Count : 1) * entry.Quantity, 0);
 }
 
+/** Individual Skill options across a Field's fixed awards and choices. */
+export function fieldSkillOptions(skills: readonly FieldSkill[], bindings: Bindings): StatRef[] {
+  return skills.flatMap(skill =>
+    'Or' in skill ? skill.Or : 'Pick' in skill ? skill.Pick.Options.filter((option): option is StatRef => 'Stat' in option) : [skill]
+  ).map(skill => resolveBindings(skill, bindings));
+}
+
 /** A field's skills as experience, each worth the same XP. */
 export function fieldExperience(skills: readonly FieldSkill[], quantity: number): Experience[] {
   return skills.map((skill): Experience => ({ ...skill, Quantity: quantity }));

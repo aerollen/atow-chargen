@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 import { EvaluationContext, evaluate } from '../../../rules-engine/evaluate';
-import { Award, Bindings, experienceTotal } from '../../../rules-engine/experience';
+import { intelligencePoliceFields, policeFieldIds } from '../../../rules-engine/affiliation-benefits';
+import { Award, Bindings, experienceTotal, fieldSkillOptions } from '../../../rules-engine/experience';
 import { Experience, ModuleFieldAward, OptionEntry, Requirement } from '../../../rules-engine/rules-data';
 import { Field, affiliationPrereqs, Module, ModuleOption } from '../../../rules-engine/rules';
 import { kindOf } from '../../../rules-engine/catalog';
 import { StatRef } from '../../../rules-engine/catalog';
-import { matches, resolveBindings } from '../../../rules-engine/xp';
+import { matches } from '../../../rules-engine/xp';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId } from '../../../rules-engine/tags/tags';
 import { Year } from '../../../rules-engine/year';
@@ -378,7 +379,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   }
 
   private get policeSkills(): StatRef[] {
-    return this.heldSkills(id => this.policeFieldIds.includes(id));
+    return this.heldSkills(id => policeFieldIds.includes(id));
   }
 
   private fieldsResolved(eligible: (id: TagId) => boolean): boolean {
@@ -419,10 +420,7 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
   }
 
   private namedSkills(fields: Field[]): StatRef[] {
-    const bindings = this.bindings;
-    return fields.flatMap(field => field.Skills.flatMap(skill =>
-      'Or' in skill ? skill.Or : 'Pick' in skill ? skill.Pick.Options.filter((option): option is StatRef => 'Stat' in option) : [skill]
-    )).map(skill => resolveBindings(skill, bindings));
+    return fields.flatMap(field => fieldSkillOptions(field.Skills, this.bindings));
   }
 
   private get insiderSkills() {
@@ -444,10 +442,9 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     return !eligible || insiderFieldPicksValid(picks, eligible);
   }
 
-  private readonly policeFieldIds: readonly TagId[] = ['field:police-officer', 'field:police-tactical-officer', 'field:detective'];
 
   get policeFieldProvenanceComplete(): boolean {
-    return this.fieldsResolved(id => this.policeFieldIds.includes(id));
+    return this.fieldsResolved(id => policeFieldIds.includes(id));
   }
 
   get policeFieldPicksSatisfied(): boolean {
@@ -514,10 +511,9 @@ export class ModuleStageComponent extends StageComponent implements OnInit, OnDe
     this.checkForComplete();
   }
 
-  private readonly intelligencePoliceFields: readonly TagId[] = ['field:analysis', 'field:covert-operations', 'field:detective', 'field:intelligence', 'field:police-officer', 'field:police-tactical-officer'];
 
   private isCovertField(id: TagId): boolean {
-    return this.intelligencePoliceFields.includes(id) || this.rules.tags.closure(id).has('field:military-skill-field');
+    return intelligencePoliceFields.includes(id) || this.rules.tags.closure(id).has('field:military-skill-field');
   }
 
   get covertFieldProvenanceComplete(): boolean {

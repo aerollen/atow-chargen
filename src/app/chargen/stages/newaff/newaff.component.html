@@ -5,7 +5,7 @@
     (affiliationChanged)="onAffiliationChanged()"
     (choice)="checkForComplete()" />
 
-  <app-stage0-subaff #subaff
+  <app-stage0-subaff #subaff [year]="currentYear"
     [parentPicks]="aff.picks"
     [unavailableLanguages]="unavailableLanguages"
     [subaffiliations]="aff.currentAffiliation?.Subaffiliations ?? []"
@@ -13,7 +13,7 @@
     (subaffiliationChanged)="onSubaffiliationChanged()"
     (choice)="checkForComplete()" />
 
-  <app-stage0-subaff #overlay selectorId="caste" [label]="overlayLabel"
+  <app-stage0-subaff #overlay [year]="currentYear" selectorId="caste" [label]="overlayLabel"
     [parentPicks]="overlayPicks"
     [subaffiliations]="overlays"
     [bindings]="bindings"

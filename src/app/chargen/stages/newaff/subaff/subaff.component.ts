@@ -1,6 +1,8 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild, inject } from '@angular/core';
 import { Award, AwardChange, Bindings } from '../../../../rules-engine/experience';
-import { AffiliationBenefits } from '../../../../rules-engine/affiliation-benefits';
+import { RulesService } from '../../../../rules-engine/rules.service';
+import { Year } from '../../../../rules-engine/year';
+import { AffiliationBenefits, affiliationFieldGroups } from '../../../../rules-engine/affiliation-benefits';
 import { Subaffiliation } from '../../../../rules-engine/rules';
 import { StatRef } from '../../../../rules-engine/catalog';
 import { ExpComponent } from '../../../../utils/exp/exp.component';
@@ -13,6 +15,26 @@ import { ExpComponent } from '../../../../utils/exp/exp.component';
   standalone: false
 })
 export class SubaffComponent {
+  private readonly rules = inject(RulesService);
+  @Input() year?: Year;
+  private cache?: { key: string, groups?: StatRef[][] };
+
+  get fieldGroups() {
+    const tags = this.currentSubaffiliation?.Tags;
+    if (!this.year || !tags) return undefined;
+    const key = JSON.stringify([this.year, tags, this.bindings]);
+    if (this.cache?.key !== key)
+      this.cache = { key, groups: affiliationFieldGroups(this.rules, this.year, tags, this.bindings) };
+    return this.cache.groups;
+  }
+
+  get overlappingSkills(): boolean {
+    if (!this.fieldGroups) return false;
+    const skills = this.exp?.pickChoices?.toArray().flatMap(pick => pick.experience)
+      .filter(award => award.Stat.startsWith('skill:')).map(award => this.rules.catalog.key(award)) ?? [];
+    return new Set(skills).size !== skills.length;
+  }
+
   @Input() selectorId = 'subaff';
   @Input() label = 'Subaffiliation';
   private items: Subaffiliation[] = [];
@@ -47,7 +69,7 @@ export class SubaffComponent {
   /** Complete once one is chosen and its experience is; an affiliation without any needs none. */
   get isComplete(): boolean {
     if (this.subaffiliations.length === 0) return true;
-    return !!this.currentSubaffiliation && (this.exp?.isComplete ?? false);
+    return !!this.currentSubaffiliation && (this.exp?.isComplete ?? false) && !this.overlappingSkills;
   }
 
   get benefits(): AffiliationBenefits | undefined {

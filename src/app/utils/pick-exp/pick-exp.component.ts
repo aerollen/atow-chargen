@@ -89,7 +89,7 @@ export class PickExpComponent {
   }
 
   get isComplete(): boolean {
-    return this.experience.length === this.count;
+    return this.experience.length === this.count && (!this.fieldGroups || this.indexes.every(index => this.isIndexComplete(index)));
   }
 
   /** Each pick: the option and its parameters, or for free text, just the text. */

@@ -77,6 +77,29 @@ describe('Terran origins', () => {
     }
   });
 
+  it.each([
+    ["Bannson's Raiders", undefined, 'skill:protocol', 'Mercenary'],
+    ["Dragon's Fury", undefined, 'skill:language', 'Japanese'],
+    ['Spirit Cats', 'Elemental', 'skill:protocol', 'Nova Cat'],
+    ['Highlanders', undefined, 'skill:language', 'Gaelic']
+  ] as const)('restores Outer Prefecture and %s together', async (name, caste, Stat, subskill) => {
+    const view = originFixture('Republic of the Sphere', 'Outer Prefecture Republican — ' + name, 3145, 25, caste);
+    await fillChoices(view);
+    if (name === "Bannson's Raiders") {
+      // Two open Interests must resolve to different subskills.
+      expect(view.componentInstance.isComplete).toBe(false);
+      await type(view, all<HTMLInputElement>(view, 'app-stage0-subaff app-pick-exp input[type="text"]').at(-1)!, 'Terra');
+    }
+    const stage = await restoreStageZero(view);
+    expect(stage.birthAffiliation?.tags()).toContain('origin:republic-splinter');
+    expect(stage.affiliationExperience).toContainEqual({ Stat: 'attribute:edge', Quantity: -25 });
+    expect(stage.affiliationExperience).toContainEqual({ Stat, Params: { subskill }, Quantity: caste ? 5 : 10 });
+    if (caste) {
+      expect(stage.affiliationExperience).toContainEqual({ Stat: 'attribute:strength', Quantity: 125 });
+      expect(stage.affiliationExperience).toContainEqual({ Stat: 'trait:equipped', Quantity: 50 });
+    }
+  });
+
   it('requires and restores first-generation Republic membership for a Terran born in 3082', async () => {
     const view = originFixture('Terran', 'Terran Citizen', 3100, 18);
     await type(view, 'app-stage0-aff app-pick-exp input[type="text"]', 'French');

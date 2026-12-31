@@ -392,14 +392,14 @@ SHA-256: `0167846d2ec0af3cfebe2351d53b0a209160f98eab6d854c29a81e35669b7345`
 | Line | Source section | Identity coverage / processing disposition |
 | ---: | --- | --- |
 | 59 | **Republic of the Sphere** | ER:3145 pp. 183–184 below 50; Clan enclave warriors and splinters tracked separately. |
-| 75 | Bannson's Raiders | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 83 | Dragon's Fury | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 91 | Highlanders | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 99 | Spirit Cats | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 107 | Steel Wolves | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 115 | Stormhammers | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 123 | Swordsworn | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 131 | Other Splinters | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 75 | Bannson's Raiders | N07: Outer Prefecture +50 XP from campaign 3133. |
+| 83 | Dragon's Fury | N07: Outer Prefecture +50 XP from campaign 3133. |
+| 91 | Highlanders | N07: Outer Prefecture +50 XP from campaign 3133. |
+| 99 | Spirit Cats | N07: Outer Prefecture +50 XP from campaign 3133. |
+| 107 | Steel Wolves | N07: Outer Prefecture +50 XP from campaign 3133. |
+| 115 | Stormhammers | N07: Outer Prefecture +50 XP from campaign 3133. |
+| 123 | Swordsworn | N07: Outer Prefecture +50 XP from campaign 3133. Introvert amount unspecified. |
+| 131 | Other Splinters | N07: Outer Prefecture +50 XP from campaign 3133. |
 | 140 | **Capellan Confederation** | **Present, partial** — `affiliation:capellan-confederation`; see A01–A17. |
 | 147 | **Draconis Combine** | **Present, partial** — `affiliation:draconis-combine`; see A01–A17. |
 | 156 | **Federated Suns** | **Present, partial** — `affiliation:federated-suns`; see A01–A17. |

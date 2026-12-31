@@ -341,6 +341,21 @@ export class Rules {
               Prereq: overlay.Prereq ? { And: [overlay.Prereq, ref.Prereq] } : ref.Prereq
             }));
           });
+          // Era Digest: Dark Age p. 24: apply the warrior adjustment on top of each core sub-caste.
+          if (info?.Tags?.includes('origin:republic-splinter')) {
+            const outer = this.files.affiliations.Subaffiliations.find(item => item.Id === 'subaffiliation:outer-prefecture-republican');
+            const base = outer && present(outer, rulesYear);
+            if (!base) return [];
+            info.Experience = [...base.Experience, ...info.Experience];
+            const warrior = shared.find(item => item.Id === 'caste:warrior');
+            if (warrior) {
+              const castes = this.files.affiliations.OverlaySets?.find(set => set.Id === 'core-clan-warrior')?.Overlays ?? [];
+              shared.splice(shared.indexOf(warrior), 1, ...castes.map(caste => ({
+                ...caste, Tags: [...(caste.Tags ?? []), ...(warrior.Tags ?? [])],
+                Experience: [...caste.Experience, ...warrior.Experience]
+              })));
+            }
+          }
           const aerospace = shared.find(item => item.Id === 'caste:aerospace');
           const proto = aerospace && protoMechCaste(sub.Parent, sub.Id, campaign, this.tags);
           if (aerospace && proto && (proto.serviceThrough === undefined || !context || context.birthYear <= proto.serviceThrough))
