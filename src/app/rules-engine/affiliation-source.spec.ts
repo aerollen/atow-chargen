@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { comStarMilitaryAwards } from './affiliation-benefits';
-import { isOrder, Rules, Subaffiliation } from './rules';
+import { externalService, isOrder, Rules, Subaffiliation } from './rules';
 import { at } from './timeline';
 import { bundledRules } from './rules-files';
 import { evaluate } from './evaluate';
@@ -925,7 +925,12 @@ describe('Dominion and Raven Alliance', () => {
       expect(dominion.Cost).toBe(100);
       expect(dominion.Experience).toEqual([]);
       expect(dominion.Subaffiliations.map(s => s.Label)).toEqual([...(year >= 3081 ? ['Ghost Bear Clansman'] : []), 'Rasalhague Native', 'Rasalhague Expatriate']);
-      expect(dominion.Subaffiliations.find(s => s.Id === 'subaffiliation:rasalhague-expatriate')!.Experience).toContainEqual({ Stat: 'skill:streetwise', Params: { subskill: 'Lyran Combine' }, Quantity: 10 });
+      expect(dominion.SecondaryLanguages?.map(l => l.Params?.['subskill'])).toEqual(['German', 'Japanese', 'Swedenese']);
+      const native = dominion.Subaffiliations.find(s => s.Label === 'Rasalhague Native')!;
+      expect(native.Experience.filter(a => 'Stat' in a && a.Stat.startsWith('attribute:'))).toEqual([{ Stat: 'attribute:edge', Quantity: -50 }]);
+      const expat = dominion.Subaffiliations.find(s => s.Label === 'Rasalhague Expatriate')!;
+      expect(expat.Experience).toContainEqual({ Stat: 'skill:martial-arts', Quantity: 10 });
+      expect(expat.Experience).toContainEqual({ Or: ['Lyran', 'Combine'].map(subskill => ({ Stat: 'skill:streetwise', Params: { subskill } })), Quantity: 10 });
     }
     expect(affiliation('free-rasalhague', 3076).Subaffiliations.some(s => s.Id === 'subaffiliation:ghost-bear-dominion')).toBe(true);
   });
@@ -938,6 +943,12 @@ describe('Dominion and Raven Alliance', () => {
     expect(d.Experience.map(e => e.Quantity)).toEqual(age < 35 ? [50, -50, 10, 10, 15, 10] : []);
     expect(d.Subaffiliations).toHaveLength(age < 35 ? 2 : 3);
     const [bear, native] = d.Subaffiliations;
+    expect(externalService(d, native)?.comStar).toBe(true);
+    expect(externalService(d, bear)?.comStar ?? false).toBe(age < 35);
+    if (age >= 35) {
+      expect(bear.Experience).toContainEqual({ Stat: 'skill:streetwise', Params: { subskill: 'Rasalhague' }, Quantity: 10 });
+      expect(bear.Experience).not.toContainEqual({ Stat: 'skill:interest', Params: { subskill: 'Learner' }, Quantity: 10 });
+    }
     expect(bear.Tags).toEqual(expect.arrayContaining(['location:clan', 'affiliation:clan-ghost-bear']));
     expect(bear.Overlays!.map(o => o.Id)).toContain('caste:elemental-advanced');
     expect(bear.Overlays!.map(o => o.Id)).not.toContain('caste:protomech');

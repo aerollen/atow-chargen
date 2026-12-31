@@ -290,9 +290,9 @@
       "Label":"Ghost Bear Dominion","Cost":100,"Bindings":{"affiliation":"Dominion"},
       "PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"English"}},
       "AdditionalPrimaryLanguages":[{"Stat":"skill:language","Params":{"subskill":"Swedish"}}],
-      "SecondaryLanguages":[{"Stat":"skill:language","Params":{"subskill":"German"}},{"Stat":"skill:language","Params":{"subskill":"Japanese"}},{"Stat":"skill:language","Params":{"subskill":"Swedanese"}}],
+      "SecondaryLanguages":[{"Stat":"skill:language","Params":{"subskill":"German"}},{"Stat":"skill:language","Params":{"subskill":"Japanese"}},{"Stat":"skill:language","Params":{"subskill":"Swedenese"}}],
       "Protocol":{"Stat":"skill:protocol","Params":{"subskill":"Dominion"}},"Experience":[],
-      "Citation":{"Book":"book:field-manual-3085","Page":236,"Notes":["Hybrid Factions permits selection from formation in 3072. The 3052 replacement listing and the core FRR sub-affiliation are separate."]}
+      "Citation":{"Book":"book:field-manual-3085","Page":235,"Notes":["Hybrid Factions permits selection from formation in 3072. The 3052 replacement listing and the core FRR sub-affiliation are separate."]}
     }},{"From":3145,"Set":{
       "Label":"Rasalhague Dominion","Cost":150,"Bindings":{"affiliation":"Rasalhague"},
       "SecondaryLanguages":[{"Stat":"skill:language","Params":{"subskill":"German"}},{"Stat":"skill:language","Params":{"subskill":"Japanese"}},{"Stat":"skill:language","Params":{"subskill":"Swedenese"}}],
@@ -303,7 +303,7 @@
         {"Stat":"skill:protocol","Params":{"subskill":"Clan"},"Quantity":10},
         {"Stat":"skill:protocol","Params":{"subskill":"Rasalhague"},"Quantity":15},
         {"Stat":"skill:streetwise","Params":{"subskill":"Rasalhague"},"Quantity":10}
-      ],"Citation":{"Book":"book:era-report-3145","Page":189,"Notes":["Check membership in another military power for Reputation −100 XP."]}
+      ],"Citation":{"Book":"book:era-report-3145","Page":189,"Notes":["Joining a mercenary force or ComStar costs 100 Reputation XP."]}
     }}]},
     {"Id":"affiliation:raven-alliance","CampaignProfiles":[
       {"From":3100,"Through":3145,"MinAge":0,"MaxAge":34,"RulesYear":3145},
@@ -1590,11 +1590,11 @@
         {"Stat":"trait:exceptional-attribute","Params":{"attribute":"attribute:strength"},"Quantity":50},
         {"Stat":"trait:patient","Quantity":50},{"Stat":"trait:slow-learner","Quantity":-50},
         {"Stat":"skill:art","Params":{"subskill":{"Choose":true}},"Quantity":10},
-        {"Stat":"skill:interest","Params":{"subskill":"Learner"},"Quantity":10},
         {"Stat":"skill:interest","Params":{"subskill":"Clan Remembrance"},"Quantity":25},
         {"Stat":"skill:protocol","Params":{"subskill":"Ghost Bear Clan"},"Quantity":15},
-        {"Stat":"skill:protocol","Params":{"subskill":"Dominion"},"Quantity":10}
-      ],"Citation":{"Book":"book:field-manual-3085","Page":236}
+        {"Stat":"skill:protocol","Params":{"subskill":"Dominion"},"Quantity":10},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Rasalhague"},"Quantity":10}
+      ],"Citation":{"Book":"book:field-manual-3085","Page":235}
     }},{"From":3145,"Set":{"Experience":[
       {"Stat":"attribute:strength","Quantity":50},{"Stat":"attribute:body","Quantity":50},{"Stat":"attribute:reflexes","Quantity":-100},
       {"Stat":"trait:compulsion","Params":{"trigger":"Overprotective"},"Quantity":-100},
@@ -1608,7 +1608,7 @@
       "Prereq":{"Strict":true,"And":[{"Stat":"trait:title","Op":"=","Level":0},
         {"Stat":"trait:extra-income","Op":"<=","Exp":500},{"Stat":"trait:wealth","Op":"<=","Exp":500},{"Stat":"trait:property","Op":"<=","Exp":500}]},
       "Experience":[
-        {"Stat":"attribute:willpower","Quantity":20},{"Stat":"attribute:edge","Quantity":50},
+        {"Stat":"attribute:edge","Quantity":-50},
         {"Stat":"trait:equipped","Quantity":100},{"Stat":"trait:reputation","Quantity":-25},
         {"Stat":"skill:career","Params":{"subskill":{"Choose":true}},"Quantity":10},
         {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":10},
@@ -1616,7 +1616,7 @@
         {"Stat":"skill:martial-arts","Quantity":15},{"Stat":"skill:melee-weapons","Quantity":10},{"Stat":"skill:negotiation","Quantity":10},
         {"Stat":"skill:protocol","Params":{"subskill":"Ghost Bear Clan"},"Quantity":10},
         {"Stat":"skill:protocol","Params":{"subskill":"Dominion"},"Quantity":10},{"Stat":"skill:streetwise","Params":{"subskill":"Dominion"},"Quantity":15}
-      ],"Citation":{"Book":"book:field-manual-3085","Page":236}
+      ],"Citation":{"Book":"book:field-manual-3085","Page":235}
     }},{"From":3145,"Set":{"Experience":[
       {"Stat":"attribute:intelligence","Quantity":25},{"Stat":"trait:equipped","Quantity":50},{"Stat":"trait:impatient","Quantity":-25},
       {"Stat":"skill:career","Params":{"subskill":{"Choose":true}},"Quantity":10},{"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":10},
@@ -1631,8 +1631,9 @@
         {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":10},
         {"Or":[{"Stat":"skill:language","Params":{"subskill":"German"}},{"Stat":"skill:language","Params":{"subskill":"Japanese"}}],"Quantity":15},
         {"Stat":"skill:negotiation","Quantity":15},{"Stat":"skill:small-arms","Quantity":15},
-        {"Stat":"skill:art","Params":{"subskill":{"Choose":true}},"Quantity":10},{"Stat":"skill:streetwise","Params":{"subskill":"Lyran Combine"},"Quantity":10}
-      ],"Citation":{"Book":"book:field-manual-3085","Page":236}
+        {"Stat":"skill:martial-arts","Quantity":10},
+        {"Or":[{"Stat":"skill:streetwise","Params":{"subskill":"Lyran"}},{"Stat":"skill:streetwise","Params":{"subskill":"Combine"}}],"Quantity":10}
+      ],"Citation":{"Book":"book:field-manual-3085","Page":235}
     }},{"From":3145,"Remove":true}]},
     {"Id":"subaffiliation:snow-raven-clansman","Parent":"affiliation:raven-alliance","Timeline":[{"From":3081,"Add":{
       "Label":"Snow Raven Clansman","Tags":["location:clan","affiliation:clan-snow-raven"],

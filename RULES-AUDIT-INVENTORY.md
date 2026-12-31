@@ -357,8 +357,8 @@ SHA-256: `24ee5eb4e7ddcbfb09b3d84355ee78c30a541537bbc47d1bf728f86f4a45fe0b`
 | 2270 | Wolf (in-Exile) | FM:3085 p. 235; Lyran Exiled Wolf with eight castes in 3101–3143 (ER:3145 p. 188). |
 | 2307 | **Ghost Bear Dominion** | Selectable from 3072 under Hybrid Factions; distinct from the FRR option. |
 | 2326 | Ghost Bear Clansman | Selectable from 3081 with shared castes, trait limits and pilot substitution. |
-| 2334 | Rasalhague Native | Selectable with Freeborn module eligibility, military restrictions and trait caps. |
-| 2342 | Rasalhague Expatriate | FM profile only; retains the printed Lyran Combine skill. |
+| 2334 | Rasalhague Native | FM p. 235: EDG −50 only for attributes; Freeborn access, military restrictions and trait caps. |
+| 2342 | Rasalhague Expatriate | FM p. 235 only; Martial Arts and a restored Streetwise/Lyran or Combine choice. |
 | 2381 | **Raven Alliance** | **Present** — Selectable from formation in 3075; the 3073 replacement listing is distinct. |
 | 2400 | Snow Raven Clansman | **Present** — From 3081; shared castes, naval phenotype and training access. |
 | 2408 | Outworlds Native | **Partial** — Freeborn module eligibility and trait caps. Duplicate Protocol retained; POV unresolved. |

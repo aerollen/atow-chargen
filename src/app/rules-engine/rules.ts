@@ -68,8 +68,8 @@ export function isOrder(affiliation: AffiliationInfo): boolean {
 export function externalService(primary: PrimaryAffiliation, sub?: Subaffiliation) {
   if (primary.Id === 'affiliation:free-rasalhague') return { label: 'a mercenary command', comStar: false };
   if (primary.Id !== 'affiliation:ghost-bear-dominion') return undefined;
-  if (primary.Citation?.Book === 'book:era-report-3145') return { label: 'a mercenary force or another military power', comStar: false };
-  if (sub?.Id === 'subaffiliation:rasalhague-native' || sub?.Id === 'subaffiliation:rasalhague-expatriate')
+  // FM:3085 p. 236 limits this to Rasalhague-born characters; ER:3145 p. 189 covers all Dominion births.
+  if (primary.Citation?.Book === 'book:era-report-3145' || sub?.Id === 'subaffiliation:rasalhague-native' || sub?.Id === 'subaffiliation:rasalhague-expatriate')
     return { label: 'a mercenary force or ComStar', comStar: true };
   return undefined;
 }

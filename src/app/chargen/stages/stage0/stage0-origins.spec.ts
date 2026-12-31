@@ -509,6 +509,13 @@ describe('Major Periphery origins', () => {
   });
 });
 
+it('restores the FM:3085 expatriate Streetwise choice', async () => {
+  const view = originFixture('Ghost Bear Dominion', 'Rasalhague Expatriate', 3098, 22);
+  await fillChoices(view);
+  const stage = await restoreStageZero(view);
+  expect(stage.affiliationExperience).toContainEqual({ Stat: 'skill:streetwise', Params: { subskill: 'Lyran' }, Quantity: 10 });
+});
+
 describe('Post-Jihad Inner Sphere Clans', () => {
   it.each([['Nova Cat', 'trait:sixth-sense'], ['Wolf (in-Exile)', 'trait:equipped']] as const)('restores %s', async (origin, Stat) => {
     const view = originFixture('Inner Sphere Clans', origin, 3085, 25, 'Warrior (Other)');
