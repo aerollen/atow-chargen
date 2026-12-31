@@ -510,6 +510,22 @@ describe('Major Periphery origins', () => {
 });
 
 describe('Lyran Commonwealth origins', () => {
+  it.each([49, 50, 51])('restores Buena at age %i', async age => {
+    const view = originFixture('Lyran Commonwealth', 'Buena Province', 3145, age);
+    await fillChoices(view);
+    const stage = await restoreStageZero(view);
+    expect(stage.affiliationExperience).toContainEqual({ Stat: 'attribute:charisma', Quantity: age < 50 ? -25 : -50 });
+  });
+
+  it('restores English and the selected caste for Exiled Wolf', async () => {
+    const view = originFixture('Lyran Commonwealth', 'Exiled Wolf', 3135, 25, 'Warrior (Other)');
+    await fillChoices(view);
+    const stage = await restoreStageZero(view);
+    expect(stage.language?.Params?.['subskill']).toBe('English');
+    expect(stage.affiliationExperience).toContainEqual({ Stat: 'trait:enemy', Params: { identity: 'The Clans' }, Quantity: -100 });
+    expect(stage.affiliationExperience).toContainEqual({ Stat: 'attribute:body', Quantity: 75 });
+  });
+
   it.each([
     ['Alarion and Furillo Provinces', { Stat: 'skill:career', Params: { subskill: 'Test' }, Quantity: 15 }],
     ['Coventry Province', { Stat: 'attribute:willpower', Quantity: 75 }],

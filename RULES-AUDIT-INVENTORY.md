@@ -343,10 +343,10 @@ SHA-256: `24ee5eb4e7ddcbfb09b3d84355ee78c30a541537bbc47d1bf728f86f4a45fe0b`
 | 2118 | Tamarind-Abbey District | FM:3085 pp. 233–234 — dated packages and restore covered. |
 | 2127 | Rim Commonality | FM:3085 pp. 233–234 — dated packages and restore covered. |
 | 2136 | Unaligned Former League Worlds | Core Other FWL awards; EDG or Connections ≥300 XP for Military Academy. |
-| 2168 | **Lyran Commonwealth** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 2176 | Buena Province | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2184 | Bolan Province | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2194 | Skye Province | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 2168 | **Lyran Commonwealth** | Core continuity, FM:3085 pp. 234–235 and ER:3145 pp. 187–188; province dates and age profiles covered. |
+| 2176 | Buena Province | Core continuity, FM:3085 pp. 234–235 and ER:3145 pp. 187–188; province dates and age profiles covered. |
+| 2184 | Bolan Province | Core continuity, FM:3085 pp. 234–235 and ER:3145 pp. 187–188; province dates and age profiles covered. |
+| 2194 | Skye Province | Core continuity, FM:3085 pp. 234–235 and ER:3145 pp. 187–188; province dates and age profiles covered. |
 | 2222 | **Inner Sphere Clans** | **Partial** — Invading Clan profiles, shared castes and post-3080 ProtoMech training checks; separate successor origins remain open. |
 | 2230 | Ghost Bear | Use the Dominion Clansman origin after 3080. |
 | 2234 | Hell's Horses | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
@@ -354,7 +354,7 @@ SHA-256: `24ee5eb4e7ddcbfb09b3d84355ee78c30a541537bbc47d1bf728f86f4a45fe0b`
 | 2254 | [Nova Cat](../atow-transcripts/rules/fieldmanual3085/affiliations.md#nova-cat) | **Partial** — 3085 snapshot and post-3080 training eligibility; core Pilot Training still has a narrower affiliation list. |
 | 2262 | Snow Raven | **Present** — Earlier Invading Clan option ends in 3080; see Raven Alliance. |
 | 2266 | Wolf | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 2270 | Wolf (in-Exile) | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 2270 | Wolf (in-Exile) | FM:3085 p. 235; Lyran Exiled Wolf with eight castes in 3101–3143 (ER:3145 p. 188). |
 | 2307 | **Ghost Bear Dominion** | Selectable from 3072 under Hybrid Factions; distinct from the FRR option. |
 | 2326 | Ghost Bear Clansman | Selectable from 3081 with shared castes, trait limits and pilot substitution. |
 | 2334 | Rasalhague Native | Selectable with Freeborn module eligibility, military restrictions and trait caps. |
@@ -404,7 +404,7 @@ SHA-256: `0167846d2ec0af3cfebe2351d53b0a209160f98eab6d854c29a81e35669b7345`
 | 147 | **Draconis Combine** | **Present, partial** — `affiliation:draconis-combine`; see A01–A17. |
 | 156 | **Federated Suns** | **Present, partial** — `affiliation:federated-suns`; see A01–A17. |
 | 163 | **Former Free Worlds League** | Age 50 splits FM:3085 from the two ER:3145 packages. |
-| 188 | **Lyran Commonwealth** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
+| 188 | **Lyran Commonwealth** | Core continuity, FM:3085 pp. 234–235 and ER:3145 pp. 187–188; province dates and age profiles covered. |
 | 196 | **Inner Sphere Clans** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
 | 239 | **Major Periphery** | Age 50 selects FM:3085; younger Canopus costs 100 with Illiterate −10 through 3135. |
 | 251 | **Minor Periphery** | Age 50 switches from ER:3145 to FM:3085. |
@@ -456,12 +456,12 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | 497 | Duchy of Andurien | ER:3145 pp. 186–187 — package and restrictions covered. |
 | 506 | Regulan Fiefs | ER:3145 pp. 186–187 — package and restrictions covered. |
 | 515 | Unaligned Former League Worlds | ER:3145 pp. 186–187 — package and restrictions covered. |
-| 539 | **Lyran Commonwealth** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 562 | Bolan Province | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 569 | Buena Province | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 577 | Coventry Province | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 585 | Donegal Province | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 589 | Exiled Wolf | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 539 | **Lyran Commonwealth** | Core continuity, FM:3085 pp. 234–235 and ER:3145 pp. 187–188; province dates and age profiles covered. |
+| 562 | Bolan Province | Core continuity, FM:3085 pp. 234–235 and ER:3145 pp. 187–188; province dates and age profiles covered. |
+| 569 | Buena Province | Core continuity, FM:3085 pp. 234–235 and ER:3145 pp. 187–188; province dates and age profiles covered. |
+| 577 | Coventry Province | Core continuity, FM:3085 pp. 234–235 and ER:3145 pp. 187–188; province dates and age profiles covered. |
+| 585 | Donegal Province | Core continuity, FM:3085 pp. 234–235 and ER:3145 pp. 187–188; province dates and age profiles covered. |
+| 589 | Exiled Wolf | FM:3085 p. 235; Lyran Exiled Wolf with eight castes in 3101–3143 (ER:3145 p. 188). |
 | 620 | **Inner Sphere Clans** | **Partial** — younger Dark Age profile present. Enclave warrior cost and Elstar designation remain open. See [F01 evidence](./RULES-AUDIT.md#f01-evidence-recheck). |
 | 642 | Ghost Bear | **Host affiliation** — use Dominion/Ghost Bear Clansman, not a duplicate Clan package. |
 | 651 | Hell's Horses | **Present** — includes restricted advanced Elemental and TankWarrior options. |
@@ -469,7 +469,7 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | 669 | Nova Cat | **Host affiliation** — Combine/Nova Cat District, 3101–3143. Mystic additional modifiers present; base XP unknown. |
 | 677 | Sea Fox | **Partial** — package and naval exception present. Property and Extra Income caps by Rank remain open. |
 | 685 | Wolf | **Present** — German or Swedish counts as one language choice. |
-| 693 | Wolf (in-Exile) | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 693 | Wolf (in-Exile) | FM:3085 p. 235; Lyran Exiled Wolf with eight castes in 3101–3143 (ER:3145 p. 188). |
 | 749 | **Rasalhague Dominion** | Selectable below age 35 in Dark Age campaigns; older characters use FM. |
 | 771 | Ghost Bear Clansman | Selectable with shared castes and one Fighter Pilot aptitude skill. |
 | 779 | Rasalhague Native | Selectable with Freeborn module eligibility and trait limits. |

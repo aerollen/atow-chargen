@@ -433,8 +433,9 @@
       ],"Citation":{"Book":"book:a-time-of-war","Page":58}
     }},{"From":3077,"Remove":true}]},
     {"Id":"affiliation:lyran-alliance","CampaignProfiles":[
-      {"From":3076,"Through":3076,"MinAge":0,"RulesYear":3076},
-      {"From":3077,"Through":3145,"MinAge":0,"RulesYear":3077}
+      {"From":3076,"Through":3100,"MinAge":0,"RulesYear":3076},
+      {"From":3101,"Through":3145,"MinAge":50,"RulesYear":3085,"SubaffiliationCampaignYears":["subaffiliation:exiled-wolf"]},
+      {"From":3101,"Through":3145,"MinAge":0,"MaxAge":49,"RulesYear":3101}
     ],"Timeline":[{"From":2700,"Add":{
       "Label":"Lyran Commonwealth","Cost":150,"Tags":["location:inner-sphere"],"Bindings":{"affiliation":"Lyran Commonwealth"},
       "PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":"German"}},
@@ -472,7 +473,8 @@
         {"Stat":"skill:protocol","Params":{"subskill":"Lyran"},"Quantity":15}
       ],
       "Citation":{"Book":"book:a-time-of-war","Page":56}
-    }},{"From":3077,"Remove":true}]},
+    }},
+    {"From":3084,"Set":{"Label":"Lyran Commonwealth","PrimaryLanguage":{"Stat":"skill:language","Params":{"subskill":{"Bind":"primary-language"}}},"Bindings":{"affiliation":"Lyran","primary-language":"German"},"Citation":{"Book":"book:field-manual-3085","Page":234}}}]},
     {"Id":"affiliation:free-rasalhague","Timeline":[{"From":3048,"Add":{
       "Label":"Free Rasalhague Republic","Cost":100,"Tags":["location:inner-sphere"],
       "Bindings":{"affiliation":"Rasalhague"},
@@ -514,7 +516,7 @@
       "Id":"affiliation:invading-clan",
       "CampaignProfiles":[
         {"From":3100,"Through":3145,"MinAge":0,"MaxAge":34,"RulesYear":3145},
-        {"From":3101,"Through":3145,"MinAge":35,"RulesYear":3085}
+        {"From":3101,"Through":3145,"MinAge":35,"RulesYear":3085,"SubaffiliationCampaignYears":["subaffiliation:clan-wolf-in-exile"]}
       ],
       "Timeline":[{"From":3048,"Add":{
         "Label":"Invading Clan","Cost":75,"Tags":["location:clan"],
@@ -2658,7 +2660,28 @@
         {"Stat":"skill:negotiation","Quantity":10}
       ],
       "Citation":{"Book":"book:a-time-of-war","Page":56}
-    }},{"From":3077,"Remove":true}]},
+    }},
+    {"From":3080,"Set":{"Label":"Buena Province","Experience":[
+        {"Stat":"attribute:willpower","Quantity":25},
+        {"Stat":"attribute:charisma","Quantity":-50},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Distrust Governments"},"Quantity":-20},
+        {"Stat":"trait:wealth","Quantity":50},
+        {"Stat":"skill:administration","Quantity":10},
+        {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":15},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:negotiation","Quantity":10},
+        {"Pick":{"Count":1,"Options":[{"AnyOf":"skill","Exclude":["skill:administration","skill:interest","skill:language","skill:negotiation"]}]},"Quantity":10}
+      ],"Citation":{"Book":"book:field-manual-3085","Page":234}}},
+    {"From":3101,"Set":{"Experience":[
+        {"Stat":"attribute:willpower","Quantity":25},
+        {"Stat":"attribute:charisma","Quantity":-25},
+        {"Stat":"trait:equipped","Quantity":-25},
+        {"Stat":"trait:wealth","Quantity":50},
+        {"Stat":"skill:administration","Quantity":10},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":10},
+        {"Pick":{"Count":1,"Options":[{"AnyOf":"skill","Exclude":["skill:administration","skill:language","skill:survival"]}]},"Quantity":5}
+      ],"Citation":{"Book":"book:era-report-3145","Page":187}}}]},
     {"Id":"subaffiliation:bolan-province","Parent":"affiliation:lyran-alliance","Timeline":[{"From":3076,"Add":{
       "Label":"Bolan Province",
       "Experience":[
@@ -2671,7 +2694,26 @@
         {"Stat":"skill:streetwise","Params":{"subskill":"Lyran"},"Quantity":5}
       ],
       "Citation":{"Book":"book:a-time-of-war","Page":56}
-    }},{"From":3077,"Remove":true}]},
+    }},
+    {"From":3079,"Set":{"Experience":[
+        {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Former Free Worlds League"},"Quantity":-50},
+        {"Stat":"trait:connections","Quantity":50},
+        {"Stat":"trait:wealth","Quantity":25},
+        {"Stat":"skill:administration","Quantity":5},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:protocol","Params":{"subskill":"Lyran"},"Quantity":10},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Lyran"},"Quantity":5}
+      ],"Citation":{"Book":"book:field-manual-3085","Page":234}}},
+    {"From":3101,"Set":{"Experience":[
+        {"Stat":"trait:compulsion","Params":{"trigger":"Distrust of Former Free Worlds States"},"Quantity":-50},
+        {"Stat":"trait:connections","Quantity":25},
+        {"Stat":"trait:wealth","Quantity":50},
+        {"Stat":"skill:administration","Quantity":5},
+        {"Stat":"skill:negotiation","Quantity":15},
+        {"Stat":"skill:protocol","Params":{"subskill":"Lyran"},"Quantity":10},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Lyran"},"Quantity":5}
+      ],"Citation":{"Book":"book:era-report-3145","Page":187}}},
+    {"From":3145,"Remove":true}]},
     {"Id":"subaffiliation:coventry-province","Parent":"affiliation:lyran-alliance","Timeline":[{"From":2700,"Add":{
       "Label":"Coventry Province","Experience":[
         {"Stat":"attribute:willpower","Quantity":75},
@@ -2693,7 +2735,17 @@
         {"Stat":"skill:protocol","Params":{"subskill":"Lyran"},"Quantity":10}
       ],
       "Citation":{"Book":"book:a-time-of-war","Page":56}
-    }},{"From":3077,"Remove":true}]},
+    }},
+    {"From":3101,"Set":{"Experience":[
+        {"Stat":"attribute:willpower","Quantity":100},
+        {"Stat":"trait:compulsion","Params":{"trigger":"Hatred of Clans"},"Quantity":-100},
+        {"Stat":"trait:wealth","Quantity":30},
+        {"Stat":"skill:administration","Quantity":5},
+        {"Stat":"skill:negotiation","Quantity":5},
+        {"Stat":"skill:protocol","Params":{"subskill":"Lyran"},"Quantity":5},
+        {"Stat":"skill:small-arms","Quantity":10},
+        {"Stat":"skill:survival","Params":{"subskill":{"Choose":true}},"Quantity":5}
+      ],"Citation":{"Book":"book:era-report-3145","Page":187}}}]},
     {"Id":"subaffiliation:donegal-province","Parent":"affiliation:lyran-alliance","Timeline":[{"From":2700,"Add":{
       "Label":"District of Donegal","Experience":[
         {"Stat":"attribute:strength","Quantity":-15},
@@ -2719,7 +2771,7 @@
         {"Stat":"skill:protocol","Params":{"subskill":"Lyran"},"Quantity":15}
       ],
       "Citation":{"Book":"book:a-time-of-war","Page":56}
-    }},{"From":3077,"Remove":true}]},
+    }}]},
     {"Id":"subaffiliation:skye-province","Parent":"affiliation:lyran-alliance","Timeline":[{"From":2700,"Add":{
       "Label":"Federation of Skye","Experience":[
         {"Stat":"attribute:willpower","Quantity":100},
@@ -2744,7 +2796,22 @@
         {"Stat":"skill:streetwise","Params":{"subskill":"Lyran"},"Quantity":15}
       ],
       "Citation":{"Book":"book:a-time-of-war","Page":56}
-    }},{"From":3077,"Remove":true}]},
+    }},
+    {"From":3081,"Remove":true}]},
+    {"Id":"subaffiliation:exiled-wolf","Parent":"affiliation:lyran-alliance","Timeline":[{"From":3101,"Add":{"Label":"Exiled Wolf","Tags":["location:clan"],"Bindings":{"primary-language":"English"},"OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
+        {"Stat":"attribute:intelligence","Quantity":25},
+        {"Stat":"attribute:willpower","Quantity":50},
+        {"Stat":"trait:equipped","Quantity":100},
+        {"Stat":"trait:enemy","Params":{"identity":"The Clans"},"Quantity":-100},
+        {"Stat":"trait:reputation","Quantity":-100},
+        {"Stat":"trait:wealth","Quantity":-100},
+        {"Stat":"skill:interest","Params":{"subskill":"Clan Remembrance"},"Quantity":15},
+        {"Stat":"skill:language","Params":{"subskill":{"Choose":["English","Italian","Scots Gaelic","Swedish"]}},"Quantity":10},
+        {"Stat":"skill:negotiation","Quantity":5},
+        {"Stat":"skill:perception","Quantity":10},
+        {"Stat":"skill:protocol","Params":{"subskill":"Wolf"},"Quantity":10},
+        {"Stat":"skill:streetwise","Params":{"subskill":"Lyran"},"Quantity":10}
+      ],"Citation":{"Book":"book:era-report-3145","Page":188}}},{"From":3144,"Remove":true}]},
     {"Id":"subaffiliation:tamar-pact","Parent":"affiliation:lyran-alliance","Timeline":[{"From":2700,"Add":{
       "Label":"Tamar Pact","Experience":[
         {"Stat":"attribute:body","Quantity":75},
@@ -3114,7 +3181,7 @@
       {"Stat":"skill:interest","Params":{"subskill":{"Choose":true}},"Quantity":10},{"Stat":"skill:leadership","Quantity":10},
       {"Stat":"skill:negotiation","Quantity":10},{"Stat":"skill:protocol","Params":{"subskill":"Wolf"},"Quantity":15},
       {"Pick":{"Count":2,"Options":[{"Stat":"skill:language","Params":{"subskill":{"Choose":["German","Swedish"]}}},{"Stat":"skill:perception"},{"Stat":"skill:strategy"},{"Stat":"skill:survival","Params":{"subskill":{"Choose":true}}},{"Stat":"skill:tactics","Params":{"subskill":{"Choose":true}}}]},"Quantity":15}
-    ],"Citation":{"Book":"book:era-report-3145","Page":188,"Notes":["Wolf-in-Exile uses the Lyran host affiliation; that separate option remains unmodeled."]}}}]},
+    ],"Citation":{"Book":"book:era-report-3145","Page":188,"Notes":["Exiled Wolf uses the Lyran host affiliation from 3101 through 3143."]}}}]},
     {"Id":"subaffiliation:clan-wolf-in-exile","Parent":"affiliation:invading-clan","Timeline":[{"From":3057,"Add":{
       "Label":"Wolf (in-Exile)","OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
         {"Stat":"attribute:intelligence","Quantity":25},{"Stat":"attribute:willpower","Quantity":25},
@@ -3129,7 +3196,7 @@
       {"Stat":"skill:language","Params":{"subskill":{"Choose":["German","Swedish"]}},"Quantity":10},
       {"Stat":"skill:negotiation","Quantity":10},{"Stat":"skill:perception","Quantity":15},
       {"Stat":"skill:protocol","Params":{"subskill":"Lyran"},"Quantity":10},{"Stat":"skill:protocol","Params":{"subskill":"Wolf"},"Quantity":5}
-    ],"Citation":{"Book":"book:field-manual-3085","Page":235,"Notes":["Wolf (in-Exile) after 3080; post-3101 Exiled Wolf moves to Lyran Commonwealth (unmodeled)."]}}},{"From":3145,"Remove":true}]},
+    ],"Citation":{"Book":"book:field-manual-3085","Page":235,"Notes":["Wolf (in-Exile) after 3080; ER:3145 p. 188 redirects to Lyran Exiled Wolf from 3101."]}}},{"From":3101,"Remove":true}]},
     {"Id":"subaffiliation:clan-wolf-homeworld","Parent":"affiliation:homeworld-clan","Timeline":[{"From":2800,"Add":{
       "Label":"Wolf","OverlaySet":"core-clan-civilian","AdditionalOverlaySets":["core-clan-warrior"],"Experience":[
         {"Stat":"attribute:intelligence","Quantity":25},{"Stat":"attribute:willpower","Quantity":25},{"Stat":"attribute:edge","Quantity":50},

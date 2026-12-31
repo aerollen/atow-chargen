@@ -308,7 +308,7 @@ describe('campaign and age boundaries', () => {
   it.each([2699, 2700, 2750, 2751, 3075, 3076, 3077])('separates the Lyran campaigns in %i (Era Report 2750 pp. 151–152; core p. 56)', year => {
     const lyran = affiliation('lyran-alliance', year);
     expect(lyran?.Label).toBe(
-      year >= 2700 && year <= 3075 ? 'Lyran Commonwealth' : year === 3076 ? 'Lyran Alliance' : undefined
+      year >= 2700 && year <= 3075 ? 'Lyran Commonwealth' : year >= 3076 ? 'Lyran Alliance' : undefined
     );
     if (!lyran || year !== 2750) return;
     expect(rules.affiliations(rules.year(2750)!, { birthYear: 2750, campaignYear: 2775 }).find(a => a.Id === lyran.Id)?.Label).toBe('Lyran Commonwealth');
@@ -769,6 +769,33 @@ describe('Former Free Worlds League', () => {
         }
       }
     }
+  });
+});
+
+describe('Lyran provinces after the Jihad', () => {
+  it.each([3078, 3079, 3080, 3081, 3082, 3083, 3084, 3085])('uses FM:3085 pp. 234–235 in %i', year => {
+    const lyran = affiliation('lyran-alliance', year);
+    expect(lyran.Label).toBe(year < 3084 ? 'Lyran Alliance' : 'Lyran Commonwealth');
+    const labels = lyran.Subaffiliations.map(s => s.Label);
+    expect(labels.includes('Skye Province')).toBe(year <= 3080);
+    expect(labels.includes('Buena Province')).toBe(year >= 3080);
+    expect(labels.includes('Alarion Province')).toBe(year < 3080);
+    expect(lyran.Subaffiliations.find(s => s.Label === 'Bolan Province')!.Experience[0]).toEqual({
+      Stat: 'trait:compulsion', Params: { trigger: year < 3079 ? 'Hatred of House Marik' : 'Hatred of Former Free Worlds League' }, Quantity: -50
+    });
+  });
+
+  it.each([34, 35, 36, 49, 50, 51])('routes Exiled Wolf only through Lyran origins at age %i', age => {
+    const birthYear = 3135 - age;
+    const origins = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear: 3135 });
+    expect(origins.flatMap(a => a.Subaffiliations.filter(s => ['Exiled Wolf', 'Wolf (in-Exile)'].includes(s.Label)).map(() => a.Id)))
+      .toEqual(['affiliation:lyran-alliance']);
+  });
+
+  it.each([3100, 3101, 3102, 3143, 3144, 3145])('limits Exiled Wolf and Bolan in %i', year => {
+    const origins = affiliation('lyran-alliance', year).Subaffiliations;
+    expect(origins.some(s => s.Label === 'Bolan Province')).toBe(year <= 3144);
+    expect(origins.find(s => s.Label === 'Exiled Wolf')?.Overlays?.length ?? 0).toBe(year >= 3101 && year <= 3143 ? 8 : 0);
   });
 });
 
@@ -1730,7 +1757,7 @@ describe('core Clan parents', () => {
     ], Quantity: -60 });
   });
 
-  // ER:3062 p. 154, FM:3085 p. 235, ER:3145 p. 188: Wolf (in-Exile) starts in 3057, uses FM:3085 from 3081, and leaves Inner Sphere Clans in 3145.
+  // ER:3062 p. 154, FM:3085 p. 235, ER:3145 p. 188: Wolf (in-Exile) starts in 3057, uses FM:3085 from 3081, and transfers to Lyran origins in 3101.
   it('models Wolf (in-Exile) across 3056–3145 boundaries', () => {
     const exile = (year: number) => affiliation('invading-clan', year).Subaffiliations.find(s => s.Id === 'subaffiliation:clan-wolf-in-exile');
     expect(exile(3056)).toBeUndefined();
@@ -1750,7 +1777,8 @@ describe('core Clan parents', () => {
       { Stat: 'skill:protocol', Params: { subskill: 'Lyran' }, Quantity: 10 },
       { Stat: 'skill:protocol', Params: { subskill: 'Wolf' }, Quantity: 5 }
     ]);
-    expect(exile(3145)).toBeUndefined();
+    expect(exile(3100)).toBeDefined();
+    for (const year of [3101, 3102, 3145]) expect(exile(year)).toBeUndefined();
   });
 
   // FM:3085 pp. 241: Homeworld Clans and Deep Periphery are unavailable for Inner Sphere campaigns after 3085.
@@ -1991,7 +2019,7 @@ it('resolves the Lyran snapshot and Liao language union (core pp. 54–56)', () 
   expect(lyran.Subaffiliations.map(a => a.Label)).toEqual(['Alarion Province', 'Bolan Province', 'Coventry Province', 'Donegal Province', 'Skye Province']);
   expect(lyran.Subaffiliations[4].Experience).toContainEqual({ Stat: 'skill:protocol', Params: { subskill: 'Lyran' }, Quantity: -15 });
   expect(affiliation('lyran-alliance', 3075)?.Label).toBe('Lyran Commonwealth');
-  expect(affiliation('lyran-alliance', 3077)).toBeUndefined();
+  expect(affiliation('lyran-alliance', 3077).Label).toBe('Lyran Alliance');
   const liao = affiliation('capellan-confederation', 3076).Subaffiliations.find(a => a.Id === 'subaffiliation:liao-commonality')!;
   expect(liao.Experience).toContainEqual({ Or: ['English', 'French', 'German', 'Hindi', 'Russian', 'Italian', 'Scots Gaelic', 'Swedish']
     .map(subskill => ({ Stat: 'skill:language', Params: { subskill } })), Quantity: 15 });

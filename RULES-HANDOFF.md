@@ -10,6 +10,8 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 ## Completed
 
+- N05/N06: [FM:3085 pp. 234–235](../atow-transcripts/rules/fieldmanual3085/affiliations.md#lyran-commonwealth) retains core Lyran awards, changes Bolan in 3079, Alarion to Buena in 3080, removes Skye in 3081 and renames the Alliance in 3084. [ER:3145 pp. 187–188](../atow-transcripts/rules/erareport3145/affiliations.md#lyran-commonwealth) updates provinces below age 50, ends Bolan after 3144 and routes Exiled Wolf through the Lyran package with eight castes in 3101–3143.
+
 - N06/F09: [ER:3145 pp. 186–187](../atow-transcripts/rules/erareport3145/affiliations.md#free-worlds-league) and [Dark Age](../atow-transcripts/rules/eradigestdarkage.md#former-free-worlds-league): younger League and Former States packages, age 50 FM fallback, Academy thresholds, implants and Nobility. Entry dates govern Covenant, Clan Protectorate, Marik Protocol and Augustine. Clan refugee routing awaits Sea Fox/Nova Cat origins.
 
 - N05: [FM:3085 pp. 233–234](../atow-transcripts/rules/fieldmanual3085/affiliations.md#former-free-worlds-league) covers seven Former League origins, including interim core packages, Reputation penalties and the Unaligned Academy gate. All seven restore for older Dark Age characters.
@@ -366,7 +368,7 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 - **Field follow-up (M20, F02, F04):** Cloister pools resolved Clan Basic Training and Warrior branch skills, clearing invalidated picks. Keep ambiguous Solaris Tech and Clan Warrior Fields, Civilian Job career relevance and Think Tank classifications manual. Core line 3955 concerns optional Field purchases, not a retroactive minimum after Washout.
 - **Source gaps and deferred scope:** Keep F11–F12 (specialties, new trait purchases, aging, points-only and equipment/economy) separate from rules corrections.
 
-**Open audit inventory:** 11 tracked findings: M20, F02, F04, F08, F09, F11, F12, N04, N05, N06, N07. `N04–N07` cover remaining invasion-era variants (FRR, Major Periphery and all three orders covered), post-Jihad changes (FM:3085 Former League, Major Periphery and Independent cutoffs covered), Dark Age packages (League and Major/Minor Periphery XP covered; Chainelane training covered) and Republic splinters (see [source inventory](./RULES-AUDIT-INVENTORY.md)); `N01` covers core origins. M20/F02/F04 retain manual checks, F08/F09 have optional UI integration work, and F11/F12 are deferred.
+**Open audit inventory:** 11 tracked findings: M20, F02, F04, F08, F09, F11, F12, N04, N05, N06, N07. `N04–N07` cover remaining invasion-era variants (FRR, Major Periphery and all three orders covered), post-Jihad changes (FM:3085 Lyran, Former League, Major Periphery and Independent cutoffs covered), Dark Age packages (Lyran, League and Major/Minor Periphery XP covered; Chainelane training covered) and Republic splinters (see [source inventory](./RULES-AUDIT-INVENTORY.md)); `N01` covers core origins. M20/F02/F04 retain manual checks, F08/F09 have optional UI integration work, and F11/F12 are deferred.
 
 ### Further Breakdown
 
