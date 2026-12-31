@@ -509,6 +509,14 @@ describe('Major Periphery origins', () => {
   });
 });
 
+it.each([34, 35])('restores one Outworlds Native combat or medical choice at age %i', async age => {
+  const view = originFixture('Raven Alliance', 'Outworlds Native', 3145, age);
+  await fillChoices(view);
+  const stage = await restoreStageZero(view);
+  expect(stage.affiliationExperience).toContainEqual({ Stat: 'trait:g-tolerance', Quantity: 100 });
+  expect(stage.affiliationExperience).toContainEqual({ Stat: 'skill:martial-arts', Quantity: age < 35 ? 10 : 15 });
+});
+
 it('restores the FM:3085 expatriate Streetwise choice', async () => {
   const view = originFixture('Ghost Bear Dominion', 'Rasalhague Expatriate', 3098, 22);
   await fillChoices(view);

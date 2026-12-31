@@ -361,7 +361,7 @@ SHA-256: `24ee5eb4e7ddcbfb09b3d84355ee78c30a541537bbc47d1bf728f86f4a45fe0b`
 | 2342 | Rasalhague Expatriate | FM p. 235 only; Martial Arts and a restored Streetwise/Lyran or Combine choice. |
 | 2381 | **Raven Alliance** | **Present** — Selectable from formation in 3075; the 3073 replacement listing is distinct. |
 | 2400 | Snow Raven Clansman | **Present** — From 3081; shared castes, naval phenotype and training access. |
-| 2408 | Outworlds Native | **Partial** — Freeborn module eligibility and trait caps. Duplicate Protocol retained; POV unresolved. |
+| 2408 | Outworlds Native | FM p. 236 — one Protocol, G-Tolerance +100, Reputation −50, no Wealth. Freeborn and trait caps covered. |
 | 2417 | Outworlds Expatriate | **Present** — FM package only, including three flexible picks. |
 | 2469 | **Major Periphery States** | FM:3085 pp. 236–237 verified against scans; retain core fixed XP. |
 | 2477 | Circinus Federation | Core awards through 3081 inclusive; unavailable from 3082. Entry and restore tested. |
@@ -475,7 +475,7 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | 779 | Rasalhague Native | Selectable with Freeborn module eligibility and trait limits. |
 | 818 | **Raven Alliance** | **Present** — Dark Age profile below age 35; FM:3085 at age 35 and above. |
 | 839 | Snow Raven Clansman | **Present** — Shared Clan castes and revised 3145 awards. |
-| 847 | Outworlds Native | **Partial** — Revised picks, caps and post-Sibko restrictions. Inexperienced mechanics unresolved. |
+| 847 | Outworlds Native | ER p. 190 — G-Tolerance +100, one +10 Skill choice, two +15 picks, caps and post-Sibko restrictions. |
 | 884 | **Major Periphery States** | Age profiles tested at 49–51. |
 | 905 | Magistracy of Canopus | Scan p. 190: Equipped +15 and Gregarious +50; Dark Age modification and restore tested. |
 | 913 | Marian Hegemony | XP and Citizenship/Slave restrictions checked through the bundled origin (pp. 190–191). |

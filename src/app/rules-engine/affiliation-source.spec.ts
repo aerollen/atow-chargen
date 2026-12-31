@@ -999,7 +999,10 @@ describe('Dominion and Raven Alliance', () => {
     expect(clan.Overlays!.map(o => o.Id)).not.toContain('caste:elemental-advanced');
     expect(clan.Experience).toContainEqual({ Stat: 'skill:protocol', Params: { subskill: 'Snow Raven Clan' }, Quantity: 30 });
     const native = raven(3085).Subaffiliations.find(s => s.Label === 'Outworlds Native')!;
-    expect(native.Experience.filter(e => 'Stat' in e && e.Stat === 'skill:protocol')).toHaveLength(2);
+    expect(clan.Experience).toContainEqual({ Stat: 'skill:interest', Params: { subskill: 'Clan Remembrance' }, Quantity: 25 });
+    expect(native.Experience.filter(e => 'Stat' in e && e.Stat === 'skill:protocol')).toHaveLength(1);
+    expect(native.Experience).toContainEqual({ Stat: 'skill:interest', Params: { subskill: 'Clan Remembrance' }, Quantity: 5 });
+    expect(native.Experience.some(e => 'Stat' in e && e.Stat === 'trait:wealth')).toBe(false);
     expect(native.Overlays).toBeUndefined();
   });
 });
@@ -1011,8 +1014,11 @@ describe('campaign profiles and castes', () => {
     expect(alliance.Subaffiliations.some(s => s.Label === 'Outworlds Expatriate')).toBe(age >= 35);
     expect(alliance.Experience.map(x => x.Quantity)).toEqual(age < 35 ? [5, 10, 10] : []);
     const native = alliance.Subaffiliations.find(s => s.Label === 'Outworlds Native')!;
-    expect(native.Experience.filter(e => 'Stat' in e && e.Stat === 'trait:inexperienced'))
-      .toEqual(age < 35 ? [{ Stat: 'trait:inexperienced', Quantity: 100 }] : []);
+    expect(native.Experience).toContainEqual({ Stat: 'trait:g-tolerance', Quantity: 100 });
+    expect(native.Experience).toContainEqual({ Stat: 'trait:reputation', Quantity: -50 });
+    expect(native.Experience).toContainEqual({ Stat: 'skill:streetwise', Params: { subskill: 'Alliance' }, Quantity: 20 });
+    expect(native.Experience.filter(e => 'Or' in e)).toMatchObject([{ Quantity: age < 35 ? 10 : 15 }]);
+    expect(native.Experience.filter(e => 'Pick' in e)).toMatchObject([{ Pick: { Count: 2 }, Quantity: 15 }]);
     const raven = alliance.Subaffiliations.find(s => s.Label === 'Snow Raven Clansman')!;
     expect(raven.Experience).toContainEqual({ Stat: 'trait:connections', Quantity: age < 35 ? 65 : 50 });
     expect(raven.Overlays!.map(o => o.Id)).toContain('caste:protomech');
