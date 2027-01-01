@@ -33,6 +33,9 @@
   @if (currentModule) {
     <div data-reveal-section>
       {{ currentModule.Citation | citation }}
+      @if (currentModule.Tags?.includes('rule:gm-permission')) {
+        <p>Requires GM permission.</p>
+      }
       <app-requirement-display [requirement]="moduleReq" />
       @if (needsClanServiceReview) {
         <label><input class="clan-service" type="checkbox" #clanService [checked]="clanServiceConfirmed"

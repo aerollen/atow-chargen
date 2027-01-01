@@ -23,15 +23,20 @@ describe('campaign restrictions', () => {
     }
   });
 
-  it('keeps Born Mercenary Brat core rules outside the verified 2750 snapshot', () => {
-    for (const y of [2699, 2749, 2751, 3076, 3131, 3132]) {
-      const module = rules.modules(rules.year(y)!, 1).find(item => item.Id === 'module-1:born-mercenary-brat')!;
-      expect(module.Cost).toBe(270);
-      expect(module.Experience).toContainEqual({ Stat: 'trait:reputation', Quantity: -50 });
-    }
-    const historical = rules.modules(rules.year(2750)!, 1, 3131).find(item => item.Id === 'module-1:born-mercenary-brat')!;
-    expect(historical.Cost).toBe(220);
-    expect(historical.Experience).toContainEqual({ Stat: 'trait:reputation', Quantity: -100 });
+  // ER:2750 pp. 149, 154: use the approximate window for module entry.
+  it.each([2699, 2700, 2701, 2749, 2750, 2751, 2769, 2770, 2771, 3076])('uses Star League childhood rules in %i', entry => {
+    const active = entry >= 2700 && entry <= 2770;
+    const first = rules.modules(rules.year(entry)!, 1, 3076);
+    const born = first.find(item => item.Id === 'module-1:born-mercenary-brat')!;
+    expect(born.Cost).toBe(active ? 220 : 270);
+    expect(born.Experience).toContainEqual({ Stat: 'trait:reputation', Quantity: active ? -100 : -50 });
+    expect(evaluate(born.Prereq!, { registry: rules.tags, known: 'all', tags: ['affiliation:independent-mercenary'],
+      stats: { catalog: rules.catalog, totals: () => [], level: ref => ref.Stat === 'attribute:edge' ? 3 : 4 } })).toBe(!active);
+    expect(first.find(item => item.Id === 'module-1:slave')!.Tags?.includes('rule:gm-permission')).toBe(active);
+    const brat = rules.modules(rules.year(entry)!, 2).find(item => item.Id === 'module-2:mercenary-brat')!;
+    expect(brat.Cost).toBe(active ? 550 : 600);
+    expect(brat.Experience.filter(row => 'Stat' in row && row.Stat === 'attribute:edge')
+      .reduce((sum, row) => sum + row.Quantity, 0)).toBe(active ? 0 : 50);
   });
 
   it('applies Born Mercenary Brat changes by campaign, not module year', () => {
@@ -59,9 +64,6 @@ describe('campaign restrictions', () => {
     expect(options[0].Experience).toEqual([{ Stat: 'attribute:edge', Quantity: -25 }]);
     expect(options[1].Experience).toEqual([{ Stat: 'trait:reputation', Quantity: -25 }]);
     for (const campaign of [3100, 3132, 3145]) expect(module.Options.filter(option => evaluate(option.Prereq!, { registry: rules.tags, tags: [], known: 'all', years: { campaign } }) === true)).toHaveLength(0);
-    const historical = rules.modules(rules.year(2750)!, 2).find(item => item.Id === 'module-2:mercenary-brat')!;
-    expect(historical.Cost).toBe(550);
-    expect(historical.Experience).toContainEqual({ Stat: 'attribute:edge', Quantity: -50 });
   });
 
   it('restricts Dark Age Adolescent Warfare by campaign year and origin', () => {

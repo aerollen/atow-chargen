@@ -12,14 +12,39 @@ const choose = { subskill: { Choose: true as const } };
 const conditional = (tag: string) => ({ And: [{ Tag: tag }, { Not: { Tag: 'choice:covert-independent-current' } }] });
 
 describe('Star League Covert Operations', () => {
-  it.each([2749, 2750, 2751])('checks the 2750 exception against campaign %i rather than entry year', campaign => {
-    const covert = rules.modules(rules.year(2743)!, 4, campaign).find(m => m.Id === 'module-4:covert-operations');
-    expect(covert).toEqual(campaign === 2750 ? moduleAt('covert-operations', 2788) : undefined);
+  // ER:2750, Life Modules: core package from the first covered year, with no later withdrawal.
+  it.each([2699, 2700, 2701, 2749, 2750, 2770, 2771, 2787, 2788])('uses entry year %i independently of campaign', entry => {
+    for (const campaign of [2750, 3076]) {
+      const covert = rules.modules(rules.year(entry)!, 4, campaign).find(m => m.Id === 'module-4:covert-operations');
+      expect(covert).toEqual(entry >= 2700 ? moduleAt('covert-operations', 2788) : undefined);
+    }
   });
+});
 
-  it.each([2787, 2788, 2789])('keeps the ordinary entry timeline in %i', entry => {
-    expect(!!moduleAt('covert-operations', entry)).toBe(entry >= 2788);
-  });
+// ER:2750 p. 154: non-Hegemony applicants need an aptitude in one of four named Fields.
+it.each([
+  ['skill:appraisal', undefined, true],
+  ['skill:career', 'Engineer', true],
+  ['skill:career', 'Soldier', false],
+  ['skill:science', 'Astronomy', true],
+  ['skill:navigation', 'ground', true],
+  ['skill:navigation', 'space', false],
+  ['skill:strategy', undefined, true],
+  ['skill:small-arms', undefined, false],
+] as const)('checks DOME aptitude for %s/%s', (skill, subskill, eligible) => {
+  const dome = moduleAt('star-league-department-of-mega-engineering-dome', 2750);
+  const ledger = XpLedger.fromAwards(rules.catalog, [
+    { Stat: 'attribute:intelligence', Quantity: 700 },
+    { Stat: 'trait:connections', Quantity: 300 },
+    { Stat: 'trait:natural-aptitude', Params: { skill, ...(subskill ? { subskill } : {}) }, Quantity: 500 },
+  ]);
+  const context = {
+    registry: rules.tags, known: 'all' as const,
+    tags: ['field:level-2-in-analysis-engineer-planetary-surveyor-or-scientist'] as const,
+    stats: { catalog: rules.catalog, totals: ledger.totals, level: ledger.level.bind(ledger) },
+  };
+  expect(evaluate(dome.Prereq!, context)).toBe(eligible);
+  expect(evaluate(dome.Prereq!, { ...context, tags: [...context.tags, 'affiliation:terran-hegemony'] })).toBe(true);
 });
 
 // Golden Century p. 19: campaign opt-in gates the list; training dates use module entry.

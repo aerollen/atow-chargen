@@ -397,10 +397,7 @@ export class Rules {
       const own = entity.Stage === stage ? [undefined] : [];
       const offered = (entity.AlsoOffered ?? []).filter(offer => offer.Stage === stage);
       return [...own, ...offered].flatMap(offer => {
-        // ER:2750, Life Modules: use core Covert Operations despite its later catalog start.
-        const rulesYear = campaignYear === 2750 && entity.Id === 'module-4:covert-operations'
-          ? this.year(2788) ?? year : year;
-        const module = this.module(entity, rulesYear, homeworlds);
+        const module = this.module(entity, year, homeworlds);
         if (!module) return [];
         const duration = module.CampaignDuration;
         const adjustment = module.CampaignAdjustment;

@@ -182,29 +182,29 @@ SHA-256: `5827ae6bbc7b46e74a4f7e6d58e4c4dbf26846e64b695aaa247e6679eb3193d1`
 | 230 | Crucis March | **Present, unverified/partial** — `subaffiliation:crucis-march`; check the source-era revision. |
 | 238 | Draconis March | **Present, unverified/partial** — `subaffiliation:draconis-march`; check the source-era revision. |
 | 246 | Outback | **Present, unverified/partial** — `subaffiliation:outback`; check the source-era revision. |
-| 276 | [**Free Worlds League**](../atow-transcripts/rules/erareport2750.md#free-worlds-league) | **2750 campaign** — pp. 149, 151 replace the core package. Secondary Language +10, Protocol +25; no core Implant penalty. |
+| 276 | [**Free Worlds League**](../atow-transcripts/rules/erareport2750.md#free-worlds-league) | **2700–3075** — pp. 149, 151 replace the core package. Secondary Language +10, Protocol +25; no core Implant penalty. |
 | 296 | Duchy of Oriente | **Present** — Gregarious or Reputation +30. |
 | 304 | Marik Commonwealth | **Present** — print confirms Equipped and Wealth +50 each, Reputation −40. |
 | 311 | Principality of Regulus | **Present** — WIL +100, Regulan History +15. |
 | 319 | Stewart Commonwealth | **Present** — BOD, CHA and Fit +25 each; not Andurien. |
 | 327 | Other Free Worlds League Worlds | **Present** — two other Skills exclude Appraisal, Language and Survival. |
-| 341 | [**Lyran Commonwealth**](../atow-transcripts/rules/erareport2750.md#lyran-commonwealth) | **2750 campaign** — pp. 151–152, 150 XP; Polish rather than Swedish. |
+| 341 | [**Lyran Commonwealth**](../atow-transcripts/rules/erareport2750.md#lyran-commonwealth) | **2700–3075** — pp. 151–152, 150 XP; Polish rather than Swedish. |
 | 362 | Alarion and Furillo Provinces | **Present** — Career +15; Natural Aptitude/Survival or Technician +50. |
 | 370 | Coventry Province | **Present** — Lyran language and two picks including Rim Worlds language or Protocol. |
 | 378 | District of Donegal | **Present** — Hatred of House Kurita or Marik −50. |
 | 386 | Federation of Skye | **Present** — Protocol/Lyran Commonwealth −15 and Protocol/Star League +15. |
 | 394 | Tamar Pact | **Present** — Japanese and any Lyran language +15 each. |
-| 408 | [**Terran Hegemony**](../atow-transcripts/rules/erareport2750.md#terran-hegemony) | **Present, partial** — 2750 campaign only (p. 152); all four origins route [Covert Operations](../atow-transcripts/rules/erareport2750.md#life-modules) after Police Academy. Manually check non-English second language. |
-| 429 | Hegemony Citizen | **Present** — 2750 snapshot; habitat notes are descriptive. |
-| 437 | Belter | **Present** — 2750 snapshot; habitat notes are descriptive. |
-| 445 | Lunar Citizen | **Present** — 2750 snapshot; habitat notes are descriptive. |
-| 453 | Terraformer | **Present** — 2750 snapshot; habitat notes are descriptive. |
-| 475 | [**Rim Worlds Republic**](../atow-transcripts/rules/erareport2750.md#rim-worlds-republic) | **Present, partial** — p. 153, campaign 2750 only. Age of War and collapse-era coverage separate. |
+| 408 | [**Terran Hegemony**](../atow-transcripts/rules/erareport2750.md#terran-hegemony) | **2700–2779** (p. 152); all four origins route [Covert Operations](../atow-transcripts/rules/erareport2750.md#life-modules) after Police Academy. English excluded from second language. |
+| 429 | Hegemony Citizen | **Present** — 2700–2779; habitat notes are descriptive. |
+| 437 | Belter | **Present** — 2700–2779; habitat notes are descriptive. |
+| 445 | Lunar Citizen | **Present** — 2700–2779; habitat notes are descriptive. |
+| 453 | Terraformer | **Present** — 2700–2779; habitat notes are descriptive. |
+| 475 | [**Rim Worlds Republic**](../atow-transcripts/rules/erareport2750.md#rim-worlds-republic) | **2700–2779** — p. 153; Age of War separate. |
 | 496 | Apollo Province | **Present** — 2750 package; regional notes are descriptive. |
 | 504 | Erdvynn Province | **Present** — 2750 package; regional notes are descriptive. |
 | 512 | Finmark Province | **Present** — 2750 package; regional notes are descriptive. |
 | 520 | Timbuktu Province | **Present** — 2750 package; regional notes are descriptive. |
-| 541 | [**Other Periphery States / Star League Era**](../atow-transcripts/rules/erareport2750.md#other-periphery-states--star-league-era) | **2750 campaign** — p. 153, Major Periphery timeline, 100 XP, Hatred of the Star League −100 and Equipped −50. No flexible XP. |
+| 541 | [**Other Periphery States / Star League Era**](../atow-transcripts/rules/erareport2750.md#other-periphery-states--star-league-era) | **2700–3075** — p. 153, Major Periphery timeline, 100 XP, Hatred of the Star League −100 and Equipped −50. No flexible XP. |
 | 560 | Magistracy of Canopus | **Present** — Art, MedTech, Negotiation and Streetwise/Magistracy of Canopus. |
 | 569 | Outworlds Alliance | **Present** — additional Equipped −50; French or Japanese; Piloting/Aerospace or Spacecraft. |
 | 578 | Taurian Concordat | **Present** — additional Equipped +75; French or Spanish; both provincial Compulsions −100 each. |
@@ -507,7 +507,7 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | Core Stage 3, lines 2381–2903 | All ten schools, 50 non-Clan Fields and [six Clan Fields](../atow-transcripts/rules/atimeofwar/higher-education.md#clan-military-skill-fields) present. Five Clan definitions resolve from the first bundled Freeborn grants (2784), ProtoMech from 3060. E01–E18 and F01–F04. Transcript clarified [qualification timing and Field waivers](../atow-transcripts/rules/atimeofwar/higher-education.md#choose-your-schooling); selection and final prerequisite paths checked under F02. |
 | Core Stage 4, lines 2904–3794 | M16 links syndicate awards with manual affiliation/language review. Cloister pools resolved Warrior skills without including unrelated Fields; ambiguous classifications remain manual. M11–M22. |
 | Age of War Life Modules, lines 125–134 | Excludes Clan/ComStar/Solaris Stage 1–4 modules and HPG Technician/Battle Armor fields; Stage 3 MechWarrior/Anti-'Mech availability uses eight provisional thresholds, an Outworlds exclusion and GM review for unknown dates (`F13`). |
-| 2750 Life Modules, lines 582–710 | DOME present, with placeholder field prerequisites; Born Mercenary Brat partly modified; Stage 2 Mercenary Brat modification missing; Slave GM permission, LAM combined training and SLDF prerequisites need work. |
+| [2750 Life Modules](../atow-transcripts/rules/erareport2750.md#life-modules) | Both childhood revisions, Slave reminder, Covert and DOME aptitude covered. Blocked: deriving Field level. Deferred: LAM and SLDF designation. |
 | [Golden Century Life Modules](../atow-transcripts/rules/eradigestgoldencentury.md#life-modules) | **Done (N03)** — printed p. 19 Stage 1–2 exclusions tested against campaign opt-in, Dark Caste, ordinary play and restore. Stage 3 entry, category exclusions and restore tested. Stage 4 exclusions, Cloister and Seeker entry dates, ordinary rosters and Warrior/Dark Caste restore tested. ProtoMech Field, fixed and flexible skill exclusions and restore covered. Sibko uses the five core Aerospace skills; the Digest does not supply an independent historical list. |
 | 3052 Life Modules/Final Adjustments, lines 746–757 | ProtoMech dates partly represented; anti-faction guidance and pre-3053 Inner Sphere battle-armor rebate exception need explicit disposition. |
 | 3062 Life Modules/Final Adjustments, lines 849–862 | Standard modules reused, but affiliation history and era-appropriate finalization guidance not certified. |
@@ -516,6 +516,8 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | 3145 Life Modules, lines 1230–1306 | Some date changes exist but have bad replacement semantics/era applicability and source boundary conflicts; M10, M18, E05. |
 | Core traits/skills/finalization, lines 3795–end | General enlisted/officer grades and O1 training checked; named trait ranges/core phenotype attribute table checked; most subtype/rank/title tables, detailed subskills, trait effects and non-chargen use rules not exhaustively verified. F07–F13. Existing XP/optimization mechanisms are not missing JSON. Transcript now covers [free Phenotype bonuses](../atow-transcripts/rules/atimeofwar/traits/trait-list.md#phenotype), [identity limits](../atow-transcripts/rules/atimeofwar/traits.md#identity-based-traits), [opposed Trait exceptions](../atow-transcripts/rules/atimeofwar/finalization.md#opposed-traits-and-canceling-experience), Rank transfers, implant limits and Subskill selection. No new application coverage claimed. |
 | Economics, currencies, equipment availability, unit RATs, tactical and narrative rules | Outside the supplied chargen JSON domains. Retain as separate feature/reference backlog, not invented stat/module records. |
+
+## Batch dispositions
 
 - N06: ER:3145 p. 189 Elstars: Ghost Bear, Wolf and Jade Falcon births after 3105 outside enclaves; +100 XP cost, Trueborn prerequisite, distinct Attributes and three Skills from one acquired Clan Warrior Field. Origin reload tested.
 
@@ -536,3 +538,5 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 - F11 — **Deferred**: Use the existing [specialties](./BACKLOG.md#skill-specialties) and [wrap-up](./BACKLOG.md#wrap-up-purchases-and-adjustments) tracks. A specialty parameter cannot record separate 20 XP addition and removal charges or GM approval. Natural Aptitude is purchasable, not a general new-Trait picker.
 
 - F12 — **Deferred**: Full points-only creation requires direct spending without stages (F11); F10 only calculates life events. Aging is separate from starting XP. Currency, salary, Wealth, availability and unit tables belong to equipment and economy, not affiliation awards. See [backlog](./BACKLOG.md#points-only-creation-and-era-economy-f12).
+
+- N02 — **Partial — blocked and deferred**: ER:2750 pp. 149, 154: use the approximate 2700–2770 span for the two Mercenary Brat revisions and Slave GM reminder, not as a hard historical boundary. Covert Operations continues from 2700. DOME checks Natural Aptitude against the four Field lists; the separate level-2 Field test remains blocked.

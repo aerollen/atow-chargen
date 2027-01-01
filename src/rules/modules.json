@@ -216,7 +216,7 @@
           }
         },
         {
-          "From": 2750,
+          "From": 2700,
           "Unset": ["CampaignAdjustment"],
           "Set": {
             "Label": "Born Mercenary Brat",
@@ -340,15 +340,15 @@
             ],
             "Citation": {
               "Book": "book:era-report-2750",
-              "Page": 158,
+              "Page": 154,
               "Notes": [
-                "Verified 2750 snapshot only; broader Star League applicability requires dated source evidence."
+                "Use the approximate 2700–2770 window on p. 149 for module entry."
               ]
             }
           }
         },
         {
-          "From": 2751,
+          "From": 2771,
           "Set": {
             "Label": "Born Mercenary Brat",
             "Cost": 270,
@@ -726,7 +726,9 @@
             ],
             "Citation": {"Book":"book:a-time-of-war","Page":66}
           }
-        }
+        },
+        {"From":2700,"Set":{"Tags":["upbringing:hard-knock","rule:gm-permission"],"Citation":{"Book":"book:era-report-2750","Page":154}}},
+        {"From":2771,"Set":{"Tags":["upbringing:hard-knock"],"Citation":{"Book":"book:a-time-of-war","Page":66}}}
       ]
     },
     {
@@ -1459,7 +1461,7 @@
           }
         },
         {
-          "From": 2750,
+          "From": 2700,
           "Set": {
             "Label": "Mercenary Brat",
             "Cost": 550,
@@ -1684,15 +1686,15 @@
             ],
             "Citation": {
               "Book": "book:era-report-2750",
-              "Page": 158,
+              "Page": 154,
               "Notes": [
-                "Verified 2750 snapshot only; wider Star League dates are unverified."
+                "Use the approximate 2700–2770 window on p. 149 for module entry."
               ]
             }
           }
         },
         {
-          "From": 2751,
+          "From": 2771,
           "Set": {
             "Label": "Mercenary Brat",
             "Cost": 600,
@@ -3435,7 +3437,7 @@
       "Stage": 4,
       "Timeline": [
         {
-          "From": 2788,
+          "From": 2700,
           "Add": {
             "Label": "Covert Operations",
             "Cost": 900,
@@ -5565,6 +5567,7 @@
           "From": 2571,
           "Add": {
             "Label": "Star League Department of Mega-Engineering (DOME)",
+            "Citation": {"Book":"book:era-report-2750","Page":154},
             "Cost": 900,
             "Duration": 4,
             "Prereq": {
@@ -5575,17 +5578,36 @@
                 {
                   "Or": [
                     {"Tag":"affiliation:terran-hegemony"},
-                    {
-                      "And": [
-                        {
-                          "Stat": "trait:natural-aptitude",
-                          "Params": {"skill":{"Choose":true}},
-                          "Op": ">=",
-                          "Level": 1
-                        },
-                        {"Tag":"field:natural-aptitude-in-one-of-the-eligible-fields"}
-                      ]
-                    }
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:appraisal"},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:career","subskill":"Engineer"},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:perception"},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:technician","subskill":"nuclear"},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:technician","subskill":"aeronautics"},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:technician","subskill":"cybernetics"},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:technician","subskill":"electronics"},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:technician","subskill":"jets"},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:technician","subskill":"mechanical"},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:technician","subskill":"myomer"},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:technician","subskill":"weapons"},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:driving","subskill":"ground"},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:driving","subskill":"rail"},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:driving","subskill":"sea"},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:navigation","subskill":"ground"},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:survival","subskill":{"Choose":true}},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:tracking","subskill":"wilds"},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:career","subskill":"Scientist"},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:computers"},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:interest","subskill":{"Choose":true}},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:investigation"},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:science","subskill":{"Choose":true}},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:language","subskill":{"Choose":true}},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:sensor-operations"},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:strategy"},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:tactics","subskill":"infantry"},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:tactics","subskill":"land"},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:tactics","subskill":"sea"},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:tactics","subskill":"air"},"Op":">=","Level":1},
+                    {"Stat":"trait:natural-aptitude","Params":{"skill":"skill:tactics","subskill":"space"},"Op":">=","Level":1}
                   ]
                 }
               ]

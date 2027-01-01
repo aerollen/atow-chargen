@@ -10,6 +10,8 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 ## Completed
 
+- N02 — **Partial — blocked and deferred**: ER:2750 pp. 149, 154: use the approximate 2700–2770 span for the two Mercenary Brat revisions and Slave GM reminder, not as a hard historical boundary. Covert Operations continues from 2700. DOME checks Natural Aptitude against the four Field lists; the separate level-2 Field test remains blocked.
+
 - F12 — **Deferred**: Full points-only creation requires direct spending without stages (F11); F10 only calculates life events. Aging is separate from starting XP. Currency, salary, Wealth, availability and unit tables belong to equipment and economy, not affiliation awards. See [backlog](./BACKLOG.md#points-only-creation-and-era-economy-f12).
 
 - F11 — **Deferred**: Use the existing [specialties](./BACKLOG.md#skill-specialties) and [wrap-up](./BACKLOG.md#wrap-up-purchases-and-adjustments) tracks. A specialty parameter cannot record separate 20 XP addition and removal charges or GM approval. Natural Aptitude is purchasable, not a general new-Trait picker.
@@ -122,7 +124,7 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 - Covert Operations' Free Worlds League package is encoded for both timeline states, including its two opposite-sign trait choices. `Or` experience options can override the common XP quantity, retain existing saved-choice keys, and reflect the selected XP in module subtotals. The core League origin is selectable for campaigns 3076–3079.
 
-- Covert Operations adds complete conditional ComStar/Word of Blake/Terran, Free Rasalhague, Lyran and Periphery packages for both timeline states, with source-award tests. Free Rasalhague is selectable in the core 3076 snapshot. ComStar and Word of Blake are selectable orders; Terran Hegemony is limited to 2750; Major Periphery grants the Periphery location tag. Open or closed subskill choices use the existing parameter selector. Existing saved choice indices are preserved by appending entries.
+- Covert Operations adds complete conditional ComStar/Word of Blake/Terran, Free Rasalhague, Lyran and Periphery packages for both timeline states, with source-award tests. Free Rasalhague is selectable in the core 3076 snapshot. ComStar and Word of Blake are selectable orders; Terran Hegemony runs 2700–2779; Major Periphery grants the Periphery location tag. Open or closed subskill choices use the existing parameter selector. Existing saved choice indices are preserved by appending entries.
 
 - Covert Operations now allows zero through six distinct +25 XP awards from held Military or Intelligence/Police Fields, checking concrete skills when provenance is known. Its former unrestricted 150-XP allocation remains visible and saved for old characters, but must be explicitly converted to complete the module; new counts round-trip and old allocations are not silently discarded.
 
@@ -279,7 +281,7 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 **F10:** [Companion pp. 76–77](../atow-transcripts/rules/atimeofwar/character-creation.md#random-life-events-table) uses starting XP, named affiliations and tags through the rolling stage. Event XP changes stats, not the spending pool. Vitals includes a separate single-roll points-only calculator. Full points-only creation is F12.
 
-**Next: N02 — reconcile Star League exceptions recorded outside the tracked list.**
+**Next: Resolve the Field-level definition or prioritize deferred identity inputs.**
 
 **Status reconciliation:** N03 covers all 20 Golden Century entries (18 picker choices) using core Fields under continuity. F06 covers birth-year phenotype effects. F05 date selection is complete: campaign profiles, Nova Cat caste restrictions, Rasalhague continuity (A11), birth effects and training entry are covered. F10 covers named life-event modifiers and the eleven points-only calculator rates; full points-only creation stays in F12. F13 records the evidence and provisional dates for Canopus and independent Rasalhague.
 
@@ -341,15 +343,15 @@ N03: Vitals offers Golden Century (Clan Homeworlds) only for campaigns in 2800�
 
 N03 complete: [Homeworld base](../atow-transcripts/rules/eradigestgoldencentury.md#homeworld-clan-all-clans--golden-century) costs 50, English only, Distrust −200 (no Hate Invading Clans), Remembrance and Protocol +25 each. Property and Extra Income barred; Title requires Trueborn. Reuse [core p. 61 caste XP](../atow-transcripts/rules/atimeofwar/affiliations.md#clan-castes) via civilian and warrior overlays. [Notes](../atow-transcripts/rules/eradigestgoldencentury.md#notes): no ProtoMech; Advanced Elemental only Ghost Bear/Hell’s Horses after 2870; Naval only Snow Raven Aerospace; Steel Viper warriors require Trueborn. Ghost Bear substitution is tested separately. Dark Caste requires a change to Independent/Pirate, not a starting non-Clan choice.
 
-**Lyran Commonwealth (N02):** [Era Report 2750 pp. 151–152](../atow-transcripts/rules/erareport2750.md#lyran-commonwealth) and the 3076 Alliance share a timeline but use separate campaign profiles. Print confirms Alarion and Furillo, Career +15 and Natural Aptitude as a Trait. Coventry and Tamar use all five Lyran languages; Coventry's Rim Worlds choice includes English and the four secondaries (p. 153). No intervening years inferred.
+**Lyran Commonwealth (N02):** [Era Report 2750 pp. 151–152](../atow-transcripts/rules/erareport2750.md#lyran-commonwealth) and the 3076 Alliance share a timeline with the 3076 transition. Print confirms Alarion and Furillo, Career +15 and Natural Aptitude as a Trait. Coventry and Tamar use all five Lyran languages; Coventry's Rim Worlds choice includes English and the four secondaries (p. 153). Use continuity until the next timeline event.
 
-**Free Worlds League (N02):** [Era Report 2750 p. 151](../atow-transcripts/rules/erareport2750.md#free-worlds-league) gives Stewart instead of Andurien, German instead of Romanian, and Protocol/Free Worlds League +25. Marik has Equipped and Wealth +50 each (corrected transcript). The [replacement rule](../atow-transcripts/rules/erareport2750.md#affiliations) on p. 149 means the core Implant penalty belongs to the 3076–3079 profile, not the League identity. Only the 2750 snapshot is covered for the Star League era.
+**Free Worlds League (N02):** [Era Report 2750 p. 151](../atow-transcripts/rules/erareport2750.md#free-worlds-league) gives Stewart instead of Andurien, German instead of Romanian, and Protocol/Free Worlds League +25. Marik has Equipped and Wealth +50 each (corrected transcript). The [replacement rule](../atow-transcripts/rules/erareport2750.md#affiliations) on p. 149 means the core Implant penalty belongs to the 3076–3079 profile, not the League identity. The earlier package covers 2700–3075.
 
-**Other Periphery States (N02):** [Era Report 2750 p. 153](../atow-transcripts/rules/erareport2750.md#other-periphery-states--star-league-era) uses the Major Periphery identities for Canopus, Outworlds and Taurian only. All three share Hatred of the Star League −100 and Equipped −50 instead of core flexible picks. Outworlds adds Equipped −50 and Taurian adds +75. Their +15 language picks exclude primary English. Campaign 2750 is a snapshot, not a historical boundary.
+**Other Periphery States (N02):** [Era Report 2750 p. 153](../atow-transcripts/rules/erareport2750.md#other-periphery-states--star-league-era) uses the Major Periphery identities for Canopus, Outworlds and Taurian only. All three share Hatred of the Star League −100 and Equipped −50 instead of core flexible picks. Outworlds adds Equipped −50 and Taurian adds +75. Their +15 language picks exclude primary English. The package continues from 2700 through 3075.
 
-**Rim Worlds Republic (N02):** [Era Report 2750 p. 153](../atow-transcripts/rules/erareport2750.md#rim-worlds-republic) gives four provinces for the 150 XP Periphery affiliation. Corrected Apollo to Computers and Protocol/Rim Worlds in the transcript. The +50 attribute choice excludes EDG only. Timbuktu combines both secondary-language lists (pp. 152–153); Finmark includes Sami instead of Japanese. Campaign 2750 only, not a historical start or end date. The [fall of the Republic](../atow-transcripts/rules/erareport2750.md#factions-to-fall) gives no absolute cutoff; keep Age of War's Major Periphery option separate.
+**Rim Worlds Republic (N02):** [Era Report 2750 p. 153](../atow-transcripts/rules/erareport2750.md#rim-worlds-republic) gives four provinces for the 150 XP Periphery affiliation. Corrected Apollo to Computers and Protocol/Rim Worlds in the transcript. The +50 attribute choice excludes EDG only. Timbuktu combines both secondary-language lists (pp. 152–153); Finmark includes Sami instead of Japanese. Bundled years: 2700–2779. The [fall of the Republic](../atow-transcripts/rules/erareport2750.md#factions-to-fall) gives no absolute cutoff; keep Age of War's Major Periphery option separate.
 
-**Terran Hegemony (N02/M13):** [Era Report 2750 p. 152](../atow-transcripts/rules/erareport2750.md#terran-hegemony) gives four origins, not habitat restrictions. Campaign 2750 only; birth in 2750 does not extend availability. Check Language/Any Other is not English manually. Computers/Any uses the catalog’s unspecialized Computers. Age of War and post-collapse holdouts remain separate. [Covert awards](../atow-transcripts/rules/atimeofwar/real-life.md#comstar--word-of-blake--terran) use the core package for the [2750 campaign](../atow-transcripts/rules/erareport2750.md#life-modules) even for earlier Stage 4 entry. All four origins qualify after Police Academy; a Belter restores Police Officer and Covert Operations with Interrogation +75. The ordinary 2788 entry boundary is unchanged. Core PDF page 38 confirms Computers +50 without a subskill; corrected the transcript to match print and existing data.
+**Terran Hegemony (N02/M13):** [Era Report 2750 p. 152](../atow-transcripts/rules/erareport2750.md#terran-hegemony) gives four origins, not habitat restrictions. Bundled years: 2700–2779; English excluded as second language. Computers/Any uses the catalog’s unspecialized Computers. Age of War and post-collapse holdouts remain separate. [Covert awards](../atow-transcripts/rules/atimeofwar/real-life.md#comstar--word-of-blake--terran) use the core package for the [2750 campaign](../atow-transcripts/rules/erareport2750.md#life-modules) from entry year 2700. All four origins qualify after Police Academy; a Belter restores Police Officer and Covert Operations with Interrogation +75. Core PDF page 38 confirms Computers +50 without a subskill; corrected the transcript to match print and existing data.
 
 **Free Worlds League (N01/M13):** [Core p. 56](../atow-transcripts/rules/atimeofwar/affiliations.md#free-worlds-league) gives Regulan History, +215 Combat Sense for Andurien and two other skills for Other FWL Worlds. All five origins round-trip. Core League birth applies −100 Reputation once on acquiring Implant/Prosthetic at +1 TP, not for fractional awards. [FM Fallen Factions](../atow-transcripts/rules/fieldmanual3085/role-playing.md#fallen-factions) says unavailable after 3079 but also refers to campaigns before dissolution; use 3079 inclusive for the core campaign profile. Earlier eras, advancement across dissolution and successor packages remain separate. Police Academy training unlocks League Covert awards; Independent replaces them.
 
@@ -397,7 +399,7 @@ N03 complete: [Homeworld base](../atow-transcripts/rules/eradigestgoldencentury.
 
 Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives apply EDG −25 **or** Reputation −25, never both. Tour duration (S04), Cloister cost (S05) and the Aerospace Warrior mapping (S10) are resolved. The ComStar 3101/3102 discrepancy is separate; retain 3102 pending evidence.
 
-### Remaining batches
+### Dispositions and follow-up
 
 - **F01 historical classification:** Steel Viper returns to Homeworld after the report ends. Hell’s Horses retains the Homeworld +100 cancellation through 3069 and switches to Invading in 3070. Snow Raven uses core XP from 3063 but switches parent at the FM:3085 formation date (3075), not the Outworlds replacement listing (3073). The Clansman redirect still starts in 3081. Both moves use provisional annual proxies; tests check one parent per Clan, awards and restoration.
   - Keep classification separate from XP. [Steel Viper's 3061 expulsion](https://www.sarna.net/wiki/3061) did not end its printed Invading package early. [Hell's Horses migration](https://www.sarna.net/wiki/Clan_Hell%27s_Horses) began in 3070; [Snow Raven contact](https://www.sarna.net/wiki/Raven_Alliance) in 3063 was not an affiliation change. Core (3rd printing, PDF page 26) lists both among the seven territorial Clans by 3075. These are historical bounds, not explicit picker cutoffs.
@@ -408,20 +410,23 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 - **Field follow-up (M20, F02, F04):** Cloister pools resolved Clan Basic Training and Warrior branch skills, clearing invalidated picks. Keep ambiguous Solaris Tech and Clan Warrior Fields, Civilian Job career relevance and Think Tank classifications manual. Core line 3955 concerns optional Field purchases, not a retroactive minimum after Washout.
 - **Source gaps and deferred scope:** Keep F11–F12 (specialties, new trait purchases, aging, points-only and equipment/economy) separate from rules corrections.
 
-**Open audit inventory:** 1 tracked finding: N02. All nine tracked findings reviewed: N04, N06 and F02 verified with manual limits; M20 source-blocked; F04, F08 and F09 partially implemented with deferred work; F11 and F12 deferred. See [dispositions](./RULES-AUDIT.md) for blocked and deferred work.
+**Open audit inventory:** 0 actionable findings: none. Verified with manual limits: N04, N06, F02. Blocked: M20 and part of N02. Deferred: other N02 gaps, F04 classification, F08/F09 controls, F11 and F12.
 
 ### Deferred and manual follow-up
 
 - See M20 and F04 for manual Field and career classifications; F08 and F09 for deferred identity and final-adjustment controls; F11 and F12 for purchases, aging, points-only creation and economy.
-- Broader bundled-character round trips and independent sourcing for archetype scoring remain separate coverage goals.
+- Broader bundled-character round trips, unsampled module branches, unverified regional packages, League/Lyran language judgments and independent archetype sourcing remain separate coverage goals. Post-creation Tech Empathy and Gremlins modifiers belong with advancement, not starting XP.
 
 ### Further Breakdown
 
 #### 4. Era Rules & Historical Transitions
 
-- Reconcile Star League holdouts after 2779, Land-Air ’Mech Training and DOME Field requirements against the current catalog.
+- **Blocked:** ER:2750 pp. 149, 154, core Field rules and errata v4.0 provide no verified calculation for level 2 in a whole Field. No clarifying publisher, forum or Sarna rule located. The planned requirement remains unsatisfied automatically. No specific holdout roster or cutoff established after 2779.
+- **Deferred:** Military Academy has no LAM designation; the required Fields alone do not declare LAM training. Print excludes the three Periphery states in 2750, not “before 2750”. SLDF service also needs an explicit input rather than inference from origin.
 
 ## Verification and working state
+
+Batch closeout: inventory, audit checks, full rules verification (1,413 app tests across 81 files) and production build passed. Transcript verification: no errors, 28 lint and 8 TOC warnings. Earlier checkpoints below are historical.
 
 N01/F10 Deep Periphery: full verification passed (796 tests, 58 files, production build); 21 focused tests passed after grouping the Periphery regressions by affiliation. Inventory: 16 primary, 83 subaffiliation identities. Existing build warnings and two equipment TOC errors remain.
 

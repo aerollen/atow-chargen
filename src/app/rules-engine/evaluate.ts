@@ -1,4 +1,4 @@
-import { Catalog, StatRef } from './catalog';
+import { Catalog, isResolved, StatRef } from './catalog';
 import { Comparison, Requirement } from './rules-data';
 import { TagId, TagRegistry, tagNamespace } from './tags/tags';
 import { statLevel } from './xp';
@@ -58,7 +58,9 @@ export function evaluate(requirement: Requirement, context: EvaluationContext): 
     const { catalog, totals } = context.stats;
     const found = totals(ref);
     const xp = found.length ? found : [0];
-    const result = xp.map(value => context.stats?.level ? context.stats.level(ref) : statLevel(catalog, totals, ref, value));
+    // A choice matches multiple instances, not an exact ledger key.
+    const exactLevel = isResolved(ref) ? context.stats.level : undefined;
+    const result = xp.map(value => exactLevel ? exactLevel(ref) : statLevel(catalog, totals, ref, value));
     return result.every(level => level !== undefined) ? result as number[] : undefined;
   };
 
