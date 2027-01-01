@@ -10,6 +10,8 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 ## Completed
 
+- F12 — **Deferred**: Full points-only creation requires direct spending without stages (F11); F10 only calculates life events. Aging is separate from starting XP. Currency, salary, Wealth, availability and unit tables belong to equipment and economy, not affiliation awards. See [backlog](./BACKLOG.md#points-only-creation-and-era-economy-f12).
+
 - F11 — **Deferred**: Use the existing [specialties](./BACKLOG.md#skill-specialties) and [wrap-up](./BACKLOG.md#wrap-up-purchases-and-adjustments) tracks. A specialty parameter cannot record separate 20 XP addition and removal charges or GM approval. Natural Aptitude is purchasable, not a general new-Trait picker.
 
 - F09 — **Partial — final-adjustment UI deferred**: FM:3085 p. 242: Vehicle Level exchange now conserves net XP and retains Custom Vehicle. Both GM Compulsion levels are XP-neutral in the ledger. Persisted GM assignment and Republic exchange controls remain in the wrap-up backlog; vehicle selection depends on F08 identities.
@@ -28,7 +30,7 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 - N06: ER:3145 p. 189 Elstars: Ghost Bear, Wolf and Jade Falcon births after 3105 outside enclaves; +100 XP cost, Trueborn prerequisite, distinct Attributes and three Skills from one acquired Clan Warrior Field. Origin reload tested.
 
-- N06 checkpoint (partial, stopped after enclave warriors): [ER:3145 pp. 184, 188](../atow-transcripts/rules/erareport3145/affiliations.md#republic-of-the-sphere) combines Clan and enclave awards at birth in the younger Inner Sphere Clan profile. The existing origin ID and caste picker restore the variant, original tags and restrictions. Non-warriors use Republic regions. Resume with non-enclave Elstars: verify the three Skills against the character’s Clan Warrior Field, enforce distinct Attribute picks and Trueborn, and test restoration. League refugee routing and House rows remain.
+- N06 enclave checkpoint: [ER:3145 pp. 184, 188](../atow-transcripts/rules/erareport3145/affiliations.md#republic-of-the-sphere) combines Clan and enclave awards at birth in the younger Inner Sphere Clan profile. The existing origin ID and caste picker restore the variant, original tags and restrictions. Non-warriors use Republic regions. Elstars, refugee guidance and House revisions covered above.
 
 - N06 Sea Fox: [ER:3145 p. 188](../atow-transcripts/rules/erareport3145/affiliations.md#inner-sphere-clans) now applies Property and Extra Income restrictions through actual parent and origin prerequisites, not a standalone validator. The Castilian level comparison now also caps both Sea Fox Traits at Rank. Tested ages 33–36, absent Rank and both sides of the limit. No save format changes.
 
@@ -277,9 +279,9 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 **F10:** [Companion pp. 76–77](../atow-transcripts/rules/atimeofwar/character-creation.md#random-life-events-table) uses starting XP, named affiliations and tags through the rolling stage. Event XP changes stats, not the spending pool. Vitals includes a separate single-roll points-only calculator. Full points-only creation is F12.
 
-**Next: F12 — aging, points-only and equipment scope.**
+**Next: N02 — reconcile Star League exceptions recorded outside the tracked list.**
 
-**Status reconciliation:** N03 covers all 20 Golden Century entries (18 picker choices) using core Fields under continuity. F06 covers birth-year phenotype effects. F05 date selection is complete: campaign profiles, Nova Cat caste restrictions, Rasalhague continuity (A11), birth effects and training entry are covered. F10 covers named life-event modifiers and the eleven points-only calculator rates; full points-only creation stays in F12. F13 still needs Canopus and independent Rasalhague development evidence; secondary sources may clarify these dates.
+**Status reconciliation:** N03 covers all 20 Golden Century entries (18 picker choices) using core Fields under continuity. F06 covers birth-year phenotype effects. F05 date selection is complete: campaign profiles, Nova Cat caste restrictions, Rasalhague continuity (A11), birth effects and training entry are covered. F10 covers named life-event modifiers and the eleven points-only calculator rates; full points-only creation stays in F12. F13 records the evidence and provisional dates for Canopus and independent Rasalhague.
 
 **M19 — Sibko follow-up:** [Freeborn](../atow-transcripts/rules/atimeofwar/childhood.md#freeborn-sibko) and [Trueborn](../atow-transcripts/rules/atimeofwar/childhood.md#trueborn-sibko) require Stage 4 next. Both restore Clan Tour with Bloodname +50. Only immediate Freeborn rejects an otherwise eligible Inner Sphere Tour on restore. General-purpose Clan service still requires confirmation.
 
@@ -406,45 +408,18 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 - **Field follow-up (M20, F02, F04):** Cloister pools resolved Clan Basic Training and Warrior branch skills, clearing invalidated picks. Keep ambiguous Solaris Tech and Clan Warrior Fields, Civilian Job career relevance and Think Tank classifications manual. Core line 3955 concerns optional Field purchases, not a retroactive minimum after Washout.
 - **Source gaps and deferred scope:** Keep F11–F12 (specialties, new trait purchases, aging, points-only and equipment/economy) separate from rules corrections.
 
-**Open audit inventory:** 1 tracked findings: F12. See [dispositions](./RULES-AUDIT.md) for blocked and deferred work.
+**Open audit inventory:** 1 tracked finding: N02. All nine tracked findings reviewed: N04, N06 and F02 verified with manual limits; M20 source-blocked; F04, F08 and F09 partially implemented with deferred work; F11 and F12 deferred. See [dispositions](./RULES-AUDIT.md) for blocked and deferred work.
+
+### Deferred and manual follow-up
+
+- See M20 and F04 for manual Field and career classifications; F08 and F09 for deferred identity and final-adjustment controls; F11 and F12 for purchases, aging, points-only creation and economy.
+- Broader bundled-character round trips and independent sourcing for archetype scoring remain separate coverage goals.
 
 ### Further Breakdown
 
-#### 1. End-to-End Save/Restore Regressions
-
-* **Blockers**
-	* None
-* Full bundled-rules saved-character round trips replacing remaining partial, synthetic, or mocked save/restore regression paths across modules and fields
-
-#### 2. Modules, Fields & Picker / Classification Caveats
-
-* **Blockers**
-	* Missing Tech category definition in the supplied core Field list and unverified source sections for certain field and language rules
-* Remaining mechanical fidelity checks, branches, and conditional awards across bundled modules and fields
-* Think Tank non-military/non-combat Trait/Skill classification check (manual check required because no comprehensive classification was found)
-* Solaris VII Games: six distinct +45 picks; manual review only for uncertain Tech categories or incomplete provenance
-* Era-specific Free Worlds League and Lyran language restrictions remaining manual
-
-#### 3. Affiliations, Castes & Faction Coverage
-
-* Missing primary affiliations, selection axes, and unverified subaffiliation era revisions across Inner Sphere, Periphery, Clan, Terran, Independent, and ComStar/Word of Blake factions (including optional `F08`/`F09` UI wiring, and `RULES-AUDIT-INVENTORY.md` entries)
-* Unmodeled trait, caste, and faction subtypes/mechanics (including repeated modifications and faction/rank rules)
-
 #### 4. Era Rules & Historical Transitions
 
-* **Blockers**
-	* Missing early affiliation packages and `F12`-deferred economic adjustments
-* Star League (`2750`) remaining items: Holdouts after `2779`, Stage 3 `Land-Air 'Mech Training`, `DOME` field-level predicates, and `F12`-deferred economic adjustments.
-
-#### 5. Standalone Items (No Real Batching)
-
-* **Blockers**
-
-	* `F12`: Post-character-creation advancement modeling
-	* Independent sourcing for archetype packages/scoring
-
-* `F12`: Post-character-creation advancement modeling (including post-creation Tech Empathy and Gremlins Technician XP modifiers)
-* `archetypes.json`: Independent sourcing for archetype packages and scoring beyond application guidance
+- Reconcile Star League holdouts after 2779, Land-Air ’Mech Training and DOME Field requirements against the current catalog.
 
 ## Verification and working state
 

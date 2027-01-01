@@ -250,6 +250,14 @@ Let players pick an archetype (for example MechWarrior, tech or scout) to guide 
 
 **Rules source:** *A Time of War Companion*, See pg. 59 (book pg. 77).
 
+## Points-only creation and era economy (F12)
+
+**Status:** Deferred. Keep these distinct from the existing life-event calculator.
+
+- [Points-only creation](../atow-transcripts/rules/atimeofwar/character-creation.md#points-only-character-creation-alternativeoptional): allow direct XP purchases without Life Modules, retaining prerequisite, balance and save checks. Depends on general wrap-up purchases (F11).
+- Economy: apply dated currency conversions, salary and Wealth-derived resources to equipment purchases, not the character XP ledger. Track availability and unit tables with Equipment and Vehicles.
+- Apply [aging](#character-aging) separately from starting XP; advancement-only effects do not modify creation awards.
+
 ## Character aging
 
 **Status:** Deferred.

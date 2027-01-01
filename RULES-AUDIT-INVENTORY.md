@@ -534,3 +534,5 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 - F09 — **Partial — final-adjustment UI deferred**: FM:3085 p. 242: Vehicle Level exchange now conserves net XP and retains Custom Vehicle. Both GM Compulsion levels are XP-neutral in the ledger. Persisted GM assignment and Republic exchange controls remain in the wrap-up backlog; vehicle selection depends on F08 identities.
 
 - F11 — **Deferred**: Use the existing [specialties](./BACKLOG.md#skill-specialties) and [wrap-up](./BACKLOG.md#wrap-up-purchases-and-adjustments) tracks. A specialty parameter cannot record separate 20 XP addition and removal charges or GM approval. Natural Aptitude is purchasable, not a general new-Trait picker.
+
+- F12 — **Deferred**: Full points-only creation requires direct spending without stages (F11); F10 only calculates life events. Aging is separate from starting XP. Currency, salary, Wealth, availability and unit tables belong to equipment and economy, not affiliation awards. See [backlog](./BACKLOG.md#points-only-creation-and-era-economy-f12).
