@@ -17,18 +17,21 @@ describe('F08 trait identities and restrictions', () => {
     expect(validateNaturalAptitude(rules.catalog, {
       Stat: 'trait:natural-aptitude',
       Params: { skill: 'skill:perception' },
-      Quantity: 300,
     })).toEqual([]);
     expect(validateNaturalAptitude(rules.catalog, {
       Stat: 'trait:natural-aptitude',
       Params: { skill: 'skill:gunnery' },
-      Quantity: 300,
     })).toEqual(['Natural Aptitude for skill:gunnery requires a subskill']);
     expect(validateNaturalAptitude(rules.catalog, {
       Stat: 'trait:natural-aptitude',
       Params: { skill: 'skill:gunnery', subskill: 'mech' },
-      Quantity: 300,
     })).toEqual([]);
+  });
+
+  it.each([' ', 'unknown'])('rejects invalid Gunnery aptitude subskill "%s"', subskill => {
+    expect(validateNaturalAptitude(rules.catalog, {
+      Stat: 'trait:natural-aptitude', Params: { skill: 'skill:gunnery', subskill },
+    })).not.toEqual([]);
   });
 
   it('validates distinct identity parameters for multi-instance traits such as Rank and Alternate ID', () => {

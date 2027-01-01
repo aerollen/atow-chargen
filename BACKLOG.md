@@ -175,6 +175,8 @@ Summarize a character's alternate identities, titles, relationships and assets.
 ### Acceptance criteria
 
 - Summaries reflect the character's current traits.
+- Capture Rank organization, Alternate ID and implant location separately from XP installments. Apply identity and implant-slot checks to the resulting instances, not to individual awards (F08).
+- Map faction grades and titles to cited tables; keep uncited mappings manual.
 - Users can enter names and notes for each entry.
 - Entries persist through JSON save and load.
 

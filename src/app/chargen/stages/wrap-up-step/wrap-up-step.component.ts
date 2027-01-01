@@ -7,6 +7,7 @@ import { Requirement } from '../../../rules-engine/rules-data';
 import { RulesService } from '../../../rules-engine/rules.service';
 import { TagId } from '../../../rules-engine/tags/tags';
 import { XpLedger, matches } from '../../../rules-engine/xp';
+import { validateNaturalAptitude } from '../../../rules-engine/trait-identities';
 import { disclosure } from '../../../utils/disclosure';
 import { requirementsForDisplay } from '../../../utils/reqs/requirements';
 import type { StatDirection, WrapUpStatRow } from './wrap-up-stat-row.component';
@@ -127,13 +128,8 @@ export class WrapUpStepComponent implements OnChanges {
     choice: { Stat: 'trait:natural-aptitude', Params: { skill: { Choose: true } } } satisfies StatRef,
 
     purchase: (ref: StatRef) => {
-      const skill = ref.Params?.['skill'];
-      if (ref.Stat !== 'trait:natural-aptitude' || typeof skill !== 'string' || !skill.startsWith('skill:')) return;
-      const domain = this.rules.catalog.param(skill as StatId, 'subskill');
-      const subskill = ref.Params?.['subskill'];
-      if (domain?.Required && (typeof subskill !== 'string' || !subskill.trim())) return;
-      if (typeof subskill === 'string' && this.rules.catalog.validate({ Stat: skill as StatId, Params: { subskill } }, 'Skill').length) return;
-      if (this.rules.catalog.validate(ref, 'Natural Aptitude').length || this.effectiveLedger.xp(ref) > 0) return;
+      if (ref.Stat !== 'trait:natural-aptitude' || validateNaturalAptitude(this.rules.catalog, ref).length) return;
+      if (this.effectiveLedger.xp(ref) > 0) return;
       const count = this.effectiveLedger.all.filter(({ Ref }) => Ref.Stat === 'trait:natural-aptitude' && (this.effectiveLedger.level(Ref) ?? 0) > 0).length;
       if (count >= this.effectiveLedger.attributeState('attribute:intelligence').effective) return;
       const level = this.rules.catalog.validLevels(ref)?.filter(value => value > 0).sort((a, b) => a - b)[0];

@@ -1,4 +1,4 @@
-import { Catalog, StatId } from './catalog';
+import { Catalog, isResolved, isStatId, StatRef } from './catalog';
 import { Award } from './experience';
 
 export type ImplantLimb = 'left-arm' | 'right-arm' | 'left-leg' | 'right-leg';
@@ -25,14 +25,18 @@ export function validateImplantSlots(slots: readonly ImplantSlot[]): string[] {
 }
 
 /** Core p. 121: Natural Aptitude requires one Subskill where the target skill uses subskills. */
-export function validateNaturalAptitude(catalog: Catalog, award: Award): string[] {
-  if (award.Stat !== 'trait:natural-aptitude') return [];
-  const skill = award.Params?.['skill'];
-  if (!skill) return [];
-  const needsSubskill = catalog.params(skill as StatId).some(([name, domain]) => name === 'subskill' && domain.Required);
-  return needsSubskill && !award.Params?.['subskill']
-    ? [`Natural Aptitude for ${skill} requires a subskill`]
-    : [];
+export function validateNaturalAptitude(catalog: Catalog, ref: StatRef): string[] {
+  if (ref.Stat !== 'trait:natural-aptitude') return [];
+  const skill = ref.Params?.['skill'];
+  if (!isResolved(ref) || typeof skill !== 'string' || !isStatId(skill) || !skill.startsWith('skill:'))
+    return ['Natural Aptitude requires a specific skill'];
+  const subskill = ref.Params?.['subskill'];
+  if (catalog.param(skill, 'subskill')?.Required && (typeof subskill !== 'string' || !subskill.trim()))
+    return [`Natural Aptitude for ${skill} requires a subskill`];
+  return [
+    ...catalog.validate(ref, 'Natural Aptitude'),
+    ...(typeof subskill === 'string' ? catalog.validate({ Stat: skill, Params: { subskill } }, 'Skill') : []),
+  ];
 }
 
 /** Core pp. 111, 123: multi-instance traits like Rank and Alternate ID require distinct identities. */

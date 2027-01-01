@@ -10,6 +10,8 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 ## Completed
 
+- F08 — **Partial — identity UI deferred**: Wrap-up uses the shared Natural Aptitude validator, including the target Skill’s subskill domain. Rank organization, Alternate ID and implant slot inputs need persisted identity data; separate XP awards can belong to one identity and must not be treated as duplicates. See the identities backlog.
+
 - F04 — **Partial — manual classification deferred**: Core pp. 74, 80 and errata v4.0 do not map careers to Fields or classify every Trait and Skill for Think Tank. Keep the displayed GM checks; do not infer combat status from Field membership. Postgraduate Studies requires at least 100 XP across at most four University Field skills.
 
 - F02 — **Verified for bundled grants**: All 15 module Field tag occurrences have explicit awards. Sibko rebate and acquired-skill tests cover both module and option rows. School and Field requirements survive selection for final validation, including Officer Training O1. Incomplete records stay manual; M20 covers undefined pools.
@@ -271,7 +273,7 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 **F10:** [Companion pp. 76–77](../atow-transcripts/rules/atimeofwar/character-creation.md#random-life-events-table) uses starting XP, named affiliations and tags through the rolling stage. Event XP changes stats, not the spending pool. Vitals includes a separate single-roll points-only calculator. Full points-only creation is F12.
 
-**Next: F08 — identity validation.**
+**Next: F09 — post-Jihad adjustments.**
 
 **Status reconciliation:** N03 covers all 20 Golden Century entries (18 picker choices) using core Fields under continuity. F06 covers birth-year phenotype effects. F05 date selection is complete: campaign profiles, Nova Cat caste restrictions, Rasalhague continuity (A11), birth effects and training entry are covered. F10 covers named life-event modifiers and the eleven points-only calculator rates; full points-only creation stays in F12. F13 still needs Canopus and independent Rasalhague development evidence; secondary sources may clarify these dates.
 
@@ -394,13 +396,13 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 - **F01 historical classification:** Steel Viper returns to Homeworld after the report ends. Hell’s Horses retains the Homeworld +100 cancellation through 3069 and switches to Invading in 3070. Snow Raven uses core XP from 3063 but switches parent at the FM:3085 formation date (3075), not the Outworlds replacement listing (3073). The Clansman redirect still starts in 3081. Both moves use provisional annual proxies; tests check one parent per Clan, awards and restoration.
   - Keep classification separate from XP. [Steel Viper's 3061 expulsion](https://www.sarna.net/wiki/3061) did not end its printed Invading package early. [Hell's Horses migration](https://www.sarna.net/wiki/Clan_Hell%27s_Horses) began in 3070; [Snow Raven contact](https://www.sarna.net/wiki/Raven_Alliance) in 3063 was not an affiliation change. Core (3rd printing, PDF page 26) lists both among the seven territorial Clans by 3075. These are historical bounds, not explicit picker cutoffs.
 
-- **Trait identities (F08):** Rules-engine validators (`trait-identities.ts`) implemented; UI and faction-specific rank/title tables remain deferred in [BACKLOG.md](./BACKLOG.md#identities-titles-relationships-and-assets).
+- **Trait identities (F08):** Rules-engine validators (`trait-identities.ts`) implemented; Natural Aptitude wired into wrap-up; identity inputs and faction-specific rank/title tables remain deferred in [BACKLOG.md](./BACKLOG.md#identities-titles-relationships-and-assets).
 - **Clans and phenotypes (F01):** Historical caste transitions. Preserve S09/S11; TankWarrior decision: use birth >= 3107, not a flat 3123 campaign gate. At age 16 the first eligible campaign is 3123; age 21 requires 3128. [Sarna](https://www.sarna.net/wiki/TankWarrior) led to ER:3145 p. 125 (first cohort 3106, public debut 3126), distinct from the eligibility rule on p. 189. [Alternatives](./BACKLOG.md#tankwarrior-eligibility-alternatives-f01) deferred. Campaign ruling implemented: Trueborn Sibko offers TankWarriors the core p. 68 Cavalry Field (five skills at +50, 10 rebate each) alongside Clan Basic Training, without Freeborn vehicle or flexible XP. Trueborn cost and required Stage 4 remain; 3123 is an age threshold, not guaranteed completion. The Hell’s Horses overlay requires Trueborn and standard Elemental or MechWarrior. Clan Cavalry aptitude uses the chosen Field skills; its TN modifier is suppressed before 3135. Picker, XP, rebate and restore tested at 3134–3136.
 - **Character-wide effects (F09):** Rules-engine helpers (`era-effects.ts`) implemented; character-UI wiring remains optional. Allocation limits are already verified.
 - **Field follow-up (M20, F02, F04):** Cloister pools resolved Clan Basic Training and Warrior branch skills, clearing invalidated picks. Keep ambiguous Solaris Tech and Clan Warrior Fields, Civilian Job career relevance and Think Tank classifications manual. Core line 3955 concerns optional Field purchases, not a retroactive minimum after Washout.
 - **Source gaps and deferred scope:** Keep F11–F12 (specialties, new trait purchases, aging, points-only and equipment/economy) separate from rules corrections.
 
-**Open audit inventory:** 4 tracked findings: F08, F09, F11, F12. See [dispositions](./RULES-AUDIT.md) for blocked and deferred work.
+**Open audit inventory:** 3 tracked findings: F09, F11, F12. See [dispositions](./RULES-AUDIT.md) for blocked and deferred work.
 
 ### Further Breakdown
 
