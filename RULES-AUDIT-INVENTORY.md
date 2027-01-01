@@ -526,3 +526,5 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 - M20 — **Partial — source-blocked**: Core pp. 75, 85 and Solaris VII Games, core errata v4.0: no conversion of three Warrior Fields to individual awards or exhaustive Tech Field list found. Retain the disclosed three distinct +25 Skill interpretation and manual Tech review. Officer Training is excluded from the resolved Military pool.
 
 - F02 — **Verified for bundled grants**: All 15 module Field tag occurrences have explicit awards. Sibko rebate and acquired-skill tests cover both module and option rows. School and Field requirements survive selection for final validation, including Officer Training O1. Incomplete records stay manual; M20 covers undefined pools.
+
+- F04 — **Partial — manual classification deferred**: Core pp. 74, 80 and errata v4.0 do not map careers to Fields or classify every Trait and Skill for Think Tank. Keep the displayed GM checks; do not infer combat status from Field membership. Postgraduate Studies requires at least 100 XP across at most four University Field skills.
