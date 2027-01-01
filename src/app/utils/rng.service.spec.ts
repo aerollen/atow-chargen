@@ -5,7 +5,7 @@ import { AppModule } from '../app.module';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-describe('RngService', () => {
+describe('die rolls', () => {
   let service: RngService;
 
   beforeEach(() => {

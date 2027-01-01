@@ -1,12 +1,28 @@
 <div>
   <app-stage0-aff #aff data-reveal-source
+    [showRequirement]="!isDarkCaste"
     [affiliations]="affiliations"
     (affiliationChanged)="onAffiliationChanged()"
     (choice)="checkForComplete()" />
 
-  <app-stage0-subaff #subaff
+  <app-stage0-subaff #subaff [year]="currentYear"
+    [parentPicks]="aff.picks"
+    [unavailableLanguages]="unavailableLanguages"
     [subaffiliations]="aff.currentAffiliation?.Subaffiliations ?? []"
     [bindings]="aff.currentAffiliation?.Bindings ?? {}"
     (subaffiliationChanged)="onSubaffiliationChanged()"
     (choice)="checkForComplete()" />
+
+  <app-stage0-subaff #overlay [year]="currentYear" selectorId="caste" [label]="overlayLabel"
+    [parentPicks]="overlayPicks"
+    [subaffiliations]="overlays"
+    [bindings]="bindings"
+    (subaffiliationChanged)="onOverlayChanged()"
+    (choice)="checkForComplete()" />
+  @if (serviceThrough; as end) {
+    <label [class.incomplete]="!serviceYearValid">ProtoMech service entry ({{ serviceFrom }}–{{ end }})
+      <input type="number" [min]="serviceFrom" [max]="end" required
+        [(ngModel)]="serviceYear" (ngModelChange)="checkForComplete()" />
+    </label>
+  }
 </div>

@@ -1,9 +1,7 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
-import { StatRef } from '../../../../rules-engine/catalog';
-import { Award, AwardChange, bindExperience, bindRequirement, experienceTotal } from '../../../../rules-engine/experience';
-import { Experience, Requirement } from '../../../../rules-engine/rules-data';
+import { Award, AwardChange } from '../../../../rules-engine/experience';
+import { AffiliationBenefits, repeatedLanguage } from '../../../../rules-engine/affiliation-benefits';
 import { PrimaryAffiliation } from '../../../../rules-engine/rules';
-import { resolveBindings } from '../../../../rules-engine/xp';
 import { ExpComponent } from '../../../../utils/exp/exp.component';
 
 @Component({
@@ -14,7 +12,20 @@ import { ExpComponent } from '../../../../utils/exp/exp.component';
   standalone: false
 })
 export class AffComponent {
-  @Input({ required: true }) affiliations!: PrimaryAffiliation[];
+  @Input() order = false;
+  @Input() requiredOrder = false;
+  @Input() showRequirement = true;
+
+  private items: PrimaryAffiliation[] = [];
+  @Input({ required: true }) set affiliations(value: PrimaryAffiliation[]) {
+    const id = this.currentAffiliation?.Id;
+    this.items = value;
+    if (id) {
+      const index = value.findIndex(item => item.Id === id);
+      this.currentAffiliationIndex = index < 0 ? undefined : index;
+    }
+  }
+  get affiliations(): PrimaryAffiliation[] { return this.items; }
   @Output() affiliationChanged = new EventEmitter<PrimaryAffiliation | undefined>();
   @Output() choice = new EventEmitter<AwardChange>();
 
@@ -30,30 +41,20 @@ export class AffComponent {
     return this.exp?.experience ?? [];
   }
 
+  get picks(): Award[] {
+    return this.exp?.pickChoices?.toArray().flatMap(pick => pick.experience) ?? [];
+  }
+
+  get duplicateLanguage(): boolean {
+    return repeatedLanguage(this.picks);
+  }
+
   get isComplete(): boolean {
-    return !!this.currentAffiliation && (this.exp?.isComplete ?? false);
+    return !!this.currentAffiliation && (this.exp?.isComplete ?? false) && !this.duplicateLanguage;
   }
 
-  /** The chosen affiliation's prerequisite, with its bindings filled. */
-  get affiliationReq(): Requirement | undefined {
-    const affiliation = this.currentAffiliation;
-    return affiliation?.Prereq && bindRequirement(affiliation.Prereq, affiliation.Bindings ?? {});
-  }
-
-  get currentExperience(): Experience[] {
-    const affiliation = this.currentAffiliation;
-    return affiliation ? bindExperience(affiliation.Experience, affiliation.Bindings ?? {}) : [];
-  }
-
-  get currentFlexibleExperience(): { Quantity: number, Options: StatRef[] } | undefined {
-    const affiliation = this.currentAffiliation;
-    const flexible = affiliation?.FlexibleExperience;
-    if (!affiliation || !flexible) return undefined;
-    return { Quantity: flexible.Quantity, Options: flexible.Options.map(ref => resolveBindings(ref, affiliation.Bindings ?? {})) };
-  }
-
-  get affSubTotal(): number {
-    return experienceTotal(this.currentAffiliation?.Experience ?? []);
+  get benefits(): AffiliationBenefits | undefined {
+    return this.currentAffiliation && new AffiliationBenefits(this.currentAffiliation);
   }
 
   currentAffiliationChanged(): void {

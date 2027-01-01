@@ -2,23 +2,22 @@
   <strong>Available XP Pool:</strong> {{ remainingXpPool }} XP
 </div>
 
-<h2><button class="panel-toggle" type="button" aria-label="Attribute section" aria-controls="wrapup-attributes" [attr.aria-expanded]="!collapsedSections.has('attributes')" (click)="toggleSection('attributes')">{{ collapsedSections.has('attributes') ? '▸' : '▾' }}</button>Attribute Requirements and Experience</h2>
-<div class="atts" id="wrapup-attributes" [hidden]="collapsedSections.has('attributes')">
-  @for (item of AttributeSummaries; track item.key) {
-    <app-wrap-up-stat-row [row]="statRow(item)" (adjustment)="adjustRow($event)" />
-  }
-</div>
-
-<h2><button class="panel-toggle" type="button" aria-label="Skill section" aria-controls="wrapup-skills" [attr.aria-expanded]="!collapsedSections.has('skills')" (click)="toggleSection('skills')">{{ collapsedSections.has('skills') ? '▸' : '▾' }}</button>Skill Requirements and Experience</h2>
-<div class="atts" id="wrapup-skills" [hidden]="collapsedSections.has('skills')">
-  @for (item of SkillSummaries; track item.key) {
-    <app-wrap-up-stat-row [row]="statRow(item)" (adjustment)="adjustRow($event)" />
-  }
-</div>
-
-<h2><button class="panel-toggle" type="button" aria-label="Trait section" aria-controls="wrapup-traits" [attr.aria-expanded]="!collapsedSections.has('traits')" (click)="toggleSection('traits')">{{ collapsedSections.has('traits') ? '▸' : '▾' }}</button>Trait Requirements and Experience</h2>
-<div class="atts" id="wrapup-traits" [hidden]="collapsedSections.has('traits')">
-  @for (item of TraitSummaries; track item.key) {
-    <app-wrap-up-stat-row [row]="statRow(item)" (adjustment)="adjustRow($event)" />
-  }
-</div>
+@for (section of sections; track section.id) {
+  <h2>
+    <button class="panel-toggle" type="button" [attr.aria-label]="section.kind + ' section'"
+      [attr.aria-controls]="section.id" [attr.aria-expanded]="section.expanded()"
+      (click)="section.toggle()">{{ section.indicator() }}</button>{{ section.kind }} Requirements and Experience
+  </h2>
+  <div class="atts" [id]="section.id" [hidden]="!section.expanded()">
+    @if (section.kind === 'Trait') {
+      <button type="button" (click)="naturalAptitude.toggle()">Add Natural Aptitude</button>
+      @if (naturalAptitude.expanded()) {
+        <app-stat-choice #newAptitude [ref]="naturalAptitude.choice" [quantity]="0" [showQuantity]="false" />
+        <button type="button" [disabled]="!newAptitude.isComplete" (click)="naturalAptitude.purchase(newAptitude.filled)">Purchase aptitude</button>
+      }
+    }
+    @for (item of section.items; track item.key) {
+      <app-wrap-up-stat-row [row]="item" />
+    }
+  </div>
+}

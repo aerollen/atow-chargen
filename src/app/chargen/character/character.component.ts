@@ -1,20 +1,26 @@
-import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Input, QueryList, ViewChild, ViewChildren, inject } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, QueryList, ViewChild, ViewChildren, inject } from '@angular/core';
+import { disclosure } from '../../utils/disclosure';
 import { Character } from '../../character/character';
+import { Rank } from '../../character/rank';
 import { kindOf } from '../../rules-engine/catalog';
 import { EvaluationContext, decideConditions, isSatisfied } from '../../rules-engine/evaluate';
 import { Award, resolveExperience, toAward } from '../../rules-engine/experience';
 import { SuggestedModifier, lifeEventModifiers } from '../../rules-engine/life-events';
-import { BirthContext, selectedPhenotype } from '../../rules-engine/phenotypes';
+import { BirthContext, fieldAptitudeModifier, selectedPhenotype } from '../../rules-engine/phenotypes';
+import { naturalAptitudeApplies } from '../../rules-engine/natural-aptitude';
 import { Requirement } from '../../rules-engine/rules-data';
-import { RulesService } from '../../rules-engine/rules.service';
+import { comStarMilitaryAwards } from '../../rules-engine/affiliation-benefits';
+import { externalService, isOrder, isProtoMechTraining } from '../../rules-engine/rules';
+import { GOLDEN_CENTURY, RulesService } from '../../rules-engine/rules.service';
 import { TagId } from '../../rules-engine/tags/tags';
 import { XpLedger } from '../../rules-engine/xp';
 import { requirementsForDisplay } from '../../utils/reqs/requirements';
-import { Affiliation, affiliationBindings, affiliationTags } from '../stages/affiliation';
-import { availableModules, moduleFits, ModuleStageComponent } from '../stages/module-stage/module-stage.component';
+import { Affiliation } from '../stages/affiliation';
+import { availableModules, clanWarriorFieldPicksValid, moduleFits, ModuleStageComponent } from '../stages/module-stage/module-stage.component';
 import { Year } from '../../rules-engine/year';
-import { availableChoices, stageContext, StageComponent } from '../stages/stage';
-import { schoolCanStart } from '../stages/stage3/stage3.component';
+import { stageContext, StageComponent } from '../stages/stage';
+import { schoolCanStart, Stage3Component } from '../stages/stage3/stage3.component';
+import { Schooling } from '../stages/stage3/schooling';
 import { Stage0Component } from '../stages/stage0/stage0.component';
 import { VitalsComponent } from './vitals/vitals.component';
 import { SAVED_FORMAT, SAVED_VERSION, SavedCharacter, within } from '../../character/saved';
@@ -30,13 +36,21 @@ export type RealLifeStage = { id: number, stage: 3 | 4, previous: StageComponent
  */
 @Component({
   selector: 'app-character',
+  providers: [{ provide: GOLDEN_CENTURY, useFactory: () => {
+    const owner = inject(CharacterComponent);
+    return () => owner.character.goldenCentury;
+  } }],
   templateUrl: './character.component.html',
   styleUrls: ['./character.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class CharacterComponent implements AfterViewInit {
-  summaryExpanded = true;
+  readonly summary = {
+    ...disclosure(true),
+    experience: disclosure(true),
+    requirements: disclosure(true),
+  };
   @Input({ required: true }) character!: Character;
 
   @ViewChild('vitals') vitals?: VitalsComponent;
@@ -44,14 +58,11 @@ export class CharacterComponent implements AfterViewInit {
   @ViewChild('stageOne') stageOne?: ModuleStageComponent;
   @ViewChild('stageTwo') stageTwo?: ModuleStageComponent;
   @ViewChildren('realLife') realLife?: QueryList<StageComponent>;
-  @ViewChild('itemizedExp') itemizedExp!: ElementRef<HTMLInputElement>;
-  @ViewChild('itemizedReqs') itemizedReqs!: ElementRef<HTMLInputElement>;
   @ViewChild('wrapUpStep') wrapUpStep?: WrapUpStepComponent;
 
   /** Stages 3 and 4, oldest first. */
   RealLife: RealLifeStage[] = [];
-  private wrapupOpened = false;
-  private selectedRiverTab: 'stages' | 'wrapup' = 'stages';
+  ghostBearPilotSkill?: string;
   private nextId = 0;
   private ledgerCache?: { key: string, ledger: XpLedger };
   private experienceCache?: { ledger: XpLedger, experience: Award[] };
@@ -60,17 +71,45 @@ export class CharacterComponent implements AfterViewInit {
 
   private readonly ref = inject(ChangeDetectorRef);
   private readonly rules = inject(RulesService);
+  private readonly schooling = new Schooling(this.rules);
 
-  get hasWrapupTab(): boolean {
-    if (!this.readyForWrapupStep) {
-      this.wrapupOpened = false;
-      this.selectedRiverTab = 'stages';
-    }
-    return this.wrapupOpened;
-  }
+  readonly tabs = this.createTabs();
 
-  get activeRiverTab(): 'stages' | 'wrapup' {
-    return this.hasWrapupTab ? this.selectedRiverTab : 'stages';
+  private createTabs() {
+    // No selection means Life Path alone, before Wrap-up has opened.
+    let selected: 'stages' | 'wrapup' | undefined;
+    const selection = () => {
+      if (selected && !this.readyForWrapupStep) selected = undefined;
+      return selected;
+    };
+
+    const tab = (id: 'stages' | 'wrapup', label: string) => ({
+      label,
+
+      get active() { return (selection() ?? 'stages') === id; },
+
+      select: () => {
+        if (id === 'wrapup' && !this.readyForWrapupStep) return;
+        if (id === 'wrapup' || selection()) selected = id;
+        this.ref.detectChanges();
+      },
+    });
+    const stages = tab('stages', 'Life Path');
+    const wrapup = tab('wrapup', 'Wrap-up');
+
+    return {
+      stages,
+      wrapup,
+      items: [stages, wrapup],
+
+      get visible() { return selection() !== undefined; },
+
+      close() {
+        const wasOpen = selected !== undefined;
+        selected = undefined;
+        return wasOpen;
+      },
+    };
   }
 
   ngAfterViewInit(): void {
@@ -84,6 +123,27 @@ export class CharacterComponent implements AfterViewInit {
       .filter((stage): stage is StageComponent => !!stage);
   }
 
+  universitySkillsThrough(previous: StageComponent): Award[] {
+    const stages = this.stages;
+    const end = stages.indexOf(previous);
+    return stages.slice(0, end + 1).flatMap(stage => stage instanceof Stage3Component ? stage.universityFieldSkills : []);
+  }
+
+  internshipSkillsThrough(previous: StageComponent): Award[] {
+    const stages = this.stages;
+    return stages.slice(0, stages.indexOf(previous) + 1).flatMap(stage => stage instanceof Stage3Component ? stage.internshipFieldSkills : []);
+  }
+
+  careerFieldsThrough(previous: StageComponent): Award[][] {
+    const stages = this.stages;
+    return stages.slice(0, stages.indexOf(previous) + 1).flatMap(stage => stage instanceof Stage3Component ? stage.acquiredFieldSkills : stage instanceof ModuleStageComponent ? stage.acquiredFieldGroups.map(group => group.skills) : []);
+  }
+
+  careerFieldIdsThrough(previous: StageComponent): TagId[] {
+    const stages = this.stages;
+    return stages.slice(0, stages.indexOf(previous) + 1).flatMap(stage => stage instanceof Stage3Component ? stage.acquiredFieldIds : stage instanceof ModuleStageComponent ? stage.acquiredFieldGroups.map(group => group.id) : []);
+  }
+
   /** The stage a new real-life stage would follow. */
   get latestStage(): StageComponent | undefined {
     return this.realLife?.last ?? this.stageTwo;
@@ -91,29 +151,15 @@ export class CharacterComponent implements AfterViewInit {
 
   /** The character's affiliation at the end of its latest stage. */
   get currentAffiliation(): Affiliation | undefined {
-    const stages = this.stages;
-    return stages.length ? stages[stages.length - 1].currentAffiliation : this.stageZero?.currentAffiliation;
+    return this.character?.currentAffiliation(this.stageZero, this.stages)
+      ?? (this.stages.length ? this.stages[this.stages.length - 1].currentAffiliation : this.stageZero?.currentAffiliation);
   }
 
   /* ---------- experience ---------- */
 
-  /**
-   * XP from the affiliations the character has held. It starts as stage 0's;
-   * each stage that changes affiliation keeps a share of that and adds a share
-   * of the new affiliation's, as the rule files set for the stage
-   * (`Change.Experience`). A stage they don't list adds no affiliation XP.
-   */
   get affiliationExperience(): Award[] {
-    if (!this.stageZero?.currentAffiliation) return [];
-    const scale = (awards: Award[], share: number) => share === 0 ? [] :
-      awards.map(award => ({ ...award, Quantity: Math.floor(award.Quantity * share) }));
-    let held = this.stageZero.affiliationExperience;
-    for (const stage of this.stages) {
-      const share = this.rules.affiliationChangeXp(stage.stage);
-      const changed = stage.currentAffiliation.primary.Id !== stage.affiliation.primary.Id;
-      if (share && changed) held = [...scale(held, share.Held), ...scale(stage.affiliationExperience, share.New)];
-    }
-    return held;
+    const hasPenalty = Boolean(this.serviceDescription && (this.character?.joinedExternalService || this.joinedComStar));
+    return this.character?.affiliationExperience(this.rules, this.stageZero, this.stages, hasPenalty) ?? [];
   }
 
   private get baseAwards(): SourcedAward[] {
@@ -121,17 +167,8 @@ export class CharacterComponent implements AfterViewInit {
   }
 
   private get sourcedBaseAwards(): SourcedAward[] {
-    const source = (awards: Award[], provenance: string): SourcedAward[] =>
-      awards.map(award => ({ ...award, source: provenance }));
-    const awards = [
-      ...source(this.stageZero?.experience ?? [], this.stageZero?.title ?? 'Character defaults'),
-      ...source(this.affiliationExperience, this.stageZero?.title ?? 'Affiliation experience'),
-      ...this.stages.flatMap(stage => source(stage.experience, stage.title))
-    ];
-    const selection = this.rules.catalog.data.Phenotypes?.Selection;
-    // An explicit step-0 choice supersedes the legacy zero-XP module picker.
-    return selection && this.stageZero?.selectedPhenotype
-      ? [...awards.filter(award => award.Stat !== selection.Stat), ...source(this.stageZero.phenotypeAward, this.stageZero.title)] : awards;
+    const hasPenalty = Boolean(this.serviceDescription && (this.character?.joinedExternalService || this.joinedComStar));
+    return this.character?.sourcedBaseAwards(this.rules, this.stageZero, this.stages, hasPenalty) ?? [];
   }
 
   private get awards(): Award[] {
@@ -156,8 +193,8 @@ export class CharacterComponent implements AfterViewInit {
 
   get birthContext(): BirthContext | undefined {
     if (!this.vitals) return undefined;
-    return { year: this.vitals.yearOfBirth, context: { registry: this.rules.tags,
-      tags: [...affiliationTags(this.stageZero?.currentAffiliation), ...(this.stageOne?.grantedTags ?? [])], known: 'all',
+    return { year: this.vitals.age.yearOfBirth, context: { registry: this.rules.tags,
+      tags: [...(this.stageZero?.birthAffiliation?.tags() ?? []), ...(this.stageOne?.grantedTags ?? [])], known: 'all',
       stats: { catalog: this.rules.catalog, totals: XpLedger.fromAwards(this.rules.catalog, [...(this.stageZero?.experience ?? []), ...(this.stageOne?.experience ?? [])]).totals } } };
   }
 
@@ -174,6 +211,47 @@ export class CharacterComponent implements AfterViewInit {
 
   get TotalExp(): number {
     return this.ledger.total;
+  }
+
+  get serviceDescription() {
+    const birth = this.stageZero?.birthAffiliation;
+    return birth && externalService(birth.primary, birth.subaffiliation);
+  }
+
+  private get joinedComStar(): boolean {
+    return !!this.serviceDescription?.comStar &&
+      ((this.stageZero?.currentAffiliation?.tags() ?? []).includes('affiliation:comstar') ||
+       this.stages.some(stage => stage.currentAffiliation.tags().includes('affiliation:comstar')));
+  }
+
+  get ghostBearPilotSkills() {
+    if (!this.stageTwo?.grantedTags.includes('field:clan-aerospace-warrior') ||
+        !(this.stageZero?.birthAffiliation?.tags() ?? []).includes('affiliation:clan-ghost-bear') ||
+        this.ledger.phenotype.fieldAptitudeField !== 'field:clan-mechwarrior') return undefined;
+    // Golden Century, Clan Notes: substitute only an existing aptitude, using the Sibko Field's rules year.
+    const grant = this.stageTwo.currentOption?.FieldAwards?.find(g => g.Field === 'field:clan-aerospace-warrior');
+    return grant && this.rules.grantedField(grant).Skills.flatMap(s => 'Stat' in s ? [{ key: this.rules.catalog.key(s), label: this.rules.catalog.label(s) }] : []);
+  }
+
+  aptitudeModifier(award: Award): number | undefined {
+    const skills = this.ghostBearPilotSkills;
+    if (skills) return skills.some(s => s.key === this.ghostBearPilotSkill && s.key === this.rules.catalog.key(award)) ? -1 : 0;
+    const year = this.vitals?.age.startingYear;
+    if (year === undefined) return 0;
+    const phenotype = this.ledger.phenotype;
+    const chosen = phenotype.fieldAptitudeField === 'field:clan-cavalry'
+      ? this.stageTwo?.acquiredFieldGroups.find(group => group.id === phenotype.fieldAptitudeField)?.skills : undefined;
+    return fieldAptitudeModifier(phenotype, this.rules.fields(year), award, chosen);
+  }
+
+  naturalAptitude(award: Award): boolean {
+    return naturalAptitudeApplies(this.rules.catalog, this.ledger, award);
+  }
+
+  get aptitudeUnresolved(): boolean {
+    const aptitude = this.ledger.phenotype;
+    const year = this.vitals?.age.startingYear;
+    return !!aptitude.fieldAptitude && (year === undefined || !this.rules.fields(year).some(field => field.Id === aptitude.fieldAptitudeField));
   }
 
   /** XP by stat, by kind and then in catalog order. */
@@ -195,16 +273,30 @@ export class CharacterComponent implements AfterViewInit {
     return this.experienceCache.experience;
   }
 
-  /** XP from random life events, which doesn't count towards the life-event XP modifier. */
+  /** Signed event XP is included in the ledger but must not consume or replenish the pool. */
   private get lifeEventExperience(): number {
     return this.stages.flatMap(stage => stage.rle?.experience ?? []).reduce((total, award) => total + award.Quantity, 0);
   }
 
   /* ---------- tags ---------- */
 
-  /** Tags every stage's choices grant, besides affiliations'. */
+  /** Character choices, besides affiliations. */
   get grantedTags(): TagId[] {
-    return this.stages.flatMap(stage => stage.grantedTags);
+    const tags = this.stages.flatMap(stage => stage.grantedTags);
+    if (this.character?.rankTrack) tags.push(`rank:${this.character.rankTrack}`);
+    return tags;
+  }
+
+  get hasOfficerTraining(): boolean {
+    return this.grantedTags.includes('field:officer-training');
+  }
+
+  get rankLevel(): number {
+    return this.ledger.level({ Stat: 'trait:rank' }) ?? 0;
+  }
+
+  get rank(): Rank {
+    return new Rank(this.character?.rankTrack, this.rankLevel, this.hasOfficerTraining);
   }
 
   /** The tags a stage and the stages before it grant: what the next stage starts with. */
@@ -213,14 +305,15 @@ export class CharacterComponent implements AfterViewInit {
   }
 
   /** The life-event roll modifiers for a stage starting in a year with an affiliation. */
-  modifiersFor(year: Year | undefined, affiliation: Affiliation | undefined): SuggestedModifier[] {
+  modifiersFor(year: Year | undefined, affiliation: Affiliation | undefined, stage: StageComponent): SuggestedModifier[] {
     if (year === undefined) return [];
     const context: EvaluationContext = {
       registry: this.rules.tags,
-      tags: [...this.grantedTags, ...affiliationTags(affiliation)],
-      known: 'all'
+      tags: [...this.tagsThrough(stage), ...(affiliation?.tags() ?? [])],
+      known: 'all',
+      years: { birth: this.vitals?.age.yearOfBirth, module: year, campaign: this.vitals?.age.startingYear }
     };
-    return lifeEventModifiers(this.rules.lifeEventModifiers(year), context, this.TotalExp - this.lifeEventExperience);
+    return lifeEventModifiers(this.rules.lifeEventModifiers(year), context, this.vitals?.targetExperience ?? this.rules.vitals.TargetExperience);
   }
 
   /* ---------- requirements ---------- */
@@ -230,9 +323,10 @@ export class CharacterComponent implements AfterViewInit {
     const defaults = this.rules.files.defaults.Prereq;
     const context: EvaluationContext = {
       registry: this.rules.tags,
-      tags: [...this.grantedTags, ...affiliationTags(this.currentAffiliation)],
+      tags: [...this.grantedTags, ...(this.currentAffiliation?.tags() ?? [])],
       known: 'all',
-      stats: { catalog: this.rules.catalog, totals: this.ledger.totals, level: ref => this.ledger.level(ref) }
+      stats: { catalog: this.rules.catalog, totals: this.ledger.totals, level: ref => this.ledger.level(ref) },
+      years: { birth: this.vitals?.age.yearOfBirth, campaign: this.vitals?.age.startingYear }
     };
     return [
       ...(defaults ? [{ requirement: defaults, source: 'Character defaults' }] : []),
@@ -255,61 +349,76 @@ export class CharacterComponent implements AfterViewInit {
 
   /* ---------- real-life stages ---------- */
 
-  /** Whether another stage fits before the character's starting year. */
-  get canAddRealLifeStage(): boolean {
-    return this.canOfferRealLifeStage(3) || this.canOfferRealLifeStage(4);
+  readonly stage3Offer = this.stageOffer(3);
+  readonly stage4Offer = this.stageOffer(4);
+  readonly stageOffers = [this.stage3Offer, this.stage4Offer];
+
+  private stageOffer(stage: 3 | 4) {
+    const available = () => this.canOfferRealLifeStage(stage);
+    const incomplete = () => this.RealLife.length !== 0 && !this.realLife?.last?.isComplete;
+    return {
+      stage,
+
+      get available() { return available(); },
+
+      get disabled() { return incomplete(); },
+
+      add: () => {
+        const previous = this.latestStage;
+        if (previous?.isComplete && !incomplete() && available()) this.appendRealLife(stage, previous);
+      },
+    };
   }
 
-  canOfferRealLifeStage(stage: 3 | 4): boolean {
+  /** Whether another stage fits before the character's starting year. */
+  get canAddRealLifeStage(): boolean {
+    return this.stageOffers.some(offer => offer.available);
+  }
+
+  private canOfferRealLifeStage(stage: 3 | 4): boolean {
     const previous = this.latestStage;
     const vitals = this.vitals;
     if (!previous || !vitals) return false;
+    if (previous.nextStage !== undefined && previous.nextStage !== stage) return false;
     const year = previous.changeYear;
-    const cutoff = vitals.startingYear;
+    const cutoff = vitals.age.startingYear;
     if (year === undefined || year >= cutoff) return false;
     const affiliation = previous.currentAffiliation;
-    const context = stageContext(this.rules, affiliation, this.tagsThrough(previous));
-    const bindings = affiliationBindings(affiliation);
+    const context = { ...stageContext(this.rules, affiliation, this.tagsThrough(previous)), years: { birth: vitals.age.yearOfBirth, module: year, campaign: cutoff } };
+    const bindings = affiliation?.bindings() ?? {};
     if (stage === 3) {
       const first = this.rules.levels.find(level => level.First);
-      return availableChoices(this.rules.schools(year), context, bindings)
+      return this.schooling.schools(year, affiliation, context, bindings, this.character.goldenCentury)
         .some(school => schoolCanStart(school, first, cutoff - year, context, bindings));
     }
-    return availableModules(this.rules, year, stage, context, bindings)
-      .some(module => moduleFits(module, year, vitals.yearOfBirth, cutoff, context, bindings));
-  }
-
-  /** Whether the latest real-life stage still has choices to make. */
-  get latestRealLifeIncomplete(): boolean {
-    return this.RealLife.length !== 0 && !(this.realLife?.last?.isComplete ?? false);
-  }
-
-  addRealLife(stage: 3 | 4): void {
-    const previous = this.latestStage;
-    if (!previous?.isComplete || !this.canOfferRealLifeStage(stage)) return;
-    this.appendRealLife(stage, previous);
+    // TODO: this needs a looking at, the eventual goal might be to allow custom settings beyond the current one.  For example I don't know if gothic has a golden century at all!
+    return availableModules(this.rules, year, stage, context, bindings, previous.grantedTags, this.character.goldenCentury)
+      .some(module => moduleFits(module, year, vitals.age.yearOfBirth, cutoff, context, bindings));
   }
 
   private appendRealLife(stage: 3 | 4, previous: StageComponent): void {
     this.RealLife = [...this.RealLife, { id: this.nextId++, stage, previous }];
-    this.wrapupOpened = false;
-    this.selectedRiverTab = 'stages';
+    this.tabs.close();
     this.ref.detectChanges();
   }
 
   removeRealLife(): void {
     this.RealLife = this.RealLife.slice(0, -1);
-    this.wrapupOpened = false;
-    this.selectedRiverTab = 'stages';
+    this.tabs.close();
     this.ref.detectChanges();
+  }
+
+  /** Campaigns have disjoint origins. Clear the previous path before the summary reads it. */
+  campaignChanged(): void {
+    this.stageZero?.clearOrigin();
+    this.resetRealLife();
   }
 
   /** Drops the real-life stages, which may no longer fit after stage 2. */
   resetRealLife(): void {
-    if (this.RealLife.length === 0 && !this.wrapupOpened) return;
+    const wasOpen = this.tabs.close();
+    if (!this.RealLife.length && !wasOpen) return;
     this.RealLife = [];
-    this.wrapupOpened = false;
-    this.selectedRiverTab = 'stages';
     this.ref.detectChanges();
   }
 
@@ -323,6 +432,9 @@ export class CharacterComponent implements AfterViewInit {
       version: SAVED_VERSION,
       vitals: this.vitals.snapshot(),
       stage0: this.stageZero.snapshot(),
+      ...(this.ghostBearPilotSkills && this.ghostBearPilotSkill ? { ghostBearPilotSkill: this.ghostBearPilotSkill } : {}),
+      ...(this.serviceDescription && this.character?.joinedExternalService ? { joinedExternalService: true } : {}),
+      ...(this.character?.rankTrack ? { rankTrack: this.character.rankTrack } : {}),
       stages: this.stages.map(stage => stage.snapshot()),
       ...(this.wrapUpAdjustments.length ? { adjustments: this.wrapUpAdjustments } : {})
     };
@@ -337,6 +449,9 @@ export class CharacterComponent implements AfterViewInit {
     const problems: string[] = [];
     const report = (problem: string) => problems.push(problem);
     if (!this.vitals || !this.stageZero) return ['The character form isn’t ready.'];
+    this.ghostBearPilotSkill = saved.ghostBearPilotSkill;
+    this.character.joinedExternalService = !!saved.joinedExternalService;
+    this.character.rankTrack = saved.rankTrack;
     this.vitals.restore(saved.vitals, within(report, 'Vitals'));
     this.ref.detectChanges();
     this.stageZero.restore(saved.stage0, within(report, this.stageZero.title));
@@ -351,13 +466,21 @@ export class CharacterComponent implements AfterViewInit {
         if (lost) problems.push(`The remaining ${lost} stage(s) couldn\u2019t be loaded, since the one before isn\u2019t complete.`);
         break;
       }
+      if (index >= 2 && previous?.nextStage !== undefined && previous.nextStage !== stage.stage) {
+        report(`Stage ${previous.nextStage} must immediately follow ${previous.title}; the remaining stages could not be loaded.`);
+        break;
+      }
+      if (stage.stage === 3 && previous && !this.rules.canEnterStage3(previous.currentAffiliation.tags(), this.character.goldenCentury)) {
+        report('Golden Century Warriors cannot enter Stage 3; the remaining stages could not be loaded.');
+        break;
+      }
       if (index >= 2 && previous) this.appendRealLife(stage.stage === 3 ? 3 : 4, previous);
       const target = index === 0 ? this.stageOne : index === 1 ? this.stageTwo : this.realLife?.last;
       if (!target) break;
       const reportStage = within(report, target.title);
       target.restore(stage, reportStage);
       this.ref.detectChanges();
-      if (this.stageOverruns(target, this.vitals.startingYear)) {
+      if (this.stageOverruns(target, this.vitals.age.startingYear)) {
         reportStage('this stage ends after the campaign start year; consider changing or removing it before Wrap-up, or consider changing the characters age to fit within the campaign timeline.');
       }
       previous = target;
@@ -366,6 +489,8 @@ export class CharacterComponent implements AfterViewInit {
     this.wrapUpBaseSignature = JSON.stringify(this.baseAwards.filter(award => award.Stat !== selection?.Stat && !this.rules.catalog.stat(award.Stat)?.AttributeEffects));
     this.wrapUpAdjustments = (saved.adjustments ?? []).filter(award => {
       const issues = this.rules.catalog.validate(award, 'Wrap-up');
+      if (this.character.goldenCentury && award.Quantity > 0 && isProtoMechTraining(award))
+        issues.push('Wrap-up: ProtoMech training is unavailable in the Golden Century.');
       problems.push(...issues);
       return !issues.length;
     });
@@ -373,27 +498,21 @@ export class CharacterComponent implements AfterViewInit {
     return problems;
   }
 
-  /* ---------- summary toggles ---------- */
-
-  showHideItemizedExp(_: Event): void {
-    this.toggleItemizedList(this.itemizedExp);
-  }
-
-  showHideItemizedReqs(_: Event): void {
-    this.toggleItemizedList(this.itemizedReqs);
-  }
-
-  private toggleItemizedList(input: ElementRef<HTMLInputElement>): void {
-    input.nativeElement.value = input.nativeElement.value === 'on' ? 'off' : 'on';
+  get missingWarriorSkills(): boolean {
+    const picks = this.stageZero?.aff?.subaff?.elstarPicks?.[2]?.experience;
+    const latest = this.latestStage;
+    if (!picks || picks.length !== 3 || !latest) return false;
+    const ids = this.careerFieldIdsThrough(latest);
+    return !clanWarriorFieldPicksValid(picks, 'elstar', ids, ids, this.careerFieldsThrough(latest));
   }
 
   get readyForWrapupStep(): boolean {
+    if (this.missingWarriorSkills) return false;
     if (!this.vitals || !this.stageZero?.isComplete || !this.stageOne || !this.stageTwo || this.ledger.phenotype.problems.length) return false;
-    const cutoff = this.vitals.startingYear;
+    const cutoff = this.vitals.age.startingYear;
     if (!this.stages.every(stage => stage.isComplete && !this.stageOverruns(stage, cutoff))) return false;
-    if (this.canAddRealLifeStage) return false;
-    // In Theory a character could be ready to start at the end of stage 2
-    //  For example, a capellan could take civilian job stage 2 and start at age 18.
+    if (this.latestStage?.nextStage !== undefined || this.rank.problem) return false;
+    if (this.ghostBearPilotSkills?.every(s => s.key !== this.ghostBearPilotSkill)) return false;
     return true;
   }
 
@@ -402,23 +521,12 @@ export class CharacterComponent implements AfterViewInit {
     return end !== undefined && end > cutoff;
   }
   
-  wrapup(): void {
-    if (!this.readyForWrapupStep) return;
-    this.wrapupOpened = true;
-    this.selectedRiverTab = 'wrapup';
-    this.ref.detectChanges();
-  }
-
-  selectRiverTab(tab: 'stages' | 'wrapup'): void {
-    this.selectedRiverTab = tab;
-    this.ref.detectChanges();
-  }
-
-
   get wrapUpState(): { baseAwards: SourcedAward[]; adjustments: SourcedAward[]; xpPool: number } {
     const startingXp = this.vitals?.targetExperience ?? this.rules.vitals.TargetExperience;
     // The resolved ledger already excludes refunded XP; do not add it again.
-    const xpPool = startingXp - this.ledger.total;
+    const fieldRebates = this.stages.reduce((total, stage) =>
+      total + (stage instanceof Stage3Component || stage instanceof ModuleStageComponent ? stage.fieldRebate : 0), 0);
+    const xpPool = startingXp - this.ledger.total + fieldRebates + this.lifeEventExperience;
     // Preserve raw inputs so removing an adjustment can restore canceled traits.
     return { baseAwards: this.baseAwards, adjustments: this.wrapUpAdjustments, xpPool };
   }

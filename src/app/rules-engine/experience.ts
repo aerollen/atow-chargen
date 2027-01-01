@@ -5,8 +5,8 @@
  */
 import { Catalog, ParamDomain, ParamOption, StatId, StatRef, isBinding, isChoice, phenotypeOptions } from './catalog';
 import { EvaluationContext, evaluate } from './evaluate';
-import { Experience, FieldSkill, OptionEntry, Requirement } from './rules-data';
-import { BirthContext } from './phenotypes';
+import { Experience, ExperienceEntry, FieldSkill, OptionEntry, Requirement } from './rules-data';
+import { BirthContext, resolvePhenotype, selectedPhenotype } from './phenotypes';
 import { resolveBindings, XpLedger } from './xp';
 
 /** XP the character gets in one stat. Every parameter has a value. */
@@ -45,14 +45,31 @@ function bindOption<T extends OptionEntry>(entry: T, bindings: Bindings): T {
   return 'AnyOf' in entry ? entry : { ...entry, ...resolveBindings(entry, bindings) };
 }
 
+/** Expand groups before Field insertion so award and saved choice positions stay stable. */
+export function expandExperience(entries: readonly ExperienceEntry[]): Experience[] {
+  return entries.flatMap(entry => 'Experience' in entry
+    ? entry.Experience.map(child => ({ ...child, If: child.If ? { And: [entry.If, child.If] } : entry.If }))
+    : [entry]);
+}
+
+/** A group shares its condition only within this binding or evaluation pass. */
+function sharedCondition<T>(resolve: (condition: Requirement) => T) {
+  const results = new Map<Requirement, T>();
+  return (condition: Requirement): T => {
+    if (!results.has(condition)) results.set(condition, resolve(condition));
+    return results.get(condition)!;
+  };
+}
+
 export function bindExperience(entries: readonly Experience[], bindings: Bindings): Experience[] {
+  const bind = sharedCondition(condition => bindRequirement(condition, bindings));
   return entries.map(entry => {
-    const condition = entry.If ? { If: bindRequirement(entry.If, bindings) } : {};
+    const condition = entry.If ? { If: bind(entry.If) } : {};
     if ('Or' in entry) return { ...entry, Or: entry.Or.map(ref => resolveBindings(ref, bindings)), ...condition };
     if ('Pick' in entry) {
       return { ...entry, Pick: { ...entry.Pick, Options: entry.Pick.Options.map(option => bindOption(option, bindings)) }, ...condition };
     }
-    if ('Set' in entry) return { ...entry, Set: { Options: entry.Set.Options.map(option => bindOption(option, bindings)) }, ...condition };
+    if ('Set' in entry) return { ...entry, Set: { ...entry.Set, Options: entry.Set.Options.map(option => bindOption(option, bindings)) }, ...condition };
     return { ...entry, ...resolveBindings(entry, bindings), ...condition };
   });
 }
@@ -61,9 +78,10 @@ export function bindExperience(entries: readonly Experience[], bindings: Binding
 
 /** The entries whose `If` holds in the context, without the `If`. */
 export function applicable(entries: readonly Experience[], context: EvaluationContext): Experience[] {
+  const applies = sharedCondition(condition => evaluate(condition, context) === true);
   return entries.flatMap(entry => {
     if (!entry.If) return [entry];
-    if (evaluate(entry.If, context) !== true) return [];
+    if (!applies(entry.If)) return [];
     return [withoutCondition(entry)];
   });
 }
@@ -82,6 +100,13 @@ export function experienceTotal(entries: readonly Experience[]): number {
   return entries.reduce((total, entry) => total + ('Pick' in entry ? entry.Pick.Count : 1) * entry.Quantity, 0);
 }
 
+/** Individual Skill options across a Field's fixed awards and choices. */
+export function fieldSkillOptions(skills: readonly FieldSkill[], bindings: Bindings): StatRef[] {
+  return skills.flatMap(skill =>
+    'Or' in skill ? skill.Or : 'Pick' in skill ? skill.Pick.Options.filter((option): option is StatRef => 'Stat' in option) : [skill]
+  ).map(skill => resolveBindings(skill, bindings));
+}
+
 /** A field's skills as experience, each worth the same XP. */
 export function fieldExperience(skills: readonly FieldSkill[], quantity: number): Experience[] {
   return skills.map((skill): Experience => ({ ...skill, Quantity: quantity }));
@@ -93,15 +118,27 @@ export type OpenParam = {
   name: string,
   domain: ParamDomain,
   /** For free text: the template the value goes into, where `{}` stands. */
-  template?: string
+  template?: string,
+  exclude?: readonly string[]
 };
 
 /** The parameters of a stat that still need a value: `{ Choose }` ones, and required ones left out. */
 export function openParams(catalog: Catalog, ref: StatRef): OpenParam[] {
-  return catalog.params(ref.Stat).flatMap(([name, domain]) => {
+  return catalog.params(ref.Stat).flatMap(([name, originalDomain]) => {
+    const skill = ref.Stat === 'trait:natural-aptitude' && name === 'subskill' ? ref.Params?.['skill'] : undefined;
+    const domain = typeof skill === 'string' ? catalog.param(skill as StatId, 'subskill') ?? originalDomain : originalDomain;
     const value = ref.Params?.[name];
     if (isChoice(value)) {
-      return [{ name, domain, ...(typeof value.Choose === 'string' ? { template: value.Choose } : {}) }];
+      if (Array.isArray(value.Choose) && 'Open' in domain) {
+        const { Open: _open, ...base } = domain;
+        return [{ name, domain: { ...base, Options: value.Choose.map(option => ({ Id: option, Label: option })) } }];
+      }
+      return [{
+        name,
+        domain,
+        ...(typeof value.Choose === 'string' ? { template: value.Choose } : {}),
+        ...(value.Exclude?.length ? { exclude: value.Exclude } : {})
+      }];
     }
     return value === undefined && domain.Required ? [{ name, domain }] : [];
   });
@@ -147,7 +184,7 @@ export function expandOptions(catalog: Catalog, entries: readonly OptionEntry[])
   return entries.flatMap(entry => {
     const limit = entry.Limit !== undefined ? { Limit: entry.Limit } : {};
     if (!('AnyOf' in entry)) return [entry];
-    return catalog.statsOfKind(entry.AnyOf).map(stat => ({ Stat: stat.Id, ...limit }));
+    return catalog.statsOfKind(entry.AnyOf).filter(stat => !entry.Exclude?.includes(stat.Id)).map(stat => ({ Stat: stat.Id, ...limit }));
   });
 }
 
@@ -272,12 +309,56 @@ function withAwardTotal<T extends Award>(awards: readonly T[], target: number): 
   return result;
 }
 
-export type ResolvedExperience<T extends Award = Award> = OpposedResolutionResult<T> & { ledger: XpLedger };
+export type AutomaticGrant = Award & { source: string };
+export type ResolvedExperience<T extends Award = Award> = OpposedResolutionResult<T | AutomaticGrant> & { ledger: XpLedger };
 
 /** Canonical resolved state for display, prerequisites, previews and pool accounting. */
 export function resolveExperience<T extends Award>(catalog: Catalog, raw: readonly T[], birth?: BirthContext): ResolvedExperience<T> {
-  const result = resolveOpposedTraits(catalog, raw);
-  return { ...result, ledger: XpLedger.fromAwards(catalog, result.awards, birth) };
+  const phenotype = resolvePhenotype(catalog, selectedPhenotype(catalog, raw), birth);
+  const grants: AutomaticGrant[] = phenotype.bonusTraits.map(ref => {
+    const levels = catalog.validLevels(ref);
+    if (!levels || levels.length !== 1) throw new Error(`Phenotype bonus trait ${ref.Stat} needs exactly one level`);
+    const Quantity = catalog.xpAtLevel(ref, levels[0]);
+    const award = Quantity === undefined ? undefined : toAward(catalog, ref, Quantity);
+    if (!award) throw new Error(`Invalid phenotype bonus trait ${ref.Stat}`);
+    return { ...award, source: phenotype.label };
+  });
+  // Golden Century, Early Clan Eugenics: XP and variable-level bonuses are not fixed-level traits.
+  if (birth?.context.tags.includes('location:clan') && birth.year >= 2819 && birth.year <= 2900) {
+    const source = phenotype.label;
+    if (birth.year < 2860 && ['phenotype:aerospace', 'phenotype:elemental', 'phenotype:mechwarrior'].includes(phenotype.id)) {
+      grants.push({ Stat: 'trait:reputation', Quantity: 100, source }, { Stat: 'attribute:charisma', Quantity: -50, source });
+    } else if (birth.year >= 2860 && phenotype.id === 'phenotype:mechwarrior') {
+      grants.push({ Stat: 'trait:compulsion', Params: { trigger: 'Arrogant' }, Quantity: -100, source });
+    }
+  }
+  // Core p. 56, FM:3085 p. 234 and ER:3145 p. 187: once per character, not per implant.
+  const leaguePenalty = birth?.context.tags.includes('rule:league-implant-penalty');
+  if (leaguePenalty || birth?.context.tags.includes('rule:fwl-implant-penalty')) {
+    const ledger = XpLedger.fromAwards(catalog, raw);
+    if (ledger.all.some(({ Ref }) => (Ref.Stat === 'trait:implant' || Ref.Stat === 'trait:prosthetic') && (ledger.level(Ref) ?? 0) > 0))
+      grants.push({ Stat: 'trait:reputation', Quantity: leaguePenalty ? -200 : -100, source: 'Free Worlds League: Implant/Prosthetic' });
+  }
+  // Core p. 58: starting without Wealth is not a reduction to zero.
+  if (birth?.context.tags.includes('subaffiliation:hanseatic-league') &&
+      raw.some(a => a.Stat === 'trait:wealth' && a.Quantity < 0)) {
+    const ledger = XpLedger.fromAwards(catalog, raw);
+    if ((ledger.level({ Stat: 'trait:wealth' }) ?? 0) <= 0) {
+      const source = 'Hanseatic League: Serf';
+      const citizenship = ledger.xp({ Stat: 'trait:citizenship' });
+      if (citizenship > 0) grants.push({ Stat: 'trait:citizenship', Quantity: -citizenship, source });
+      grants.push({ Stat: 'trait:reputation', Quantity: -20, source }, { Stat: 'trait:in-for-life', Quantity: -40, source });
+    }
+  }
+  // Core p. 58: Combat Sense can cancel Combat Paralysis before the penalty applies.
+  if (birth?.context.tags.includes('subaffiliation:umayyad-caliphate')) {
+    const ledger = XpLedger.fromAwards(catalog, resolveOpposedTraits(catalog, raw).awards);
+    if ((ledger.level({ Stat: 'trait:combat-paralysis' }) ?? 0) < 0)
+      grants.push({ Stat: 'trait:reputation', Quantity: -10, source: 'Umayyad Caliphate: Combat Paralysis' });
+  }
+  const result = resolveOpposedTraits(catalog, [...raw, ...grants]);
+  const freeXp = grants.reduce((sum, grant) => sum + grant.Quantity, 0);
+  return { ...result, ledger: XpLedger.fromAwards(catalog, result.awards, birth, freeXp) };
 }
 
 export function previewExperience(catalog: Catalog, raw: readonly Award[], change: Award, birth?: BirthContext):

@@ -6,25 +6,36 @@ import { AppModule } from './app.module';
 import { provideTestRules } from './rules-engine/testing/fixtures';
 import { one, settle } from './testing/dom';
 
+const setup = () => TestBed.configureTestingModule({
+  imports: [RouterTestingModule, AppModule],
+  providers: [provideTestRules()]
+});
+
+const cleanup = () => vi.restoreAllMocks();
+
+const create = async () => {
+  const fixture = TestBed.createComponent(AppComponent);
+  await settle(fixture);
+  return fixture;
+};
+
+/** Loads text as if the player picked a file holding it. */
+const loadFile = async (fixture: Awaited<ReturnType<typeof create>>, text: string, name = 'someone.json') => {
+  await fixture.componentInstance.characterActions.load(new File([text], name));
+  await settle(fixture);
+};
+
 describe('AppComponent', () => {
-  beforeEach(() => TestBed.configureTestingModule({
-    imports: [RouterTestingModule, AppModule],
-    providers: [provideTestRules()]
-  }));
-  afterEach(() => vi.restoreAllMocks());
+  beforeEach(setup);
 
-  const create = async () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    await settle(fixture);
-    return fixture;
-  };
+  afterEach(cleanup);
 
-  /** Loads text as if the player picked a file holding it. */
-  const loadFile = async (fixture: Awaited<ReturnType<typeof create>>, text: string, name = 'someone.json') => {
-    await fixture.componentInstance.loadFile(new File([text], name));
-    await settle(fixture);
-  };
+  describe('startup and panels', startupAndPanels);
 
+  describe('file handling', fileHandling);
+});
+
+function startupAndPanels() {
   it('should create the app', async () => {
     const fixture = await create();
     expect(fixture.componentInstance.title).toEqual('atow');
@@ -34,11 +45,28 @@ describe('AppComponent', () => {
     const fixture = await create();
     const panelToggles = () => fixture.nativeElement.querySelectorAll('button.panel-toggle');
     expect(panelToggles()).toHaveLength(0);
+    const actions = one(fixture, '#character-actions');
+    fixture.componentInstance.characterActions.toggle();
+    await settle(fixture);
+    expect(actions.hidden).toBe(false);
     one<HTMLInputElement>(fixture, '#newchar').click();
     await settle(fixture);
     expect(panelToggles()).toHaveLength(2);
+    const toggle = one(fixture, '[aria-controls="character-actions"]');
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    toggle.click();
+    await settle(fixture);
+    expect(actions.hidden).toBe(true);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(one(fixture, '#character-summary-panel').hidden).toBe(false);
+    fixture.componentInstance.characterActions.toggle();
+    await settle(fixture);
+    expect(actions.hidden).toBe(false);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
   });
+}
 
+function fileHandling() {
   it('saves the character as a JSON file named after them', async () => {
     const fixture = await create();
     one<HTMLInputElement>(fixture, '#newchar').click();
@@ -61,7 +89,7 @@ describe('AppComponent', () => {
     expect(JSON.parse(text)).toMatchObject({ format: 'atow-chargen/character', version: 1, vitals: { name: 'Ada Ash' } });
 
     await loadFile(fixture, text);
-    expect(fixture.componentInstance.loadProblems).toEqual([]);
+    expect(fixture.componentInstance.characterActions.report).toBeUndefined();
     expect(one<HTMLInputElement>(fixture, '#name').value).toBe('Ada Ash');
   });
 
@@ -74,11 +102,28 @@ describe('AppComponent', () => {
     expect(one(fixture, '[role="alert"]').textContent).toContain('Some of other.json couldn’t be loaded');
     expect(one(fixture, '[role="alert"]').textContent).toContain('isn’t a character saved by this version');
     expect(fixture.componentInstance.character).toBe(character);
+
+    one<HTMLInputElement>(fixture, '#newchar').click();
+    await settle(fixture);
+    expect(fixture.componentInstance.character).not.toBe(character);
+    expect(fixture.componentInstance.characterActions.report).toBeUndefined();
+    expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
   });
 
-  // TODO: This is a crap test, its depending on state from a prior test and really needs to be addressed.
+  it('keeps the current character when the import cannot be read', async () => {
+    const fixture = await create();
+    fixture.componentInstance.characterActions.start();
+    const character = fixture.componentInstance.character;
+    const file = new File([], 'unreadable.json');
+    vi.spyOn(file, 'text').mockRejectedValue(new Error('Read failed'));
+    await fixture.componentInstance.characterActions.load(file);
+    await settle(fixture);
+    expect(one(fixture, '[role="alert"]').textContent).toContain('unreadable.json');
+    expect(fixture.componentInstance.character).toBe(character);
+  });
+
   it('names files after the character, or "character"', () => {
     expect(fileName(' Kai  O\'Neil ')).toBe('Kai-O-Neil');
     expect(fileName('')).toBe('character');
   });
-});
+}

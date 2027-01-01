@@ -4,7 +4,7 @@ import { StatPipe } from './stat.pipe';
 import { RulesService } from '../rules-engine/rules.service';
 import { TestBed } from '@angular/core/testing';
 
-describe('StatPipe', () => {
+describe('stat labels and parameters', () => {
   let pipe: StatPipe;
 
   beforeEach(() => {  

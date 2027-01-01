@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { affiliationTags } from '../chargen/stages/affiliation';
+import { Affiliation } from '../chargen/stages/affiliation';
 import { EvaluationContext, evaluate } from './evaluate';
 import { Requirement } from './rules-data';
 import { Rules } from './rules';
@@ -15,7 +15,7 @@ import { eventInfo } from './timeline';
  */
 
 /** How many tags requirements name that no choice grants yet. Lower this as they are entered. */
-const KNOWN_PLANNED_TAGS = 28;
+const KNOWN_PLANNED_TAGS = 4;
 
 const rules = new Rules(bundledRules);
 const files = bundledRules;
@@ -33,7 +33,7 @@ const origins = (() => {
   for (const year of years) {
     for (const affiliation of rules.affiliations(year)) {
       for (const subaffiliation of [undefined, ...affiliation.Subaffiliations]) {
-        const tags = affiliationTags({ primary: affiliation, subaffiliation });
+        const tags = new Affiliation(affiliation, subaffiliation).tags();
         seen.set(JSON.stringify(tags), tags);
       }
     }

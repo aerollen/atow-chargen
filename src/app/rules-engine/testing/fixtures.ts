@@ -46,6 +46,7 @@ export const testRulesFiles: RulesFiles = {
   schools: {
     Citation: { Book: 'book:core', Page: 3 },
     FieldSkillXp: 30,
+    FieldSkillRebate: 6,
     MaxFields: 3,
     Levels: [{ Id: 'basic', Label: 'Basic', First: true }, { Id: 'advanced', Label: 'Advanced' }],
     Schools: []
@@ -68,7 +69,9 @@ export const testRulesFiles: RulesFiles = {
 };
 
 /**
- * A small invented setting on testRulesFiles, for specs that walk through
+ * Default setting for behavior specs. Override or clone it; never mutate shared data.
+ * Use bundledRules when verifying the shipped definitions themselves.
+ * This small invented setting builds on testRulesFiles for specs that walk through
  * character creation: two realms (the northern one with a coastal region),
  * modules for stages 1, 2 and 4, a school with two levels of field, and a
  * life-event table.
@@ -249,18 +252,18 @@ export const testWorld: RulesFiles = {
       Rules: [
         { Label: 'Privileged upbringing', Value: 1, When: { Tag: 'upbringing:privileged' } },
         { Label: 'Repeated stage 4', Value: -1, When: { Tag: 'stage:4', Count: 2 } },
-        { Label: 'Experienced', Value: -1, PerXp: { Minimum: 700, Over: 600, Step: 100 } }
+        { Label: 'Experienced', Value: -1, PerXp: { Minimum: 7000, Over: 6500, Step: 500 } }
       ]
     }]
   }
 };
 
-/** Rules over the test setting, typed as the app's service. */
+/** Rules for non-Angular tests, defaulting to testWorld. */
 export function testRules(files: RulesFiles = testWorld): RulesService {
   return new Rules(files);
 }
 
-/** Provides the test setting in place of the bundled rules. */
+/** Angular provider for testWorld or an explicit setting. Inject RulesService to reuse its instance. */
 export function provideTestRules(files: RulesFiles = testWorld): Provider {
   return { provide: RulesService, useFactory: () => testRules(files) };
 }

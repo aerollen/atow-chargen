@@ -1,7 +1,10 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
-import { Award, AwardChange, Bindings, bindExperience, bindRequirement, experienceTotal } from '../../../../rules-engine/experience';
-import { Experience, Requirement } from '../../../../rules-engine/rules-data';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild, inject } from '@angular/core';
+import { Award, AwardChange, Bindings } from '../../../../rules-engine/experience';
+import { RulesService } from '../../../../rules-engine/rules.service';
+import { Year } from '../../../../rules-engine/year';
+import { AffiliationBenefits, affiliationFieldGroups } from '../../../../rules-engine/affiliation-benefits';
 import { Subaffiliation } from '../../../../rules-engine/rules';
+import { StatRef } from '../../../../rules-engine/catalog';
 import { ExpComponent } from '../../../../utils/exp/exp.component';
 
 @Component({
@@ -12,9 +15,52 @@ import { ExpComponent } from '../../../../utils/exp/exp.component';
   standalone: false
 })
 export class SubaffComponent {
-  @Input({ required: true }) subaffiliations!: Subaffiliation[];
+  private readonly rules = inject(RulesService);
+  @Input() year?: Year;
+  private cache?: { key: string, groups?: StatRef[][] };
+
+  get fieldGroups() {
+    const tags = this.currentSubaffiliation?.Tags;
+    if (!this.year || !tags) return undefined;
+    const key = JSON.stringify([this.year, tags, this.bindings]);
+    if (this.cache?.key !== key)
+      this.cache = { key, groups: affiliationFieldGroups(this.rules, this.year, tags, this.bindings) };
+    return this.cache.groups;
+  }
+
+  get elstarPicks() {
+    return this.currentSubaffiliation?.Tags?.includes('origin:elstar')
+      ? this.exp?.pickChoices?.toArray().slice(-4) : undefined;
+  }
+
+  get repeatedAttribute(): boolean {
+    const picks = this.elstarPicks;
+    return !!picks?.[0]?.experience.length && picks[0].experience[0].Stat === picks[1]?.experience[0]?.Stat;
+  }
+
+  get overlappingSkills(): boolean {
+    if (!this.fieldGroups) return false;
+    const skills = this.exp?.pickChoices?.toArray().flatMap(pick => pick.experience)
+      .filter(award => award.Stat.startsWith('skill:')).map(award => this.rules.catalog.key(award)) ?? [];
+    return new Set(skills).size !== skills.length;
+  }
+
+  @Input() selectorId = 'subaff';
+  @Input() label = 'Subaffiliation';
+  private items: Subaffiliation[] = [];
+  @Input({ required: true }) set subaffiliations(value: Subaffiliation[]) {
+    const id = this.currentSubaffiliation?.Id;
+    this.items = value;
+    if (id) {
+      const index = value.findIndex(item => item.Id === id);
+      this.currentSubaffiliationIndex = index < 0 ? undefined : index;
+    }
+  }
+  get subaffiliations(): Subaffiliation[] { return this.items; }
   /** The values the affiliation supplies to `{ Bind }` parameters. */
   @Input() bindings: Bindings = {};
+  @Input() unavailableLanguages: readonly StatRef[] = [];
+  @Input() parentPicks: readonly Award[] = [];
   @Output() subaffiliationChanged = new EventEmitter<Subaffiliation | undefined>();
   @Output() choice = new EventEmitter<AwardChange>();
 
@@ -26,10 +72,6 @@ export class SubaffComponent {
     return this.currentSubaffiliationIndex !== undefined ? this.subaffiliations[this.currentSubaffiliationIndex] : undefined;
   }
 
-  private get allBindings(): Bindings {
-    return { ...this.bindings, ...(this.currentSubaffiliation?.Bindings ?? {}) };
-  }
-
   get experience(): Award[] {
     return this.currentSubaffiliation ? this.exp?.experience ?? [] : [];
   }
@@ -37,21 +79,11 @@ export class SubaffComponent {
   /** Complete once one is chosen and its experience is; an affiliation without any needs none. */
   get isComplete(): boolean {
     if (this.subaffiliations.length === 0) return true;
-    return !!this.currentSubaffiliation && (this.exp?.isComplete ?? false);
+    return !!this.currentSubaffiliation && (this.exp?.isComplete ?? false) && !this.overlappingSkills && !this.repeatedAttribute;
   }
 
-  /** The chosen subaffiliation's prerequisite, with its bindings filled. */
-  get subaffiliationReq(): Requirement | undefined {
-    const prereq = this.currentSubaffiliation?.Prereq;
-    return prereq && bindRequirement(prereq, this.allBindings);
-  }
-
-  get currentExperience(): Experience[] {
-    return bindExperience(this.currentSubaffiliation?.Experience ?? [], this.allBindings);
-  }
-
-  get subaffSubTotal(): number {
-    return experienceTotal(this.currentSubaffiliation?.Experience ?? []);
+  get benefits(): AffiliationBenefits | undefined {
+    return this.currentSubaffiliation && new AffiliationBenefits(this.currentSubaffiliation, this.bindings, this.unavailableLanguages, this.parentPicks);
   }
 
   currentSubaffiliationChanged(): void {

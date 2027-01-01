@@ -5,7 +5,7 @@ import { provideTestRules, testRules, year } from '../../../../rules-engine/test
 import { chooseText, one } from '../../../../testing/dom';
 import { SubaffComponent } from './subaff.component';
 
-describe('SubaffComponent', () => {
+describe('subaffiliation choices', () => {
   let fixture: ComponentFixture<SubaffComponent>;
   let component: SubaffComponent;
 

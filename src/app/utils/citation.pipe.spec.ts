@@ -4,7 +4,7 @@ import { RulesService } from '../rules-engine/rules.service';
 import { testRules } from '../rules-engine/testing/fixtures';
 import { CitationPipe } from './citation.pipe';
 
-describe('CitationPipe', () => {
+describe('book and page formatting', () => {
   let pipe: CitationPipe;
 
   beforeEach(() => {

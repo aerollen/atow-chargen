@@ -1,4 +1,4 @@
-import { Catalog, StatRef } from './catalog';
+import { Catalog, isResolved, StatRef } from './catalog';
 import { Comparison, Requirement } from './rules-data';
 import { TagId, TagRegistry, tagNamespace } from './tags/tags';
 import { statLevel } from './xp';
@@ -11,6 +11,7 @@ export type StatTotals = (ref: StatRef) => number[];
 
 export type EvaluationContext = {
   registry: TagRegistry,
+  years?: { birth?: number, module?: number, campaign?: number },
   /** Tags granted by the character's choices so far, one entry per grant. */
   tags: readonly TagId[],
   /**
@@ -20,6 +21,8 @@ export type EvaluationContext = {
    * unknown, because a later choice could still grant it.
    */
   known: ReadonlySet<string> | 'all',
+  /** Choices made after stage selection, even when all stage tags are known. */
+  deferredTags?: readonly TagId[],
   /** When given, stat requirements are decided from the character's current XP; otherwise they are unknown. */
   stats?: { catalog: Catalog, totals: StatTotals, level?: (ref: StatRef) => number | undefined }
 };
@@ -55,7 +58,9 @@ export function evaluate(requirement: Requirement, context: EvaluationContext): 
     const { catalog, totals } = context.stats;
     const found = totals(ref);
     const xp = found.length ? found : [0];
-    const result = xp.map(value => context.stats?.level ? context.stats.level(ref) : statLevel(catalog, totals, ref, value));
+    // A choice matches multiple instances, not an exact ledger key.
+    const exactLevel = isResolved(ref) ? context.stats.level : undefined;
+    const result = xp.map(value => exactLevel ? exactLevel(ref) : statLevel(catalog, totals, ref, value));
     return result.every(level => level !== undefined) ? result as number[] : undefined;
   };
 
@@ -87,11 +92,21 @@ export function evaluate(requirement: Requirement, context: EvaluationContext): 
       return then === otherwise ? then : undefined;
     }
     if ('Tag' in current) {
+      if (current.Year) {
+        const year = context.years?.[current.Year];
+        return year === undefined ? undefined : context.registry.inYear(current.Tag, year);
+      }
       const held = counts.get(current.Tag) ?? 0;
       if (held >= (current.Count ?? 1)) return true;
-      return isKnown(current.Tag) ? false : undefined;
+      return isKnown(current.Tag) && !context.deferredTags?.includes(current.Tag) ? false : undefined;
     }
     if ('Sum' in current) {
+      if ('Exp' in current) {
+        const stats = context.stats;
+        if (!stats) return undefined;
+        const total = current.Sum.flatMap(ref => stats.totals(ref)).reduce((sum, xp) => sum + xp, 0);
+        return compare(total, current.Op, current.Exp);
+      }
       const each = current.Sum.map(levels);
       if (each.some(value => value === undefined)) return undefined;
       const total = (each as number[][]).reduce((sum, value) => sum + Math.max(...value), 0);

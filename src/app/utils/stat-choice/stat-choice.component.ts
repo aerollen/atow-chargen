@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, inject} from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, Output, inject} from '@angular/core';
 import { ParamOption, StatRef } from '../../rules-engine/catalog';
 import { Award, AwardChange, OpenParam, fillTemplate, negate, openParams, paramOptions, toAward, withParam } from '../../rules-engine/experience';
-import { RulesService } from '../../rules-engine/rules.service';
+import { isProtoMechTraining } from '../../rules-engine/rules';
+import { GOLDEN_CENTURY, RulesService } from '../../rules-engine/rules.service';
 import { Report, SavedParams } from '../../character/saved';
 
 /**
@@ -23,18 +24,26 @@ export class StatChoiceComponent {
 
   @Output() choice = new EventEmitter<AwardChange>();
 
-  params: OpenParam[] = [];
+  get params(): OpenParam[] {
+    if (!this._ref) return [];
+    const base = openParams(this.rules.catalog, this._ref);
+    if (this._ref.Stat !== 'trait:natural-aptitude' || !base.some(param => param.name === 'skill')) return base;
+    const skill = this.values['skill'];
+    const subskill = skill ? this.rules.catalog.param(skill as import('../../rules-engine/catalog').StatId, 'subskill') : undefined;
+    return subskill?.Required && !base.some(param => param.name === 'subskill') ? [...base, { name: 'subskill', domain: subskill }] : base;
+  }
   private _ref!: StatRef;
   private values: Record<string, string> = {};
   private last?: Award;
 
   private readonly rules = inject(RulesService);
+  private readonly goldenCentury = inject(GOLDEN_CENTURY, { optional: true });
+  private readonly changeDetector = inject(ChangeDetectorRef);
 
   @Input({ required: true })
   set ref(value: StatRef) {
     if (this._ref && this.rules.catalog.key(this._ref) === this.rules.catalog.key(value)) return;
     this._ref = value;
-    this.params = openParams(this.rules.catalog, value);
     this.values = {};
   }
   get ref(): StatRef {
@@ -47,15 +56,18 @@ export class StatChoiceComponent {
 
   /** The stat with every value filled in so far. */
   get filled(): StatRef {
+    const base = this.params.some(param => param.name === 'subskill') && this.ref.Params?.['subskill'] === undefined
+      ? withParam(this.ref, 'subskill', '') : this.ref;
     return this.params.reduce((ref, param) => {
       const value = this.values[param.name];
       return value === undefined ? ref : withParam(ref, param.name, value);
-    }, this.ref);
+    }, base);
   }
 
   get experience(): Award | undefined {
     // A parent's bindings can ask before this component's inputs are set.
     if (!this._ref) return undefined;
+    if (this.params.some(param => !this.values[param.name])) return undefined;
     return toAward(this.rules.catalog, this.filled, this.quantity);
   }
 
@@ -64,7 +76,9 @@ export class StatChoiceComponent {
   }
 
   options(param: OpenParam): ParamOption[] | undefined {
-    return paramOptions(this.rules.catalog, param.domain);
+    const options = paramOptions(this.rules.catalog, param.domain);
+    if (param.name !== 'subskill' || !this.goldenCentury?.()) return options;
+    return options?.filter(option => !isProtoMechTraining(withParam(this.ref, param.name, option.Id)));
   }
 
   inputId(param: OpenParam): string {
@@ -83,7 +97,18 @@ export class StatChoiceComponent {
 
   onText(param: OpenParam, input: HTMLInputElement): void {
     const text = input.value.trim();
-    this.set(param, text ? fillTemplate(param, text) : undefined);
+    const filled = text ? fillTemplate(param, text) : undefined;
+    this.set(param, filled && !this.isExcluded(param, text, filled) ? filled : undefined);
+  }
+
+  private isExcluded(param: OpenParam, raw: string, filled: string): boolean {
+    if (!param.exclude?.length) return false;
+    const lowerRaw = raw.toLowerCase();
+    const lowerFilled = filled.toLowerCase();
+    return param.exclude.some(ex => {
+      const lowerEx = ex.toLowerCase();
+      return lowerEx === lowerRaw || lowerEx === lowerFilled;
+    });
   }
 
   onSelect(param: OpenParam, select: HTMLSelectElement): void {
@@ -98,17 +123,30 @@ export class StatChoiceComponent {
 
   /** Fills in saved values; one a list no longer offers is reported and left empty. */
   restore(saved: SavedParams, report: Report): void {
-    for (const param of this.params) {
+    for (const param of [...this.params]) {
       const value = saved[param.name];
       if (value === undefined) continue;
       const list = this.options(param);
-      if (list && !list.some(option => option.Id === value)) report(`'${value}' is no longer offered for ${param.domain.Label ?? param.name}`);
+      const [prefix, suffix] = param.template?.split('{}') ?? [];
+      const invalidTemplate = param.template && (!value.startsWith(prefix) || !value.endsWith(suffix) || !value.slice(prefix.length, value.length - suffix.length).trim());
+      const excluded = this.isExcluded(param, value, value);
+      if (invalidTemplate || excluded || list && !list.some(option => option.Id === value)) report(`'${value}' is no longer offered for ${param.domain.Label ?? param.name}`);
       else this.values[param.name] = value;
     }
+    const subtype = this._ref.Stat === 'trait:natural-aptitude' && this.params.find(param => param.name === 'subskill');
+    if (subtype && saved['subskill'] !== undefined && this.values['subskill'] === undefined) {
+      const value = saved['subskill'];
+      const list = this.options(subtype);
+      if (list && !list.some(option => option.Id === value)) report(`'${value}' is no longer offered for ${subtype.domain.Label ?? subtype.name}`);
+      else this.values['subskill'] = value;
+    }
+    if (subtype && saved['skill'] && saved['subskill'] === undefined) report('Natural Aptitude needs a sub-skill selection');
+    this.changeDetector.detectChanges();
     this.notify();
   }
 
   private set(param: OpenParam, value: string | undefined): void {
+    if (param.name === 'skill' && this._ref.Stat === 'trait:natural-aptitude' && this.values['skill'] !== value) delete this.values['subskill'];
     if (value === undefined) delete this.values[param.name];
     else this.values[param.name] = value;
     this.notify();

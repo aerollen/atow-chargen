@@ -1,25 +1,28 @@
-import { TimelineChange, TimelineEvent } from './rules-data';
-import { Year } from './year';
+import type { TimelineChange, TimelineEvent } from './rules-data';
+import type { Year } from './year';
 
 /**
  * An entity as it stands in a given year: its events up to that year, applied
- * in order. Undefined before its first `Add` and while removed.
+ * in order. Restore follows an earlier state without replaying the intervening gap.
  */
 export function at<T extends object>(events: readonly TimelineEvent<T>[], year: Year): T | undefined {
-  let state: T | undefined = undefined;
-  for (const event of events) {
-    if (event.From > year) break;
-    if ('Remove' in event) state = undefined;
-    else if ('Add' in event) state = event.Add;
-    else if (state) state = changed(state, event);
+  let target: number = year;
+  const changes: TimelineChange<T>[] = [];
+  for (let i = events.length - 1; i >= 0; i--) {
+    const event = events[i];
+    if (event.From > target) continue;
+    if ('Remove' in event) return undefined;
+    if ('Add' in event) return changes.reduceRight(changed<T>, event.Add);
+    if ('Restore' in event) target = event.Restore;
+    else changes.push(event);
   }
-  return state;
+  return undefined;
 }
 
-/** The keys an event gives the entity: all of them for an `Add`, the changed ones for a `Set`, none for a `Remove`. */
+/** Only Add and Set introduce definitions to validate or index. */
 export function eventInfo<T extends object>(event: TimelineEvent<T>): Partial<T> | undefined {
   if ('Add' in event) return event.Add;
-  if ('Remove' in event) return undefined;
+  if ('Remove' in event || 'Restore' in event) return undefined;
   return event.Set;
 }
 
@@ -46,6 +49,12 @@ export function checkTimeline<T extends object>(
     if ('Remove' in event) {
       if (!present) problems.push(`${where}: removes in ${event.From} while not available`);
       present = false;
+    } else if ('Restore' in event) {
+      if (present) problems.push(`${where}: restores in ${event.From} while already available; use Set`);
+      const source = events.slice(0, index).reverse().find(previous => previous.From <= event.Restore);
+      if (event.Restore >= event.From || !source || 'Remove' in source)
+        problems.push(`${where}: cannot restore ${event.Restore} in ${event.From}; expected an earlier available year`);
+      present = true;
     } else if ('Add' in event) {
       if (present) problems.push(`${where}: adds in ${event.From} while already available; use Set`);
       const missing = required.filter(key => event.Add[key] === undefined);

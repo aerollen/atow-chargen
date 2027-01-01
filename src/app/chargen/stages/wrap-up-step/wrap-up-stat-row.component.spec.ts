@@ -3,11 +3,32 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { provideTestRules } from '../../../rules-engine/testing/fixtures';
 import { ReqPipe } from '../../../utils/requirement.pipe';
 import { ReqDisplayComponent } from '../../../utils/reqs/requirement-display.component';
-import { WrapUpStatRowComponent, type WrapUpStatRow } from './wrap-up-stat-row.component';
+import { WrapUpStatRow, WrapUpStatRowComponent } from './wrap-up-stat-row.component';
 
-describe('WrapUpStatRowComponent', () => {
+describe('XP action limits', () => {
+  it('holds stat display state and guarded XP actions', () => {
+    const run = vi.fn();
+    const row = new WrapUpStatRow(
+      'Might',
+      'Level 1 (125 XP)',
+      [{ req: { Stat: 'attribute:might', Op: '>=', Level: 2 }, source: 'Stage 2', met: false }],
+      [{ source: 'Training', Quantity: 150 }],
+      { enabled: true, title: 'Raise to Minimum (+75 XP)', run },
+      { enabled: false, title: 'Cannot optimize', run: vi.fn() },
+    );
+    expect(row.label).toBe('Might');
+    expect(row.levelText).toBe('Level 1 (125 XP)');
+    expect(row.increase.enabled).toBe(true);
+    row.increase.run();
+    expect(run).toHaveBeenCalledOnce();
+    expect(row.decrease.enabled).toBe(false);
+  });
+});
+
+describe('stat details and XP adjustments', () => {
   const row: WrapUpStatRow = {
-    key: 'attribute:might',
+    increase: { enabled: true, title: 'Raise to Minimum (+75 XP)', run: vi.fn() },
+    decrease: { enabled: true, title: 'Optimize +25 XP', run: vi.fn() },
     label: 'Might',
     levelText: 'Level 1 (125 XP)',
     reqs: [
@@ -15,10 +36,6 @@ describe('WrapUpStatRowComponent', () => {
       { req: { Stat: 'attribute:might', Op: '>=', Level: 1 }, source: 'Stage 1', met: true },
     ],
     exps: [{ source: 'Training', Quantity: 150 }, { source: 'Optimization', Quantity: -25 }],
-    canIncrease: true,
-    canDecrease: true,
-    increaseTitle: 'Raise to Minimum (+75 XP)',
-    decreaseTitle: 'Optimize +25 XP',
   };
   let fixture: ComponentFixture<WrapUpStatRowComponent>;
   let host: HTMLElement;
@@ -29,6 +46,7 @@ describe('WrapUpStatRowComponent', () => {
   }
 
   beforeEach(() => {
+    vi.clearAllMocks();
     TestBed.configureTestingModule({
       declarations: [WrapUpStatRowComponent, ReqDisplayComponent, ReqPipe],
       providers: [provideTestRules()],
@@ -51,8 +69,6 @@ describe('WrapUpStatRowComponent', () => {
 
   it('collapses and expands the XP details without emitting an adjustment', () => {
     show();
-    const adjustment = vi.fn();
-    fixture.componentInstance.adjustment.subscribe(adjustment);
     const toggle = host.querySelector<HTMLButtonElement>('button[aria-label="Might experience"]')!;
 
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
@@ -64,25 +80,24 @@ describe('WrapUpStatRowComponent', () => {
     fixture.detectChanges();
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(host.querySelector('.collapsed')).toBeNull();
-    expect(adjustment).not.toHaveBeenCalled();
+    expect(row.increase.run).not.toHaveBeenCalled();
+    expect(row.decrease.run).not.toHaveBeenCalled();
   });
 
   it.each([['Increase', 'increase'], ['Decrease', 'decrease']] as const)(
-    'emits the row key and direction for %s only when enabled',
+    'calls the row action for %s only when enabled',
     (label, direction) => {
       show();
-      const adjustment = vi.fn();
-      fixture.componentInstance.adjustment.subscribe(adjustment);
       const button = host.querySelector<HTMLButtonElement>(`button[aria-label="${label} Might"]`)!;
 
-      expect(button.title).toBe(row[`${direction}Title`]);
+      expect(button.title).toBe(row[direction].title);
       button.click();
-      expect(adjustment).toHaveBeenCalledExactlyOnceWith({ key: row.key, direction });
+      expect(row[direction].run).toHaveBeenCalledExactlyOnceWith();
 
-      show(direction === 'increase' ? { canIncrease: false } : { canDecrease: false });
+      show({ [direction]: { ...row[direction], enabled: false } });
       expect(button.disabled).toBe(true);
       button.click();
-      expect(adjustment).toHaveBeenCalledTimes(1);
+      expect(row[direction].run).toHaveBeenCalledTimes(1);
     },
   );
 });

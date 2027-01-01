@@ -18,9 +18,8 @@ export class RulesFileError extends Error {
 
 /**
  * Checks rule files against their JSON Schemas (see `npm run rules:schema`)
- * and, if they match, hands them back typed. Rule data comes from outside the
- * type system (bundled JSON now, user files later), so this check is what
- * stands behind the `RulesFiles` type rather than a cast.
+ * and, if they match, hands them back typed. The build checks bundled JSON
+ * here so the browser need not ship the rule schemas.
  */
 export class RulesParser {
   private readonly ajv = new Ajv2020({ allErrors: true, strictTypes: false, strictTuples: false });

@@ -1,24 +1,9 @@
-import { RULE_FILE_KEYS, RulesFileError, RulesParser } from './parse';
-import { bundledRules, bundledSchemas } from './rules-files';
+import { RulesFileError, RulesParser } from './parse';
+import { bundledRules } from './rules-files';
 import { rulesSchemas } from './schema';
 import { testRulesFiles, testWorld } from './testing/fixtures';
 
-describe('rule file schemas', () => {
-  it('are up to date with the rule files (if not, run `npm run rules:schema`)', () => {
-    const generated = rulesSchemas(bundledRules);
-    expect(Object.keys(bundledSchemas).sort()).toEqual(Object.keys(generated).sort());
-    for (const [name, schema] of Object.entries(generated)) {
-      expect(bundledSchemas[name], `src/rules/schema/${name}.schema.json`).toEqual(schema);
-    }
-  });
-
-  it('accept every bundled rule file', () => {
-    const parser = new RulesParser(rulesSchemas(bundledRules));
-    for (const key of RULE_FILE_KEYS) {
-      expect(parser.problems(key, bundledRules[key]).slice(0, 10), key).toEqual([]);
-    }
-  });
-
+describe('ratings and costs', () => {
   it('validates skill ratings and skill-dependent trait costs', () => {
     const parser = new RulesParser(rulesSchemas(bundledRules));
     const check = (extra: object) => parser.problems('catalog', {
@@ -40,12 +25,22 @@ describe('rule file schemas', () => {
     expect(check({ LevelsBySkill: { Basic: [3], Advanced: [5], Tiered: [5] } })).toEqual([]);
     expect(check({ LevelsBySkill: { Basic: [3], Advanced: [5] } })).not.toEqual([]);
   });
+});
 
+describe('invalid data', () => {
   describe('flag mistakes in', () => {
     const parser = new RulesParser(rulesSchemas(testRulesFiles));
     const { Vitals, Stages } = testRulesFiles.defaults;
     const experience = (...entries: unknown[]) => parser.problems('defaults', { Experience: entries, Vitals, Stages });
     const requirement = (prereq: unknown) => parser.problems('defaults', { Experience: [], Prereq: prereq, Vitals, Stages });
+
+    it('permits only nonempty distinct listed choices for open parameters', () => {
+      const entry = (Choose: string[]) => ({ Stat: 'skill:lore', Params: { subskill: { Choose } }, Quantity: 10 });
+      expect(experience(entry(['German', 'Swedish']))).toEqual([]);
+      expect(experience(entry([]))).not.toEqual([]);
+      expect(experience(entry(['German', 'German']))).not.toEqual([]);
+      expect(experience({ Stat: 'skill:craft', Params: { subskill: { Choose: ['wood'] } }, Quantity: 10 })).not.toEqual([]);
+    });
 
     it('nothing when the data is right', () => {
       expect(experience(
@@ -95,6 +90,21 @@ describe('rule file schemas', () => {
       expect(requirement({ Tag: 'origin:coastal' })).not.toEqual([]);
     });
 
+    it('checks the condition, child awards and Restore year in module timelines', () => {
+      const problems = (Experience: unknown[], Restore: unknown = 1) => parser.problems('modules', {
+        Modules: [{ Id: 'module-1:camp', Stage: 1, Timeline: [
+          { From: 1, Add: { Label: 'Camp', Cost: 10, Duration: 2, Experience } },
+          { From: 5, Remove: true }, { From: 10, Restore }
+        ] }]
+      });
+      const group = { If: { Tag: 'origin:coast' }, Experience: [{ Stat: 'attribute:might', Quantity: 5 }] };
+      expect(problems([group])).toEqual([]);
+      expect(problems([group], '1')).not.toEqual([]);
+      expect(problems([{ ...group, If: { Tag: 'origin:missing' } }])).not.toEqual([]);
+      expect(problems([{ ...group, Experience: [] }])).not.toEqual([]);
+      expect(problems([{ ...group, Experience: [{ Stat: 'attribute:might' }] }])).not.toEqual([]);
+    });
+
     it('a timeline whose first change leaves out a key the entity needs', () => {
       const modules = (set: object) => parser.problems('modules', {
         Modules: [{ Id: 'module-1:camp', Stage: 1, Timeline: [{ From: 1, Add: set }, { From: 5, Remove: true }] }]
@@ -103,7 +113,9 @@ describe('rule file schemas', () => {
       expect(modules({ Label: 'Camp', Cost: 10, Experience: [] })).not.toEqual([]);
     });
   });
+});
 
+describe('loading', () => {
   it('are what loading checks the rule files against', () => {
     const parser = new RulesParser(rulesSchemas(testWorld));
     expect(parser.parse(testWorld)).toEqual(testWorld);

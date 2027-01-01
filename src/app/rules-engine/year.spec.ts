@@ -3,7 +3,7 @@ import { clampYear, isYear, toYear } from './year';
 
 const range = { earliest: 2398, latest: 3151 };
 
-describe('Year', () => {
+describe('year range checks', () => {
   it('is a finite year inside the range, fractions included', () => {
     expect(isYear(3050, range)).toBe(true);
     expect(isYear(3050.5, range)).toBe(true);

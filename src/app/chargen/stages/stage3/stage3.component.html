@@ -1,10 +1,10 @@
-<h1 class="stage-heading"><label for="toggleVisibilityStage3">{{ title }}</label>@if (isComplete) {
+<h1 class="stage-heading"><label for="toggleVisibilityStage3">{{ title }}</label>@if (panel.canToggle()) {
   <button type="button" class="panel-toggle" id="toggleVisibilityStage3"
-    [attr.aria-label]="title" [attr.aria-expanded]="visible" (click)="toggleVisibility(!visible)">
-    <span aria-hidden="true">{{ visible ? '▾' : '▸' }}</span>
+    [attr.aria-label]="title" [attr.aria-expanded]="panel.expanded()" (click)="panel.toggle()">
+    <span aria-hidden="true">{{ panel.indicator() }}</span>
   </button>
 }</h1>
-<div [hidden]="!visible && isComplete">
+<div [hidden]="!panel.expanded()">
   <section class="stage-timeline" aria-label="Stage timeline">
     <p>Start year: {{ currentStartingYear }} - End year: {{ stageEndYear ?? 'Not selected' }}</p>
     <p>Age at completion: {{ stageCompletionAge ?? 'Not selected' }}</p>
@@ -29,6 +29,7 @@
   @if (currentSchool) {
     <div data-reveal-section>
       {{ currentSchool.Citation | citation }}
+      @if (currentSchool.trainingNote) { <p>{{ currentSchool.trainingNote }}</p> }
       <app-requirement-display [requirement]="schoolReq" />
       <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{ subtotal }}</span></h4>
       <app-exp #exp [values]="schoolExperience" (choice)="checkForComplete()" (completed)="checkForComplete()" />
@@ -76,22 +77,26 @@
 
   @if (currentSchool) {
     <div>
+      @if (trainingProblem) { <p class="incomplete">{{ trainingProblem }}</p> }
       <app-random-life-event #rle [stage]="stage" [suggestedModifiers]="lifeEventModifiers"
         (changed)="checkForComplete()" (complete)="checkForComplete()" />
     </div>
 
-    <section data-reveal-context>
-      <h3 data-reveal-source>
-        <label for="changeAff3">Change affiliation?</label>
-        <input type="checkbox" id="changeAff3" name="changeAff" [checked]="changeAffState === 'on'" (change)="changeAffChanged()" />
-      </h3>
-      <p>This decision is optional. Characters affiliation change will happen at {{ affYear }} if elected to do so.<wbr />
-        For affiliation change rules {{ affChangeCitation | citation }}
-      </p>
-      @if (changeAffState === 'on') {
-        <app-newaff #newaff data-reveal-section [excludedAffiliations]="excludedAffiliations" [currentYear]="changeYear"
-          (changed)="checkForComplete()" (complete)="onNewaffComplete()" (affiliationChanged)="checkForComplete()" />
-      }
-    </section>
+    @if (canChangeAffiliation) {
+      <section data-reveal-context>
+        <h3 data-reveal-source>
+          <label for="changeAff3">Change affiliation?</label>
+          <input type="checkbox" id="changeAff3" name="changeAff" [checked]="changeAffState === 'on'" (change)="changeAffChanged()" />
+        </h3>
+        <p>This decision is optional. Characters affiliation change will happen at {{ affYear }} if elected to do so.<wbr />
+          For affiliation change rules {{ affChangeCitation | citation }}
+        </p>
+        @if (changeAffState === 'on') {
+          <app-newaff #newaff data-reveal-section [excludedAffiliations]="excludedAffiliations" [currentYear]="changeYear"
+            [birthYear]="birthYear" [campaignYear]="campaignYear" [goldenCentury]="goldenCentury" [campaignTheater]="campaignTheater"
+            (changed)="checkForComplete()" (complete)="onNewaffComplete()" (affiliationChanged)="checkForComplete()" />
+        }
+      </section>
+    }
   }
 </div>

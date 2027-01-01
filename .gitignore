@@ -4,10 +4,12 @@
 /dist
 /tmp
 /out-tsc
+/src/rules/packed.generated.ts
 /bazel-out
 
 # Node
 /node_modules
+/tools/node_modules/.vite/
 npm-debug.log
 yarn-error.log
 
@@ -26,6 +28,7 @@ yarn-error.log
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
+!.vscode/mcp.json
 .history/*
 
 # Miscellaneous

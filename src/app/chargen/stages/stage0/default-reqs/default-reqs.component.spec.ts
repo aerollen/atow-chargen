@@ -5,7 +5,7 @@ import { Requirement } from '../../../../rules-engine/rules-data';
 import { provideTestRules } from '../../../../rules-engine/testing/fixtures';
 import { DefaultReqsComponent } from './default-reqs.component';
 
-describe('DefaultReqsComponent', () => {
+describe('starting requirements', () => {
   let fixture: ComponentFixture<DefaultReqsComponent>;
   let component: DefaultReqsComponent;
 

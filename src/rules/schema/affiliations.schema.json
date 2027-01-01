@@ -4,6 +4,30 @@
   "title": "Affiliations",
   "type": "object",
   "properties": {
+    "OverlaySets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "Overlays": {
+            "type": "array",
+            "items": {
+              "$ref": "defs.schema.json#/$defs/AffiliationOverlay"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "Id",
+          "Overlays"
+        ],
+        "additionalProperties": false
+      }
+    },
     "Affiliations": {
       "type": "array",
       "items": {

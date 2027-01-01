@@ -11,6 +11,11 @@
       "type": "integer",
       "description": "XP each skill of a field gives."
     },
+    "FieldSkillRebate": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "XP returned to the pool per purchased field skill."
+    },
     "MaxFields": {
       "type": "integer",
       "minimum": 1,
@@ -56,6 +61,7 @@
   "required": [
     "Citation",
     "FieldSkillXp",
+    "FieldSkillRebate",
     "MaxFields",
     "Levels",
     "Schools"

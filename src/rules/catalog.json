@@ -79,234 +79,99 @@
       ]
     },
     {
-      "Id": "phenotype:aerospace",
-      "Timeline": [
-        {
-          "From": 2819,
-          "Add": {
-            "Label": "Aerospace",
-            "Citation": {
-              "Book": "book:a-time-of-war",
-              "Page": 122
-            },
-            "Eligibility": {
-              "And": [
-                {
-                  "Tag": "location:clan"
-                },
-                {
-                  "Stat": "trait:trueborn",
-                  "Op": ">=",
-                  "Exp": 200
-                }
-              ]
-            },
-            "Attributes": {
-              "attribute:strength": {
-                "Modifier": -1,
-                "Minimum": 1,
-                "Maximum": 7,
-                "PurchasedMinimum": 1
-              },
-              "attribute:body": {
-                "Modifier": -1,
-                "Minimum": 1,
-                "Maximum": 7,
-                "PurchasedMinimum": 1
-              },
-              "attribute:dexterity": {
-                "Modifier": 2,
-                "Minimum": 1,
-                "Maximum": 9,
-                "PurchasedMinimum": 1
-              },
-              "attribute:reflexes": {
-                "Modifier": 2,
-                "Minimum": 1,
-                "Maximum": 9,
-                "PurchasedMinimum": 1
-              },
-              "attribute:intelligence": {
-                "Modifier": 0,
-                "Minimum": 1,
-                "Maximum": 9,
-                "PurchasedMinimum": 1
-              },
-              "attribute:willpower": {
-                "Modifier": 0,
-                "Minimum": 1,
-                "Maximum": 8,
-                "PurchasedMinimum": 1
-              },
-              "attribute:charisma": {
-                "Modifier": 0,
-                "Minimum": 1,
-                "Maximum": 8,
-                "PurchasedMinimum": 1
-              },
-              "attribute:edge": {
-                "Modifier": 0,
-                "Minimum": 1,
-                "Maximum": 8,
-                "PurchasedMinimum": 1
-              }
-            }
-          }
-        }
+      "Id":"phenotype:aerospace",
+      "Timeline":[
+        {"From":2819,"Add":{"Label":"Aerospace","Attributes":{},
+          "Eligibility":{"And":[{"Tag":"location:clan"},{"Not":{"Tag":"affiliation:clan-ghost-bear"}},{"Stat":"trait:trueborn","Op":">=","Exp":200}]},
+          "Citation":{"Book":"book:era-digest-golden-century","Page":0,"Notes":["Early Clan Eugenics and Golden Century Phenotypes; standard modifiers after 2900 per A Time of War p. 122."]}
+        }},
+        {"From":2860,"Set":{"BonusTraits":[{"Stat":"trait:g-tolerance"},{"Stat":"trait:glass-jaw"}],"Attributes":{
+          "attribute:strength":{"Modifier":-1,"Minimum":1,"Maximum":7,"PurchasedMinimum":1},
+          "attribute:body":{"Modifier":-1,"Minimum":1,"Maximum":7,"PurchasedMinimum":1},
+          "attribute:dexterity":{"Modifier":1,"Minimum":1,"Maximum":9,"PurchasedMinimum":1},
+          "attribute:reflexes":{"Modifier":1,"Minimum":1,"Maximum":9,"PurchasedMinimum":1},
+          "attribute:intelligence":{"Modifier":0,"Minimum":1,"Maximum":9,"PurchasedMinimum":1},
+          "attribute:charisma":{"Modifier":-1,"Minimum":1,"Maximum":7,"PurchasedMinimum":1},
+          "attribute:edge":{"Modifier":0,"Minimum":1,"Maximum":8,"PurchasedMinimum":1}
+        }}},
+        {"From":2901,"Set":{"FieldAptitude":"Clan Fighter Pilot","FieldAptitudeField":"field:clan-aerospace-warrior","Attributes":{
+          "attribute:strength":{"Modifier":-1,"Minimum":1,"Maximum":7,"PurchasedMinimum":1},
+          "attribute:body":{"Modifier":-1,"Minimum":1,"Maximum":7,"PurchasedMinimum":1},
+          "attribute:dexterity":{"Modifier":2,"Minimum":1,"Maximum":9,"PurchasedMinimum":1},
+          "attribute:reflexes":{"Modifier":2,"Minimum":1,"Maximum":9,"PurchasedMinimum":1},
+          "attribute:intelligence":{"Modifier":0,"Minimum":1,"Maximum":9,"PurchasedMinimum":1},
+          "attribute:charisma":{"Modifier":-1,"Minimum":1,"Maximum":7,"PurchasedMinimum":1},
+          "attribute:edge":{"Modifier":0,"Minimum":1,"Maximum":8,"PurchasedMinimum":1}
+        }}},
+        {"From":2951,"Set":{"Citation":{"Book":"book:a-time-of-war","Page":122},"Attributes":{
+          "attribute:strength":{"Modifier":-1,"Minimum":1,"Maximum":7,"PurchasedMinimum":1},
+          "attribute:body":{"Modifier":-1,"Minimum":1,"Maximum":7,"PurchasedMinimum":1},
+          "attribute:dexterity":{"Modifier":2,"Minimum":1,"Maximum":9,"PurchasedMinimum":1},
+          "attribute:reflexes":{"Modifier":2,"Minimum":1,"Maximum":9,"PurchasedMinimum":1},
+          "attribute:intelligence":{"Modifier":0,"Minimum":1,"Maximum":9,"PurchasedMinimum":1},
+          "attribute:charisma":{"Modifier":0,"Minimum":1,"Maximum":8,"PurchasedMinimum":1},
+          "attribute:edge":{"Modifier":0,"Minimum":1,"Maximum":8,"PurchasedMinimum":1}
+        }}}
       ]
     },
     {
-      "Id": "phenotype:elemental",
-      "Timeline": [
-        {
-          "From": 2819,
-          "Add": {
-            "Label": "Elemental",
-            "Citation": {
-              "Book": "book:a-time-of-war",
-              "Page": 122
-            },
-            "Eligibility": {
-              "And": [
-                {
-                  "Tag": "location:clan"
-                },
-                {
-                  "Stat": "trait:trueborn",
-                  "Op": ">=",
-                  "Exp": 200
-                }
-              ]
-            },
-            "Attributes": {
-              "attribute:strength": {
-                "Modifier": 2,
-                "Minimum": 1,
-                "Maximum": 9,
-                "PurchasedMinimum": 1
-              },
-              "attribute:body": {
-                "Modifier": 1,
-                "Minimum": 1,
-                "Maximum": 9,
-                "PurchasedMinimum": 1
-              },
-              "attribute:dexterity": {
-                "Modifier": -1,
-                "Minimum": 1,
-                "Maximum": 7,
-                "PurchasedMinimum": 1
-              },
-              "attribute:reflexes": {
-                "Modifier": 0,
-                "Minimum": 1,
-                "Maximum": 8,
-                "PurchasedMinimum": 1
-              },
-              "attribute:intelligence": {
-                "Modifier": 0,
-                "Minimum": 1,
-                "Maximum": 8,
-                "PurchasedMinimum": 1
-              },
-              "attribute:willpower": {
-                "Modifier": 0,
-                "Minimum": 1,
-                "Maximum": 9,
-                "PurchasedMinimum": 1
-              },
-              "attribute:charisma": {
-                "Modifier": 0,
-                "Minimum": 1,
-                "Maximum": 8,
-                "PurchasedMinimum": 1
-              },
-              "attribute:edge": {
-                "Modifier": 0,
-                "Minimum": 1,
-                "Maximum": 8,
-                "PurchasedMinimum": 1
-              }
-            }
-          }
-        }
+      "Id":"phenotype:elemental",
+      "Timeline":[
+        {"From":2819,"Add":{"Label":"Elemental","Attributes":{},
+          "Eligibility":{"And":[{"Tag":"location:clan"},{"Stat":"trait:trueborn","Op":">=","Exp":200}]},
+          "Citation":{"Book":"book:era-digest-golden-century","Page":0,"Notes":["Early Clan Eugenics and Golden Century Phenotypes; standard modifiers after 2900 per A Time of War p. 122."]}
+        }},
+        {"From":2860,"Set":{"BonusTraits":[{"Stat":"trait:toughness"}],"Attributes":{
+          "attribute:strength":{"Modifier":1,"Minimum":1,"Maximum":9,"PurchasedMinimum":1},
+          "attribute:body":{"Modifier":1,"Minimum":1,"Maximum":9,"PurchasedMinimum":1},
+          "attribute:dexterity":{"Modifier":-1,"Minimum":1,"Maximum":7,"PurchasedMinimum":1},
+          "attribute:willpower":{"Modifier":0,"Minimum":1,"Maximum":9,"PurchasedMinimum":1},
+          "attribute:charisma":{"Modifier":-1,"Minimum":1,"Maximum":7,"PurchasedMinimum":1},
+          "attribute:edge":{"Modifier":0,"Minimum":1,"Maximum":8,"PurchasedMinimum":1}
+        }}},
+        {"From":2901,"Set":{"FieldAptitude":"Elemental","FieldAptitudeField":"field:clan-elemental","Attributes":{
+          "attribute:strength":{"Modifier":2,"Minimum":1,"Maximum":9,"PurchasedMinimum":1},
+          "attribute:body":{"Modifier":1,"Minimum":1,"Maximum":9,"PurchasedMinimum":1},
+          "attribute:dexterity":{"Modifier":-1,"Minimum":1,"Maximum":7,"PurchasedMinimum":1},
+          "attribute:willpower":{"Modifier":0,"Minimum":1,"Maximum":9,"PurchasedMinimum":1},
+          "attribute:charisma":{"Modifier":-1,"Minimum":1,"Maximum":7,"PurchasedMinimum":1},
+          "attribute:edge":{"Modifier":0,"Minimum":1,"Maximum":8,"PurchasedMinimum":1}
+        }}},
+        {"From":2951,"Set":{"Citation":{"Book":"book:a-time-of-war","Page":122},"Attributes":{
+          "attribute:strength":{"Modifier":2,"Minimum":1,"Maximum":9,"PurchasedMinimum":1},
+          "attribute:body":{"Modifier":1,"Minimum":1,"Maximum":9,"PurchasedMinimum":1},
+          "attribute:dexterity":{"Modifier":-1,"Minimum":1,"Maximum":7,"PurchasedMinimum":1},
+          "attribute:willpower":{"Modifier":0,"Minimum":1,"Maximum":9,"PurchasedMinimum":1},
+          "attribute:charisma":{"Modifier":0,"Minimum":1,"Maximum":8,"PurchasedMinimum":1},
+          "attribute:edge":{"Modifier":0,"Minimum":1,"Maximum":8,"PurchasedMinimum":1}
+        }}}
       ]
     },
     {
-      "Id": "phenotype:mechwarrior",
-      "Timeline": [
-        {
-          "From": 2819,
-          "Add": {
-            "Label": "MechWarrior",
-            "Citation": {
-              "Book": "book:a-time-of-war",
-              "Page": 122
-            },
-            "Eligibility": {
-              "And": [
-                {
-                  "Tag": "location:clan"
-                },
-                {
-                  "Stat": "trait:trueborn",
-                  "Op": ">=",
-                  "Exp": 200
-                }
-              ]
-            },
-            "Attributes": {
-              "attribute:strength": {
-                "Modifier": 0,
-                "Minimum": 1,
-                "Maximum": 8,
-                "PurchasedMinimum": 1
-              },
-              "attribute:body": {
-                "Modifier": 0,
-                "Minimum": 1,
-                "Maximum": 8,
-                "PurchasedMinimum": 1
-              },
-              "attribute:dexterity": {
-                "Modifier": 1,
-                "Minimum": 1,
-                "Maximum": 9,
-                "PurchasedMinimum": 1
-              },
-              "attribute:reflexes": {
-                "Modifier": 1,
-                "Minimum": 1,
-                "Maximum": 9,
-                "PurchasedMinimum": 1
-              },
-              "attribute:intelligence": {
-                "Modifier": 0,
-                "Minimum": 1,
-                "Maximum": 8,
-                "PurchasedMinimum": 1
-              },
-              "attribute:willpower": {
-                "Modifier": 0,
-                "Minimum": 1,
-                "Maximum": 8,
-                "PurchasedMinimum": 1
-              },
-              "attribute:charisma": {
-                "Modifier": 0,
-                "Minimum": 1,
-                "Maximum": 9,
-                "PurchasedMinimum": 1
-              },
-              "attribute:edge": {
-                "Modifier": 0,
-                "Minimum": 1,
-                "Maximum": 8,
-                "PurchasedMinimum": 1
-              }
-            }
-          }
-        }
+      "Id":"phenotype:mechwarrior",
+      "Timeline":[
+        {"From":2819,"Add":{"Label":"MechWarrior","Attributes":{},
+          "Eligibility":{"And":[{"Tag":"location:clan"},{"Stat":"trait:trueborn","Op":">=","Exp":200}]},
+          "Citation":{"Book":"book:era-digest-golden-century","Page":0,"Notes":["Early Clan Eugenics and Golden Century Phenotypes; standard modifiers after 2900 per A Time of War p. 122."]}
+        }},
+        {"From":2860,"Set":{"Attributes":{
+          "attribute:dexterity":{"Modifier":1,"Minimum":1,"Maximum":9,"PurchasedMinimum":1},
+          "attribute:reflexes":{"Modifier":1,"Minimum":1,"Maximum":9,"PurchasedMinimum":1},
+          "attribute:willpower":{"Modifier":1,"Minimum":1,"Maximum":9,"PurchasedMinimum":1},
+          "attribute:charisma":{"Modifier":-1,"Minimum":1,"Maximum":7,"PurchasedMinimum":1},
+          "attribute:edge":{"Modifier":0,"Minimum":1,"Maximum":8,"PurchasedMinimum":1}
+        }}},
+        {"From":2901,"Set":{"FieldAptitude":"Clan MechWarrior","FieldAptitudeField":"field:clan-mechwarrior","Attributes":{
+          "attribute:dexterity":{"Modifier":1,"Minimum":1,"Maximum":9,"PurchasedMinimum":1},
+          "attribute:reflexes":{"Modifier":1,"Minimum":1,"Maximum":9,"PurchasedMinimum":1},
+          "attribute:charisma":{"Modifier":-1,"Minimum":1,"Maximum":7,"PurchasedMinimum":1},
+          "attribute:edge":{"Modifier":0,"Minimum":1,"Maximum":8,"PurchasedMinimum":1}
+        }}},
+        {"From":2951,"Set":{"Citation":{"Book":"book:a-time-of-war","Page":122},"Attributes":{
+          "attribute:dexterity":{"Modifier":1,"Minimum":1,"Maximum":9,"PurchasedMinimum":1},
+          "attribute:reflexes":{"Modifier":1,"Minimum":1,"Maximum":9,"PurchasedMinimum":1},
+          "attribute:edge":{"Modifier":0,"Minimum":1,"Maximum":8,"PurchasedMinimum":1}
+        }}}
       ]
     }
   ]
@@ -475,7 +340,7 @@
           "Required": true,
           "Options": [
             {"Id":"aerospace","Label":"Aerospace"},
-            {"Id":"aircraft","Label":"Aircraft"},
+            {"Id":"aircraft","Label":"Air Vehicle"},
             {"Id":"battlesuit","Label":"Battlesuit"},
             {"Id":"ground","Label":"Ground"},
             {"Id":"mech","Label":"Mech"},
@@ -634,12 +499,12 @@
     {"Id":"trait:good-hearing","Label":"Good Hearing","Levels":[1]},
     {"Id":"trait:good-vision","Label":"Good Vision","Levels":[1]},
     {"Id":"trait:gregarious","Label":"Gregarious","Levels":[1]},
-    {"Id":"trait:implant","Label":"Implant","Levels":[1,2,3,4,5,6,7,8,9,10]},
+    {"Id":"trait:implant","Label":"Implant","Params":{"subtype":{"Label":"Modification","Options":[{"Id":"prosthetic","Label":"Prosthetic"},{"Id":"ei-neural","Label":"EI Neural Implant"}]}},"Levels":[1,2,3,4,5,6,7,8,9,10]},
     {"Id":"trait:prosthetic","Label":"Prosthetic","Levels":[1,2,3,4,5,6,7,8,9,10]},
     {
       "Id": "trait:natural-aptitude",
       "Label": "Natural Aptitude","Levels":[3,5],"LevelsBySkill":{"Basic":[3],"Advanced":[5],"Tiered":[5]},
-      "Params": {"skill":{"Label":"Skill","Required":true,"Ref":"skill"}}
+      "Params": {"skill":{"Label":"Skill","Required":true,"Ref":"skill"},"subskill":{"Label":"Sub-skill","Open":true}}
     },
     {"Id":"trait:pain-resistance","Label":"Pain Resistance","Levels":[3]},
     {"Id":"trait:patient","Label":"Patient","Levels":[1]},
@@ -700,5 +565,11 @@
     {"Id":"trait:mutation","Label":"Mutation","Levels":[-5,-4,-3,-2,-1,1,2,3]},
     {"Id":"trait:dependent","Label":"Dependent","Levels":[-2,-1]}
   ],
-  "Bindings": [{"Id":"attribute","Label":"Selected effect attribute"},{"Id":"affiliation","Label":"The affiliation's sub-skill"}]
+  "Bindings": [
+    {"Id":"attribute","Label":"Selected effect attribute"},
+    {"Id":"affiliation","Label":"The affiliation's sub-skill"},
+    {"Id":"primary-language","Label":"The affiliation's primary language"},
+    {"Id":"syndicate","Label":"Criminal organization"},
+    {"Id":"syndicate-language","Label":"Criminal organization's language"}
+  ]
 }

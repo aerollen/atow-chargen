@@ -1,10 +1,10 @@
-<h1 class="stage-heading"><label for="toggleVisibilityStage0">{{ title }}</label>@if (isComplete) {
+<h1 class="stage-heading"><label for="toggleVisibilityStage0">{{ title }}</label>@if (panel.canToggle()) {
   <button type="button" class="panel-toggle" id="toggleVisibilityStage0"
-    [attr.aria-label]="title" [attr.aria-expanded]="visible" (click)="toggleVisibility(!visible)">
-    <span aria-hidden="true">{{ visible ? '▾' : '▸' }}</span>
+    [attr.aria-label]="title" [attr.aria-expanded]="panel.expanded()" (click)="panel.toggle()">
+    <span aria-hidden="true">{{ panel.indicator() }}</span>
   </button>
 }</h1>
-<div [hidden]="!visible && isComplete">
+<div [hidden]="!panel.expanded()">
   @if (!currentAffiliation) {
     <p>We only want to show options for what affiliations a player can selected based on what they could have been born into in the year {{startingYear}}</p>
   }
@@ -29,8 +29,9 @@
     [affiliationReqs]="affReqs"
     [affiliationExperience]="affiliationExperience" />
   <app-stage0-default-exp #default
-    [additionalExperience]="languageExperienceQuantity">
-      <li stage0LanguageExperience class="lang" [class.incomplete]="!language">
+    [additionalExperience]="languageExperienceQuantity"
+    [automaticAward]="automaticLanguage">
+      <li stage0LanguageExperience class="lang" [hidden]="!!automaticLanguage" [class.incomplete]="!language">
         <div class="river-exp-row">
           <span class="river-exp-label">
             @if (currentAffiliation) {
@@ -53,9 +54,24 @@
       </li>
   </app-stage0-default-exp>
 
+  <!-- TODO: This is crap.  I don't like this info being reported here and I don't like how bound it is to the current setting. -->
+  @if (goldenCentury && aff.currentAffiliation?.primary?.Id === 'affiliation:homeworld-clan') {
+    <p>For a Widowmaker character, select Wolf.</p>
+  }
   <app-newaff #aff
+    [darkCaste]="darkCaste?.option"
     [currentYear]="startingYear"
+    [birthYear]="startingYear" [campaignYear]="campaignYear" [goldenCentury]="goldenCentury" [campaignTheater]="campaignTheater"
     (changed)="checkForComplete()"
     (complete)="checkForComplete()"
     (affiliationChanged)="checkForComplete()" />
+  <!-- TODO: This is crap.  I don't like this info being reported here and I don't like how bound it is to the current setting. -->
+  @if (darkCasteCosts; as costs) {
+    <p>Dark Caste: you leave your birth Clan for Independent/Pirate. Cost: {{ costs.birth }} XP + {{ costs.final }} XP.
+      Each award shown above counts at half XP, rounded down. Only Pirate restrictions apply.</p>
+  }
+  @if (aff.currentAffiliation && aff.orders.length) {
+    <app-stage0-aff #order [order]="true" [requiredOrder]="!!aff.requiredOrder" [affiliations]="aff.orders"
+      (affiliationChanged)="checkForComplete()" (choice)="checkForComplete()" />
+  }
 </div>

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, QueryList, ViewChildren, inject } from '@angular/core';
 import { StatRef } from '../../rules-engine/catalog';
 import { Award, AwardChange, StatOption, expandOptions, openParams, toAward } from '../../rules-engine/experience';
-import { Experience } from '../../rules-engine/rules-data';
+import { Experience, GroupLimit, OrAwardOption } from '../../rules-engine/rules-data';
 import { RulesService } from '../../rules-engine/rules.service';
 import { Report, SavedExperience } from '../../character/saved';
 import { OrExpComponent } from '../or-exp/or-exp.component';
@@ -15,9 +15,9 @@ type Row =
   /** A stat waiting on a binding the character's choices haven't filled; it gives no XP until they do. */
   | { kind: 'unbound', ref: StatRef, quantity: number }
   | { kind: 'choice', ref: StatRef, quantity: number }
-  | { kind: 'or', options: StatRef[], quantity: number }
+  | { kind: 'or', options: OrAwardOption[], quantity: number }
   | { kind: 'pick', count: number, options: StatOption[], quantity: number }
-  | { kind: 'set', options: StatOption[], quantity: number };
+  | { kind: 'set', options: StatOption[], quantity: number, groupLimits: GroupLimit[] };
 
 /**
  * A list of experience entries: fixed awards, and the choices the others ask
@@ -39,6 +39,8 @@ export class ExpComponent {
   @ViewChildren(PickExpComponent) pickChoices!: QueryList<PickExpComponent>;
   @ViewChildren(SetExpComponent) setChoices!: QueryList<SetExpComponent>;
 
+  @Input() lastPickFields?: readonly (readonly StatRef[])[];
+  lastPick?: Row;
   rows: Row[] = [];
   flexibleOptions: StatOption[] = [];
   flexibleQuantity = 0;
@@ -53,6 +55,7 @@ export class ExpComponent {
     if (key === this.valuesKey) return;
     this.valuesKey = key;
     this.rows = entries.map(entry => this.row(entry));
+    this.lastPick = this.rows.filter(row => row.kind === 'pick').at(-1);
   }
 
   @Input()
@@ -82,6 +85,16 @@ export class ExpComponent {
     return this.parts.every(part => part.isComplete);
   }
 
+  /** Selected option-specific XP relative to the nominal subtotal. */
+  get orQuantityAdjustment(): number {
+    let index = 0;
+    return this.rows.reduce((total, row) => {
+      if (row.kind !== 'or') return total;
+      const choice = this.orChoices?.get(index++);
+      return total + (choice?.experience ? choice.experience.Quantity - row.quantity : 0);
+    }, 0);
+  }
+
   get experience(): Award[] {
     return [
       ...this.rows.flatMap(row => row.kind === 'award' ? [row.award] : []),
@@ -90,6 +103,20 @@ export class ExpComponent {
       ...(this.pickChoices?.toArray() ?? []).flatMap(pick => pick.experience),
       ...(this.setChoices?.toArray() ?? []).filter(set => set.isComplete).flatMap(set => set.experience)
     ];
+  }
+
+  /** Awards aligned with their source entries, retaining field provenance. */
+  get rowExperience(): Award[][] {
+    let or = 0, choice = 0, pick = 0, set = 0;
+    return this.rows.map(row => {
+      if (row.kind === 'award') return [row.award];
+      if (row.kind === 'unbound') return [];
+      if (row.kind === 'or') { const award = this.orChoices?.get(or++)?.experience; return award ? [award] : []; }
+      if (row.kind === 'choice') { const award = this.statChoices?.get(choice++)?.experience; return award ? [award] : []; }
+      if (row.kind === 'pick') return this.pickChoices?.get(pick++)?.experience ?? [];
+      const part = this.setChoices?.get(set++);
+      return part?.isComplete ? part.experience : [];
+    });
   }
 
   /** The choices made here, by kind, in the order the list asks them. */
@@ -123,7 +150,7 @@ export class ExpComponent {
     if ('Pick' in entry) {
       return { kind: 'pick', count: entry.Pick.Count, options: expandOptions(catalog, entry.Pick.Options), quantity: entry.Quantity };
     }
-    if ('Set' in entry) return { kind: 'set', options: expandOptions(catalog, entry.Set.Options), quantity: entry.Quantity };
+    if ('Set' in entry) return { kind: 'set', options: expandOptions(catalog, entry.Set.Options), quantity: entry.Quantity, groupLimits: entry.Set.GroupLimits ?? [] };
     const { Quantity, If: _, ...ref } = entry;
     const award = toAward(catalog, ref, Quantity);
     if (award) return { kind: 'award', award };

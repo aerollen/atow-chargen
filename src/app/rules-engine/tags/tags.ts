@@ -17,6 +17,7 @@ export type TagDefinition = {
   Implies?: TagId[],
   /** Named by requirements already, but nothing in the rule data grants it yet. */
   Planned?: boolean
+  Years?: { From: number, Through: number }[]
 };
 
 /** A set of tags of which a character may hold at most one. */
@@ -76,6 +77,11 @@ export class TagRegistry {
     return this.definitions.has(tag);
   }
 
+  inYear(tag: TagId, year: number): boolean | undefined {
+    const ranges = this.definitions.get(tag)?.Years;
+    return ranges?.some(range => range.From <= year && year <= range.Through);
+  }
+
   label(tag: TagId): string {
     return this.definitions.get(tag)?.Label ?? tag;
   }
@@ -115,6 +121,9 @@ export class TagRegistry {
   validate(): string[] {
     const problems: string[] = [];
     for (const definition of this.definitions.values()) {
+      for (const range of definition.Years ?? []) {
+        if (range.From > range.Through) problems.push(`${definition.Id}: invalid year range ${range.From}–${range.Through}`);
+      }
       for (const implied of definition.Implies ?? []) {
         if (!this.definitions.has(implied)) problems.push(`${definition.Id} implies unknown tag ${implied}`);
       }

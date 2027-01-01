@@ -1,7 +1,7 @@
 <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{subtotal}}</span></h4>
 <p>The language choice below is limited to languages for the selected subaffiliation.  {{ defaultExperienceCitation | citation }}</p>
 <ul class="river-exp-list" riverExpColumnAlign>
-  @for (exp of defaultExperience; track exp) {
+  @for (exp of displayedExperience; track $index) {
     <li>
       <div class="river-exp-row">
         <span class="river-exp-label">{{ exp | exp:'label' }}{{ ' ' }}</span>

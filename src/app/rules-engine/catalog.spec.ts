@@ -4,7 +4,7 @@ import { testCatalog } from './testing/fixtures';
 
 const catalog = new Catalog(testCatalog);
 
-describe('Catalog', () => {
+describe('stat labels and lookups', () => {
   it('labels stats with their parameters', () => {
     expect(catalog.label({ Stat: 'skill:craft', Params: { subskill: 'wood' } })).toBe('Craft/Wood');
     expect(catalog.label({ Stat: 'skill:craft', Params: { subskill: 'metal', speciality: 'Locks' } })).toBe('Craft/Metal (Locks)');

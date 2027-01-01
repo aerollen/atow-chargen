@@ -11,12 +11,13 @@
           (choice)="onChoice($event)" />
       } @else {
         <app-or-exp
-          [options]="options"
+          [options]="optionsFor(i)"
+          [autoSelect]="!fieldGroups"
           [quantity]="quantity"
           [assignedIndex]="i"
           [showLabel]="true"
           [showQuantity]="false"
-          [disabledOptionIndexes]="disabledFor(i)"
+          [disabledOptionIndexes]="fieldGroups ? [] : disabledFor(i)"
           (picked)="onPicked(i, $event)"
           (choice)="onChoice($event)" />
       }

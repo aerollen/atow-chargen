@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { Requirement } from '../../rules-engine/rules-data';
 import { requirementGroupLabel } from './requirements';
+import { ReqDisplay } from './req-display';
 
 @Component({
   selector: 'app-requirement-display',
@@ -18,7 +19,7 @@ export class ReqDisplayComponent {
 
   /** Nothing to show: no requirement, or one that asks for nothing. */
   get isEmpty(): boolean {
-    return !this.requirement || ('And' in this.requirement && this.requirement.And.length === 0);
+    return !new ReqDisplay(this.requirement).isVisible() || (!!this.requirement && 'And' in this.requirement && this.requirement.And.length === 0);
   }
 
   get isGroup(): boolean {
