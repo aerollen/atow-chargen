@@ -10,6 +10,8 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 ## Completed
 
+- M20 — **Partial — source-blocked**: Core pp. 75, 85 and Solaris VII Games, core errata v4.0: no conversion of three Warrior Fields to individual awards or exhaustive Tech Field list found. Retain the disclosed three distinct +25 Skill interpretation and manual Tech review. Officer Training is excluded from the resolved Military pool.
+
 - N04 — **Verified with manual geography**: ER:3052/3062 Commonwealth: both parents include English in cross-state +10; Sarna March +15 is limited to the three realms. Invasion Clan overrides, core carryovers and ProtoMech training dates covered by affiliation and Sibko tests. Nearest state and Second League language eligibility require GM review.
 
 - N06 — **Verified**: ER:3145 pp. 184–186 retain the three core House parents. Regional XP and language pools corrected, including Sian WIL +75 and Nova Cat Mystic modifiers added to a selected Warrior caste. Clan Protectorate identifies natives and directs refugees to Sea Fox or Nova Cat. Geography, ancestry and GM permission remain manual.
@@ -265,7 +267,7 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 **F10:** [Companion pp. 76–77](../atow-transcripts/rules/atimeofwar/character-creation.md#random-life-events-table) uses starting XP, named affiliations and tags through the rolling stage. Event XP changes stats, not the spending pool. Vitals includes a separate single-roll points-only calculator. Full points-only creation is F12.
 
-**Next: M20 — Field choices.**
+**Next: F02 — verify Field grant provenance.**
 
 **Status reconciliation:** N03 covers all 20 Golden Century entries (18 picker choices) using core Fields under continuity. F06 covers birth-year phenotype effects. F05 date selection is complete: campaign profiles, Nova Cat caste restrictions, Rasalhague continuity (A11), birth effects and training entry are covered. F10 covers named life-event modifiers and the eleven points-only calculator rates; full points-only creation stays in F12. F13 still needs Canopus and independent Rasalhague development evidence; secondary sources may clarify these dates.
 
@@ -394,7 +396,7 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 - **Field follow-up (M20, F02, F04):** Cloister pools resolved Clan Basic Training and Warrior branch skills, clearing invalidated picks. Keep ambiguous Solaris Tech and Clan Warrior Fields, Civilian Job career relevance and Think Tank classifications manual. Core line 3955 concerns optional Field purchases, not a retroactive minimum after Washout.
 - **Source gaps and deferred scope:** Keep F11–F12 (specialties, new trait purchases, aging, points-only and equipment/economy) separate from rules corrections.
 
-**Open audit inventory:** 7 tracked findings: M20, F02, F04, F08, F09, F11, F12. See [dispositions](./RULES-AUDIT.md) for blocked and deferred work.
+**Open audit inventory:** 6 tracked findings: F02, F04, F08, F09, F11, F12. See [dispositions](./RULES-AUDIT.md) for blocked and deferred work.
 
 ### Further Breakdown
 
@@ -410,7 +412,7 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 	* Missing Tech category definition in the supplied core Field list and unverified source sections for certain field and language rules
 * Remaining mechanical fidelity checks, branches, and conditional awards across bundled modules and fields
 * Think Tank non-military/non-combat Trait/Skill classification check (manual check required because no comprehensive classification was found)
-* Solaris VII Games six `+45`-XP picks requiring manual Tech/Military Field checking due to missing separate Tech category
+* Solaris VII Games: six distinct +45 picks; manual review only for uncertain Tech categories or incomplete provenance
 * Era-specific Free Worlds League and Lyran language restrictions remaining manual
 
 #### 3. Affiliations, Castes & Faction Coverage

@@ -522,3 +522,5 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 - N06 — **Verified**: ER:3145 pp. 184–186 retain the three core House parents. Regional XP and language pools corrected, including Sian WIL +75 and Nova Cat Mystic modifiers added to a selected Warrior caste. Clan Protectorate identifies natives and directs refugees to Sea Fox or Nova Cat. Geography, ancestry and GM permission remain manual.
 
 - N04 — **Verified with manual geography**: ER:3052/3062 Commonwealth: both parents include English in cross-state +10; Sarna March +15 is limited to the three realms. Invasion Clan overrides, core carryovers and ProtoMech training dates covered by affiliation and Sibko tests. Nearest state and Second League language eligibility require GM review.
+
+- M20 — **Partial — source-blocked**: Core pp. 75, 85 and Solaris VII Games, core errata v4.0: no conversion of three Warrior Fields to individual awards or exhaustive Tech Field list found. Retain the disclosed three distinct +25 Skill interpretation and manual Tech review. Officer Training is excluded from the resolved Military pool.
