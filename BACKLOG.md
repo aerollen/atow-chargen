@@ -107,7 +107,7 @@ The catalog stores specialties as parameters, but adding and removing them does 
 - Adding, removing, or replacing a specialty preserves the underlying skill/subskill XP and level.
 - Specialty transaction costs are accounted for separately from skill advancement XP and are persisted without duplicate charges.
 
-**Rules source:** *A Time of War*, “Purchasing Attributes, Traits, and Skills — Skill Specialties”; rules transcript lines 3819–3824.
+**Rules source:** *A Time of War*, “Purchasing Attributes, Traits, and Skills — Skill Specialties”; [source transcript](../atow-transcripts/rules/atimeofwar/finalization.md#skill-specialties).
 
 ## Cross-platform publishing
 

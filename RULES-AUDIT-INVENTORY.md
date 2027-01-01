@@ -532,3 +532,5 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 - F08 — **Partial — identity UI deferred**: Wrap-up uses the shared Natural Aptitude validator, including the target Skill’s subskill domain. Rank organization, Alternate ID and implant slot inputs need persisted identity data; separate XP awards can belong to one identity and must not be treated as duplicates. See the identities backlog.
 
 - F09 — **Partial — final-adjustment UI deferred**: FM:3085 p. 242: Vehicle Level exchange now conserves net XP and retains Custom Vehicle. Both GM Compulsion levels are XP-neutral in the ledger. Persisted GM assignment and Republic exchange controls remain in the wrap-up backlog; vehicle selection depends on F08 identities.
+
+- F11 — **Deferred**: Use the existing [specialties](./BACKLOG.md#skill-specialties) and [wrap-up](./BACKLOG.md#wrap-up-purchases-and-adjustments) tracks. A specialty parameter cannot record separate 20 XP addition and removal charges or GM approval. Natural Aptitude is purchasable, not a general new-Trait picker.
