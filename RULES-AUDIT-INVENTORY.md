@@ -530,3 +530,5 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 - F04 — **Partial — manual classification deferred**: Core pp. 74, 80 and errata v4.0 do not map careers to Fields or classify every Trait and Skill for Think Tank. Keep the displayed GM checks; do not infer combat status from Field membership. Postgraduate Studies requires at least 100 XP across at most four University Field skills.
 
 - F08 — **Partial — identity UI deferred**: Wrap-up uses the shared Natural Aptitude validator, including the target Skill’s subskill domain. Rank organization, Alternate ID and implant slot inputs need persisted identity data; separate XP awards can belong to one identity and must not be treated as duplicates. See the identities backlog.
+
+- F09 — **Partial — final-adjustment UI deferred**: FM:3085 p. 242: Vehicle Level exchange now conserves net XP and retains Custom Vehicle. Both GM Compulsion levels are XP-neutral in the ledger. Persisted GM assignment and Republic exchange controls remain in the wrap-up backlog; vehicle selection depends on F08 identities.

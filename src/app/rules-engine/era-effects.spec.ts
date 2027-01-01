@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bundledRules } from './rules-files';
 import { applicable, expandExperience } from './experience';
+import { XpLedger } from './xp';
 import { Rules } from './rules';
 import {
   antiBlakistEffect,
@@ -22,17 +23,29 @@ describe('F09 character-wide triggered era effects', () => {
     });
   });
 
-  it('exchanges Vehicle trait XP for equivalent Citizenship and/or Property XP (FM:3085 p. 242)', () => {
+  it.each([-1, -2] as const)('keeps a GM-assigned %i TP Compulsion XP-neutral', level => {
+    const { award, freeXp } = antiBlakistEffect(rules.catalog, level);
+    const ledger = XpLedger.fromAwards(rules.catalog, [award], undefined, freeXp);
+    expect(ledger.level(award)).toBe(level);
+    expect(ledger.total).toBe(0);
+  });
+
+  it('exchanges Vehicle Level XP without consuming Custom Vehicle (FM:3085 p. 242)', () => {
     const base = [
-      { Stat: 'attr:str' as const, Quantity: 100 },
-      { Stat: 'trait:vehicle' as const, Quantity: 200 },
+      { Stat: 'trait:custom-vehicle' as const, Quantity: 100 },
+      { Stat: 'trait:vehicle-level' as const, Quantity: 250 },
+      { Stat: 'trait:vehicle-level' as const, Quantity: -50 },
     ];
-    expect(exchangeVehicleTrait(base, 150, 50)).toEqual([
-      { Stat: 'attr:str', Quantity: 100 },
+    expect(() => exchangeVehicleTrait([base[0]], 0, 0)).toThrow(/equivalent/);
+    const exchanged = exchangeVehicleTrait(base, 150, 50);
+    expect(exchanged).toEqual([
+      base[0],
       { Stat: 'trait:citizenship', Quantity: 150 },
       { Stat: 'trait:property', Quantity: 50 },
     ]);
+    expect(XpLedger.fromAwards(rules.catalog, exchanged).total).toBe(XpLedger.fromAwards(rules.catalog, base).total);
     expect(() => exchangeVehicleTrait(base, 100, 50)).toThrow(/equivalent/);
+    expect(() => exchangeVehicleTrait(base, 200, 50)).toThrow(/equivalent/);
   });
 
   it('charges League Nobility only under the applicable package', () => {

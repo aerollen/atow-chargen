@@ -87,6 +87,12 @@ Support all wrap-up spending and adjustments, including new traits, optional neg
 - Undo reverses one change without affecting other instances, and is blocked or flagged if later purchases depend on it.
 - Each adjustment type has regression tests.
 
+### Post-Jihad final adjustments (F09)
+
+- Record the GM’s optional −1/−2 TP hatred assignment with its free XP offset, including undo and restore. Do not award it automatically.
+- On a change to the Republic, allow exchange of a selected vehicle’s net Vehicle Level XP for Citizenship and/or Property. Keep other vehicles and Custom Vehicle intact. Depends on per-vehicle identity; declining the exchange must preserve XP.
+- Source: [FM:3085 p. 242](../atow-transcripts/rules/fieldmanual3085/role-playing.md#final-adjustments).
+
 ## Skill specialties
 
 **Status:** Deferred; out of scope for the current rules-engine work.

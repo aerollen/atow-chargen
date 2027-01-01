@@ -10,6 +10,8 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 ## Completed
 
+- F09 — **Partial — final-adjustment UI deferred**: FM:3085 p. 242: Vehicle Level exchange now conserves net XP and retains Custom Vehicle. Both GM Compulsion levels are XP-neutral in the ledger. Persisted GM assignment and Republic exchange controls remain in the wrap-up backlog; vehicle selection depends on F08 identities.
+
 - F08 — **Partial — identity UI deferred**: Wrap-up uses the shared Natural Aptitude validator, including the target Skill’s subskill domain. Rank organization, Alternate ID and implant slot inputs need persisted identity data; separate XP awards can belong to one identity and must not be treated as duplicates. See the identities backlog.
 
 - F04 — **Partial — manual classification deferred**: Core pp. 74, 80 and errata v4.0 do not map careers to Fields or classify every Trait and Skill for Think Tank. Keep the displayed GM checks; do not infer combat status from Field membership. Postgraduate Studies requires at least 100 XP across at most four University Field skills.
@@ -46,7 +48,7 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 - N05/N06: [FM:3085 pp. 234–235](../atow-transcripts/rules/fieldmanual3085/affiliations.md#lyran-commonwealth) retains core Lyran awards, changes Bolan in 3079, Alarion to Buena in 3080, removes Skye in 3081 and renames the Alliance in 3084. [ER:3145 pp. 187–188](../atow-transcripts/rules/erareport3145/affiliations.md#lyran-commonwealth) updates provinces below age 50, ends Bolan after 3144 and routes Exiled Wolf through the Lyran package with eight castes in 3101–3143.
 
-- N06/F09: [ER:3145 pp. 186–187](../atow-transcripts/rules/erareport3145/affiliations.md#free-worlds-league) and [Dark Age](../atow-transcripts/rules/eradigestdarkage.md#former-free-worlds-league): younger League and Former States packages, age 50 FM fallback, Academy thresholds, implants and Nobility. Entry dates govern Covenant, Clan Protectorate, Marik Protocol and Augustine. Clan refugee routing awaits Sea Fox/Nova Cat origins.
+- N06/F09: [ER:3145 pp. 186–187](../atow-transcripts/rules/erareport3145/affiliations.md#free-worlds-league) and [Dark Age](../atow-transcripts/rules/eradigestdarkage.md#former-free-worlds-league): younger League and Former States packages, age 50 FM fallback, Academy thresholds, implants and Nobility. Entry dates govern Covenant, Clan Protectorate, Marik Protocol and Augustine. See N06 for refugee routing.
 
 - N05: [FM:3085 pp. 233–234](../atow-transcripts/rules/fieldmanual3085/affiliations.md#former-free-worlds-league) covers seven Former League origins, including interim core packages, Reputation penalties and the Unaligned Academy gate. All seven restore for older Dark Age characters.
 
@@ -273,7 +275,7 @@ Read [RULES-AUDIT.md](./RULES-AUDIT.md) for finding IDs and [RULES-AUDIT-INVENTO
 
 **F10:** [Companion pp. 76–77](../atow-transcripts/rules/atimeofwar/character-creation.md#random-life-events-table) uses starting XP, named affiliations and tags through the rolling stage. Event XP changes stats, not the spending pool. Vitals includes a separate single-roll points-only calculator. Full points-only creation is F12.
 
-**Next: F09 — post-Jihad adjustments.**
+**Next: F11 — specialty and purchase scope.**
 
 **Status reconciliation:** N03 covers all 20 Golden Century entries (18 picker choices) using core Fields under continuity. F06 covers birth-year phenotype effects. F05 date selection is complete: campaign profiles, Nova Cat caste restrictions, Rasalhague continuity (A11), birth effects and training entry are covered. F10 covers named life-event modifiers and the eleven points-only calculator rates; full points-only creation stays in F12. F13 still needs Canopus and independent Rasalhague development evidence; secondary sources may clarify these dates.
 
@@ -398,11 +400,11 @@ Keep Stage 2 Mercenary Brat (M08/S03) separate: the two 575 XP alternatives appl
 
 - **Trait identities (F08):** Rules-engine validators (`trait-identities.ts`) implemented; Natural Aptitude wired into wrap-up; identity inputs and faction-specific rank/title tables remain deferred in [BACKLOG.md](./BACKLOG.md#identities-titles-relationships-and-assets).
 - **Clans and phenotypes (F01):** Historical caste transitions. Preserve S09/S11; TankWarrior decision: use birth >= 3107, not a flat 3123 campaign gate. At age 16 the first eligible campaign is 3123; age 21 requires 3128. [Sarna](https://www.sarna.net/wiki/TankWarrior) led to ER:3145 p. 125 (first cohort 3106, public debut 3126), distinct from the eligibility rule on p. 189. [Alternatives](./BACKLOG.md#tankwarrior-eligibility-alternatives-f01) deferred. Campaign ruling implemented: Trueborn Sibko offers TankWarriors the core p. 68 Cavalry Field (five skills at +50, 10 rebate each) alongside Clan Basic Training, without Freeborn vehicle or flexible XP. Trueborn cost and required Stage 4 remain; 3123 is an age threshold, not guaranteed completion. The Hell’s Horses overlay requires Trueborn and standard Elemental or MechWarrior. Clan Cavalry aptitude uses the chosen Field skills; its TN modifier is suppressed before 3135. Picker, XP, rebate and restore tested at 3134–3136.
-- **Character-wide effects (F09):** Rules-engine helpers (`era-effects.ts`) implemented; character-UI wiring remains optional. Allocation limits are already verified.
+- **Character-wide effects (F09):** Rules-engine helpers (`era-effects.ts`) implemented; final-adjustment UI deferred to wrap-up. Allocation limits are already verified.
 - **Field follow-up (M20, F02, F04):** Cloister pools resolved Clan Basic Training and Warrior branch skills, clearing invalidated picks. Keep ambiguous Solaris Tech and Clan Warrior Fields, Civilian Job career relevance and Think Tank classifications manual. Core line 3955 concerns optional Field purchases, not a retroactive minimum after Washout.
 - **Source gaps and deferred scope:** Keep F11–F12 (specialties, new trait purchases, aging, points-only and equipment/economy) separate from rules corrections.
 
-**Open audit inventory:** 3 tracked findings: F09, F11, F12. See [dispositions](./RULES-AUDIT.md) for blocked and deferred work.
+**Open audit inventory:** 2 tracked findings: F11, F12. See [dispositions](./RULES-AUDIT.md) for blocked and deferred work.
 
 ### Further Breakdown
 

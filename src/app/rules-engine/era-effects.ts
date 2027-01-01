@@ -11,15 +11,15 @@ export function antiBlakistEffect(catalog: Catalog, level: -1 | -2): { award: Aw
   return { award: { ...ref, Quantity }, freeXp: Quantity };
 }
 
-/** FM:3085 p. 242: exchange Vehicle trait XP for an equivalent XP value in Citizenship and/or Property. */
+/** FM:3085 p. 242: exchange one selected vehicle’s net Vehicle Level XP for Citizenship and/or Property. */
 export function exchangeVehicleTrait(awards: readonly Award[], toCitizenship: number, toProperty: number): Award[] {
   const vehicleXp = awards
-    .filter(a => a.Stat === 'trait:vehicle' && a.Quantity > 0)
+    .filter(a => a.Stat === 'trait:vehicle-level')
     .reduce((sum, a) => sum + a.Quantity, 0);
-  if (toCitizenship < 0 || toProperty < 0 || toCitizenship + toProperty !== vehicleXp) {
+  if (vehicleXp <= 0 || toCitizenship < 0 || toProperty < 0 || toCitizenship + toProperty !== vehicleXp) {
     throw new Error(`Citizenship (${toCitizenship}) + Property (${toProperty}) must equal equivalent Vehicle XP (${vehicleXp})`);
   }
-  const rest = awards.filter(a => a.Stat !== 'trait:vehicle');
+  const rest = awards.filter(a => a.Stat !== 'trait:vehicle-level');
   return [
     ...rest,
     ...(toCitizenship > 0 ? [{ Stat: 'trait:citizenship' as const, Quantity: toCitizenship }] : []),
