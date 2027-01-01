@@ -369,8 +369,15 @@ export class Rules {
             ? traitLevelLimit(this.catalog, 'trait:rank', 'trait:property', 'trait:extra-income')
             : sub.Id === 'subaffiliation:castilian-principalities'
               ? traitLevelLimit(this.catalog, 'trait:title', 'trait:rank') : undefined;
-          const overlays = [...shared, ...(info.Overlays ?? [])].flatMap(overlay =>
-            casteAtCreation(overlay, context?.birthYear ?? year, context?.campaignYear ?? year));
+          const overlays = [...shared, ...(info.Overlays ?? [])].flatMap((overlay): AffiliationOverlay[] => {
+            // ER:3145 p. 185: Mystic adds to a chosen Warrior caste, never replaces it.
+            if (overlay.Id === 'caste:mystic') return shared.filter(caste => this.tags.closure(caste.Id).has('caste:warrior'))
+              .map(caste => ({
+                ...overlay, Id: `caste:mystic-${caste.Id.slice('caste:'.length)}`, Label: `Mystic — ${caste.Label}`,
+                Tags: [overlay.Id, caste.Id, ...(overlay.Tags ?? [])], Experience: [...caste.Experience, ...overlay.Experience]
+              }));
+            return casteAtCreation(overlay, context?.birthYear ?? year, context?.campaignYear ?? year);
+          });
           const origin = { ...withPrereq(info, limit), ...(overlays.length || info.Overlays ? { Overlays: overlays } : {}), Parent: sub.Parent };
           if (excluded.length || context?.birthYear !== year || rulesYear !== 3145) return [origin];
           return [origin, ...(enclave ? enclaveWarriorOrigin(origin, enclave, this.tags) : []),

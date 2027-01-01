@@ -400,17 +400,17 @@ SHA-256: `0167846d2ec0af3cfebe2351d53b0a209160f98eab6d854c29a81e35669b7345`
 | 115 | Stormhammers | N07: Outer Prefecture +50 XP from campaign 3133. |
 | 123 | Swordsworn | N07: Outer Prefecture +50 XP from campaign 3133. Introvert amount unspecified. |
 | 131 | Other Splinters | N07: Outer Prefecture +50 XP from campaign 3133. |
-| 140 | **Capellan Confederation** | **Present, partial** — `affiliation:capellan-confederation`; see A01–A17. |
-| 147 | **Draconis Combine** | **Present, partial** — `affiliation:draconis-combine`; see A01–A17. |
-| 156 | **Federated Suns** | **Present, partial** — `affiliation:federated-suns`; see A01–A17. |
+| 140 | **Capellan Confederation** | `affiliation:capellan-confederation` — ER:3145 pp. 184–186; core parent, regional revisions. |
+| 147 | **Draconis Combine** | `affiliation:draconis-combine` — ER:3145 pp. 184–186; core parent, regional revisions. |
+| 156 | **Federated Suns** | `affiliation:federated-suns` — ER:3145 pp. 184–186; core parent, regional revisions. |
 | 163 | **Former Free Worlds League** | Age 50 splits FM:3085 from the two ER:3145 packages. |
 | 188 | **Lyran Commonwealth** | Core continuity, FM:3085 pp. 234–235 and ER:3145 pp. 187–188; province dates and age profiles covered. |
-| 196 | **Inner Sphere Clans** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
+| 196 | **Inner Sphere Clans** | Host and standalone Clan packages covered below. |
 | 239 | **Major Periphery** | Age 50 selects FM:3085; younger Canopus costs 100 with Illiterate −10 through 3135. |
 | 251 | **Minor Periphery** | Age 50 switches from ER:3145 to FM:3085. |
 | 258 | **Independents** | Generic, Mercenary, Pirate, Spacer and Tortuga at 50 XP for all ages. |
 | 265 | **ComStar** | Order entry age 50+ uses FM; younger uses 3145. |
-| 272 | **Homeworld Clans and Deep Periphery** | **Missing/contextual** — read isolation, origin and campaign exceptions before adding selectable records. |
+| 272 | **Homeworld Clans and Deep Periphery** | F01 theater restrictions; exceptional travel requires GM review. |
 
 ## 3145 affiliations and predecessor-date rules
 
@@ -424,32 +424,32 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | 63 | Core (Fortress) Republican | EDG −75 and one other Skill +5. Check nearest realm manually. |
 | 71 | Terran System Republican | Terran Arrogance −100 and one of five core p. 62 origin overlays. |
 | 79 | Outer Prefecture Republican | Selectable through 3140; check nearest realm manually. |
-| 114 | **Capellan Confederation** | **Present, partial** — `affiliation:capellan-confederation`; see A01–A17. |
-| 137 | Capellan Commonality | **Present, unverified/partial** — `subaffiliation:capella-commonality`; check the source-era revision. |
-| 145 | Chesterton Commonality | **Present, unverified/partial** — `subaffiliation:chesterton-commonality`; check the source-era revision. |
-| 153 | Sarna Commonality | **Present, unverified/partial** — `subaffiliation:sarna-commonality`; check the source-era revision. |
-| 161 | Sian Commonality | **Present, unverified/partial** — `subaffiliation:sian-commonality`; check the source-era revision. |
-| 169 | St. Ives Commonality | **Present, unverified/partial** — `subaffiliation:st-ives-commonality`; check the source-era revision. |
-| 177 | Tikonov Commonality | **Present, unverified/partial** — `subaffiliation:tikonov-commonality`; check the source-era revision. |
-| 185 | Victoria Commonality | **Present, unverified/partial** — `subaffiliation:victoria-commonality`; check the source-era revision. |
-| 209 | **Draconis Combine** | **Present, partial** — `affiliation:draconis-combine`; see A01–A17. |
-| 232 | Azami | **Present, unverified/partial** — `subaffiliation:azami`; check the source-era revision. |
-| 240 | Benjamin District | **Present, unverified/partial** — `subaffiliation:benjamin-district`; check the source-era revision. |
-| 244 | Dieron District | **Present, unverified/partial** — `subaffiliation:dieron-district`; check the source-era revision. |
-| 252 | New Samarkand District | **Present, unverified/partial** — `subaffiliation:new-samarkand-district`; check the source-era revision. |
-| 256 | Nova Cat District | **Present, unverified/partial** — `subaffiliation:nova-cat-district`; check the source-era revision. |
-| 264 | Pesht District | **Present, unverified/partial** — `subaffiliation:pesht-district`; check the source-era revision. |
-| 302 | **Federated Suns** | **Present, partial** — `affiliation:federated-suns`; see A01–A17. |
-| 325 | Capellan March | **Present, unverified/partial** — `subaffiliation:capellan-march`; check the source-era revision. |
-| 333 | Crucis March | **Present, unverified/partial** — `subaffiliation:crucis-march`; check the source-era revision. |
-| 337 | Draconis March | **Present, unverified/partial** — `subaffiliation:draconis-march`; check the source-era revision. |
-| 345 | Periphery March | **Present, unverified/partial** — `subaffiliation:periphery-march`; check the source-era revision. |
+| 114 | **Capellan Confederation** | `affiliation:capellan-confederation` — ER:3145 pp. 184–186; core parent, regional revisions. |
+| 137 | Capellan Commonality | `subaffiliation:capella-commonality` — ER:3145 pp. 184–186; core parent, regional revisions. |
+| 145 | Chesterton Commonality | `subaffiliation:chesterton-commonality` — ER:3145 pp. 184–186; core parent, regional revisions. |
+| 153 | Sarna Commonality | `subaffiliation:sarna-commonality` — ER:3145 pp. 184–186; core parent, regional revisions. |
+| 161 | Sian Commonality | `subaffiliation:sian-commonality` — ER:3145 pp. 184–186; core parent, regional revisions. |
+| 169 | St. Ives Commonality | `subaffiliation:st-ives-commonality` — ER:3145 pp. 184–186; core parent, regional revisions. |
+| 177 | Tikonov Commonality | `subaffiliation:tikonov-commonality` — ER:3145 pp. 184–186; core parent, regional revisions. |
+| 185 | Victoria Commonality | `subaffiliation:victoria-commonality` — ER:3145 pp. 184–186; core parent, regional revisions. |
+| 209 | **Draconis Combine** | `affiliation:draconis-combine` — ER:3145 pp. 184–186; core parent, regional revisions. |
+| 232 | Azami | `subaffiliation:azami` — ER:3145 pp. 184–186; core parent, regional revisions. |
+| 240 | Benjamin District | `subaffiliation:benjamin-district` — ER:3145 pp. 184–186; core parent, regional revisions. |
+| 244 | Dieron District | `subaffiliation:dieron-district` — ER:3145 pp. 184–186; core parent, regional revisions. |
+| 252 | New Samarkand District | `subaffiliation:new-samarkand-district` — ER:3145 pp. 184–186; core parent, regional revisions. |
+| 256 | Nova Cat District | `subaffiliation:nova-cat-district` — ER:3145 pp. 184–186; core parent, regional revisions. |
+| 264 | Pesht District | `subaffiliation:pesht-district` — ER:3145 pp. 184–186; core parent, regional revisions. |
+| 302 | **Federated Suns** | `affiliation:federated-suns` — ER:3145 pp. 184–186; core parent, regional revisions. |
+| 325 | Capellan March | `subaffiliation:capellan-march` — ER:3145 pp. 184–186; core parent, regional revisions. |
+| 333 | Crucis March | `subaffiliation:crucis-march` — ER:3145 pp. 184–186; core parent, regional revisions. |
+| 337 | Draconis March | `subaffiliation:draconis-march` — ER:3145 pp. 184–186; core parent, regional revisions. |
+| 345 | Periphery March | `subaffiliation:periphery-march` — ER:3145 pp. 184–186; core parent, regional revisions. |
 | 363 | **Free Worlds League** | ER:3145 pp. 186–187 — package and restrictions covered. |
 | 386 | Marik-Stewart Commonwealth | ER:3145 pp. 186–187 — package and restrictions covered. |
 | 394 | Oriente Protectorate | ER:3145 pp. 186–187 — package and restrictions covered. |
 | 402 | Tamarind-Abbey District | ER:3145 pp. 186–187 — package and restrictions covered. |
 | 410 | Rim Commonality | ER:3145 pp. 186–187 — package and restrictions covered. |
-| 418 | Clan Protectorate | Native package after 3138; Clan refugee routing pending. |
+| 418 | Clan Protectorate | Native package after 3138; refugees directed to Sea Fox or Nova Cat (through 3143). |
 | 426 | Covenant Worlds and Augustine Alliance | ER:3145 pp. 186–187 — package and restrictions covered. |
 | 434 | Other League Worlds | ER:3145 pp. 186–187 — package and restrictions covered. |
 | 474 | **Former Free Worlds States** | ER:3145 pp. 186–187 — package and restrictions covered. |
@@ -462,7 +462,7 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | 577 | Coventry Province | Core continuity, FM:3085 pp. 234–235 and ER:3145 pp. 187–188; province dates and age profiles covered. |
 | 585 | Donegal Province | Core continuity, FM:3085 pp. 234–235 and ER:3145 pp. 187–188; province dates and age profiles covered. |
 | 589 | Exiled Wolf | FM:3085 p. 235; Lyran Exiled Wolf with eight castes in 3101–3143 (ER:3145 p. 188). |
-| 620 | **Inner Sphere Clans** | **Partial** — younger Dark Age profile present. N06 completed enclave warrior selection (175 XP, seven modifiers, warrior castes, restoration). Elstar selection and held Field validation covered. See [F01 evidence](./RULES-AUDIT.md#f01-evidence-recheck). |
+| 620 | **Inner Sphere Clans** | Younger Dark Age profile present. N06 completed enclave warrior selection (175 XP, seven modifiers, warrior castes, restoration). Elstar selection and held Field validation covered. See [F01 evidence](./RULES-AUDIT.md#f01-evidence-recheck). |
 | 642 | Ghost Bear | **Host affiliation** — use Dominion/Ghost Bear Clansman, not a duplicate Clan package. |
 | 651 | Hell's Horses | **Present** — includes restricted advanced Elemental and TankWarrior options. |
 | 679 | Jade Falcon | **Present** — ER:3145 p. 188 verified in both PDFs; younger profile package and caste restore tested. |
@@ -518,3 +518,5 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | Economics, currencies, equipment availability, unit RATs, tactical and narrative rules | Outside the supplied chargen JSON domains. Retain as separate feature/reference backlog, not invented stat/module records. |
 
 - N06: ER:3145 p. 189 Elstars: Ghost Bear, Wolf and Jade Falcon births after 3105 outside enclaves; +100 XP cost, Trueborn prerequisite, distinct Attributes and three Skills from one acquired Clan Warrior Field. Origin reload tested.
+
+- N06 — **Verified**: ER:3145 pp. 184–186 retain the three core House parents. Regional XP and language pools corrected, including Sian WIL +75 and Nova Cat Mystic modifiers added to a selected Warrior caste. Clan Protectorate identifies natives and directs refugees to Sea Fox or Nova Cat. Geography, ancestry and GM permission remain manual.

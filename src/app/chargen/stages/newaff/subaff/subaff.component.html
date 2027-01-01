@@ -11,9 +11,7 @@
       <div>
         @if (currentSubaffiliation.Cost; as cost) { <p>Affiliation cost: {{ cost }} XP</p> }
         {{ currentSubaffiliation.Citation | citation }}
-        @if (currentSubaffiliation.Cost) {
-          @for (note of currentSubaffiliation.Citation?.Notes; track note) { <p>{{ note }}</p> }
-        }
+        @for (note of currentSubaffiliation.Citation?.Notes; track note) { <p>{{ note }}</p> }
         @if (currentSubaffiliation.Tags?.includes('rule:gm-permission')) {
           <p>{{ { Tag: 'rule:gm-permission' } | requirement }}. You can continue and confirm with your GM later.</p>
         }

@@ -89,7 +89,7 @@ describe('service eligibility by caste', () => {
     expect(has('merchant', 'caste:warrior-or-merchant')).toBe(true);
     expect(has('scientist', 'caste:warrior-scientist-or-technician')).toBe(true);
     expect(has('laborer', 'caste:warrior-scientist-or-technician')).toBe(false);
-    expect(has('mystic', 'caste:warrior')).toBe(false);
+    expect(has('mystic-elemental', 'caste:warrior')).toBe(true);
   });
   it('does not offer Nova Cat the source-restricted advanced and naval sub-castes', () => {
     const ids = subaffiliation.Overlays!.map(option => option.Id);

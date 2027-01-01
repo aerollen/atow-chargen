@@ -275,7 +275,7 @@ describe('Mystic and Capellan choices', () => {
     fixture.detectChanges();
     await chooseText(fixture, '#aff', 'Draconis Combine');
     await chooseText(fixture, '#subaff', 'Nova Cat District');
-    await chooseText(fixture, '#caste', 'Mystic');
+    await chooseText(fixture, '#caste', 'Mystic — Elemental');
     const saved = fixture.componentInstance.snapshot();
     const restored = TestBed.createComponent(NewaffComponent);
     restored.componentRef.setInput('currentYear', 3090);
@@ -288,6 +288,9 @@ describe('Mystic and Capellan choices', () => {
     expect(issues).toEqual([]);
     expect(restored.componentInstance.currentAffiliation?.tags()).toContain('rule:gm-permission');
     expect(restored.componentInstance.experience).toContainEqual({ Stat: 'trait:sixth-sense', Quantity: 300 });
+    expect(restored.componentInstance.experience).toContainEqual({ Stat: 'attribute:body', Quantity: 125 });
+    expect(restored.componentInstance.experience).toContainEqual({ Stat: 'attribute:body', Quantity: -50 });
+    expect(restored.componentInstance.experience).toContainEqual({ Stat: 'trait:compulsion', Params: { trigger: 'Visions' }, Quantity: -300 });
     expect(restored.nativeElement.textContent).toContain('Requires GM permission');
     await chooseText(restored, '#caste', 'Merchant');
     expect(restored.componentInstance.currentAffiliation?.tags()).not.toContain('rule:gm-permission');
@@ -302,7 +305,7 @@ describe('Mystic and Capellan choices', () => {
     fixture.detectChanges();
     await chooseText(fixture, '#aff', 'Capellan Confederation');
     const component = fixture.componentInstance;
-    expect(component.currentAffiliation?.primary.Cost).toBe(50);
+    expect(component.currentAffiliation?.primary.Citation?.Book).toBe('book:era-report-3145');
     const saved = component.snapshot();
     const restored = TestBed.createComponent(NewaffComponent);
     restored.componentRef.setInput('currentYear', 3085);
@@ -311,7 +314,7 @@ describe('Mystic and Capellan choices', () => {
     restored.detectChanges();
     restored.componentInstance.restore(saved, () => {});
     restored.detectChanges();
-    expect(restored.componentInstance.currentAffiliation?.primary.Cost).toBe(50);
+    expect(restored.componentInstance.currentAffiliation?.primary.Citation?.Book).toBe('book:era-report-3145');
     restored.componentRef.setInput('campaignYear', 3135);
     restored.detectChanges();
     expect(restored.componentInstance.currentAffiliation?.primary.Id).toBe('affiliation:capellan-confederation');
