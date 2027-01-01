@@ -1,4 +1,4 @@
-import { enclaveWarriorOrigin } from './era-effects';
+import { elstarOrigin, enclaveWarriorOrigin } from './era-effects';
 import { Catalog, StatId, StatRef } from './catalog';
 import {
   AffiliationChangeXp, AffiliationInfo, AffiliationOverlay, ArchetypeId, Citation, FieldInfo, LifeEventModifierRule, ModuleEntity, ModuleFieldAward, ModuleInfo, ModuleOptionInfo, Requirement,
@@ -372,8 +372,9 @@ export class Rules {
           const overlays = [...shared, ...(info.Overlays ?? [])].flatMap(overlay =>
             casteAtCreation(overlay, context?.birthYear ?? year, context?.campaignYear ?? year));
           const origin = { ...withPrereq(info, limit), ...(overlays.length || info.Overlays ? { Overlays: overlays } : {}), Parent: sub.Parent };
-          return enclave && !excluded.length && context?.birthYear === year
-            ? [origin, ...enclaveWarriorOrigin(origin, enclave, this.tags)] : [origin];
+          if (excluded.length || context?.birthYear !== year || rulesYear !== 3145) return [origin];
+          return [origin, ...(enclave ? enclaveWarriorOrigin(origin, enclave, this.tags) : []),
+            ...elstarOrigin(this, origin, affiliation.Cost, year)];
         });
       return [{ ...affiliation, Subaffiliations: subaffiliations }];
     });

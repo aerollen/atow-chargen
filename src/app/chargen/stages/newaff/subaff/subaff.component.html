@@ -25,6 +25,7 @@
   <div [hidden]="!currentSubaffiliation">
     <h4 class="river-exp-total"><span>Subtotal: </span><span class="river-exp-value">{{ benefits?.subtotal ?? 0 }}</span></h4>
     <app-exp #exp [lastPickFields]="fieldGroups" [values]="benefits?.experience ?? []" (choice)="choice.emit($event)" />
+    @if (repeatedAttribute) { <p class="incomplete">Choose different Attributes for +100 and −50 XP.</p> }
     @if (overlappingSkills) { <p class="incomplete">Choose different Skills for each pick.</p> }
   </div>
 </div>

@@ -2,12 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { bundledRules } from './rules-files';
 import { applicable, expandExperience } from './experience';
 import { Rules } from './rules';
-import { XpLedger } from './xp';
 import {
   antiBlakistEffect,
   elstarPackage,
   exchangeVehicleTrait,
-  isElstarEligible,
 } from './era-effects';
 
 describe('F09 character-wide triggered era effects', () => {
@@ -51,18 +49,7 @@ describe('F09 character-wide triggered era effects', () => {
     }
   });
 
-  // ER:3145 p. 188: Ghost Bear, Jade Falcon, and Wolf Trueborn born outside Republic enclaves after 3105 may be Elstars.
-  it('checks Elstar eligibility and returns the 100 XP Elstar package', () => {
-    const trueborn = new XpLedger(rules.catalog).add({ Stat: 'trait:trueborn' }, 200);
-    const freeborn = new XpLedger(rules.catalog);
-    expect(isElstarEligible(3105, ['affiliation:clan-jade-falcon'], false, trueborn)).toBe(false);
-    expect(isElstarEligible(3106, ['affiliation:clan-jade-falcon'], false, trueborn)).toBe(true);
-    expect(isElstarEligible(3106, ['affiliation:clan-ghost-bear'], false, trueborn)).toBe(true);
-    expect(isElstarEligible(3106, ['affiliation:clan-wolf'], false, trueborn)).toBe(true);
-    expect(isElstarEligible(3106, ['affiliation:clan-hells-horses'], false, trueborn)).toBe(false);
-    expect(isElstarEligible(3106, ['affiliation:clan-jade-falcon'], true, trueborn)).toBe(false);
-    expect(isElstarEligible(3106, ['affiliation:clan-jade-falcon'], false, freeborn)).toBe(false);
-
+  it('returns the 100 XP Elstar package (ER:3145 p. 189)', () => {
     const pkg = elstarPackage(rules);
     expect(pkg.cost).toBe(100);
     expect(pkg.experience).toContainEqual({ Stat: 'trait:reputation', Quantity: 100 });

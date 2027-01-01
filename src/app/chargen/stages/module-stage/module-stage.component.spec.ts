@@ -48,6 +48,14 @@ it('validates Merchant picks against either Field definitions or held Warrior Fi
   expect(merchantFieldPicksValid(picks.slice(1), 6, picks, [], false, false)).toBe(false);
 });
 
+it('requires all three Elstar Skills in an acquired Clan Warrior Field', () => {
+  const skills = ['climbing', 'small-arms', 'sensor-operations'].map(id => ({ Stat: `skill:${id}` as const, Quantity: 25 }));
+  const ids = ['field:clan-elemental', 'field:clan-cavalry'] as const;
+  expect(clanWarriorFieldPicksValid(skills, 'elstar', [], [], [])).toBe(false);
+  expect(clanWarriorFieldPicksValid(skills, 'elstar', ids, ids, [skills.slice(0, 2), skills.slice(2)])).toBe(false);
+  expect(clanWarriorFieldPicksValid(skills, 'elstar', ids, ids, [skills, skills.slice(2)])).toBe(true);
+});
+
 it.each([['washout', 2], ['cloister', 3]] as const)('checks %s picks while deferring unclassified Fields', (mode, count) => {
   const picks = ['acting', 'training', 'leadership'].slice(0, count).map(id => ({ Stat: `skill:${id}` as const, Quantity: 25 }));
   expect(clanWarriorFieldPicksValid(picks, mode, ['field:clan-cavalry'], ['field:clan-cavalry'], [picks])).toBe(true);

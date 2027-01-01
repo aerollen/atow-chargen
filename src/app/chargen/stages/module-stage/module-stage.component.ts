@@ -77,12 +77,12 @@ export function serviceFieldPicksValid(awards: readonly Award[], tags: readonly 
 
 const clanWarriorFields: readonly TagId[] = ['field:clan-aerospace-warrior', 'field:clan-cavalry', 'field:clan-elemental', 'field:clan-mechwarrior', 'field:clan-protomech-warrior'];
 
-type WarriorMode = 'washout' | 'cloister';
+type WarriorMode = 'washout' | 'cloister' | 'elstar';
 
 function warriorGroups(mode: WarriorMode, tags: readonly TagId[], ids: readonly TagId[], fields: readonly (readonly StatRef[])[]) {
   const held = tags.filter(tag => clanWarriorFields.includes(tag) ||
     (mode === 'cloister' && tag === 'field:clan-basic-training') ||
-    (tag === 'field:infantry' && tags.includes('module-2:freeborn-sibko')));
+    (mode !== 'elstar' && tag === 'field:infantry' && tags.includes('module-2:freeborn-sibko')));
   if (!held.length || !fieldsResolved(held, ids, fields, () => true)) return undefined;
   const groups = fields.filter((_, index) => held.includes(ids[index]));
   return mode === 'cloister' ? [groups.flat()] : groups;
@@ -92,7 +92,7 @@ export function clanWarriorFieldPicksValid(awards: readonly Award[], mode: Warri
   const count = mode === 'washout' ? 2 : 3;
   if (awards.length !== count || !tourFieldPicksValid(awards, awards)) return false;
   const eligible = warriorGroups(mode, tags, ids, fields);
-  return !eligible || eligible.some(field => tourFieldPicksValid(awards, field));
+  return eligible ? eligible.some(field => tourFieldPicksValid(awards, field)) : mode !== 'elstar';
 }
 
 export function insiderFieldPicksValid(awards: readonly Award[], eligible: readonly StatRef[]): boolean {

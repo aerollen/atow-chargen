@@ -28,6 +28,16 @@ export class SubaffComponent {
     return this.cache.groups;
   }
 
+  get elstarPicks() {
+    return this.currentSubaffiliation?.Tags?.includes('origin:elstar')
+      ? this.exp?.pickChoices?.toArray().slice(-4) : undefined;
+  }
+
+  get repeatedAttribute(): boolean {
+    const picks = this.elstarPicks;
+    return !!picks?.[0]?.experience.length && picks[0].experience[0].Stat === picks[1]?.experience[0]?.Stat;
+  }
+
   get overlappingSkills(): boolean {
     if (!this.fieldGroups) return false;
     const skills = this.exp?.pickChoices?.toArray().flatMap(pick => pick.experience)
@@ -69,7 +79,7 @@ export class SubaffComponent {
   /** Complete once one is chosen and its experience is; an affiliation without any needs none. */
   get isComplete(): boolean {
     if (this.subaffiliations.length === 0) return true;
-    return !!this.currentSubaffiliation && (this.exp?.isComplete ?? false) && !this.overlappingSkills;
+    return !!this.currentSubaffiliation && (this.exp?.isComplete ?? false) && !this.overlappingSkills && !this.repeatedAttribute;
   }
 
   get benefits(): AffiliationBenefits | undefined {

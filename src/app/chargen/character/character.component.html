@@ -11,6 +11,7 @@
         @if (serviceDescription; as service) {
           <label><input id="external-service" type="checkbox" [(ngModel)]="character.joinedExternalService"> Joined {{ service.label }} (−100 Reputation XP)</label>
         }
+        @if (missingWarriorSkills) { <p class="incomplete">Choose three origin Skills from a Clan Warrior Field you acquired before Wrap-up.</p> }
         @if (ghostBearPilotSkills; as skills) {
           <label for="pilot-aptitude">Fighter Pilot aptitude (required)</label>
           <select id="pilot-aptitude" [(ngModel)]="ghostBearPilotSkill">

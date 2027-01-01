@@ -1,9 +1,8 @@
 import { Catalog, StatRef } from './catalog';
-import { Award } from './experience';
+import { Award, fieldSkillOptions } from './experience';
 import type { Rules, Subaffiliation } from './rules';
 import { AffiliationOverlay, Experience } from './rules-data';
 import { TagId, TagRegistry } from './tags/tags';
-import { XpLedger } from './xp';
 
 /** FM:3085 p. 242: anti-Word of Blake Compulsion (-1 or -2 TP) without altering XP totals. */
 export function antiBlakistEffect(catalog: Catalog, level: -1 | -2): { award: Award; freeXp: number } {
@@ -40,34 +39,30 @@ export function enclaveWarriorOrigin(origin: Subaffiliation, bonus: AffiliationO
   }];
 }
 
-const ELSTAR_CLANS = new Set<TagId>([
-  'affiliation:clan-ghost-bear',
-  'affiliation:clan-jade-falcon',
-  'affiliation:clan-wolf',
-]);
-
-/** ER:3145 p. 188: Ghost Bear, Jade Falcon, and Wolf Trueborn born outside Republic enclaves after 3105 may be Elstars. */
-export function isElstarEligible(
-  birthYear: number,
-  tags: readonly TagId[],
-  bornInRepublicEnclave: boolean,
-  ledger: XpLedger,
-): boolean {
-  return birthYear > 3105
-    && !bornInRepublicEnclave
-    && tags.some(tag => ELSTAR_CLANS.has(tag))
-    && (ledger.level({ Stat: 'trait:trueborn' }) ?? 0) >= 2;
+/** ER:3145 p. 189: eligible non-enclave births may take Elstar; Trueborn is due by completion. */
+export function elstarOrigin(rules: Rules, origin: Subaffiliation, cost: number, birth: number): Subaffiliation[] {
+  if (birth <= 3105 || !['subaffiliation:clan-jade-falcon', 'subaffiliation:clan-wolf',
+    'subaffiliation:ghost-bear-clansman'].includes(origin.Id)) return [];
+  const pkg = elstarPackage(rules);
+  return [{
+    ...origin, Id: `${origin.Id}-elstar`, Label: `${origin.Label} — Elstar`,
+    Tags: [origin.Id, ...(origin.Tags ?? []), 'origin:elstar'], Cost: (origin.Cost ?? cost) + pkg.cost,
+    Prereq: { Strict: true, And: [...(origin.Prereq ? [origin.Prereq] : []), { Stat: 'trait:trueborn', Op: '>=', Level: 2 }] },
+    Experience: [...origin.Experience, ...pkg.experience],
+    Citation: { Book: 'book:era-report-3145', Page: 189, Notes: [
+      'Outside Republic enclaves only. Choose different Attributes and three Skills from your Clan Warrior Field.'
+    ] }
+  }];
 }
 
-/** ER:3145 p. 188: additional 100 XP Elstar package and awards. */
+/** ER:3145 p. 189: additional 100 XP Elstar package. */
 export function elstarPackage(rules: Rules): { cost: number; experience: Experience[] } {
   const year3145 = rules.year(3145);
   const warriorSkills: StatRef[] = [];
   const seen = new Set<string>();
   for (const field of year3145 === undefined ? [] : rules.fields(year3145)) {
     if (!field.Id.startsWith('field:clan-') || field.Id === 'field:clan-basic-training') continue;
-    for (const skill of field.Skills) {
-      if (!('Stat' in skill)) continue;
+    for (const skill of fieldSkillOptions(field.Skills, {})) {
       const key = JSON.stringify(skill);
       if (!seen.has(key)) {
         seen.add(key);

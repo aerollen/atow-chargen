@@ -1081,8 +1081,9 @@ describe('Dominion and Raven Alliance', () => {
     expect(d.Label).toBe(age < 35 ? 'Rasalhague Dominion' : 'Ghost Bear Dominion');
     expect(d.Cost).toBe(age < 35 ? 150 : 100);
     expect(d.Experience.map(e => e.Quantity)).toEqual(age < 35 ? [50, -50, 10, 10, 15, 10] : []);
-    expect(d.Subaffiliations).toHaveLength(age < 35 ? 2 : 3);
-    const [bear, native] = d.Subaffiliations;
+    const ordinary = d.Subaffiliations.filter(s => !s.Tags?.includes('origin:elstar'));
+    expect(ordinary).toHaveLength(age < 35 ? 2 : 3);
+    const [bear, native] = ordinary;
     expect(externalService(d, native)?.comStar).toBe(true);
     expect(externalService(d, bear)?.comStar ?? false).toBe(age < 35);
     if (age >= 35) {
@@ -1768,6 +1769,21 @@ describe('Steel Viper and Clan availability', () => {
 });
 
 describe('Inner Sphere revisions', () => {
+  it.each([3104, 3105, 3106, 3107])('offers non-enclave Elstars by birth year %i (ER:3145 p. 189)', birthYear => {
+    const choices = rules.affiliations(rules.year(birthYear)!, { birthYear, campaignYear: 3135 });
+    const variants = choices.flatMap(a => a.Subaffiliations.filter(s => s.Label.endsWith(' — Elstar')));
+    expect(variants.map(s => s.Label).sort()).toEqual(birthYear > 3105 ?
+      ['Ghost Bear Clansman — Elstar', 'Jade Falcon — Elstar', 'Wolf — Elstar'] : []);
+    for (const variant of variants) {
+      expect(variant.Tags).not.toContain('origin:republic-enclave');
+      expect(variant.Cost).toBe(choices.find(a => a.Id === variant.Parent)!.Cost + 100);
+      for (const xp of [0, 200]) {
+        const totals = new XpLedger(rules.catalog).add({ Stat: 'trait:trueborn' }, xp).totals;
+        expect(evaluate(variant.Prereq!, { registry: rules.tags, tags: [], known: 'all', stats: { catalog: rules.catalog, totals } })).toBe(xp === 200);
+      }
+    }
+  });
+
   // ER:3145 pp. 184, 188: Republic enclave warriors take their Clan package instead of Republic regions.
   it.each([33, 34, 35, 36])('offers Republic enclave warriors only at birth in the younger Clan profile at age %i', age => {
     const birthYear = 3135 - age;

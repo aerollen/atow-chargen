@@ -5,7 +5,7 @@ import { evaluate, EvaluationContext } from '../../../rules-engine/evaluate';
 import { applicable } from '../../../rules-engine/experience';
 import { lifeEventModifiers } from '../../../rules-engine/life-events';
 import { RulesService } from '../../../rules-engine/rules.service';
-import { all, chooseText, fillChoices, one, optionTexts, settle, type } from '../../../testing/dom';
+import { all, choose, chooseText, fillChoices, one, optionTexts, settle, type } from '../../../testing/dom';
 import { Affiliation } from '../affiliation';
 import { availableModules, ModuleStageComponent } from '../module-stage/module-stage.component';
 import { Stage3Component } from '../stage3/stage3.component';
@@ -599,6 +599,17 @@ it('restores the FM:3085 expatriate Streetwise choice', async () => {
 });
 
 describe('Post-Jihad Inner Sphere Clans', () => {
+  it('restores Elstar awards and requires different Attributes', async () => {
+    const view = originFixture('Inner Sphere Clans', 'Jade Falcon — Elstar', 3135, 25, 'Warrior (Other)');
+    await fillChoices(view);
+    expect(view.componentInstance.isComplete).toBe(false);
+    const picks = all<HTMLSelectElement>(view, 'app-stage0-subaff app-pick-exp select[title="or"]');
+    await choose(view, picks.at(-5)!, 2);
+    const stage = await restoreStageZero(view);
+    expect(stage.affiliationExperience).toContainEqual({ Stat: 'trait:unattractive', Quantity: -50 });
+    expect(stage.birthAffiliation?.subaffiliation?.Cost).toBe(250);
+  });
+
   it('restores Republic enclave warrior awards alongside the original Clan and caste', async () => {
     const view = originFixture('Inner Sphere Clans', 'Sea Fox — Republic enclave', 3135, 25, 'Warrior (Other)');
     await fillChoices(view);

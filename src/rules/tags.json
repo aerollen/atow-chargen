@@ -20,6 +20,7 @@
     {"Id":"era:dark-age","Label":"Dark Age","Years":[{"From":3101,"Through":3145}]},
     {"Id":"era:dark-age-before-3132","Label":"Dark Age before 3132","Years":[{"From":3101,"Through":3131}]},
     {"Id":"era:republic-splinter-training","Label":"Republic Splinter training exception","Years":[{"From":3133,"Through":3135}]},
+    {"Id":"origin:elstar","Label":"Elstar"},
     {"Id":"origin:republic-enclave","Label":"Republic enclave"},
     {"Id":"origin:republic-splinter","Label":"Republic Splinter"},
     {"Id":"origin:no-caste","Label":"No caste"},

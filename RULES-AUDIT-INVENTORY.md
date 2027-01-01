@@ -462,7 +462,7 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | 577 | Coventry Province | Core continuity, FM:3085 pp. 234–235 and ER:3145 pp. 187–188; province dates and age profiles covered. |
 | 585 | Donegal Province | Core continuity, FM:3085 pp. 234–235 and ER:3145 pp. 187–188; province dates and age profiles covered. |
 | 589 | Exiled Wolf | FM:3085 p. 235; Lyran Exiled Wolf with eight castes in 3101–3143 (ER:3145 p. 188). |
-| 620 | **Inner Sphere Clans** | **Partial** — younger Dark Age profile present. N06 stopped after enclave warrior selection (175 XP, seven modifiers, warrior castes, restoration). Resume with non-enclave Elstar designation and held Field picks. See [F01 evidence](./RULES-AUDIT.md#f01-evidence-recheck). |
+| 620 | **Inner Sphere Clans** | **Partial** — younger Dark Age profile present. N06 completed enclave warrior selection (175 XP, seven modifiers, warrior castes, restoration). Elstar selection and held Field validation covered. See [F01 evidence](./RULES-AUDIT.md#f01-evidence-recheck). |
 | 642 | Ghost Bear | **Host affiliation** — use Dominion/Ghost Bear Clansman, not a duplicate Clan package. |
 | 651 | Hell's Horses | **Present** — includes restricted advanced Elemental and TankWarrior options. |
 | 679 | Jade Falcon | **Present** — ER:3145 p. 188 verified in both PDFs; younger profile package and caste restore tested. |
@@ -516,3 +516,5 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 | 3145 Life Modules, lines 1230–1306 | Some date changes exist but have bad replacement semantics/era applicability and source boundary conflicts; M10, M18, E05. |
 | Core traits/skills/finalization, lines 3795–end | General enlisted/officer grades and O1 training checked; named trait ranges/core phenotype attribute table checked; most subtype/rank/title tables, detailed subskills, trait effects and non-chargen use rules not exhaustively verified. F07–F13. Existing XP/optimization mechanisms are not missing JSON. Transcript now covers [free Phenotype bonuses](../atow-transcripts/rules/atimeofwar/traits/trait-list.md#phenotype), [identity limits](../atow-transcripts/rules/atimeofwar/traits.md#identity-based-traits), [opposed Trait exceptions](../atow-transcripts/rules/atimeofwar/finalization.md#opposed-traits-and-canceling-experience), Rank transfers, implant limits and Subskill selection. No new application coverage claimed. |
 | Economics, currencies, equipment availability, unit RATs, tactical and narrative rules | Outside the supplied chargen JSON domains. Retain as separate feature/reference backlog, not invented stat/module records. |
+
+- N06: ER:3145 p. 189 Elstars: Ghost Bear, Wolf and Jade Falcon births after 3105 outside enclaves; +100 XP cost, Trueborn prerequisite, distinct Attributes and three Skills from one acquired Clan Warrior Field. Origin reload tested.

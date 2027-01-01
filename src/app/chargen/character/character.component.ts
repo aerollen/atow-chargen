@@ -16,7 +16,7 @@ import { TagId } from '../../rules-engine/tags/tags';
 import { XpLedger } from '../../rules-engine/xp';
 import { requirementsForDisplay } from '../../utils/reqs/requirements';
 import { Affiliation } from '../stages/affiliation';
-import { availableModules, moduleFits, ModuleStageComponent } from '../stages/module-stage/module-stage.component';
+import { availableModules, clanWarriorFieldPicksValid, moduleFits, ModuleStageComponent } from '../stages/module-stage/module-stage.component';
 import { Year } from '../../rules-engine/year';
 import { stageContext, StageComponent } from '../stages/stage';
 import { schoolCanStart, Stage3Component } from '../stages/stage3/stage3.component';
@@ -498,7 +498,16 @@ export class CharacterComponent implements AfterViewInit {
     return problems;
   }
 
+  get missingWarriorSkills(): boolean {
+    const picks = this.stageZero?.aff?.subaff?.elstarPicks?.[2]?.experience;
+    const latest = this.latestStage;
+    if (!picks || picks.length !== 3 || !latest) return false;
+    const ids = this.careerFieldIdsThrough(latest);
+    return !clanWarriorFieldPicksValid(picks, 'elstar', ids, ids, this.careerFieldsThrough(latest));
+  }
+
   get readyForWrapupStep(): boolean {
+    if (this.missingWarriorSkills) return false;
     if (!this.vitals || !this.stageZero?.isComplete || !this.stageOne || !this.stageTwo || this.ledger.phenotype.problems.length) return false;
     const cutoff = this.vitals.age.startingYear;
     if (!this.stages.every(stage => stage.isComplete && !this.stageOverruns(stage, cutoff))) return false;
