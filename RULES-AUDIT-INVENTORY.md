@@ -226,7 +226,7 @@ SHA-256: `5fd974b2b4177c2f96f2f4e4dad7f60cc72ae9d35dba58296ed97c41e5b13936`. Aft
 | 354 | **Draconis Combine** | **Present, partial** — `affiliation:draconis-combine`; see A01–A17. |
 | 362 | New Samarkand District | **Present, unverified/partial** — `subaffiliation:new-samarkand-district`; check the source-era revision. |
 | 366 | Pesht District | **Present, unverified/partial** — `subaffiliation:pesht-district`; check the source-era revision. |
-| 393 | **Federated Commonwealth** | p. 163: 3048–3052 (`150 XP`); both `Federated Suns` and `Lyran Commonwealth` parents with Core p. 54/56 awards, cross-parent module tags, `Pro-Davion`/`Pro-Steiner` −25. |
+| 393 | **Federated Commonwealth** | p. 163: 3048–3052 (`150 XP`); both `Federated Suns` and `Lyran Commonwealth` parents with Core p. 54/56 awards, cross-parent languages and module tags, `Pro-Davion`/`Pro-Steiner` −25. |
 | 415 | Sarna March | p. 163: 3048–3056 (`150 XP` across both eras) on both parents. |
 | 423 | Tamar Pact | p. 163: 3048–3052 (`150 XP`) on both parents. |
 | 449 | **Free Rasalhague Republic** | p. 159: 3048–3052, no subaffiliation; Stage 0 choices restore. |
@@ -239,24 +239,24 @@ SHA-256: `5fd974b2b4177c2f96f2f4e4dad7f60cc72ae9d35dba58296ed97c41e5b13936`. Aft
 | 533 | Oberon Confederation | Two +15 picks; Wealth −25. |
 | 542 | Outworlds Alliance | Core p. 58. |
 | 546 | Taurian Concordat | Core p. 58. |
-| 567 | **The Clans** | **Missing family** — enter ordinary packages; separately implement contextual notes. |
-| 575 | Diamond Shark | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 579 | Ghost Bear | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 587 | Jade Falcon | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 591 | Nova Cat | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 599 | Smoke Jaguar | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 607 | Steel Viper | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 615 | Wolf | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 621 | Blood Spirit | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 629 | Burrock | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 637 | Cloud Cobra | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 641 | Coyote | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 645 | Fire Mandrill | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 649 | Goliath Scorpion | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 653 | Hell's Horses | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 661 | Ice Hellion | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 665 | Snow Raven | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
-| 673 | Star Adder | **Missing with family / caste axis** — source-derived candidate; contextual restrictions remain separate. |
+| 567 | **The Clans** | Invading 75 XP / Homeworld 50 XP; core plus ER:3052 revisions. |
+| 575 | Diamond Shark | Present — ER:3052 override or referenced core package; see F01. |
+| 579 | Ghost Bear | Present — ER:3052 override or referenced core package; see F01. |
+| 587 | Jade Falcon | Present — ER:3052 override or referenced core package; see F01. |
+| 591 | Nova Cat | Present — ER:3052 override or referenced core package; see F01. |
+| 599 | Smoke Jaguar | Present — ER:3052 override or referenced core package; see F01. |
+| 607 | Steel Viper | Present — ER:3052 override or referenced core package; see F01. |
+| 615 | Wolf | Present — ER:3052 override or referenced core package; see F01. |
+| 621 | Blood Spirit | Present — ER:3052 override or referenced core package; see F01. |
+| 629 | Burrock | Present — ER:3052 override or referenced core package; see F01. |
+| 637 | Cloud Cobra | Present — ER:3052 override or referenced core package; see F01. |
+| 641 | Coyote | Present — ER:3052 override or referenced core package; see F01. |
+| 645 | Fire Mandrill | Present — ER:3052 override or referenced core package; see F01. |
+| 649 | Goliath Scorpion | Present — ER:3052 override or referenced core package; see F01. |
+| 653 | Hell's Horses | Present — ER:3052 override or referenced core package; see F01. |
+| 661 | Ice Hellion | Present — ER:3052 override or referenced core package; see F01. |
+| 665 | Snow Raven | Present — ER:3052 override or referenced core package; see F01. |
+| 673 | Star Adder | Present — ER:3052 override or referenced core package; see F01. |
 | 699 | **ComStar** | p. 161: 3048–3052, sole additional order; birth retained. No Extra Income or Property. Nearest state manual. |
 
 ## Late Clan Invasion affiliation changes
@@ -278,7 +278,7 @@ This identifies the earlier snapshot; after the verified Blood Spirit correction
 | 415 | **Draconis Combine** | **Present, partial** — `affiliation:draconis-combine`; see A01–A17. |
 | 423 | New Samarkand District | **Present, unverified/partial** — `subaffiliation:new-samarkand-district`; check the source-era revision. |
 | 427 | Pesht District | **Present, unverified/partial** — `subaffiliation:pesht-district`; check the source-era revision. |
-| 454 | **Federated Commonwealth** | p. 171: 3053–3056 (`125 XP`, `150 XP` for `Sarna March`); `Pro-Davion`/`Pro-Steiner` −50, `Tamar Pact` removed after 3052, returns to parent states in 3057. |
+| 454 | **Federated Commonwealth** | p. 171: 3053–3056 (`125 XP`, `150 XP` for `Sarna March`); `Pro-Davion`/`Pro-Steiner` −50, `Tamar Pact` removed after 3052, returns to parent states in 3057. Sarna languages restricted to the three realm lists. |
 | 469 | Sarna March (Prior to 3057) | p. 171: 3053–3056 (`150 XP`) on both parents; removed in 3057. |
 | 499 | **Free Rasalhague Republic** | p. 153: 3053–3062, WIL +50 and EDG −25; all three origins restore. |
 | 521 | Free Republic | Both Hatreds, Language and Protocol choices. |
@@ -290,7 +290,7 @@ This identifies the earlier snapshot; after the verified Blood Spirit correction
 | 583 | Marian Hegemony | English primary; Paranoid −25, Connections +20. |
 | 593 | Outworlds Alliance | Core p. 58. |
 | 597 | Taurian Concordat | Core p. 58. |
-| 627 | **The Clans** | **Partial** — [The Clans](../atow-transcripts/rules/erareport3062.md#the-clans): p. 154 limits these overrides to 3053–3062. Campaign timelines tested with earlier births: Steel Viper returns to Homeworld in 3063; Hell’s Horses and Snow Raven move to Invading in 3070 and 3075 respectively. Snow Raven’s XP changes independently in 3063. FM redirects tested across 3080/3081; precise territorial transition dates remain provisional. |
+| 627 | **The Clans** | **Packages verified** — [The Clans](../atow-transcripts/rules/erareport3062.md#the-clans): p. 154 limits these overrides to 3053–3062. Campaign timelines tested with earlier births: Steel Viper returns to Homeworld in 3063; Hell’s Horses and Snow Raven move to Invading in 3070 and 3075 respectively. Snow Raven’s XP changes independently in 3063. FM redirects tested across 3080/3081; precise territorial transition dates remain provisional. |
 | 635 | Diamond Shark | **Present** — Core package. |
 | 639 | Ghost Bear (3053-3062) | **Present** — Era-specific XP. |
 | 647 | Jade Falcon | **Present** — Core package; check service year separately. |
@@ -520,3 +520,5 @@ SHA-256: `130efa0406007d469bddd63ac6fd597830c828785168cdfe510ad0cc4077d1ac`
 - N06: ER:3145 p. 189 Elstars: Ghost Bear, Wolf and Jade Falcon births after 3105 outside enclaves; +100 XP cost, Trueborn prerequisite, distinct Attributes and three Skills from one acquired Clan Warrior Field. Origin reload tested.
 
 - N06 — **Verified**: ER:3145 pp. 184–186 retain the three core House parents. Regional XP and language pools corrected, including Sian WIL +75 and Nova Cat Mystic modifiers added to a selected Warrior caste. Clan Protectorate identifies natives and directs refugees to Sea Fox or Nova Cat. Geography, ancestry and GM permission remain manual.
+
+- N04 — **Verified with manual geography**: ER:3052/3062 Commonwealth: both parents include English in cross-state +10; Sarna March +15 is limited to the three realms. Invasion Clan overrides, core carryovers and ProtoMech training dates covered by affiliation and Sibko tests. Nearest state and Second League language eligibility require GM review.

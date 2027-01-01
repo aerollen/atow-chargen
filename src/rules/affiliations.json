@@ -1004,6 +1004,7 @@
               {"Stat":"trait:compulsion","Params":{"trigger":"Pro-Davion"},"Quantity":-25},
               {
                 "Or": [
+                  {"Stat":"skill:language","Params":{"subskill":"English"}},
                   {"Stat":"skill:language","Params":{"subskill":"German"}},
                   {"Stat":"skill:language","Params":{"subskill":"Italian"}},
                   {"Stat":"skill:language","Params":{"subskill":"Scots Gaelic"}},
@@ -1040,6 +1041,7 @@
               {"Stat":"trait:compulsion","Params":{"trigger":"Pro-Davion"},"Quantity":-50},
               {
                 "Or": [
+                  {"Stat":"skill:language","Params":{"subskill":"English"}},
                   {"Stat":"skill:language","Params":{"subskill":"German"}},
                   {"Stat":"skill:language","Params":{"subskill":"Italian"}},
                   {"Stat":"skill:language","Params":{"subskill":"Scots Gaelic"}},
@@ -1084,6 +1086,7 @@
               {"Stat":"trait:compulsion","Params":{"trigger":"Pro-Steiner"},"Quantity":-25},
               {
                 "Or": [
+                  {"Stat":"skill:language","Params":{"subskill":"English"}},
                   {"Stat":"skill:language","Params":{"subskill":"French"}},
                   {"Stat":"skill:language","Params":{"subskill":"German"}},
                   {"Stat":"skill:language","Params":{"subskill":"Hindi"}},
@@ -1127,6 +1130,7 @@
               {"Stat":"trait:compulsion","Params":{"trigger":"Pro-Steiner"},"Quantity":-50},
               {
                 "Or": [
+                  {"Stat":"skill:language","Params":{"subskill":"English"}},
                   {"Stat":"skill:language","Params":{"subskill":"French"}},
                   {"Stat":"skill:language","Params":{"subskill":"German"}},
                   {"Stat":"skill:language","Params":{"subskill":"Hindi"}},
@@ -5295,14 +5299,7 @@
             "Experience": [
               {"Stat":"attribute:intelligence","Quantity":50},
               {"Stat":"trait:reputation","Quantity":-25},
-              {
-                "Or": [
-                  {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}},
-                  {"Stat":"skill:language","Params":{"subskill":"English"}},
-                  {"Stat":"skill:language","Params":{"subskill":"German"}}
-                ],
-                "Quantity": 15
-              },
+              {"Stat":"skill:language","Params":{"subskill":{"Choose":["Cantonese","English","French","German","Hindi","Italian","Mandarin Chinese","Russian","Scots Gaelic","Swedish","Vietnamese"]}},"Quantity":15},
               {
                 "Or": [
                   {"Stat":"skill:protocol","Params":{"subskill":"Capellan"}},
@@ -5352,14 +5349,7 @@
             "Experience": [
               {"Stat":"attribute:intelligence","Quantity":50},
               {"Stat":"trait:reputation","Quantity":-25},
-              {
-                "Or": [
-                  {"Stat":"skill:language","Params":{"subskill":{"Choose":true}}},
-                  {"Stat":"skill:language","Params":{"subskill":"English"}},
-                  {"Stat":"skill:language","Params":{"subskill":"German"}}
-                ],
-                "Quantity": 15
-              },
+              {"Stat":"skill:language","Params":{"subskill":{"Choose":["Cantonese","English","French","German","Hindi","Italian","Mandarin Chinese","Russian","Scots Gaelic","Swedish","Vietnamese"]}},"Quantity":15},
               {
                 "Or": [
                   {"Stat":"skill:protocol","Params":{"subskill":"Capellan"}},

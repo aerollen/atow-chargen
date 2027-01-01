@@ -2274,6 +2274,28 @@ it('checks FedSuns 2750 INT prerequisite against Strategy or Tactics (A12)', () 
   });
 });
 
+// ER:3052 and ER:3062, Federated Commonwealth: any language of the other parent.
+it.each([3048, 3049, 3052, 3053, 3054, 3056])('includes primary and secondary cross-parent languages in %i', year => {
+  for (const [parent, languages] of [
+    ['davion', ['English', 'German', 'Italian', 'Scots Gaelic', 'Swedish']],
+    ['lyran', ['English', 'French', 'German', 'Hindi', 'Russian']],
+  ] as const) {
+    const state = affiliation('federated-commonwealth-' + parent, year);
+    expect(state.Subaffiliations[0].Experience).toContainEqual({
+      Stat: 'skill:language',
+      Params: { subskill: { Choose: [
+        'Cantonese', 'English', 'French', 'German', 'Hindi', 'Italian', 'Mandarin Chinese',
+        'Russian', 'Scots Gaelic', 'Swedish', 'Vietnamese',
+      ] } },
+      Quantity: 15,
+    });
+    expect(state.Experience).toContainEqual({
+      Or: languages.map(subskill => ({ Stat: 'skill:language', Params: { subskill } })),
+      Quantity: 10,
+    });
+  }
+});
+
 it('offers Federated Commonwealth (Davion) in 3048–3056 with Pro-Davion, Sarna March, and Tamar Pact (A15)', () => {
   expect(affiliation('federated-commonwealth-davion', 3047)).toBeUndefined();
   const early = affiliation('federated-commonwealth-davion', 3052);
